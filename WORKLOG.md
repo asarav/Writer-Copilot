@@ -9,8 +9,8 @@ see [`docs/development/handoff.md`](docs/development/handoff.md).
 **Scope:** initial implementation push for engineering foundation (M0), project lifecycle (M1),
 and the writing core (M2). M3–M5 remain follow-on work.
 
-**Branch state:** initial documentation commit `b93479b`; implementation files added on top.
-No release tag yet. `CHANGELOG.md` tracks unreleased changes.
+**Branch state:** `main`, clean after commit `be758ce` (`Implement M0-M2 foundation: local-first
+writing desk`). No release tag yet. `CHANGELOG.md` tracks unreleased changes.
 
 ### Completed
 
@@ -121,9 +121,8 @@ No release tag yet. `CHANGELOG.md` tracks unreleased changes.
 
 ### Next actions
 
-1. Commit the M0–M2 foundation as a reviewable change; keep generated outputs committed.
-2. Verify the CI workflow matrix on GitHub (Ubuntu, Windows, macOS build-only, nightly e2e).
-3. Add a native desktop smoke test path with WebdriverIO/tauri-driver before claiming the desktop
+1. Verify the CI workflow matrix on GitHub (Ubuntu, Windows, macOS build-only, nightly e2e).
+2. Add a native desktop smoke test path with WebdriverIO/tauri-driver before claiming the desktop
    path is end-to-end covered.
-4. Begin M3 (search, import/export) only after the foundation gates are green and an ADR is
+3. Begin M3 (search, import/export) only after the foundation gates are green and an ADR is
    accepted for the import conversion stack.
