@@ -9,6 +9,7 @@ This is not merely a grammar checker and must not normalize all writing toward g
 ## 2. Authorial Style Profile
 
 Each project supports an editable profile containing:
+
 - desired complexity and accessibility
 - vocabulary preferences
 - sentence rhythm and variation
@@ -27,6 +28,7 @@ Support authorial voice, narrator voice, POV-specific styles, and individual cha
 ## 3. Linguistic analysis
 
 Deterministic and NLP analysis may include:
+
 - sentence and paragraph length
 - vocabulary repetition
 - phrase frequency
@@ -42,6 +44,7 @@ These signals are not literary quality scores.
 ## 4. Literary and stylistic evaluation
 
 Evaluate:
+
 - precision and specificity
 - imagery and sensory detail
 - metaphor and figurative language
@@ -57,6 +60,7 @@ Evaluate:
 ## 5. Cliché and generic-language detection
 
 Distinguish:
+
 - linguistic cliché
 - descriptive cliché
 - narrative cliché
@@ -78,6 +82,7 @@ Support sentence, paragraph, scene, chapter, and manuscript-level analysis. Flow
 ## 8. Editorial feedback
 
 For each observation:
+
 - identify the relevant passage
 - explain the effect on the reader
 - compare with authorial goals
@@ -91,6 +96,7 @@ Do not rewrite automatically. A suggestion must not be committed without user ac
 ## 9. Editorial perspectives
 
 Provide distinct rubrics for:
+
 - stylist
 - literary critic
 - copy editor

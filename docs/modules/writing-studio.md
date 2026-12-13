@@ -9,6 +9,7 @@ Provide a dependable, responsive, author-controlled environment for organizing, 
 Support projects containing one or more books/volumes. Each book may contain parts, chapters, scenes, notes, research, and supporting documents. Authors may use a conventional hierarchy or a less structured document collection. Do not force every project into a rigid chapter/scene tree.
 
 Provide:
+
 - project creation, rename, duplicate, archive, close
 - book/volume organization
 - chapter and document organization
@@ -20,6 +21,7 @@ Provide:
 ## 3. Editor
 
 Use a structured rich-text document model. Required baseline:
+
 - headings and paragraphs
 - emphasis and inline formatting
 - block quotes
@@ -48,6 +50,7 @@ The editor must preserve semantic structure and stable node identity where possi
 ## 5. Revisions and comparison
 
 Support revision history and comparison. At minimum:
+
 - automatic save history with sensible retention
 - named snapshots
 - compare two revisions
@@ -61,11 +64,13 @@ Future revision branches may be considered, but do not require Git-like complexi
 ## 6. Import
 
 Initial formats:
+
 - DOCX
 - TXT
 - Markdown
 
 Import workflow must:
+
 - preview detected structure
 - map headings to chapters/sections
 - preserve original source file
@@ -80,6 +85,7 @@ Additional formats may be added after test coverage exists.
 ## 7. Export
 
 Baseline:
+
 - DOCX
 - Markdown
 - TXT
@@ -100,6 +106,7 @@ EPUB and print-specific exports are specified in Publication Studio. Export must
 ## 9. Large manuscript requirements
 
 Use the author's 130k-word manuscript as an early benchmark. Test:
+
 - opening and switching chapters
 - scrolling long chapters
 - typing and undo/redo

@@ -7,18 +7,23 @@ Help writers imagine, inspect, and communicate their fictional worlds through re
 ## 2. Capability families
 
 ### Character visualization
+
 Portraits, turnaround sheets, expressions, clothing/equipment variants, age and chronology variants, visual development.
 
 ### Environment visualization
+
 World landscapes, cities, architecture, interiors, settlements, atmosphere, lighting, seasons, and regional identity.
 
 ### Scene and event visualization
+
 Storyboards, battle compositions, character interactions, pivotal scenes, spatial blocking, and mood studies.
 
 ### Structural visualization
+
 Maps, routes, family trees, faction hierarchies, relationship graphs, timelines, plot graphs, event dependencies, and knowledge progression.
 
 ### Creative exploration
+
 Mood boards, alternative designs, what-if visual interpretations, inspiration collections, and visual prompts for writer's block.
 
 ## 3. Three content sources

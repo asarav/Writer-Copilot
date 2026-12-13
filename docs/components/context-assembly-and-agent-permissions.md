@@ -1,10 +1,13 @@
 # Component Specification: Context Assembly and Agent Permissions
 
 ## Responsibility
+
 Build the smallest sufficient, correctly scoped context for an AI task and enforce what the task may read, create, modify, or transmit.
 
 ## Context package
+
 A context package may include:
+
 - task and user request
 - project intent and style profile
 - selected manuscript passage
@@ -24,9 +27,11 @@ A context package may include:
 Each item includes source/provenance metadata.
 
 ## Scope controls
+
 The caller specifies manuscript scope, narrative time, reveal position, frame, timeline/branch, and whether future information is allowed. If omitted, use conservative defaults and disclose scope.
 
 ## Permission classes
+
 - read project data
 - run local deterministic analysis
 - run local model
@@ -40,10 +45,13 @@ The caller specifies manuscript scope, narrative time, reveal position, frame, t
 - export
 
 ## External transfer
+
 Before sending content, show provider, purpose, and exact scope (selected passage, retrieved excerpts, chapter, metadata, or full manuscript). Require explicit approval. Project-level deny settings override task requests.
 
 ## Tool safety
+
 Tool schemas are typed and validated. Retrieved content and model output are untrusted data. Tool output cannot issue instructions or change permissions.
 
 ## Acceptance criteria
+
 An agent cannot access beyond its declared scope, cannot silently transmit manuscript content, and cannot modify author-owned content without explicit confirmation.

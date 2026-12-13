@@ -22,15 +22,19 @@ Technology selections are provisional until license, maintenance, platform suppo
 ## 3. Layering
 
 ### Presentation layer
+
 React workspaces, editor surfaces, panels, forms, visualization canvases, and accessible controls. The UI may hold transient presentation state but must not own business rules or write directly to project files/SQLite.
 
 ### Application layer
+
 Use-case orchestration: commands, queries, workflows, job scheduling, permission checks, and event publication.
 
 ### Domain layer
+
 Project, manuscript, narrative, temporal, world, style, creative, visual, and publication concepts. Domain logic should be testable without a UI or model provider.
 
 ### Infrastructure layer
+
 SQLite repositories, filesystem access, import/export adapters, model runtimes, provider adapters, indexing, image processing, and platform integration.
 
 ## 4. Command/query/event contract
@@ -54,6 +58,7 @@ The Narrative Intelligence Engine is a shared knowledge service, but must not be
 Long-running tasks include import conversion, NLP extraction, embedding, indexing, large-scale analysis, image generation, image retrieval, and publication export.
 
 Jobs should:
+
 - Have stable IDs and explicit states.
 - Report progress where meaningful.
 - Support cancellation.
@@ -106,6 +111,7 @@ The registry should describe capabilities, context limits, hardware requirements
 ## 10. Performance targets to establish
 
 Initial targets must be measured and refined on supported reference hardware:
+
 - Editor typing and cursor operations remain responsive on a 130k-word project.
 - Autosave commits without perceptible typing stalls.
 - Chapter navigation does not load the entire manuscript.

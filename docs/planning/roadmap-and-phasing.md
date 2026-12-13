@@ -3,6 +3,7 @@
 This roadmap is dependency-aware, not a promise of fixed dates. Each phase requires validation before the next expands scope.
 
 ## Phase 0 — Product and technical validation
+
 - Confirm supported OS targets.
 - Prototype Tauri/Rust/React bridge.
 - Benchmark editor with a 130k-word manuscript.
@@ -12,6 +13,7 @@ This roadmap is dependency-aware, not a promise of fixed dates. Each phase requi
 - Verify licenses for selected dependencies and models.
 
 ## Phase 1 — Writing foundation
+
 - project lifecycle
 - book/chapter/document organization
 - structured editor
@@ -23,6 +25,7 @@ This roadmap is dependency-aware, not a promise of fixed dates. Each phase requi
 - local asset storage
 
 ## Phase 2 — Shared narrative data foundation
+
 - entities and aliases
 - source references and provenance
 - facts and verification
@@ -34,6 +37,7 @@ This roadmap is dependency-aware, not a promise of fixed dates. Each phase requi
 - project style profile foundations
 
 ## Phase 3 — Narrative extraction and retrieval
+
 - entity recognition and resolution candidates
 - scene/event extraction
 - dialogue attribution
@@ -43,6 +47,7 @@ This roadmap is dependency-aware, not a promise of fixed dates. Each phase requi
 - continuity analysis
 
 ## Phase 4 — Meaning and world understanding
+
 - character state and behavioral profiles
 - world state and consequences
 - knowledge tracking
@@ -51,6 +56,7 @@ This roadmap is dependency-aware, not a promise of fixed dates. Each phase requi
 - author-confirmed canon workflows
 
 ## Phase 5 — Visualization foundation
+
 - asset gallery and metadata
 - visual entity links
 - visual canon
@@ -60,6 +66,7 @@ This roadmap is dependency-aware, not a promise of fixed dates. Each phase requi
 - retrieved image providers after license review
 
 ## Phase 6 — AI and editorial intelligence
+
 - local model registry and runtime adapters
 - shared agent framework
 - context assembly
@@ -70,6 +77,7 @@ This roadmap is dependency-aware, not a promise of fixed dates. Each phase requi
 - optional external providers with consent
 
 ## Phase 7 — Advanced creative and visual workflows
+
 - image generation adapters
 - character/environment studios
 - scene storyboards
@@ -78,6 +86,7 @@ This roadmap is dependency-aware, not a promise of fixed dates. Each phase requi
 - multi-perspective editorial review
 
 ## Phase 8 — Publication Studio
+
 - TOC, summaries, glossary, synopsis, logline, blurb
 - front/back matter
 - EPUB generation and validation
@@ -88,6 +97,7 @@ This roadmap is dependency-aware, not a promise of fixed dates. Each phase requi
 - print profiles and preflight
 
 ## Phase 9 — Long-term lifecycle features
+
 - marketing workspace
 - audience positioning and launch planning
 - series bible

@@ -5,15 +5,19 @@
 Do not use a generative LLM for every task. Use the least expensive and most reliable method that can perform the task.
 
 ### Layer 1: Deterministic logic
+
 Examples: counts, timeline constraints, graph traversal, explicit world-rule checks, word statistics, revision diffs, dependency analysis, chronology sorting when constraints permit.
 
 ### Layer 2: Conventional NLP and specialized ML
+
 Examples: entity recognition, coreference candidates, dialogue attribution, sentence parsing, embeddings, semantic similarity, scene classification, topic shifts, reranking.
 
 ### Layer 3: Generative reasoning
+
 Examples: interpret character motivation, assess thematic development, explore originality, provide literary critique, synthesize research, generate alternatives.
 
 ### Layer 4: External capabilities
+
 Optional web research, hosted inference, and image generation. External processing requires explicit authorization and clear disclosure.
 
 ## 2. Narrative-aware context assembly
@@ -21,6 +25,7 @@ Optional web research, hosted inference, and image generation. External processi
 The model should not be asked to rediscover the entire novel from raw prose for every request.
 
 Context assembly should retrieve relevant:
+
 - User question and task.
 - Author intent and project style profile.
 - Character dossiers and time-specific state.
@@ -39,6 +44,7 @@ Context must be scoped to the requested narrative point. A reader-facing analysi
 ## 3. Retrieval strategy
 
 Use hybrid retrieval:
+
 - FTS5 lexical retrieval.
 - Entity and alias lookup.
 - Metadata filters (chapter, timeline, frame, character, location, revision).
@@ -54,6 +60,7 @@ Return evidence references, not only text chunks. Avoid treating embedding simil
 Agents are task configurations over shared tools and context services, not autonomous chatbots with independent knowledge stores.
 
 Core framework:
+
 - Tool registry with typed input/output schemas.
 - Permission and confirmation layer.
 - Context builder.
@@ -64,6 +71,7 @@ Core framework:
 - Audit record of tool use and external data transfer.
 
 Possible roles:
+
 - Continuity investigator.
 - Character analyst.
 - Developmental editor.
@@ -82,6 +90,7 @@ Distinct roles must have distinct evaluation rubrics and context policies, not o
 ## 5. Tool permissions
 
 Classify tools:
+
 - Read-only project query.
 - Local analysis.
 - Draft suggestion.
@@ -98,6 +107,7 @@ Read-only and local analysis can generally run without confirmation. Changes to 
 ## 6. Model registry
 
 Track:
+
 - provider/runtime
 - model ID and version
 - task capabilities
@@ -120,6 +130,7 @@ Support CPU-only operation and optional GPU acceleration. Do not assume NVIDIA h
 ## 8. External provider strategy
 
 External text, research, and image providers are optional adapters. Before sending content:
+
 - Identify provider.
 - Identify exact content scope.
 - Explain purpose.
@@ -135,6 +146,7 @@ Prefer typed JSON schemas for extraction and tool results. Validate output befor
 ## 10. Failure behavior
 
 If a model is unavailable, malformed, slow, or produces unsupported claims:
+
 - Preserve ordinary writing functionality.
 - Show failure state.
 - Do not invent completed analysis.

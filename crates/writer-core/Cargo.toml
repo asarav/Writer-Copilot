@@ -1,0 +1,32 @@
+[package]
+name = "writer-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+description = "Domain, application, and persistence core for Writer Copilot"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+time.workspace = true
+rusqlite.workspace = true
+rusqlite_migration.workspace = true
+r2d2.workspace = true
+r2d2_sqlite.workspace = true
+sha2.workspace = true
+hex.workspace = true
+tracing.workspace = true
+dunce.workspace = true
+tempfile.workspace = true
+ts-rs.workspace = true
+
+[dev-dependencies]
+assert_fs.workspace = true
+insta.workspace = true
+pretty_assertions.workspace = true
+proptest.workspace = true
+rstest.workspace = true

@@ -7,12 +7,15 @@ Offer optional support for motivation, consistency, and creative skill developme
 ## 2. Three modes
 
 ### Utility mode
+
 Writing and project management only. No XP, quests, levels, or gamified prompts.
 
 ### Productivity mode
+
 Writing goals, sessions, milestones, revision tracking, optional challenges, and analytics.
 
 ### Game mode
+
 Deeper progression, creative skill trees, achievements, collections, campaigns, and adaptive challenges.
 
 Modes share the same underlying product and must not duplicate manuscript tracking.

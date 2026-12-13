@@ -7,6 +7,7 @@ Support arbitrary narrative structures without assuming that a story is linear, 
 ## 2. Separate orders
 
 The system must distinguish:
+
 1. **Story chronology:** when an event occurs in the fictional world.
 2. **Reader reveal order:** when the reader learns about the event.
 3. **Manuscript composition order:** where the event appears in the current document.
@@ -17,6 +18,7 @@ These orders must never be conflated.
 ## 3. Temporal models
 
 Support:
+
 - linear chronology
 - flashbacks and flash-forwards
 - reverse chronology
@@ -39,6 +41,7 @@ Represent exact timestamps where available, intervals, before/after constraints,
 ## 5. Causality graph
 
 Causality is distinct from chronology. Supported edge types should include:
+
 - causes
 - enables
 - prevents
@@ -55,6 +58,7 @@ Edges have provenance and may be explicit, deterministic under known rules, infe
 ## 6. Plotline model
 
 Plotlines are independent of manuscript structure. Support:
+
 - main plots and subplots
 - character arcs
 - mysteries and investigations
@@ -74,6 +78,7 @@ Support frame stories and embedded stories, narrators, accounts, legends, dreams
 ## 8. Reader knowledge and suspense
 
 Track reveal order and character knowledge to support:
+
 - mystery fairness
 - dramatic irony
 - suspense
@@ -84,6 +89,7 @@ Track reveal order and character knowledge to support:
 ## 9. Visualizations
 
 Provide:
+
 - multiple timeline lanes
 - branching timeline graphs
 - reverse-order views

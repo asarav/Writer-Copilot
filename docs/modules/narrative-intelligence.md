@@ -7,27 +7,35 @@ Maintain an evolving, evidence-backed, structured understanding of a manuscript 
 ## 2. Core representations
 
 ### Entities
+
 Characters, locations, organizations, objects, species, concepts, institutions, cultures, and author-defined types. Support aliases, identity candidates, and ambiguous references.
 
 ### Narrative facts
+
 Claims about entities, states, relationships, or rules. Each claim has source references, origin, verification status, revision identity, and temporal/narrative context.
 
 ### Events
+
 What happened, participants, location, time constraints, initiator, witnesses, information revealed, consequences, and causal links.
 
 ### Scenes
+
 Participants, POV, location, story time, objective, conflict, stakes, information revealed/concealed, emotional trajectory, decisions, outcome, plotlines advanced, and source passage.
 
 ### Relationships
+
 Directed or undirected, typed, time-varying, evidence-backed links between entities. Examples: kinship, loyalty, rivalry, mentorship, ownership, influence, alliance, hostility.
 
 ### Knowledge state
+
 What each character knows, believes, misunderstands, suspects, or conceals, when and how they learned it, and whether the information is correct.
 
 ### Plotlines
+
 Main plots, subplots, character arcs, mysteries, promises, conflicts, and resolution states. Plotlines are independent of chapter hierarchy.
 
 ### World rules
+
 Explicit constraints and systems: cultivation, magic, technology, law, supernatural rules, social customs, and other fictional mechanics.
 
 ## 3. Extraction lifecycle
@@ -46,6 +54,7 @@ No extraction pipeline may silently merge uncertain characters or overwrite conf
 ## 4. Evidence and confidence
 
 Every important analytical statement should be traceable to passages or author input. Distinguish:
+
 - explicit textual evidence
 - author-entered canon
 - deterministic derivation
@@ -62,6 +71,7 @@ Support narrator accounts, character accounts, legends, dreams, visions, embedde
 ## 6. Knowledge and reveal boundaries
 
 Track when information is available to:
+
 - author/canon
 - narrator
 - individual characters
@@ -76,6 +86,7 @@ Queries should resolve entity identity, filter by time/frame/branch/revision, tr
 ## 8. Review workspace
 
 Provide queues for:
+
 - unresolved entity matches
 - unreviewed extracted facts
 - conflicting claims

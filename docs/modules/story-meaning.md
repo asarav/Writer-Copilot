@@ -9,6 +9,7 @@ This subsystem must not reduce a story to keywords or declare one definitive int
 ## 2. Model dimensions
 
 ### Themes and messages
+
 - central and secondary themes
 - questions explored
 - stated or implied messages
@@ -19,6 +20,7 @@ This subsystem must not reduce a story to keywords or declare one definitive int
 - theme progression and transformation
 
 ### Emotional architecture
+
 - intended reader emotions
 - character emotional states
 - emotional turning points
@@ -29,6 +31,7 @@ This subsystem must not reduce a story to keywords or declare one definitive int
 - reader-facing versus character-facing emotion
 
 ### Tone and atmosphere
+
 - project-level tone
 - scene- and location-specific tone
 - narrative voice and mood
@@ -37,6 +40,7 @@ This subsystem must not reduce a story to keywords or declare one definitive int
 - tone shifts and their narrative purpose
 
 ### Narrative identity
+
 - genre and subgenre
 - narrative promises
 - reader expectations
@@ -48,6 +52,7 @@ This subsystem must not reduce a story to keywords or declare one definitive int
 ## 3. Intent versus interpretation
 
 Maintain separate records for:
+
 - author-stated intent
 - textual evidence
 - extracted pattern
@@ -60,6 +65,7 @@ Never represent an AI interpretation as the author's intent unless the author co
 ## 4. Thematic development
 
 Connect themes to:
+
 - characters and their beliefs
 - choices and consequences
 - events and conflicts
@@ -73,6 +79,7 @@ Analyze whether the story reinforces, complicates, challenges, or contradicts it
 ## 5. Emotional analysis
 
 Do not assume emotional impact can be objectively scored. Identify likely emotional mechanisms:
+
 - accumulated relationship investment
 - stakes and vulnerability
 - contrast between expectation and outcome
@@ -90,6 +97,7 @@ Compare a passage or scene with the intended tone profile. Distinguish deliberat
 ## 7. UI requirements
 
 Provide a story identity workspace with:
+
 - author intent statements
 - theme map
 - motif tracker

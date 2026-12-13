@@ -1,0 +1,55 @@
+mod commands;
+
+use std::sync::Arc;
+
+use tauri::Manager;
+use tracing_subscriber::EnvFilter;
+use writer_core::application::ProjectService;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    let filter = EnvFilter::try_from_default_env()
+        .unwrap_or_else(|_| EnvFilter::new("writer_copilot=info,writer_core=info"));
+    let _ = tracing_subscriber::fmt()
+        .with_env_filter(filter)
+        .with_target(false)
+        .try_init();
+
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            let app_data_directory = app.path().app_data_dir()?;
+            let service = Arc::new(ProjectService::new(
+                app_data_directory,
+                env!("CARGO_PKG_VERSION"),
+            )?);
+            app.manage(service);
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::app_info,
+            commands::default_project_parent,
+            commands::list_recent_projects,
+            commands::remove_recent_project,
+            commands::create_project,
+            commands::open_project,
+            commands::close_project,
+            commands::current_project,
+            commands::check_project_health,
+            commands::get_workspace,
+            commands::create_book,
+            commands::create_document,
+            commands::rename_document,
+            commands::load_document,
+            commands::save_draft,
+            commands::discard_draft,
+            commands::commit_revision,
+            commands::list_revisions,
+            commands::get_revision_content,
+            commands::create_snapshot,
+            commands::list_snapshots,
+            commands::restore_snapshot,
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running Writer Copilot");
+}

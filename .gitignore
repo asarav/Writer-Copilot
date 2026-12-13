@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.pnpm-debug.log*
+
+# Frontend build output
+dist/
+dist-ssr/
+coverage/
+
+# Rust
+target/
+**/*.rs.bk
+*.pdb
+
+# Tauri
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/target/
+
+# Tests and reports
+test-results/
+playwright-report/
+blob-report/
+.criterion/
+*.profraw
+lcov.info
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Project fixtures and scratch data
+scratch/
+tmp/
+.fixtures-out/
+fixtures/generated/
+
+# Generated contract output is committed, not ignored.

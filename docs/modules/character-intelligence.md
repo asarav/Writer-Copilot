@@ -7,19 +7,25 @@ Model characters as evolving individuals with personality, goals, values, fears,
 ## 2. Character profile
 
 ### Identity
+
 Names, aliases, titles, pronouns where authored, affiliations, lineage, first appearance, identity uncertainty, and source evidence.
 
 ### Foundational personality
+
 Temperament, disposition, strengths, weaknesses, tendencies, contradictions, and enduring traits. Avoid treating personality taxonomies as definitive diagnoses.
 
 ### Values and worldview
+
 Beliefs, ideals, prejudices, moral boundaries, philosophies, assumptions, and changes in belief.
 
 ### Motivation
+
 Goals, desires, needs, fears, ambitions, incentives, internal conflicts, and competing motivations.
 
 ### Behavioral fingerprint
+
 Observed patterns in response to:
+
 - insults and threats
 - stress and danger
 - authority and status
@@ -30,17 +36,21 @@ Observed patterns in response to:
 - conflict and disagreement
 
 ### Speech profile
+
 Vocabulary, cadence, syntax, formality, humor, metaphors, verbal tics, preferred forms of address, and context-dependent speech variation.
 
 ### Physical expression
+
 Gestures, posture, expressions, movement, habitual actions, and nonverbal emotional expression.
 
 ### Social behavior
+
 How the character treats different people based on relationship, status, familiarity, ideology, and current emotional state.
 
 ## 3. Character state over time
 
 Keep distinct:
+
 - enduring personality
 - current beliefs
 - temporary emotional state
@@ -59,6 +69,7 @@ Represent initial state, formative history, inciting experiences, turning points
 ## 5. Relationship models
 
 Relationships are independent, time-varying entities/edges with:
+
 - type and direction
 - trust, affection, loyalty, resentment, fear, respect, dependence, or other qualitative dimensions
 - shared history
@@ -71,6 +82,7 @@ Avoid reducing complex relationships to a single numeric score.
 ## 6. Character consistency analysis
 
 Evaluate behavior against:
+
 - personality and established patterns
 - current emotional state
 - knowledge at that point

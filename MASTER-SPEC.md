@@ -20,9 +20,7 @@ The application should support the writer from early ideation through drafting, 
 3. **Visualize it:** create and organize maps, diagrams, character designs, environments, scenes, storyboards, and mood boards.
 4. **Explore it:** investigate alternatives, receive editorial perspectives, research real-world references, and develop ideas.
 
-The product later extends this lifecycle:
-5. **Prepare it:** produce book structure, supplementary matter, covers, illustrations, layout, and publication files.
-6. **Continue it:** support promotion, reader feedback, sequels, and series-level continuity.
+The product later extends this lifecycle: 5. **Prepare it:** produce book structure, supplementary matter, covers, illustrations, layout, and publication files. 6. **Continue it:** support promotion, reader feedback, sequels, and series-level continuity.
 
 ## 2. Product outcomes
 
@@ -45,44 +43,57 @@ The product should help an author:
 ## 3. Product principles
 
 ### 3.1 Authorial authority
+
 The author is the final authority over manuscript content, fictional canon, interpretation, style, and publication decisions. AI recommendations are proposals, never silent changes.
 
 ### 3.2 Manuscript is authoritative
+
 The manuscript is the primary authored artifact. Extracted narrative data, summaries, graphs, visualizations, and AI interpretations are derived representations. They must never silently supersede the manuscript.
 
 ### 3.3 Evidence and provenance
+
 Narrative claims should link to source passages, revision versions, or explicit author input. The system must distinguish author-confirmed facts, explicit textual statements, extracted observations, inferences, hypotheses, and rejected or superseded claims.
 
 ### 3.4 Uncertainty is a feature
+
 The system must represent ambiguity, conflicting accounts, unreliable narration, missing information, and uncertain interpretation. It must not force premature resolution.
 
 ### 3.5 Local-first and privacy-conscious
+
 Core writing, project organization, search, narrative records, local assets, and basic visualizations MUST work without a network connection. No account or hosted backend is required for core use. External processing requires explicit, understandable authorization.
 
 ### 3.6 AI is optional
+
 The application must remain useful without generative AI, external APIs, subscriptions, or a dedicated GPU. Deterministic features and local data remain available.
 
 ### 3.7 Provider and model independence
+
 Models, embeddings, rerankers, NLP components, image generators, and research providers must be replaceable behind defined interfaces. Avoid coupling domain logic to one vendor or model family.
 
 ### 3.8 Preserve creative intent
+
 The application must not equate clarity with simplicity, originality with unfamiliarity, quality with conformity, or consistency with uniformity. Intentional ambiguity, repetition, complexity, genre convention, and stylistic irregularity may be valid artistic choices.
 
 ### 3.9 No false objectivity
+
 Subjective assessments such as originality, emotional impact, literary sophistication, and interestingness must be presented as reasoned interpretations, not objective measurements or universal scores.
 
 ### 3.10 Ownership and portability
+
 Users must be able to export manuscript content, project data, narrative records, research, assets, and publication outputs in documented formats. Avoid proprietary lock-in.
 
 ### 3.11 Practicality over architectural theater
+
 Use a modular monolith and explicit contracts. Do not introduce microservices, distributed orchestration, complex multi-agent societies, or infrastructure that does not solve a demonstrated problem.
 
 ## 4. Users and primary workflows
 
 ### 4.1 Primary user
+
 A fiction author working on one or more short or long-form works, potentially with complex casts, worldbuilding, chronology, and series continuity. The product must accommodate both casual and highly structured writers.
 
 ### 4.2 Core workflows
+
 - Create project and organize manuscript.
 - Import existing chapters and preserve originals.
 - Draft and revise with autosave and recoverability.
@@ -122,6 +133,7 @@ The product consists of cooperating subsystems:
 ## 6. Non-functional requirements
 
 ### 6.1 Reliability
+
 - Autosave must not silently lose committed user edits.
 - Database writes must be transactional where consistency spans multiple records.
 - Crashes must not corrupt the project or leave the manuscript in an unrecoverable state.
@@ -129,6 +141,7 @@ The product consists of cooperating subsystems:
 - Indexes and derived intelligence data must be rebuildable from authoritative sources.
 
 ### 6.2 Performance
+
 - Editing must remain responsive for large manuscripts.
 - The initial performance target must include a real 130,000-word manuscript, with larger projects used for stress testing.
 - Expensive extraction, embedding, indexing, and generation must run asynchronously.
@@ -136,6 +149,7 @@ The product consists of cooperating subsystems:
 - UI rendering must not require loading an entire novel into one component or request.
 
 ### 6.3 Privacy and security
+
 - Project data remains local by default.
 - External requests must show what information will be sent, to which provider, and for what purpose.
 - No silent manuscript upload, analytics collection, or background cloud processing.
@@ -144,6 +158,7 @@ The product consists of cooperating subsystems:
 - User can disable external providers and AI capabilities.
 
 ### 6.4 Portability
+
 - Document formats and project schema must be documented.
 - Asset paths must be relocatable.
 - Project export must include required data and assets.
@@ -151,6 +166,7 @@ The product consists of cooperating subsystems:
 - Avoid dependence on a single vector database or model runtime.
 
 ### 6.5 Accessibility and usability
+
 - Keyboard-first manuscript workflows.
 - Accessible controls, contrast, focus states, and screen-reader semantics.
 - Configurable density and workspace layout.
@@ -159,6 +175,7 @@ The product consists of cooperating subsystems:
 ## 7. Scope and phasing
 
 ### Early foundation
+
 - Desktop shell and project lifecycle.
 - Manuscript editor, imports, autosave, revisions, search, export.
 - Relational narrative schema and evidence/provenance model.
@@ -169,6 +186,7 @@ The product consists of cooperating subsystems:
 - Testing corpus and evaluation harness.
 
 ### Intermediate capabilities
+
 - NLP extraction and author review.
 - Narrative search and continuity analysis.
 - Story meaning, character, and world-state analysis.
@@ -178,6 +196,7 @@ The product consists of cooperating subsystems:
 - Research workspace and optional external providers.
 
 ### Later capabilities
+
 - Advanced visual generation and storyboards.
 - Advanced originality comparison.
 - Sophisticated editorial perspectives.
@@ -217,6 +236,7 @@ The product consists of cooperating subsystems:
 ## 10. Acceptance standard for product-level changes
 
 A product-level feature is not complete merely because a UI exists. It must have:
+
 - A documented user problem and workflow.
 - Data ownership and persistence behavior.
 - Error and recovery behavior.

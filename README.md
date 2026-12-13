@@ -2,6 +2,60 @@
 
 A local-first, open-source creative environment for fiction writers. The product supports the complete creative lifecycle: developing an idea, writing and revising a manuscript, understanding and visualizing a fictional world, evaluating creative and literary execution, preparing a book for publication, and eventually supporting marketing and series development.
 
+## Implementation status
+
+The repository currently implements the **M0–M2 foundation**:
+
+- **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
+  Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
+- **Project lifecycle:** create, open, close, recent projects, project manifest and lock, SQLite
+  metadata, migrations, pre-migration backup, and health diagnostics.
+- **Writing core:** books and chapters, autosave recovery drafts, append-only revision files,
+  stale-revision conflict detection, named snapshots, restore-as-new-revision, and paragraph-level
+  comparison.
+
+M3 (search, import/export) and later narrative, worldbuilding, publication, and AI capabilities
+are **not implemented yet**. See [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md)
+and [`WORKLOG.md`](WORKLOG.md) for the current state and next actions.
+
+## Quickstart
+
+Requirements: Node 22, pnpm 10, Rust 1.100, and the Tauri platform prerequisites. Windows is the
+primary runtime target.
+
+```sh
+pnpm install
+pnpm dev          # browser preview at http://localhost:1420 with a seeded demo project
+pnpm tauri dev    # native desktop app
+```
+
+The browser preview uses a localStorage mock backend for design work and tests. The desktop app
+uses real Tauri IPC and stores projects in folders you choose.
+
+```sh
+pnpm check        # format, lint, typecheck, Rust + web tests, agent validation
+pnpm test:e2e     # Playwright flows
+pnpm test:a11y    # axe accessibility checks
+```
+
+## Project principles
+
+- Rust owns domain rules and persistence; the React renderer never writes SQLite or project files.
+- Core writing flows work offline and without AI.
+- Manuscript revisions are immutable, append-only, and inspectable files; SQLite stores metadata
+  and indexes. Derived data is rebuildable.
+- Every consequential decision is recorded in an ADR.
+- The project remains a modular monolith until a real boundary requires more.
+
+## Contributing and handoff
+
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): setup, workflow, gates, and code expectations.
+- [`AGENTS.md`](AGENTS.md): canonical guidance for AI agents and contributors.
+- [`WORKLOG.md`](WORKLOG.md): chronological progress, verification, and next actions.
+- [`docs/development/handoff.md`](docs/development/handoff.md): resume from a fresh clone or a
+  different agent harness.
+- [`SECURITY.md`](SECURITY.md): vulnerability reporting and the local-first threat model.
+
 ## Documentation map
 
 - [`MASTER-SPEC.md`](MASTER-SPEC.md): authoritative product vision, principles, scope, requirements, and system boundaries.

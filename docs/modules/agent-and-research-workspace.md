@@ -24,6 +24,7 @@ Each role requires a distinct rubric, context policy, and output format.
 ## 3. Beta-reader perspectives
 
 Potential perspectives:
+
 - casual reader: comprehension and engagement
 - genre enthusiast: genre expectations and satisfaction
 - character-focused reader: character appeal and believability
@@ -54,6 +55,7 @@ Use the shared intelligence framework. Agents receive only relevant context. Ext
 ## 6. Output contract
 
 Prefer structured results:
+
 - summary
 - observations
 - evidence references

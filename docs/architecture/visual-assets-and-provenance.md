@@ -16,6 +16,7 @@ Provide a common visual asset foundation for creative exploration, narrative und
 ## 3. Asset lifecycle
 
 Suggested statuses:
+
 - Reference: inspiration, not necessarily accurate.
 - Exploratory: experimental.
 - Candidate: potential canonical design.
@@ -29,6 +30,7 @@ A generated image must never become canon automatically.
 ## 4. Metadata
 
 Each asset should record:
+
 - stable asset ID and project ID
 - title and description
 - type (character, location, environment, scene, event, object, map, diagram, mood board, cover, interior illustration, other)
@@ -51,6 +53,7 @@ Each asset should record:
 ## 5. Visual Canon
 
 Character visual profiles:
+
 - canonical appearance description
 - physical features
 - clothing and equipment
@@ -62,6 +65,7 @@ Character visual profiles:
 - author-approved alternatives
 
 Location profiles:
+
 - geography and layout
 - architecture and materials
 - climate, vegetation, lighting, atmosphere
@@ -70,6 +74,7 @@ Location profiles:
 - historical/seasonal variations
 
 Object profiles:
+
 - shape, materials, scale, markings
 - function and ownership
 - state changes
@@ -88,6 +93,7 @@ Potential sources include Wikimedia Commons, Openverse, and other providers afte
 ## 8. Generation
 
 Define provider-independent interfaces for:
+
 - capability discovery
 - availability checks
 - prompt submission
@@ -102,6 +108,7 @@ Support local generation as an optional capability and hosted generation as an e
 ## 9. Native visualizations
 
 Canonical maps and diagrams must be rendered from structured data:
+
 - geographic maps
 - faction territories
 - routes

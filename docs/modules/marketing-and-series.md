@@ -5,6 +5,7 @@
 ## 1. Marketing workspace
 
 Potential capabilities:
+
 - audience and genre positioning
 - comparable-title research
 - differentiator identification
@@ -27,6 +28,7 @@ Use genre, themes, tone, narrative promises, comparable works, and author goals 
 ## 3. Series bible
 
 Maintain series-level:
+
 - world canon
 - characters and evolving state
 - locations and political conditions
@@ -41,6 +43,7 @@ Maintain series-level:
 ## 4. Sequel ideation
 
 Explore:
+
 - consequences of previous endings
 - unresolved character arcs
 - political/social/world changes

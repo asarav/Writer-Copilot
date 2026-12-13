@@ -1,0 +1,27 @@
+node_modules
+target
+dist
+coverage
+test-results
+playwright-report
+blob-report
+pnpm-lock.yaml
+Cargo.lock
+*.png
+*.ico
+*.icns
+*.woff
+*.woff2
+apps/desktop/src-tauri/gen
+packages/contracts/src/generated
+fixtures/generated
+
+# Generated agent adapters; canonical sources are formatted and validated separately.
+.github/copilot-instructions.md
+.github/skills
+.github/agents
+.github/instructions
+.cline/skills
+.cursor/agents
+.kilo/agents
+.opencode/agents

@@ -1,0 +1,23 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: prettier
+      glob: "*.{md,json,yml,yaml,css,ts,tsx,js,mjs,html}"
+      run: pnpm exec prettier --check .
+
+    - name: eslint
+      glob: "*.{ts,tsx,js,mjs}"
+      run: pnpm exec eslint .
+
+    - name: rustfmt
+      glob: "*.rs"
+      run: cargo fmt --all -- --check
+
+    - name: agent-config
+      glob: "{AGENTS.md,.agents/**,.github/**,.cline/**,.cursor/**,.kilo/**,.opencode/**,scripts/agents/**}"
+      run: pnpm agents:check
+
+pre-push:
+  jobs:
+    - name: check
+      run: pnpm check

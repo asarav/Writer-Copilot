@@ -1,0 +1,36 @@
+[workspace]
+members = ["apps/desktop/src-tauri", "crates/writer-core"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.92"
+authors = ["Writer Copilot contributors"]
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+uuid = { version = "1", features = ["v7", "serde"] }
+time = { version = "0.3", features = ["serde", "formatting", "parsing", "macros"] }
+rusqlite = { version = "0.43", features = ["bundled", "functions"] }
+rusqlite_migration = "2.9"
+r2d2 = "0.8"
+r2d2_sqlite = { version = "0.38", features = ["bundled"] }
+sha2 = "0.10"
+hex = "0.4"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+dunce = "1"
+tempfile = "3"
+ts-rs = { version = "12", features = ["uuid"] }
+tauri = { version = "2", features = [] }
+tauri-build = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+insta = { version = "1", features = ["json"] }
+proptest = "1"
+rstest = "0.26"
+assert_fs = "1"
+pretty_assertions = "1"

@@ -1,28 +1,41 @@
 # Architecture Decision Records
 
-Use ADRs for decisions that materially affect data compatibility, privacy, performance, module boundaries, or future capability.
+Use ADRs for decisions that materially affect data compatibility, privacy, performance, module
+boundaries, or future capability.
 
-Each ADR should include:
-- title and date
-- status: proposed, accepted, superseded, rejected
-- context
-- decision
-- alternatives considered
-- consequences and tradeoffs
-- requirements affected
-- migration implications
+Each ADR includes title and date, status, context, decision, alternatives, consequences,
+requirements affected, and migration implications.
 
-## Initial ADRs to write before substantial implementation
+## Accepted
 
-1. Tauri 2 + Rust core + React UI.
-2. SQLite as authoritative structured project store.
-3. Structured manuscript representation and file persistence strategy.
-4. Local-first privacy and external-transfer consent.
-5. Stable IDs, provenance, revision references, and derived-data rebuildability.
-6. Temporal/narrative-frame model for non-linear stories.
-7. Model/provider capability abstraction.
-8. Visual asset metadata and project-directory storage.
-9. Modular monolith and command/query/event boundaries.
-10. Import conversion and original-source preservation.
+| ADR                                       | Decision                                           | Status   |
+| ----------------------------------------- | -------------------------------------------------- | -------- |
+| [0001](0001-tauri-rust-react.md)          | Tauri 2, Rust core, React UI                       | accepted |
+| [0002](0002-sqlite-structured-store.md)   | SQLite for structured project state                | accepted |
+| [0003](0003-manuscript-revision-files.md) | Structured manuscript and immutable revision files | accepted |
+| [0004](0004-local-first-privacy.md)       | Local-first privacy and external-transfer consent  | accepted |
+| [0005](0005-stable-ids-provenance.md)     | Stable IDs, provenance, rebuildable derived data   | accepted |
+| [0009](0009-modular-monolith.md)          | Modular monolith with command boundaries           | accepted |
+| [0011](0011-ipc-contract-strategy.md)     | IPC contract strategy: ts-rs plus a typed bridge   | accepted |
 
-Do not treat a technology listed in the master specification as permanently decided until the ADR is accepted.
+## Still open
+
+The initial backlog also calls for decisions on:
+
+- temporal/narrative-frame model for non-linear stories (ADR 0006);
+- model/provider capability abstraction (ADR 0007);
+- visual asset metadata and project-directory storage (ADR 0008);
+- import conversion and original-source preservation (ADR 0010).
+
+These are not implemented yet. Write the ADR before implementing the corresponding milestone.
+Do not treat a technology mentioned in the master specification as permanently decided until an
+ADR is accepted.
+
+## Process
+
+1. Copy the shape of an accepted ADR; number it sequentially.
+2. State the actual pressure and constraints, not a preference.
+3. Include at least two alternatives and why they lost.
+4. Record consequences, including migration and testing obligations.
+5. Link the affected requirement IDs and specification.
+6. Update this index. Supersede accepted ADRs rather than rewriting their decision.

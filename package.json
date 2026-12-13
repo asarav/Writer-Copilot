@@ -1,0 +1,48 @@
+{
+  "name": "writer-copilot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local-first creative environment for fiction writers.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@10.10.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @writer-copilot/desktop dev",
+    "build": "pnpm --filter @writer-copilot/desktop build",
+    "tauri": "pnpm --filter @writer-copilot/desktop tauri",
+    "lint": "eslint . && cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings",
+    "format": "prettier --write . && cargo fmt --all",
+    "format:check": "prettier --check . && cargo fmt --all -- --check",
+    "typecheck": "pnpm --filter @writer-copilot/desktop typecheck",
+    "test": "pnpm test:rust && pnpm test:web",
+    "test:rust": "cargo test --workspace",
+    "test:rust:nextest": "cargo nextest run --workspace",
+    "test:web": "pnpm --filter @writer-copilot/desktop test",
+    "test:e2e": "pnpm --filter @writer-copilot/desktop test:e2e",
+    "test:a11y": "pnpm --filter @writer-copilot/desktop test:a11y",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm agents:check",
+    "agents:sync": "node scripts/agents/sync.mjs",
+    "agents:check": "node scripts/agents/validate.mjs",
+    "contracts:generate": "node scripts/contracts/generate.mjs",
+    "contracts:check": "node scripts/contracts/generate.mjs --check",
+    "fixtures:manuscript": "node scripts/fixtures/generate-manuscript.mjs",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.4.0",
+    "lefthook": "^2.3.2",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

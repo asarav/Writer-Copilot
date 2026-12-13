@@ -21,6 +21,7 @@ Represent the fictional world as a dynamic system rather than a static setting. 
 ## 3. Dynamic world state
 
 Events may change one or more world entities. Model:
+
 - pre-event state
 - event and source
 - immediate changes
@@ -38,6 +39,7 @@ Responses depend on background, incentives, culture, class, allegiance, informat
 ## 5. Location identity and atmosphere
 
 A location has more than physical coordinates:
+
 - historical identity
 - cultural significance
 - reputation

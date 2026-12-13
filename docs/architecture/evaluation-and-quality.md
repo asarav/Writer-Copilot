@@ -7,6 +7,7 @@ Measure whether the application reliably understands narratives, produces useful
 ## 2. Narrative benchmark corpus
 
 Create manually annotated short and long-form test works:
+
 - simple linear story
 - mystery with concealed information
 - unreliable narrator
@@ -40,6 +41,7 @@ Use public-domain works where licensing permits and purpose-written synthetic st
 ## 4. Literary benchmark
 
 Include:
+
 - familiar premise, excellent execution
 - unusual premise, weak execution
 - trope subversion

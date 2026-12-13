@@ -7,6 +7,7 @@ Help transform a completed or near-completed manuscript into a reviewed, designe
 ## 2. Book matter generation
 
 Support generation and editing of:
+
 - table of contents
 - chapter and part summaries
 - short premise
@@ -31,6 +32,7 @@ Generated claims must be checked against manuscript evidence. Do not invent even
 ## 3. Cover and illustration production
 
 Support:
+
 - front cover
 - back cover
 - spine
@@ -48,6 +50,7 @@ Track rights, provenance, resolution, color mode, dimensions, bleed, and publica
 ## 4. Layout and typesetting
 
 Support configurable:
+
 - trim size
 - margins and gutter
 - typography
@@ -66,6 +69,7 @@ Provide presets as starting points, not locked templates.
 ## 5. Print production
 
 Eventually support:
+
 - page dimensions
 - bleed
 - gutter
@@ -83,6 +87,7 @@ Printer requirements vary. Use configurable production profiles and validate aga
 ## 6. Digital production
 
 Support EPUB 3 with:
+
 - navigation and TOC
 - semantic chapter structure
 - metadata
@@ -96,6 +101,7 @@ Also support PDF and DOCX output.
 ## 7. Publication QA
 
 Check:
+
 - manuscript completeness and order
 - TOC accuracy
 - front/back matter

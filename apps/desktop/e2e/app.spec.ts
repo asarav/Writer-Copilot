@@ -1,0 +1,101 @@
+import { expect, test } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!window.sessionStorage.getItem("writer-copilot.e2e")) {
+      window.localStorage.clear();
+      window.sessionStorage.setItem("writer-copilot.e2e", "1");
+    }
+  });
+});
+
+test("opens the demo project, autosaves, commits, and shows history", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { name: /Write the thing/i })).toBeVisible();
+  await page.getByRole("button", { name: /open demo project/i }).click();
+
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await expect(page.getByText("52 words · edits are drafted locally")).toBeVisible();
+
+  const editor = page.locator(".tiptap");
+  await editor.click();
+  await editor.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("The lighthouse keeper was waiting with two cups of tea.");
+
+  await expect(page.getByRole("status")).toContainText(/Draft saved/, { timeout: 10_000 });
+
+  await page.keyboard.press("Control+s");
+  await expect(page.getByRole("status")).toContainText(/Revision 2 committed/, {
+    timeout: 10_000,
+  });
+
+  await page.getByRole("button", { name: /open history and snapshots/i }).click();
+  const history = page.getByRole("dialog");
+  await expect(history).toBeVisible();
+  await expect(history.getByText("Committed by hand").first()).toBeVisible();
+  await expect(history.getByText("Rev 2", { exact: true })).toBeVisible();
+  await expect(history.getByText("Rev 1", { exact: true })).toBeVisible();
+
+  await history.getByRole("button", { name: /rev 1/i }).click();
+  await expect(history.getByText(/Against the open editor/)).toBeVisible();
+});
+
+test("creates a snapshot and restores an earlier one without losing history", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+
+  await page.getByRole("button", { name: /open history and snapshots/i }).click();
+  const history = page.getByRole("dialog");
+  await expect(history).toBeVisible();
+
+  await history.getByLabel("Snapshot name").fill("Before the lighthouse");
+  await history.getByRole("button", { name: /^Snapshot$/ }).click();
+  await expect(history.getByText("Before the lighthouse")).toBeVisible();
+
+  await history.getByRole("button", { name: /^Close dialog$/ }).click();
+  await expect(history).toBeHidden();
+
+  const editor = page.locator(".tiptap");
+  await editor.click();
+  await editor.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("An abandoned sentence.");
+  await page.keyboard.press("Control+s");
+  await expect(page.getByRole("status")).toContainText(/Revision 2 committed/, {
+    timeout: 10_000,
+  });
+
+  await page.getByRole("button", { name: /open history and snapshots/i }).click();
+  await expect(history.getByText("Before the lighthouse")).toBeVisible();
+  await history
+    .getByRole("listitem")
+    .filter({ hasText: "Before the lighthouse" })
+    .getByRole("button", { name: /restore/i })
+    .click();
+  await expect(history.getByText(/Restore “Before the lighthouse”\?/)).toBeVisible();
+  await history.getByRole("button", { name: /restore snapshot/i }).click();
+
+  await expect(page.getByText(/Snapshot restored as a new revision/i)).toBeVisible();
+  await expect(page.getByRole("status")).toContainText(/Revision 3/, { timeout: 10_000 });
+});
+
+test("persists a recovery draft across a reload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+
+  const editor = page.locator(".tiptap");
+  await editor.click();
+  await editor.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("A line written just before the lights went out.");
+  await expect(page.getByRole("status")).toContainText(/Draft saved/, { timeout: 10_000 });
+
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await expect(page.getByText(/Recovered text from an unfinished session/i)).toBeVisible();
+  await expect(page.locator(".tiptap")).toContainText(/just before the lights went out/i);
+});

@@ -1,0 +1,371 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { BookOpen, History, Loader2, ShieldCheck, TriangleAlert } from "lucide-react";
+import { toast } from "sonner";
+import type { DocumentContent, WorkspaceSnapshot } from "@writer-copilot/contracts";
+import { command, queryKeys } from "@/lib/api";
+import { errorMessage } from "@/lib/errors";
+import { formatNumber } from "@/lib/format";
+import { Button } from "@/components/ui/button";
+import { EditorPane, type EditorActions } from "@/features/workspace/editor-pane";
+import { HistoryDrawer } from "@/features/workspace/history-drawer";
+import { ManuscriptSidebar } from "@/features/workspace/manuscript-sidebar";
+import { ProjectDialog } from "@/features/workspace/project-dialog";
+
+const CHAPTER_NUMBERS = [
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+  "Eleven",
+  "Twelve",
+];
+
+const EMPTY_DOCUMENTS: WorkspaceSnapshot["documents"] = [];
+
+export function WorkspaceScreen() {
+  const queryClient = useQueryClient();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [projectOpen, setProjectOpen] = useState(false);
+  const [switching, setSwitching] = useState(false);
+  const editorActions = useRef<EditorActions | null>(null);
+
+  const workspace = useQuery({
+    queryKey: queryKeys.workspace,
+    queryFn: () => command("get_workspace"),
+  });
+
+  const workspaceData = workspace.data;
+  const documents = workspaceData?.documents ?? EMPTY_DOCUMENTS;
+  const storageKey = workspaceData
+    ? `writer-copilot:last-document:${workspaceData.project.id}`
+    : null;
+  const storedId = storageKey ? localStorage.getItem(storageKey) : null;
+  const rememberedId =
+    storedId && documents.some((document) => document.id === storedId)
+      ? storedId
+      : (documents[0]?.id ?? null);
+  const activeId =
+    selectedId && documents.some((document) => document.id === selectedId)
+      ? selectedId
+      : rememberedId;
+
+  useEffect(() => {
+    if (!storageKey || !activeId) return;
+    localStorage.setItem(storageKey, activeId);
+  }, [storageKey, activeId]);
+
+  const documentQuery = useQuery({
+    queryKey: queryKeys.document(activeId ?? "none"),
+    queryFn: () => command("load_document", { documentId: activeId ?? "" }),
+    enabled: Boolean(activeId),
+    staleTime: Infinity,
+    gcTime: 30 * 60_000,
+  });
+
+  const activeDocument = documentQuery.data;
+  const selectedSummary = documents.find((document) => document.id === activeId);
+  const bookTitle =
+    workspaceData?.books.find((book) => book.id === selectedSummary?.bookId)?.title ?? "Manuscript";
+
+  const reloadDocument = useCallback(async () => {
+    if (!activeId) return;
+    await queryClient.fetchQuery({
+      queryKey: queryKeys.document(activeId),
+      queryFn: () => command("load_document", { documentId: activeId }),
+      staleTime: 0,
+    });
+    setReloadToken((value) => value + 1);
+  }, [queryClient, activeId]);
+
+  const createChapter = useMutation({
+    mutationFn: async (): Promise<{ id: string; title: string }> => {
+      await editorActions.current?.commit("switch");
+      const snapshot: WorkspaceSnapshot | undefined = workspaceData;
+      if (!snapshot) throw new Error("The project is still loading.");
+      let bookId = snapshot.books[0]?.id;
+      if (!bookId) {
+        const book = await command("create_book", {
+          input: { title: "Book One" },
+        });
+        bookId = book.id;
+      }
+      const chapterCount = snapshot.documents.filter(
+        (document) => document.kind === "chapter",
+      ).length;
+      const ordinal = CHAPTER_NUMBERS[chapterCount] ?? String(chapterCount + 1);
+      return command("create_document", {
+        input: {
+          bookId,
+          parentId: null,
+          kind: "chapter",
+          title: `Chapter ${ordinal}`,
+        },
+      });
+    },
+    onSuccess: async (chapter) => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.workspace });
+      setSelectedId(chapter.id);
+      toast.success(`${chapter.title} added.`);
+    },
+    onError: (error) => {
+      toast.error("Could not add a chapter.", { description: errorMessage(error) });
+    },
+  });
+
+  const closeProject = useMutation({
+    mutationFn: async () => {
+      await editorActions.current?.commit("close");
+      await command("close_project");
+    },
+    onSuccess: async () => {
+      queryClient.removeQueries({ queryKey: queryKeys.workspace });
+      queryClient.removeQueries({ queryKey: ["document"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.currentProject }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.recentProjects }),
+      ]);
+      toast("Project closed.", { description: "Everything is saved in its folder." });
+    },
+    onError: (error) => {
+      toast.error("Could not close the project.", { description: errorMessage(error) });
+    },
+  });
+
+  const handleSelect = async (documentId: string) => {
+    if (documentId === activeId || switching) return;
+    setSwitching(true);
+    try {
+      await editorActions.current?.commit("switch");
+      setSelectedId(documentId);
+    } catch {
+      // commit() already surfaced the failure; stay in the current chapter.
+    } finally {
+      setSwitching(false);
+    }
+  };
+
+  const handleRestored = (content: DocumentContent) => {
+    queryClient.setQueryData(queryKeys.document(content.documentId), content);
+    setReloadToken((value) => value + 1);
+  };
+
+  if (workspace.isPending) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-paper">
+        <div className="flex items-center gap-3 text-ink-soft">
+          <Loader2 className="h-4 w-4 animate-spin text-vermilion" aria-hidden="true" />
+          <span className="font-serif text-lg">Opening the project…</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (workspace.isError || !workspace.data) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-paper px-6">
+        <div className="max-w-md border border-rule bg-paper-raised p-8 shadow-sheet">
+          <TriangleAlert className="h-5 w-5 text-vermilion" aria-hidden="true" />
+          <h1 className="mt-4 font-serif text-2xl">The project could not be opened.</h1>
+          <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+            {errorMessage(workspace.error)}
+          </p>
+          <div className="mt-6 flex gap-2">
+            <Button onClick={() => void workspace.refetch()}>Try again</Button>
+            <Button variant="ghost" onClick={() => closeProject.mutate()}>
+              Close project
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const hasDocuments = documents.length > 0;
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-paper text-ink">
+      <ManuscriptSidebar
+        projectName={workspace.data.project.name}
+        books={workspace.data.books}
+        documents={documents}
+        selectedId={activeId}
+        onSelect={handleSelect}
+        onCreateChapter={() => createChapter.mutate()}
+        creatingChapter={createChapter.isPending}
+        onOpenHistory={() => setHistoryOpen(true)}
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-13 shrink-0 items-center justify-between gap-4 border-b border-rule bg-paper-raised/80 px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="hidden font-mono text-[0.6rem] uppercase tracking-[0.16em] text-ink-faint sm:inline">
+              {workspace.data.project.name}
+            </span>
+            <span className="hidden h-3 w-px bg-rule sm:block" aria-hidden="true" />
+            <span className="truncate font-serif text-[1.05rem] text-ink">
+              {selectedSummary?.title ?? "No chapter open"}
+            </span>
+            {switching ? (
+              <span className="flex items-center gap-1.5 text-[0.62rem] uppercase tracking-wider text-ink-faint">
+                <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                Committing
+              </span>
+            ) : null}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setHistoryOpen(true)}
+              disabled={!activeId}
+              aria-label="Open history and snapshots"
+            >
+              <History className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden md:inline">History</span>
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setProjectOpen(true)}
+              aria-label="Project health and settings"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden md:inline">Project</span>
+            </Button>
+          </div>
+        </header>
+
+        {activeId ? (
+          documentQuery.isPending ? (
+            <div className="flex flex-1 items-center justify-center">
+              <div className="flex items-center gap-3 text-ink-soft">
+                <Loader2 className="h-4 w-4 animate-spin text-vermilion" aria-hidden="true" />
+                <span className="font-serif text-lg">Turning to the page…</span>
+              </div>
+            </div>
+          ) : documentQuery.isError || !activeDocument ? (
+            <div className="flex flex-1 items-center justify-center px-6">
+              <div className="max-w-md border border-rule bg-paper-raised p-8 shadow-sheet">
+                <TriangleAlert className="h-5 w-5 text-vermilion" aria-hidden="true" />
+                <h2 className="mt-4 font-serif text-2xl">This page could not be loaded.</h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                  {errorMessage(documentQuery.error)}
+                </p>
+                <Button className="mt-5" onClick={() => void documentQuery.refetch()}>
+                  Try again
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <EditorPane
+              key={`${activeDocument.documentId}:${reloadToken}`}
+              document={activeDocument}
+              bookTitle={bookTitle}
+              actionsRef={editorActions}
+              onRequestReload={reloadDocument}
+            />
+          )
+        ) : (
+          <WorkspaceEmptyState
+            onCreateChapter={() => createChapter.mutate()}
+            creating={createChapter.isPending}
+            hasDocuments={hasDocuments}
+          />
+        )}
+      </div>
+
+      {activeId ? (
+        <HistoryDrawer
+          open={historyOpen}
+          onOpenChange={setHistoryOpen}
+          documentId={activeId}
+          documentTitle={activeDocument?.title ?? selectedSummary?.title ?? "Untitled chapter"}
+          getCurrentContent={() =>
+            editorActions.current?.getContent() ??
+            activeDocument?.contentJson ??
+            '{"type":"doc","content":[]}'
+          }
+          onBeforeMutation={async () => {
+            await editorActions.current?.commit("manual");
+          }}
+          onRestored={handleRestored}
+        />
+      ) : null}
+
+      <ProjectDialog
+        open={projectOpen}
+        onOpenChange={setProjectOpen}
+        project={workspace.data.project}
+        onCloseProject={() => closeProject.mutate()}
+        closing={closeProject.isPending}
+      />
+    </div>
+  );
+}
+
+function WorkspaceEmptyState({
+  onCreateChapter,
+  creating,
+  hasDocuments,
+}: {
+  onCreateChapter: () => void;
+  creating: boolean;
+  hasDocuments: boolean;
+}) {
+  return (
+    <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-y-auto bg-[#ece4d5] px-6 py-12">
+      <div className="w-full max-w-xl border border-rule/70 bg-paper-raised px-8 py-14 text-center shadow-sheet sm:px-14 sm:py-16">
+        <svg viewBox="0 0 48 48" className="mx-auto h-10 w-10" role="img" aria-label="A blank page">
+          <rect
+            x="9"
+            y="5"
+            width="30"
+            height="38"
+            fill="none"
+            stroke="var(--color-rule-strong)"
+            strokeWidth="1"
+          />
+          <path d="M15 15h18M15 21h18M15 27h12" stroke="var(--color-rule)" strokeWidth="1" />
+          <path
+            d="M24 32.5 25.4 35l2.6.9-2.6.9L24 39l-1.4-2.2-2.6-.9 2.6-.9Z"
+            fill="var(--color-vermilion)"
+          />
+        </svg>
+        <p className="mt-6 eyebrow text-vermilion">
+          {hasDocuments ? "No chapter selected" : "The first page"}
+        </p>
+        <h2 className="mt-3 font-serif text-[2.2rem] leading-tight tracking-[-0.015em] sm:text-[2.6rem]">
+          A manuscript begins with a room and a sentence.
+        </h2>
+        <p className="mx-auto mt-4 max-w-sm text-sm leading-relaxed text-ink-soft">
+          {hasDocuments
+            ? "Choose a chapter from the manuscript, or begin a new one."
+            : "This project is empty. Start a chapter — the desk will keep every version of it."}
+        </p>
+        <Button
+          size="lg"
+          variant="accent"
+          className="mt-7"
+          onClick={onCreateChapter}
+          disabled={creating}
+        >
+          <BookOpen className="h-4 w-4" aria-hidden="true" />
+          {creating ? "Preparing the page…" : "Begin Chapter One"}
+        </Button>
+        <p className="mt-6 font-mono text-[0.6rem] uppercase tracking-[0.16em] text-ink-faint">
+          {formatNumber(0)} words · local recovery on
+        </p>
+      </div>
+    </div>
+  );
+}
