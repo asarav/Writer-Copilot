@@ -1,0 +1,96 @@
+# Narrative Intelligence Engine Specification
+
+## 1. Purpose
+
+Maintain an evolving, evidence-backed, structured understanding of a manuscript and its fictional universe. It is more than chunk-and-embed retrieval. It combines entities, facts, events, scenes, relationships, temporal context, knowledge state, plot structures, and source evidence.
+
+## 2. Core representations
+
+### Entities
+Characters, locations, organizations, objects, species, concepts, institutions, cultures, and author-defined types. Support aliases, identity candidates, and ambiguous references.
+
+### Narrative facts
+Claims about entities, states, relationships, or rules. Each claim has source references, origin, verification status, revision identity, and temporal/narrative context.
+
+### Events
+What happened, participants, location, time constraints, initiator, witnesses, information revealed, consequences, and causal links.
+
+### Scenes
+Participants, POV, location, story time, objective, conflict, stakes, information revealed/concealed, emotional trajectory, decisions, outcome, plotlines advanced, and source passage.
+
+### Relationships
+Directed or undirected, typed, time-varying, evidence-backed links between entities. Examples: kinship, loyalty, rivalry, mentorship, ownership, influence, alliance, hostility.
+
+### Knowledge state
+What each character knows, believes, misunderstands, suspects, or conceals, when and how they learned it, and whether the information is correct.
+
+### Plotlines
+Main plots, subplots, character arcs, mysteries, promises, conflicts, and resolution states. Plotlines are independent of chapter hierarchy.
+
+### World rules
+Explicit constraints and systems: cultivation, magic, technology, law, supernatural rules, social customs, and other fictional mechanics.
+
+## 3. Extraction lifecycle
+
+1. Detect candidate entities, events, relationships, scenes, and facts.
+2. Resolve identities using aliases and contextual evidence.
+3. Attach exact source references.
+4. Label origin and confidence.
+5. Present uncertain or consequential claims for author review.
+6. Persist accepted facts and rejected candidates distinctly.
+7. Reprocess changed passages while preserving author-confirmed information.
+8. Mark claims potentially superseded when their source revision changes.
+
+No extraction pipeline may silently merge uncertain characters or overwrite confirmed facts.
+
+## 4. Evidence and confidence
+
+Every important analytical statement should be traceable to passages or author input. Distinguish:
+- explicit textual evidence
+- author-entered canon
+- deterministic derivation
+- NLP extraction
+- model inference
+- speculative hypothesis
+
+Confidence must be calibrated where possible and should not be displayed as fake precision. Explain uncertainty and conflicting evidence.
+
+## 5. Narrative framing
+
+Support narrator accounts, character accounts, legends, dreams, visions, embedded fiction, forged records, unreliable narration, hypothetical events, and unresolved truth. A claim inside an embedded story must not become outer-world canon automatically.
+
+## 6. Knowledge and reveal boundaries
+
+Track when information is available to:
+- author/canon
+- narrator
+- individual characters
+- reader at a given manuscript position
+
+This supports mystery, suspense, dramatic irony, and spoiler-aware analysis.
+
+## 7. Retrieval
+
+Queries should resolve entity identity, filter by time/frame/branch/revision, traverse relevant relationships, retrieve source passages, and rank evidence. Retrieval must not confuse similarity with causality or truth.
+
+## 8. Review workspace
+
+Provide queues for:
+- unresolved entity matches
+- unreviewed extracted facts
+- conflicting claims
+- possible continuity issues
+- stale source references
+- missing chronology
+- uncertain relationship changes
+
+Allow confirm, reject, edit, merge, split, and defer actions with audit history.
+
+## 9. Acceptance criteria
+
+- Every confirmed extracted fact has source evidence or explicit author provenance.
+- Ambiguous entity references remain ambiguous until resolved.
+- Reprocessing does not erase confirmed author data.
+- Contradictory accounts can coexist with distinct provenance.
+- Queries can return evidence and uncertainty, not only a generated answer.
+- Derived indexes can be rebuilt from authoritative project data.

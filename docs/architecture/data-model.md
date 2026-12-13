@@ -1,0 +1,177 @@
+# Shared Domain and Data Model Specification
+
+## 1. General rules
+
+- Use stable UUIDs for durable project entities.
+- Use foreign keys and transactions for relational integrity.
+- Include project ID on project-owned records.
+- Version schemas and migrations.
+- Preserve revision identity for manuscript-derived claims.
+- Distinguish authoritative user-authored data from derived data.
+- Prefer typed enumerations and explicit relationship tables over opaque JSON blobs for core concepts.
+- JSON may hold extensible model-specific details, but not replace relational structure where querying and integrity matter.
+
+## 2. Manuscript model
+
+Core concepts:
+- Project
+- Book/volume
+- Manuscript document
+- Part
+- Chapter
+- Scene (may be explicit, inferred, or author-defined)
+- Document node/selection anchor
+- Revision
+- Snapshot
+- Import source
+
+The manuscript's structured editor representation is authoritative. Imported originals should be retained as immutable source snapshots when possible. Conversions must report unsupported or lossy content.
+
+## 3. Entity model
+
+A shared narrative entity can represent:
+- Character
+- Location
+- Organization/faction
+- Object/artifact
+- Species/creature
+- Concept/terminology
+- Historical event
+- Cultural group
+- Institution
+- Other author-defined entity types
+
+Entities support names, aliases, descriptions, status, tags, links, and source evidence. Entity resolution must preserve ambiguity and candidate matches rather than silently merging uncertain identities.
+
+## 4. Narrative facts and provenance
+
+A narrative fact is a claim about an entity or relationship.
+
+Conceptual fields:
+- id
+- project_id
+- subject_id
+- predicate
+- object type/value or object entity ID
+- source references
+- origin: author, explicit extraction, inference, AI hypothesis, imported reference
+- confidence (when meaningful)
+- verification: unreviewed, confirmed, rejected, superseded
+- narrative frame
+- timeline/branch context
+- valid-time interval or temporal qualifier
+- reveal-time / presentation qualifier
+- revision ID
+- created/updated timestamps
+
+Do not use a confidence number as a substitute for explanation. Preserve supporting passages and the reasoning or extraction method.
+
+## 5. Source references
+
+A source reference must resolve to a stable location in a particular document revision. It should support:
+- document ID
+- revision ID
+- node/paragraph ID where available
+- character offsets or structured node range
+- quoted excerpt or content hash as a fallback
+- chapter/scene labels for navigation
+
+When text changes, stale anchors must be detectable and re-anchoring must not silently point to unrelated text.
+
+## 6. Temporal representation
+
+Do not require every event to have one absolute timestamp. Support:
+- exact date/time
+- relative ordering
+- interval
+- before/after constraints
+- approximate date
+- unknown time
+- recurring/cyclical time
+- subjective or character-relative time
+- alternate timeline coordinates
+- time-loop iteration
+- conflicting temporal claims
+
+Store story chronology separately from:
+- manuscript position
+- reader reveal order
+- narrative-frame order
+- revision history
+
+## 7. Relationships and graph edges
+
+Relationships are first-class, potentially directed and time-varying. They should support:
+- relationship type
+- source and target
+- directionality
+- valid time
+- strength or qualitative state when appropriate
+- origin and verification
+- source evidence
+- narrative frame and timeline
+
+Examples include kinship, allegiance, rivalry, mentorship, ownership, causation, dependency, influence, and knowledge transfer.
+
+## 8. Narrative frame and epistemic status
+
+Every claim/event that may be affected by storytelling layers should be associated with a frame or have an explicit outer-frame default.
+
+Represent:
+- objective/canonical author-established state (when defined)
+- narrator assertion
+- character account
+- legend/folklore
+- dream/vision
+- hypothetical/imagined event
+- forged or deceptive account
+- embedded fictional work
+- reader inference
+- unresolved status
+
+The system must not promote a story told inside the story into outer-world fact.
+
+## 9. Character state and world state
+
+Represent time-varying state as versioned facts or state snapshots with explicit valid-time ranges and evidence. Keep enduring traits distinct from temporary states.
+
+Examples:
+- Character belief at story time T.
+- Character physical condition at T.
+- Location political control at T.
+- Organization leadership at T.
+- City's population or condition after event E.
+
+## 10. Plot model
+
+Plotlines are not chapters. A plotline may span books and contain or connect to other plotlines. Support:
+- parent/child plotline relationships
+- dependencies
+- convergence and divergence
+- temporary dormancy
+- resolution status
+- unresolved question/promises
+- participating entities/events/scenes
+- timeline/branch membership
+- narrative importance and author annotations
+
+## 11. Style and creative profiles
+
+Store authorial style profiles and per-project overrides. Support:
+- qualitative preferences
+- examples marked positive/negative
+- explicit rules and exceptions
+- character voice profiles
+- narrator/POV profiles
+- style revisions over time
+- author feedback on suggestions
+
+Do not derive a permanent preference from a single accepted edit.
+
+## 12. Visual assets
+
+Store binaries in project asset directories, metadata in SQLite. Metadata includes origin, provider/model, prompt, source URL, attribution, license, generation settings, status, linked entities, and revision context. See visual-assets specification.
+
+## 13. Derived data and rebuildability
+
+Embeddings, search indexes, generated summaries, extraction candidates, and model caches are derived. Their model/version/configuration must be recorded. They must be rebuildable without deleting author-confirmed facts or manually curated records.
