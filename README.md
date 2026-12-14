@@ -25,7 +25,7 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–2.
   states, and evidence anchored to committed revisions. Superseded records are terminal and stale
   anchors stay visible.
 
-Later worldbuilding, publication, and AI capabilities are **not implemented yet**.
+Dynamic world state, publication, and AI capabilities are **not implemented yet**.
 DOCX/PDF export and other deferred work are tracked in
 [`docs/planning/deferred-work.md`](docs/planning/deferred-work.md). See
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md) and
