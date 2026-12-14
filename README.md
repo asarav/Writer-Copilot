@@ -96,6 +96,8 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/planning/phase-2.3-plan.md`](docs/planning/phase-2.3-plan.md): delivered narrative frames and timelines.
 - [`docs/planning/phase-2.4-plan.md`](docs/planning/phase-2.4-plan.md): delivered scenes and events.
 - [`docs/planning/phase-2.5-plan.md`](docs/planning/phase-2.5-plan.md): delivered static world records.
+- [`docs/planning/phase-3.1-plan.md`](docs/planning/phase-3.1-plan.md): detailed entity mention discovery and review plan.
+- [`docs/planning/phase-3-rest-plan.md`](docs/planning/phase-3-rest-plan.md): outline for scene extraction, dialogue, grounded search, review queues, and continuity.
 - [`docs/components/entity-relationships.md`](docs/components/entity-relationships.md): relationship model, review rules, evidence, and API.
 - [`docs/components/narrative-structure.md`](docs/components/narrative-structure.md): frame and timeline trees, default rules, and archive rules.
 - [`docs/components/scenes-and-events.md`](docs/components/scenes-and-events.md): scene and event records, source anchors, order, review, and API.

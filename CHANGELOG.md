@@ -8,6 +8,12 @@ versioning once public releases begin.
 
 ### Added
 
+- A `ui` CI job installs Chromium, runs `pnpm test:e2e`, and uploads the Playwright report on
+  failure. `Nightly UI` remains separate.
+- [`phase-3-rest-plan.md`](docs/planning/phase-3-rest-plan.md) outlines Phase 3.2–3.6: scene and
+  event extraction, dialogue attribution, source-grounded search, shared review queues, and
+  continuity analysis.
+
 - Project style profile: one local author-entered profile per project with audience, genres, point
   of view, tense, narrative distance, voice notes, style preferences, avoid list, and content
   boundaries. Fixed values are validated; genres are stored as validated JSON.
@@ -125,8 +131,16 @@ versioning once public releases begin.
   to 489.96 kB, and the Vite size warning is cleared.
 - Shared Playwright setup now lives in `apps/desktop/e2e/support/fixtures.ts`. Each spec uses the
   same clean mock state, demo opener, project opener, and entity helper.
-- The detailed Phase 3.1 plan now fixes the schema, pagination, current-revision, unresolved, and
-  source-jump rules.
+- The Project dialog uses one `max-w-4xl` shell and keeps the selected tab across close and
+  reopen. Nested frame and timeline editors still reset.
+- Semantic `text-meta` (11.2 px) and `text-micro` (10 px) tokens replace the 8–10 px metadata
+  classes on high-traffic surfaces.
+- `ProjectDialog` is now a small tab shell. Project health lives in `project-health-view.tsx` and
+  narrative structure in `narrative-structure-view.tsx`.
+- The detailed Phase 3.1 plan now fixes the schema checks, archived candidate reads, excerpt
+  spacing, scalar offsets, scan ordering, infinite list, source return, and commit slices.
+- Accessibility tests run with reduced motion. The shared animation wait stays in the
+  accessibility spec until another spec needs it.
 
 ### Fixed
 
@@ -139,15 +153,19 @@ versioning once public releases begin.
 - Dialogs return focus to the button that opened them, including history, search, entities, and
   the new project dialog.
 - The project name in the workspace header no longer wraps under the toolbar at narrow widths.
+- The Project dialog no longer changes width between Project, Narrative structure, and Style
+  profile at 1440, 1280, or 760.
+- Saving a style profile no longer shows a duplicate success toast over the dialog footer or editor
+  status bar. Opening a project no longer leaves an “Opened …” toast on screen.
+- Icon-only header actions now have native `title` text for pointer users.
+- Small metadata is at least 10 px, with 11.2 px for ordinary metadata.
+- Axe scans no longer race dialog opening animations.
 
 ### Known issues
 
 - Windows is the only runtime-tested target; macOS and Linux runtime support is later work.
-- The Project dialog width changes between tabs (672, 896, and 768 pixels at 1440) to fit each
-  view.
-- Toast messages sit at the bottom right and can briefly cover a dialog footer or the editor status
-  bar.
-- Some dense sidebar and metadata labels use 8.8–10.5 px type. They remain legible but are small.
+- `entities-drawer.tsx` and `scenes-and-events-drawer.tsx` remain large. Split them before the next
+  extraction work that edits either file heavily.
 - DOCX export, PDF, EPUB, project archive, worldbuilding, publication, and AI features are not
   implemented. See `docs/planning/deferred-work.md`.
 - Search is lexical only; it does not understand meaning or synonyms.

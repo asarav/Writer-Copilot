@@ -6,7 +6,7 @@ decisions live in [`docs/adr`](../adr/README.md).
 
 ## Current state
 
-Milestones M0–M3 and Phases 2.1–2.5 are implemented:
+Milestones M0–M3 and Phases 2.1–2.6 are implemented:
 
 - engineering foundation (Tauri 2, Rust, React, tooling, agent harness);
 - project lifecycle (manifest, lock, SQLite, create/open/close/recent, health, backup);
@@ -27,7 +27,9 @@ Milestones M0–M3 and Phases 2.1–2.5 are implemented:
   Scenes & events drawer);
 - Phase 2.5 static world records (location hierarchy, organization profiles and seat locations,
   summary and details, founded and dissolved labels, shared evidence, review, archive, and the
-  World profile section).
+  World profile section);
+- Phase 2.6 authorial style profile (one local author-entered profile with audience, genres, point
+  of view, tense, distance, voice notes, preferences, avoid list, and boundaries).
 
 Writer Copilot is desktop-only for power-user writers. Phone-width layouts, touch-first or
 phone-specific UI, and mobile runtime support are out of scope and are not defects. A 760×900
@@ -37,22 +39,20 @@ dialogs and drawers usable.
 Phase 2.1 is committed as `c907fef`. Phases 2.2 and 2.3 are committed and pushed as `7fa7d26`;
 ADR 0014, ADR 0015, schema versions 4 and 5 are in place. Phase 2.4 is delivered with ADR 0016 and
 schema version 6. Phase 2.5 is delivered with ADR 0017 and schema version 7. Phase 2.6 is delivered
-with ADR 0018 and schema version 8. Phase 2 is complete. Phase 3.1 is planned: deterministic entity
-mentions with a review queue, ADR 0019, and planned schema version 9. DOCX/PDF/EPUB export, project
-archive, scene and event extraction, AI, dynamic world state, visualization, and publication are
-later. Deferred work and its triggers live in
+with ADR 0018 and schema version 8. Phase 2 is complete. Phase 3.1 is specified in detail:
+deterministic entity mentions with a review queue, ADR 0019, and planned schema version 9. Phases
+3.2–3.6 are outlined. DOCX/PDF/EPUB export, project archive, AI, dynamic world state, visualization,
+and publication are later. Deferred work and its triggers live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Next actions
 
-1. Keep the `Nightly UI` workflow green. Its first manual run passed on `6b02425`; scheduled runs
-   now start at 04:17 UTC.
-2. Review [`docs/planning/phase-2.6-plan.md`](../planning/phase-2.6-plan.md) and the delivered
-   [authorial style profile](../components/authorial-style-profile.md).
-3. Implement Phase 3.1 from [`docs/planning/phase-3.1-plan.md`](../planning/phase-3.1-plan.md)
-   after reviewing [ADR 0019](../adr/0019-entity-mentions.md). Use
-   [`docs/planning/phase-2-rest-plan.md`](../planning/phase-2-rest-plan.md) for the closed Phase 2
-   scope.
+1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
+2. Start Phase 3.1 from [`docs/planning/phase-3.1-plan.md`](../planning/phase-3.1-plan.md) after
+   reviewing [ADR 0019](../adr/0019-entity-mentions.md). Land schema and matcher, service and
+   contracts, UI, then browser tests and docs as separate commits.
+3. Use [`docs/planning/phase-3-rest-plan.md`](../planning/phase-3-rest-plan.md) for Phase 3.2–3.6
+   direction. Only 3.1 is ready to implement.
 
 ## Prerequisites
 
@@ -79,8 +79,8 @@ The browser preview is a design and test harness. It uses `localStorage` and a m
 pnpm check               # format, lint, typecheck, Rust + web tests, agent config
 pnpm test:rust           # cargo test --workspace
 pnpm test:web            # Vitest
-pnpm test:e2e            # Playwright flows (26 pass, 1 opt-in perf skip)
-pnpm test:a11y           # Playwright + axe (11 checks)
+pnpm test:e2e            # Playwright flows (30 pass, 1 opt-in perf skip)
+pnpm test:a11y           # Playwright + axe (12 checks, reduced motion)
 pnpm contracts:check     # generated DTO freshness
 pnpm agents:check        # generated agent adapter freshness and links
 pnpm perf:aggregate      # summarize the last five 130k baseline runs
@@ -96,10 +96,10 @@ pnpm perf:aggregate
 
 ## CI status
 
-CI run `49191510497` passed on `main` for commit `c907fef`; all four jobs succeeded (Web and
-tooling, Rust core, Windows compile and tests, macOS build-only). The Phase 2.2 planning commit
-`be046a3` also passed CI run `49192589949` with all four jobs. `Nightly UI` still has no runs, so
-its status is unverified. Check with:
+CI run `49336994771` passed on `main` for commit `7eb17f2`; all four jobs succeeded (Web and
+tooling, Rust core, Windows compile and tests, macOS build-only). The next push adds a fifth
+Browser and accessibility job that installs Chromium and runs the full Playwright suite.
+`Nightly UI` passed its first manual run on `6b02425`; scheduled runs remain separate. Check with:
 
 ```sh
 curl -sS "https://api.github.com/repos/asarav/Writer-Copilot/actions/runs?branch=main&per_page=100"

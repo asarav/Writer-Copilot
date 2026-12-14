@@ -24,14 +24,16 @@ Status values: `deferred`, `planned`, `in progress`, `implemented`, `rejected`.
 | Native large-file import responsiveness test                                                               | Import and export run through `spawn_blocking`, but the browser preview does not exercise native DOCX conversion or typing during a real large import. A native runner is needed to prove input stays responsive. | WS-005                                     | With the native smoke-test runner                                              | deferred |
 | Chapter splitting and multi-document import                                                                | One imported file becomes one chapter. Splitting by heading needs a mapping preview and conflict rules.                                                                                                           | WS-005                                     | After import preview design extends to a document tree                         | deferred |
 | Full project archive export                                                                                | Manuscript export covers reading content. A project archive must include the database, documents, assets, and integrity checksums.                                                                                | WS-007, project lifecycle spec             | After asset storage lands                                                      | deferred |
+| Split the entity and scene drawers                                                                         | `entities-drawer.tsx` and `scenes-and-events-drawer.tsx` remain large after the Project dialog split. Both need behavior-preserving extraction, not a rewrite during UI review.                                   | Maintainability, test focus                | Before the next extraction work that edits either file heavily                 | deferred |
 
 ## Next milestone
 
 Phase 2.1 is implemented and committed as `c907fef`. Phases 2.2–2.6 relationships, narrative
 structure, scenes, events, static world records, and project style foundations are implemented in
-this build. Phase 2 is complete. Phase 3.1 is planned in
+this build. Phase 2 is complete. Phase 3.1 is specified in
 [`phase-3.1-plan.md`](phase-3.1-plan.md): deterministic name and alias mentions, a review queue,
-ADR 0019, and schema 0009. The closed Phase 2 record is in
+ADR 0019, and schema 0009. The later Phase 3 slices are outlined in
+[`phase-3-rest-plan.md`](phase-3-rest-plan.md). The closed Phase 2 record is in
 [`phase-2-rest-plan.md`](phase-2-rest-plan.md).
 
 Phase 2.6 delivered one local project style profile with ADR 0018 and schema 0008. It does not

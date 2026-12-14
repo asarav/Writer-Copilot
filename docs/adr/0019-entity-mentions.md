@@ -42,10 +42,12 @@ A mention belongs to one project and one exact committed-revision anchor:
 - surface text;
 - normalized surface text.
 
-Offsets are Unicode character offsets, not byte offsets. A mention never moves to a newer revision
+Offsets are Unicode scalar offsets, not byte or UTF-16 offsets. The editor boundary converts a
+scalar offset to UTF-16 only when it selects the surface. A mention never moves to a newer revision
 on its own. A rescan of a newer revision creates new mention anchors. The scan also stores a short
 excerpt and the surface start within that excerpt, so the review list does not read revision files
-again.
+again. The stored excerpt keeps its original internal spacing; collapsing it for display would
+break the relationship between `excerpt_start`, the surface, and the highlight.
 
 ### Candidates and ambiguity
 
@@ -80,7 +82,8 @@ is final in Phase 3.1; an undo action is later work.
 - The review list defaults to current revisions only. Old anchors are not deleted, but a new
   revision needs a new review.
 - A rescan never changes a confirmed entity.
-- If an entity is archived, the mention stays visible but cannot be newly confirmed to it.
+- If an entity is archived, the mention stays visible but cannot be newly confirmed to it. Candidate
+  reads include an archived flag so the review UI can disable that choice instead of hiding it.
 
 ### Entity creation
 
@@ -104,13 +107,21 @@ Schema version 9 adds:
 - `mention_candidates`: project, mention, entity, match kind (`name` or `alias`), and created time.
 
 The mention table has a unique key on `(revision_id, block_index, char_start, char_end)`. This
-allows the same surface at different positions. The surface text is stored as found. A check
-requires a confirmed entity only in the `confirmed` state. The candidate table has a primary key
+allows the same surface at different positions. The surface text is stored as found. Checks require
+a confirmed entity only in the `confirmed` state, `reviewed_at` only for confirmed and rejected,
+valid offsets, and an excerpt start inside the stored excerpt. The candidate table has a primary key
 on mention and entity; if a name and alias are identical, the match kind is `name`. The mention
 table references document, revision, and confirmed entity. The candidate table references mention
 and entity, with cascade cleanup from the mention. The project database has no `projects` table, so
 project scope comes from the manifest and `project_id` filters, not a project foreign key. Indexes
 cover project/status, document/revision, confirmed entity, and candidate entity.
+
+### Review loop
+
+The review list opens the source without discarding the queue. A source jump closes the Project
+dialog and selects the nearest surface at or after the stored offset in the committed revision. A
+“Back to mentions” action reopens the Mentions tab and keeps the active filters. The dialog keeps
+its selected tab across close and reopen; only the nested frame and timeline editors reset.
 
 ## Alternatives considered
 

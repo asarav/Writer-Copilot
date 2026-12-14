@@ -19,6 +19,11 @@ Manuscript passages, extracted mentions, author-entered entities, aliases, narra
 
 Use names, aliases, titles, pronouns/coreference candidates, local context, relationship context, and timeline constraints to propose entity matches.
 
+Phase 3.1 starts with deterministic exact name and alias matching in committed revisions. It does not
+use pronouns, coreference, inference, or a model. Matching is case-insensitive, compares normalized
+whitespace, requires alphanumeric boundaries, and takes the longest match. Same-name entities and
+shared aliases produce one mention with several candidates. Nothing is auto-confirmed or merged.
+
 ## Resolution states
 
 - unresolved mention
@@ -41,6 +46,12 @@ Use names, aliases, titles, pronouns/coreference candidates, local context, rela
 ## UI
 
 Present candidates with supporting context, confidence explanation, and actions. Bulk resolution may be offered only when confidence and user intent are clear.
+
+Phase 3.1 adds a Mentions tab with status counts, document and status filters, load more, and rows
+that show the highlighted excerpt and candidate kind and description. A single candidate confirms
+in one action; several candidates open a radio dialog. Archived candidates stay visible and cannot
+be confirmed. Rejection asks for confirmation and is final in this slice. Open source selects the
+surface in the committed revision; a back action restores the queue filters.
 
 ## Acceptance criteria
 

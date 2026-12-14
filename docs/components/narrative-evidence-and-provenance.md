@@ -52,6 +52,10 @@ An anchor is current only when its revision is the document's current revision, 
 and the excerpt hash matches. A newer revision, missing revision or node, or changed text makes it
 stale. The app keeps the quoted excerpt and revision metadata; it never re-anchors silently.
 
+Phase 3.1 uses the same rule for entity mentions. A mention stores scalar offsets, a surface, and a
+short excerpt with the surface start. The excerpt keeps original spacing so the stored offsets and
+highlight agree. The editor converts scalar offsets to UTF-16 only at the selection boundary.
+
 ## Provenance rules
 
 - Author-entered canon must be distinguishable from model inference.

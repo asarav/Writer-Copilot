@@ -63,7 +63,9 @@ Constraints:
 - Unique `(revision_id, block_index, char_start, char_end)`. This permits the same surface at
   different positions.
 - `confirmed` requires `confirmed_entity_id`; every other state requires it to be NULL.
-- `reviewed_at` is required for `confirmed` and `rejected`.
+- `reviewed_at` is required for `confirmed` and `rejected`, and NULL for other states.
+- `char_end > char_start`.
+- `excerpt_start >= 0`, `excerpt_start <= length(excerpt)`, and `excerpt` is trimmed.
 - `surface` and `normalized_surface` are limited by validation to the alias limit.
 - `excerpt` is limited to 400 characters.
 
@@ -87,6 +89,9 @@ The project database has no `projects` table. Project scope comes from the open 
 query filters on `project_id`; do not add a project foreign key.
 
 If an entity name and an alias have the same normalized text, store `name`.
+
+Candidate reads include `entityArchived`. An archived candidate stays visible for history, but the
+UI disables confirmation and the service rejects it.
 
 ### Migration tests
 
@@ -137,8 +142,13 @@ Build `excerpt` from the block around the match:
 - up to 120 characters before the surface;
 - the surface;
 - up to 120 characters after the surface;
-- collapse whitespace for display, but keep the surface start in `excerpt_start`;
+- trim the ends, but keep the original internal spacing;
+- keep the surface start in `excerpt_start`;
 - add an ellipsis when text was clipped.
+
+Do not collapse whitespace inside the stored excerpt. CSS can collapse it for display. Keeping the
+original text makes `excerpt_start` and the scalar length of `surface` select the exact phrase for
+the highlight.
 
 The excerpt is stored with the mention. List queries do not read revision files.
 
@@ -157,8 +167,10 @@ Process:
 3. Load each active document with a `current_revision_id`.
 4. Read the current revision file through the existing revision store.
 5. Parse the top-level blocks and get block text with `block_text_at`.
-6. Run the matcher and build mentions, candidates, and excerpts in memory.
-7. Open one write transaction and reconcile the database.
+6. Read and parse every current revision, then run the matcher and build mentions,
+   candidates, and excerpts in memory.
+7. Open one write transaction and reconcile the database. Do not hold the transaction while
+   reading or parsing files.
 8. Write one `entity_mention.scan_completed` audit event with counts only.
 
 Reconciliation:
@@ -167,7 +179,8 @@ Reconciliation:
 - Preserve `status`, `confirmed_entity_id`, `review_note`, and `reviewed_at` for confirmed and
   rejected rows.
 - Delete candidates that no longer match for an unreviewed mention.
-- If an unreviewed mention loses every active candidate, set it to `unresolved` and keep it.
+- Recompute an unreviewed mention from its active candidates: one is `candidate`, several are
+  `ambiguous`, and none is `unresolved`.
 - Delete an unreviewed mention if its anchor no longer exists in the same revision.
 - Leave mentions from older revisions in the database. They are history.
 - Never delete a confirmed or rejected mention.
@@ -203,7 +216,9 @@ Rules:
 - Status counts cover all current mentions that match the document filter. The status filter does
   not change the counts.
 - Items include document title, revision number, block index, offsets, excerpt, excerpt start,
-  surface, status, note, candidates with entity name, kind, description, and match kind.
+  surface, status, note, candidates with entity name, kind, description, match kind, and archived
+  state.
+- The frontend uses `useInfiniteQuery`; a filter change clears pages and starts at offset 0.
 - Project-scoped and parameterized SQL only.
 
 Old revision mentions stay stored but are not listed in Phase 3.1.
@@ -219,6 +234,8 @@ Confirm:
 - The entity is active and not archived.
 - Set `confirmed`, the entity, the optional note, and `reviewed_at`.
 - A confirmed mention can be confirmed again with another candidate; audit both states.
+- A single candidate confirms with one action. Several candidates open a dialog with a radio group
+  and an optional note. An archived candidate is visible and disabled.
 
 Reject:
 
@@ -291,7 +308,7 @@ The dialog must still fit 1280×800 and keep its action area visible.
 Each row:
 
 - document title and revision;
-- excerpt with the surface highlighted;
+- excerpt with the surface highlighted by its scalar length, not a UTF-16 length;
 - status badge;
 - candidate list with entity kind and description so same-name entities differ;
 - **Open source** link;
@@ -321,6 +338,8 @@ Source jump:
 - Convert the Unicode character offset to a UTF-16 editor position.
 - Select the nearest match at or after the stored offset.
 - If the revision is no longer current, show a stale anchor message and do not jump.
+- Show a “Back to mentions” toast action after a jump. It reopens the Mentions tab and keeps the
+  status and document filters.
 
 Accessibility:
 
@@ -389,36 +408,37 @@ Layout:
 - load more;
 - confirm with one and several candidates;
 - reject confirmation;
-- source jump payload;
+- source jump payload and back-to-mentions state;
 - error state;
+- tab stays selected after close and reopen;
 - reused focus behavior.
 
 ### Playwright and axe
 
 - scan project, confirm, reject, filter, reopen;
 - no external request;
-- source jump opens the chapter and selects text;
+- source jump opens the chapter and selects text, and the back action restores filters;
 - 1440×1000 and 760×900 screenshots;
 - axe on the tab, list, and resolve dialog.
 
 ## Implementation order
 
-1. **Schema and matcher**
+1. **Schema and matcher** — commit `feat(narrative): add mention anchors and matcher`.
    - migration 0009;
    - database version 9;
    - domain values, normalization, matcher, excerpt;
    - domain and migration tests.
-2. **Service and contracts**
+2. **Service and contracts** — commit `feat(narrative): scan and resolve entity mentions`.
    - scan, list, resolve;
    - audit and transaction tests;
    - DTOs, Tauri commands, contracts, bridge, mock;
    - mock tests.
-3. **UI**
+3. **UI** — commit `feat(desktop): add the mentions review tab`.
    - Mentions tab shell;
    - view, filters, rows, actions;
-   - source jump with UTF-16 conversion;
+   - source jump with UTF-16 conversion and back action;
    - RTL tests.
-4. **Browser and docs**
+4. **Browser and docs** — commit `test(narrative): cover mention review in the browser`.
    - Playwright, axe, screenshots;
    - data model and component docs;
    - traceability, roadmap, deferred work, handoff, README, changelog, worklog, and spec index.

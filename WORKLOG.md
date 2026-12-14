@@ -4,6 +4,64 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-14 — Browser-verified UI fixes, dialog split, and Phase 3 plan
+
+**Scope:** verify the delivered UI at three desktop sizes, fix only reproduced issues, split the
+Project dialog, gate browser tests in CI, and expand the Phase 3.1 plan. No mention schema,
+command, or UI code was added.
+
+### Browser check
+
+- Chromium at 1440×1000, 1280×800, and 760×900 against `http://localhost:1420`.
+- Home, new project, focus return, demo project, autosave, `Ctrl+S`, history, search, replace,
+  archive/restore, entities, scenes, style save, tabs, and the header worked.
+- No console errors, page errors, horizontal overflow, or external requests. Screenshots were
+  inspected at all three sizes.
+- The smallest computed text is now 10 px. Metadata uses 11.2 px.
+
+### Fixes
+
+- One Project dialog width (`max-w-4xl`) for every tab: 896 px at 1440 and 1280, 728 px at 760.
+- Removed the duplicate “Style profile saved.” toast and the “Opened …” project toast. Errors stay.
+- Added `text-meta` (0.7 rem) and `text-micro` (0.625 rem) tokens and applied them to high-traffic
+  surfaces.
+- Added `title` text to icon-only header actions below `lg`.
+- The Project dialog keeps its selected tab across close and reopen. Nested frame and timeline
+  editors still reset.
+- Accessibility tests use reduced motion, removing the axe animation race.
+
+### Cleanup
+
+- Extracted `ProjectHealthView` to `project-health-view.tsx`.
+- Extracted narrative views and dialogs to `narrative-structure-view.tsx`.
+- `project-dialog.tsx` is now a tab shell with queries and mutations.
+- Did not split the entity and scene drawers. The deferred trigger is recorded.
+- Added a `ui` CI job that installs Chromium, runs `pnpm test:e2e`, and uploads the report on
+  failure. `Nightly UI` stays separate.
+
+### Phase 3 plan
+
+- Expanded `phase-3.1-plan.md` with exact schema checks, archived candidate reads, preserved excerpt
+  spacing, scalar offsets, scan ordering, infinite list, resolve rules, source return, tests, and
+  commit slices.
+- Added `phase-3-rest-plan.md` for 3.2–3.6. Only 3.1 is detailed.
+- Updated ADR 0019, data model, entity resolution, evidence, traceability, roadmap, deferred work,
+  handoff, README, changelog, and the spec index.
+
+### Verification
+
+- `pnpm check`: passed.
+- Desktop build: passed; main chunk 490.02 kB, no size warning.
+- `pnpm test:e2e`: 30 passed, 1 intentional performance skip.
+- `pnpm test:a11y`: 12 passed.
+- `pnpm contracts:check`: 97 types current.
+- `git diff --check`: clean.
+
+### Next action
+
+Start Phase 3.1 slice 1: migration `0009_entity_mentions.sql`, database version 9, and the
+normalization matcher. No PR or merge.
+
 ## 2026-12-14 — UI regression check, lazy loading, and Phase 3.1 detail
 
 **Scope:** re-test the Phase 2.1–2.6 UI, clean up duplicated browser setup and eager dialog code,
