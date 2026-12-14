@@ -44,8 +44,8 @@ A mention belongs to one project and one exact committed-revision anchor:
 
 Offsets are Unicode scalar offsets, not byte or UTF-16 offsets. The editor boundary converts a
 scalar offset to UTF-16 only when it selects the surface. Offsets are measured against raw
-top-level block text, not trimmed text, so they stay aligned with the editor. A mention never moves
-to a newer revision on its own. A rescan of a newer revision creates new mention anchors. The scan
+top-level block text with the `raw_block_text_at` helper, not the trimming `block_text_at`, so they
+stay aligned with the editor. A mention never moves to a newer revision on its own. A rescan of a newer revision creates new mention anchors. The scan
 also stores a short excerpt and the surface start within that excerpt, so the review list does not
 read revision files again. The stored excerpt keeps its original internal spacing; collapsing it
 for display would break the relationship between `excerpt_start`, the surface, and the highlight.
@@ -66,9 +66,10 @@ Same-name entities stay separate and stay `ambiguous` until the author chooses. 
 canon automatically. Candidate generation never picks a winner.
 
 Normalization lowercases each character and maps every produced character back to its original
-source character. The map ends with a sentinel at the original character count. A match that starts
-or ends inside one expanded source character is rejected. Word boundaries are checked on original
-characters. A normalized surface may reach 800 characters because lowercasing can expand text.
+source character. `NormalizedText::char_map` ends with a sentinel at the original character count.
+A match that starts or ends inside one expanded source character is rejected. Word boundaries are
+checked on original characters. A normalized surface may reach 800 characters because lowercasing
+can expand text.
 
 A new scan only creates a mention when at least one active candidate exists. An unreviewed mention
 that loses all active candidates on a later scan becomes `unresolved`. Confirmed and rejected
@@ -118,8 +119,10 @@ Schema version 9 adds:
   note, and timestamps;
 - `mention_candidates`: project, mention, entity, match kind (`name` or `alias`), and created time.
 
-The mention table has a unique key on `(revision_id, block_index, char_start, char_end)`. This
-allows the same surface at different positions. The surface text is stored as found. Checks require
+Transport DTOs live in `crates/writer-core/src/dto/entity_mentions.rs` and are re-exported from
+`dto/mod.rs`. The mention table has a unique key on
+`(revision_id, block_index, char_start, char_end)`. This allows the same surface at different
+positions. The surface text is stored as found. Checks require
 a confirmed entity only in the `confirmed` state, `reviewed_at` only for confirmed and rejected,
 valid offsets, and an excerpt start inside the stored excerpt. `normalized_surface` allows 800
 characters and `excerpt` allows 500. The candidate table has a primary key on mention and entity;

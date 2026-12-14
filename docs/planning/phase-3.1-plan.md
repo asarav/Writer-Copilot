@@ -141,11 +141,10 @@ unambiguous. Matching rejects a range that starts or ends inside one expanded so
 - Walk the normalized block text by Unicode scalar values, not bytes.
 - Index patterns by first normalized character.
 - Sort patterns for one first character by normalized length, longest first.
-- At each position, take the longest pattern that fits.
 - Do not match if the character before or after the match is alphanumeric. Apostrophes, hyphens,
   underscores, and punctuation are boundaries, so `Mara` matches in `Mara's`.
-- Take the longest pattern that fits and passes the original-character boundary check. If a longer
-  text fails the boundary, try the next shorter pattern.
+- At each position, take the longest pattern that fits and passes the original-character boundary
+  check. If a longer text fails the boundary, try the next shorter pattern.
 - After a match, continue after its end. A shorter name inside a longer match is not separate.
 - If several patterns have the same longest text, create one mention and keep one candidate per
   entity. If candidate A matches by name and candidate B by alias, store each match kind on its
@@ -186,7 +185,7 @@ Process:
 2. Skip archived entities and archived documents.
 3. Load each active document with a `current_revision_id`.
 4. Read the current revision file through the existing revision store.
-5. Parse the top-level blocks and get raw block text with a new helper. Do not use
+5. Parse the top-level blocks and get raw block text with `raw_block_text_at`. Do not use
    `block_text_at`, because it trims and would shift every offset.
 6. Read and parse every current revision, then run the matcher and build mentions,
    candidates, and excerpts in memory.
@@ -341,9 +340,9 @@ Each row:
 
 Confirmation:
 
-- Single candidate: confirm it directly.
-- Several candidates: select one with a radio group, add an optional note, then confirm.
-- Rejection: confirmation dialog with an optional note.
+- Every review opens a dialog with the candidate radio group and an optional note.
+- One candidate is preselected; several candidates require an explicit choice.
+- Rejection uses the same dialog's terminal reject action and optional note.
 
 States:
 
