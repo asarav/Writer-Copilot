@@ -94,7 +94,7 @@ Each requirement links to:
 - status (proposed, accepted, in progress, implemented, verified, deferred, rejected)
 - decision record where applicable
 
-## Implementation status (2026-12-14, Phase 2.3)
+## Implementation status (2026-12-14, Phase 2.4)
 
 Status reflects the current build. Verification names point to repository tests or the worklog.
 Deferred items are explained in [`deferred-work.md`](deferred-work.md). The remaining Phase 2
@@ -122,7 +122,7 @@ slices are planned in [`phase-2-rest-plan.md`](phase-2-rest-plan.md).
 | NI-001 Stable entity identity/aliases  | implemented | `narrative.rs`, migration 0003; duplicate names and shared aliases stay separate                       |
 | NI-002 Evidence-backed facts           | implemented | Facts, review states, `fact_evidence`; Rust tests and `entities.spec.ts`                               |
 | NI-003 Source references by revision   | implemented | Revision, node index, excerpt, SHA-256; stale checks never re-anchor silently                          |
-| NI-004 Events, scenes, relationships   | implemented | Relationships implemented in schema 4; scenes/events remain planned in Phase 2.4                       |
+| NI-004 Events, scenes, relationships   | implemented | Relationships in schema 4; scenes and events in schema 6 with links, review, archive, and evidence     |
 | NI-005 Narrative frames                | implemented | Nested frames, default objective frame, timelines and branches, archive rules, and audit in Phase 2.3  |
 | NI-006 Character knowledge/reveals     | deferred    | Character intelligence phase 4                                                                         |
 | NI-007 Rebuildable derived indexes     | implemented | `rebuild_search_index`; rebuild test after deleting the index                                          |
@@ -131,7 +131,7 @@ slices are planned in [`phase-2-rest-plan.md`](phase-2-rest-plan.md).
 | CH-001, CH-002                         | deferred    | Character intelligence phase 4                                                                         |
 | CH-003 Time-varying relationships      | implemented | Relationships, validity windows, frames, review, and evidence in Phase 2.2; arcs and development later |
 | WW-001, WW-002                         | deferred    | Dynamic world state remains Phase 4; Phase 2.5 adds static location/organization profiles              |
-| TP-001, TP-002, TP-003                 | implemented | Frame/timeline trees and the separate story, reveal, and manuscript order contract in Phase 2.3        |
+| TP-001, TP-002, TP-003                 | implemented | Frame/timeline trees in 2.3; scenes and events store independent order axes in 2.4                     |
 | TP-004, TP-005                         | deferred    | Causality and independent plotlines remain later temporal/plot work                                    |
 | VZ-001…VZ-005                          | deferred    | Visualization phase 5                                                                                  |
 | CI-001, CI-002, CI-003                 | deferred    | Creative intelligence phase 6                                                                          |
@@ -144,10 +144,10 @@ slices are planned in [`phase-2-rest-plan.md`](phase-2-rest-plan.md).
 
 ### Verification references
 
-- Rust domain and persistence: `cargo test -p writer-core` (139 tests, plus one ignored 130k search baseline).
-- Client logic and mock: `pnpm test:web` (38 tests).
-- User flows and accessibility: `pnpm test:e2e` (22 pass, 1 opt-in perf skip); `pnpm test:a11y` (9 checks).
-- Contract bindings: `pnpm contracts:check` (72 types current).
+- Rust domain and persistence: `cargo test -p writer-core` (160 tests, plus one ignored 130k search baseline).
+- Client logic and mock: `pnpm test:web` (41 tests).
+- User flows and accessibility: `pnpm test:e2e` (24 pass, 1 opt-in perf skip); `pnpm test:a11y` (10 checks).
+- Contract bindings: `pnpm contracts:check` (86 types current).
 - Performance method: `apps/desktop/e2e/perf.spec.ts`; aggregate with `pnpm perf:aggregate`.
 - Current commands, results, and limitations: `WORKLOG.md`.
 - Repository CI: run `49191510497` passed for `c907fef`; run `49192589949` passed for `be046a3`.

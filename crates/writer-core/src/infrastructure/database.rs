@@ -11,7 +11,7 @@ use crate::domain::error::{CoreError, CoreResult};
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 const READ_POOL_SIZE: u32 = 4;
-pub const LATEST_SCHEMA_VERSION: u32 = 5;
+pub const LATEST_SCHEMA_VERSION: u32 = 6;
 
 pub fn read_schema_version(path: &Path) -> CoreResult<u32> {
     let connection = Connection::open(path)?;
@@ -41,6 +41,7 @@ fn migrations() -> Migrations<'static> {
         M::up(include_str!(
             "../../migrations/0005_narrative_structure.sql"
         )),
+        M::up(include_str!("../../migrations/0006_scenes_and_events.sql")),
     ])
 }
 
@@ -207,7 +208,7 @@ mod tests {
             })
             .expect("document count");
         assert_eq!(documents, 1);
-        assert_eq!(read_schema_version(&path).expect("version"), 5);
+        assert_eq!(read_schema_version(&path).expect("version"), 6);
     }
 
     #[test]
@@ -264,7 +265,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((documents, revisions, imports, entities), (1, 1, 1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 5);
+        assert_eq!(read_schema_version(&path).expect("version"), 6);
     }
 
     #[test]
@@ -311,7 +312,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((entities, relationships), (1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 5);
+        assert_eq!(read_schema_version(&path).expect("version"), 6);
     }
 
     #[test]
@@ -350,7 +351,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 5);
+        assert_eq!(read_schema_version(&path).expect("original version"), 6);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 3);
         let backup_entities: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -402,7 +403,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 5);
+        assert_eq!(read_schema_version(&path).expect("original version"), 6);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 4);
         let backup_facts: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -472,7 +473,127 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((facts, relationships, frames, timelines), (1, 1, 0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 5);
+        assert_eq!(read_schema_version(&path).expect("version"), 6);
+    }
+
+    #[test]
+    fn backs_up_a_version_five_database_before_upgrading_it() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("database.sqlite");
+        let backup = dir.path().join("backups/pre-migration-v5.sqlite");
+        {
+            let connection = Connection::open(&path).expect("open v5");
+            connection
+                .execute_batch(include_str!("../../migrations/0001_initial.sql"))
+                .expect("apply v1");
+            connection
+                .execute_batch(include_str!(
+                    "../../migrations/0002_archive_and_imports.sql"
+                ))
+                .expect("apply v2");
+            connection
+                .execute_batch(include_str!(
+                    "../../migrations/0003_entities_and_evidence.sql"
+                ))
+                .expect("apply v3");
+            connection
+                .execute_batch(include_str!("../../migrations/0004_relationships.sql"))
+                .expect("apply v4");
+            connection
+                .execute_batch(include_str!(
+                    "../../migrations/0005_narrative_structure.sql"
+                ))
+                .expect("apply v5");
+            connection
+                .execute(
+                    "INSERT INTO narrative_frames
+                        (id, project_id, label, normalized_label, kind, description, sort_order,
+                         is_default, created_at, updated_at)
+                     VALUES ('frame-1', 'project-1', 'Outer frame', 'outer frame', 'objective',
+                             '', 0, 1, 'now', 'now');",
+                    [],
+                )
+                .expect("seed v5 data");
+            connection
+                .pragma_update(None, "user_version", 5)
+                .expect("set version");
+        }
+
+        backup_database(&path, &backup).expect("backup database");
+        Database::open(&path).expect("upgrade database");
+
+        assert_eq!(read_schema_version(&path).expect("original version"), 6);
+        assert_eq!(read_schema_version(&backup).expect("backup version"), 5);
+        let backup_frames: i64 = Connection::open(&backup)
+            .expect("open backup")
+            .query_row("SELECT COUNT(*) FROM narrative_frames;", [], |row| {
+                row.get(0)
+            })
+            .expect("backup frames");
+        assert_eq!(backup_frames, 1);
+    }
+
+    #[test]
+    fn upgrades_a_version_five_database_and_keeps_frames() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("database.sqlite");
+        {
+            let connection = Connection::open(&path).expect("open v5");
+            connection
+                .execute_batch(include_str!("../../migrations/0001_initial.sql"))
+                .expect("apply v1");
+            connection
+                .execute_batch(include_str!(
+                    "../../migrations/0002_archive_and_imports.sql"
+                ))
+                .expect("apply v2");
+            connection
+                .execute_batch(include_str!(
+                    "../../migrations/0003_entities_and_evidence.sql"
+                ))
+                .expect("apply v3");
+            connection
+                .execute_batch(include_str!("../../migrations/0004_relationships.sql"))
+                .expect("apply v4");
+            connection
+                .execute_batch(include_str!(
+                    "../../migrations/0005_narrative_structure.sql"
+                ))
+                .expect("apply v5");
+            connection
+                .execute_batch(
+                    "INSERT INTO narrative_frames
+                        (id, project_id, label, normalized_label, kind, description, sort_order,
+                         is_default, created_at, updated_at)
+                     VALUES ('frame-1', 'project-1', 'Outer frame', 'outer frame', 'objective',
+                             '', 0, 1, 'now', 'now');
+                     INSERT INTO narrative_timelines
+                        (id, project_id, label, normalized_label, kind, description, sort_order,
+                         created_at, updated_at)
+                     VALUES ('timeline-1', 'project-1', 'Main line', 'main line', 'story', '',
+                             0, 'now', 'now');",
+                )
+                .expect("seed v5 data");
+            connection
+                .pragma_update(None, "user_version", 5)
+                .expect("set version");
+        }
+
+        let database = Database::open(&path).expect("upgrade database");
+        let (frames, timelines, scenes, events): (i64, i64, i64, i64) = database
+            .with_reader(|connection| {
+                Ok(connection.query_row(
+                    "SELECT (SELECT COUNT(*) FROM narrative_frames),
+                            (SELECT COUNT(*) FROM narrative_timelines),
+                            (SELECT COUNT(*) FROM scenes),
+                            (SELECT COUNT(*) FROM events);",
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+                )?)
+            })
+            .expect("counts");
+        assert_eq!((frames, timelines, scenes, events), (1, 1, 0, 0));
+        assert_eq!(read_schema_version(&path).expect("version"), 6);
     }
 
     #[test]

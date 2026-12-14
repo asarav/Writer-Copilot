@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen,
+  Clapperboard,
   Download,
   History,
   Loader2,
@@ -38,6 +39,11 @@ const HistoryDrawer = lazy(() =>
     default: module.HistoryDrawer,
   })),
 );
+const ScenesAndEventsDrawer = lazy(() =>
+  import("@/features/workspace/scenes-and-events-drawer").then((module) => ({
+    default: module.ScenesAndEventsDrawer,
+  })),
+);
 
 const CHAPTER_NUMBERS = [
   "One",
@@ -71,6 +77,7 @@ export function WorkspaceScreen() {
   const [projectOpen, setProjectOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [entitiesOpen, setEntitiesOpen] = useState(false);
+  const [scenesOpen, setScenesOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [archiveTarget, setArchiveTarget] = useState<DocumentSummary | null>(null);
@@ -359,6 +366,15 @@ export function WorkspaceScreen() {
             <Button
               variant="ghost"
               size="sm"
+              onClick={() => setScenesOpen(true)}
+              aria-label="Open scenes and events"
+            >
+              <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden xl:inline">Scenes</span>
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setEntitiesOpen(true)}
               aria-label="Open story entities"
             >
@@ -475,6 +491,17 @@ export function WorkspaceScreen() {
         documents={documents}
         onOpenSource={handleEntitySource}
       />
+      <Suspense fallback={null}>
+        <ScenesAndEventsDrawer
+          open={scenesOpen}
+          onOpenChange={setScenesOpen}
+          documents={documents}
+          onOpenSource={(documentId, blockIndex, excerpt) => {
+            handleEntitySource(documentId, blockIndex, excerpt);
+            setScenesOpen(false);
+          }}
+        />
+      </Suspense>
       <ImportDialog
         key={importOpen ? "import-open" : "import-closed"}
         open={importOpen}

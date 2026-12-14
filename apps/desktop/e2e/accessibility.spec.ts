@@ -180,6 +180,66 @@ test("the narrative structure dialogs have no detectable accessibility violation
   expect(archiveResults.violations).toEqual([]);
 });
 
+test("the scenes and events surfaces have no detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
+  await expect(drawer).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
+
+  const drawerResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(drawerResults.violations).toEqual([]);
+
+  await drawer.getByRole("button", { name: "New scene" }).click();
+  const sceneDialog = page.getByRole("dialog", { name: "Mark a new scene." });
+  await expect(sceneDialog).toBeVisible();
+  const sceneResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(sceneResults.violations).toEqual([]);
+  await sceneDialog.getByLabel("Title").fill("The harbour at dusk");
+  await sceneDialog.getByRole("button", { name: "Add scene" }).click();
+  await expect(drawer.getByRole("heading", { name: "The harbour at dusk" })).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 10_000 });
+
+  await drawer.getByRole("tab", { name: "Events" }).click();
+  await drawer.getByRole("button", { name: "New event" }).click();
+  const eventDialog = page.getByRole("dialog", { name: "Enter a new event." });
+  await expect(eventDialog).toBeVisible();
+  const eventResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(eventResults.violations).toEqual([]);
+  await eventDialog.getByLabel("Title").fill("The lamp is lit");
+  await eventDialog.getByRole("button", { name: "Add event" }).click();
+  await expect(drawer.getByRole("heading", { name: "The lamp is lit" })).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 10_000 });
+
+  await drawer.getByRole("button", { name: "Attach" }).click();
+  const evidenceDialog = page.getByRole("dialog", { name: "Attach evidence." });
+  await expect(evidenceDialog).toBeVisible();
+  const evidenceResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(evidenceResults.violations).toEqual([]);
+  await evidenceDialog.getByRole("button", { name: "Cancel" }).click();
+
+  await drawer.getByRole("button", { name: "Supersede" }).click();
+  const confirmation = page.getByRole("dialog", { name: "Supersede this event?" });
+  await expect(confirmation).toBeVisible();
+  const confirmationResults = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa"])
+    .analyze();
+  expect(confirmationResults.violations).toEqual([]);
+  await confirmation.getByRole("button", { name: "Cancel" }).click();
+
+  await drawer.getByRole("tab", { name: "Scenes" }).click();
+  await drawer.getByRole("button", { name: /The harbour at dusk/ }).click();
+  await drawer.getByRole("button", { name: "Archive" }).click();
+  const archiveConfirmation = page.getByRole("dialog", { name: "Archive this record?" });
+  await expect(archiveConfirmation).toBeVisible();
+  const archiveResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(archiveResults.violations).toEqual([]);
+});
+
 test("the import dialog has no automatically detectable accessibility violations", async ({
   page,
 }) => {

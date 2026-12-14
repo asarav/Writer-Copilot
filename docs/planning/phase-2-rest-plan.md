@@ -1,6 +1,6 @@
 # Phase 2 remaining plan: relationships through style foundations
 
-- **Status:** 2.2 and 2.3 delivered; 2.4–2.6 proposed
+- **Status:** 2.2–2.4 delivered; 2.5–2.6 proposed
 - **Scope:** Phase 2.2–2.6
 - **Depends on:** Phase 2.1, ADR 0013, schema version 5
 - **Platform:** desktop-only for power-user writers
@@ -31,9 +31,14 @@ frame, legacy seed records, the shared order contract, and the Narrative structu
 and schema version 5 define that slice. See [`phase-2.3-plan.md`](phase-2.3-plan.md) and
 [`docs/components/narrative-structure.md`](../components/narrative-structure.md).
 
-Phase 2.4 is the next implementation slice. Its proposed scope and work order are in
-[`phase-2.4-plan.md`](phase-2.4-plan.md). Phases 2.4–2.6 are proposed here. Each one needs its ADR
-before schema or UI work starts.
+Phase 2.4 is delivered. It adds author-entered scenes and events with committed scene anchors,
+participant, scene, and evidence links, review and archive states, independent order axes, and the
+Scenes & events drawer. ADR 0016 and schema version 6 define that slice. See
+[`phase-2.4-plan.md`](phase-2.4-plan.md) and
+[`docs/components/scenes-and-events.md`](../components/scenes-and-events.md).
+
+Phase 2.5 is the next implementation slice. Phases 2.5–2.6 are proposed here. Each one needs its
+ADR before schema or UI work starts.
 
 ## Common rules
 
@@ -45,7 +50,7 @@ before schema or UI work starts.
 - Review states are `unreviewed`, `confirmed`, `rejected`, `deferred`, and `superseded`.
   `superseded` is terminal.
 - Every create, edit, review, archive, evidence link, and unlink writes an audit event.
-- Migrations are append-only. Add schema versions 6–8; do not edit migrations 0001–0005. Back up
+- Migrations are append-only. Add schema versions 7–8; do not edit migrations 0001–0006. Back up
   the database before an upgrade and test fresh and upgrade paths.
 - Rust owns validation and persistence. Add DTOs, Tauri commands, contracts, the typed bridge,
   and the browser mock together.
@@ -172,7 +177,7 @@ timeline without deleting history. No graph or visualization is added.
 **Delivered.** Schema 0005, the Rust service, IPC, contracts, mock, Narrative structure view,
 tests, and component specification are in place.
 
-## 2.4 — Scenes and events
+## 2.4 — Scenes and events (delivered)
 
 ### Goal
 
@@ -221,6 +226,9 @@ Playwright: full flow and stale evidence. Axe: scene/event dialogs and supersede
 An author can create a scene and an event, link them to a committed chapter block, assign a frame
 and timeline, add participants and a location, attach evidence, review them, and archive them.
 No text is extracted or inferred.
+
+**Delivered.** Schema 0006, ADR 0016, the Rust service, IPC, contracts, browser mock, Scenes &
+events drawer, tests, and component specification are in place.
 
 ## 2.5 — World records
 

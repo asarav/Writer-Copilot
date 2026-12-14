@@ -18,9 +18,21 @@ Claims about entities, states, relationships, or rules. Each claim has source re
 
 What happened, participants, location, time constraints, initiator, witnesses, information revealed, consequences, and causal links.
 
+**Phase 2.4 implementation:** author-entered events are project rows with title, summary, frame,
+optional timeline, optional location, free-text time labels, review state, archive time, scene
+links, participant links, and shared evidence anchors. Extraction, witnesses, consequences, and
+causal links remain later work. See [ADR 0016](../adr/0016-scenes-and-events.md).
+
 ### Scenes
 
 Participants, POV, location, story time, objective, conflict, stakes, information revealed/concealed, emotional trajectory, decisions, outcome, plotlines advanced, and source passage.
+
+**Phase 2.4 implementation:** author-entered scenes are project rows tied to one document and a
+committed top-level block range. They store frame, optional timeline and location, three order
+axes, participants, linked events, review state, and archive time. Draft text is never used. A
+newer revision marks the anchor stale without moving it. See
+[ADR 0016](../adr/0016-scenes-and-events.md) and the
+[component specification](../components/scenes-and-events.md).
 
 ### Relationships
 
@@ -139,6 +151,6 @@ Delivered:
 - stale detection and a visible stale warning that never moves the anchor;
 - project ownership checks on every read and write.
 
-Not delivered: extraction, automatic resolution, merge, split, relationships, scenes, events,
-character knowledge, reader reveal boundaries, plotlines, and the full temporal model. These remain
-later phases and need their own ADRs.
+Not delivered: extraction, automatic resolution, merge, split, character knowledge, reader reveal
+boundaries, plotlines, and the full temporal model. These remain later phases and need their own
+ADRs. Relationships, scenes, and events are delivered in Phases 2.2 and 2.4.

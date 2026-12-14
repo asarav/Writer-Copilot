@@ -19,9 +19,14 @@ These orders must never be conflated.
 
 **Phase 2.3 implementation:** the project stores explicit frame and timeline trees. Frames nest
 and have one default objective root. Timelines have story roots and branch children. The shared
-order contract names `storyOrder`, `revealOrder`, and `manuscriptOrder` as independent axes. This
-slice does not add events, graph views, or automatic chronology. See
+order contract names `storyOrder`, `revealOrder`, and `manuscriptOrder` as independent axes. See
 [ADR 0015](../adr/0015-narrative-frames-and-time.md).
+
+**Phase 2.4 implementation:** scenes and events store all three order axes on their own rows.
+Uniqueness is per table, timeline bucket, and axis. A scene and an event may share a position. The
+axes are authored explicitly; the app does not infer or reorder them. See
+[ADR 0016](../adr/0016-scenes-and-events.md). This slice does not add graph views, automatic
+chronology, or causal edges.
 
 Support:
 

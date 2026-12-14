@@ -6,17 +6,20 @@ use writer_core::application::ProjectService;
 use writer_core::domain::error::CoreResult;
 use writer_core::dto::{
     AddEntityAliasInput, AppInfo, BookSummary, CommandError, CommandResult, CommitRevisionInput,
-    CommittedBlocks, CreateBookInput, CreateDocumentInput, CreateEntityInput, CreateFactInput,
-    CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
-    CreateRelationshipInput, CreateSnapshotInput, DocumentContent, DocumentSummary, EntityDetail,
-    EntityFact, EntityFilter, EntityRelationship, EntityRelationships, EntitySummary,
-    ExportProjectInput, ExportResult, ImportManuscriptInput, ImportPreview, ImportResult,
-    LinkEvidenceInput, LinkRelationshipEvidenceInput, NarrativeFrame, NarrativeStructure,
+    CommittedBlocks, CreateBookInput, CreateDocumentInput, CreateEntityInput, CreateEventInput,
+    CreateFactInput, CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
+    CreateRelationshipInput, CreateSceneInput, CreateSnapshotInput, DocumentContent,
+    DocumentSummary, EntityDetail, EntityFact, EntityFilter, EntityRelationship,
+    EntityRelationships, EntitySummary, ExportProjectInput, ExportResult, ImportManuscriptInput,
+    ImportPreview, ImportResult, LinkEventEvidenceInput, LinkEventParticipantInput,
+    LinkEventSceneInput, LinkEvidenceInput, LinkRelationshipEvidenceInput,
+    LinkSceneParticipantInput, NarrativeEvent, NarrativeFrame, NarrativeStructure,
     NarrativeTimeline, ProjectHealth, ProjectSummary, RecentProject, RenameDocumentInput,
-    ReorderDocumentInput, ReviewFactInput, ReviewRelationshipInput, RevisionContent,
-    RevisionSummary, SaveDraftInput, SaveDraftResult, SearchIndexStatus, SearchInput, SearchResult,
-    SnapshotSummary, UpdateEntityInput, UpdateFactInput, UpdateNarrativeFrameInput,
-    UpdateNarrativeTimelineInput, UpdateRelationshipInput, WorkspaceSnapshot,
+    ReorderDocumentInput, ReviewEventInput, ReviewFactInput, ReviewRelationshipInput,
+    ReviewSceneInput, RevisionContent, RevisionSummary, SaveDraftInput, SaveDraftResult, Scene,
+    SearchIndexStatus, SearchInput, SearchResult, SnapshotSummary, UpdateEntityInput,
+    UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput,
+    UpdateRelationshipInput, UpdateSceneInput, WorkspaceSnapshot,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -637,6 +640,207 @@ pub async fn unlink_relationship_evidence(
         service.with_session(|session| {
             session.unlink_relationship_evidence(&relationship_id, &evidence_id)
         })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_scenes(
+    service: State<'_, Arc<ProjectService>>,
+    document_id: Option<String>,
+) -> CommandResult<Vec<Scene>> {
+    run(service, move |service| {
+        service.with_session(|session| session.list_scenes(document_id.as_deref()))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn create_scene(
+    service: State<'_, Arc<ProjectService>>,
+    input: CreateSceneInput,
+) -> CommandResult<Scene> {
+    run(service, move |service| {
+        service.with_session(|session| session.create_scene(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn update_scene(
+    service: State<'_, Arc<ProjectService>>,
+    input: UpdateSceneInput,
+) -> CommandResult<Scene> {
+    run(service, move |service| {
+        service.with_session(|session| session.update_scene(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn review_scene(
+    service: State<'_, Arc<ProjectService>>,
+    input: ReviewSceneInput,
+) -> CommandResult<Scene> {
+    run(service, move |service| {
+        service.with_session(|session| session.review_scene(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_scene(
+    service: State<'_, Arc<ProjectService>>,
+    scene_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_scene(&scene_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn link_scene_participant(
+    service: State<'_, Arc<ProjectService>>,
+    input: LinkSceneParticipantInput,
+) -> CommandResult<Scene> {
+    run(service, move |service| {
+        service.with_session(|session| session.link_scene_participant(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn unlink_scene_participant(
+    service: State<'_, Arc<ProjectService>>,
+    scene_id: String,
+    entity_id: String,
+) -> CommandResult<Scene> {
+    run(service, move |service| {
+        service.with_session(|session| session.unlink_scene_participant(&scene_id, &entity_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_events(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<Vec<NarrativeEvent>> {
+    run(service, |service| {
+        service.with_session(|session| session.list_events())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn create_event(
+    service: State<'_, Arc<ProjectService>>,
+    input: CreateEventInput,
+) -> CommandResult<NarrativeEvent> {
+    run(service, move |service| {
+        service.with_session(|session| session.create_event(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn update_event(
+    service: State<'_, Arc<ProjectService>>,
+    input: UpdateEventInput,
+) -> CommandResult<NarrativeEvent> {
+    run(service, move |service| {
+        service.with_session(|session| session.update_event(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn review_event(
+    service: State<'_, Arc<ProjectService>>,
+    input: ReviewEventInput,
+) -> CommandResult<NarrativeEvent> {
+    run(service, move |service| {
+        service.with_session(|session| session.review_event(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_event(
+    service: State<'_, Arc<ProjectService>>,
+    event_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_event(&event_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn link_event_scene(
+    service: State<'_, Arc<ProjectService>>,
+    input: LinkEventSceneInput,
+) -> CommandResult<NarrativeEvent> {
+    run(service, move |service| {
+        service.with_session(|session| session.link_event_scene(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn unlink_event_scene(
+    service: State<'_, Arc<ProjectService>>,
+    event_id: String,
+    scene_id: String,
+) -> CommandResult<NarrativeEvent> {
+    run(service, move |service| {
+        service.with_session(|session| session.unlink_event_scene(&event_id, &scene_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn link_event_participant(
+    service: State<'_, Arc<ProjectService>>,
+    input: LinkEventParticipantInput,
+) -> CommandResult<NarrativeEvent> {
+    run(service, move |service| {
+        service.with_session(|session| session.link_event_participant(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn unlink_event_participant(
+    service: State<'_, Arc<ProjectService>>,
+    event_id: String,
+    entity_id: String,
+) -> CommandResult<NarrativeEvent> {
+    run(service, move |service| {
+        service.with_session(|session| session.unlink_event_participant(&event_id, &entity_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn link_event_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    input: LinkEventEvidenceInput,
+) -> CommandResult<NarrativeEvent> {
+    run(service, move |service| {
+        service.with_session(|session| session.link_event_evidence(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn unlink_event_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    event_id: String,
+    evidence_id: String,
+) -> CommandResult<NarrativeEvent> {
+    run(service, move |service| {
+        service.with_session(|session| session.unlink_event_evidence(&event_id, &evidence_id))
     })
     .await
 }

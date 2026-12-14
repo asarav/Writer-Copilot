@@ -6,10 +6,12 @@ import type {
   CommitRevisionInput,
   CommittedBlocks,
   CreateEntityInput,
+  CreateEventInput,
   CreateFactInput,
   CreateNarrativeFrameInput,
   CreateNarrativeTimelineInput,
   CreateRelationshipInput,
+  CreateSceneInput,
   CreateBookInput,
   CreateDocumentInput,
   CreateProjectInput,
@@ -28,8 +30,13 @@ import type {
   ImportManuscriptInput,
   ImportPreview,
   ImportResult,
+  LinkEventEvidenceInput,
+  LinkEventParticipantInput,
+  LinkEventSceneInput,
   LinkEvidenceInput,
   LinkRelationshipEvidenceInput,
+  LinkSceneParticipantInput,
+  NarrativeEvent,
   NarrativeFrame,
   NarrativeStructure,
   NarrativeTimeline,
@@ -37,22 +44,27 @@ import type {
   ProjectSummary,
   RecentProject,
   RenameDocumentInput,
+  ReviewEventInput,
   ReviewFactInput,
   ReviewRelationshipInput,
+  ReviewSceneInput,
   ReorderDocumentInput,
   RevisionContent,
   RevisionSummary,
   SaveDraftInput,
   SaveDraftResult,
+  Scene,
   SearchIndexStatus,
   SearchInput,
   SearchResult,
   SnapshotSummary,
   UpdateEntityInput,
+  UpdateEventInput,
   UpdateFactInput,
   UpdateNarrativeFrameInput,
   UpdateNarrativeTimelineInput,
   UpdateRelationshipInput,
+  UpdateSceneInput,
   WorkspaceSnapshot,
 } from "@writer-copilot/contracts";
 import { toIpcError } from "@/lib/errors";
@@ -140,6 +152,36 @@ interface CommandMap {
     result: NarrativeTimeline;
   };
   archive_narrative_timeline: { args: { timelineId: string }; result: null };
+  list_scenes: { args: { documentId: string | null }; result: Scene[] };
+  create_scene: { args: { input: CreateSceneInput }; result: Scene };
+  update_scene: { args: { input: UpdateSceneInput }; result: Scene };
+  review_scene: { args: { input: ReviewSceneInput }; result: Scene };
+  archive_scene: { args: { sceneId: string }; result: null };
+  link_scene_participant: { args: { input: LinkSceneParticipantInput }; result: Scene };
+  unlink_scene_participant: {
+    args: { sceneId: string; entityId: string };
+    result: Scene;
+  };
+  list_events: { args: undefined; result: NarrativeEvent[] };
+  create_event: { args: { input: CreateEventInput }; result: NarrativeEvent };
+  update_event: { args: { input: UpdateEventInput }; result: NarrativeEvent };
+  review_event: { args: { input: ReviewEventInput }; result: NarrativeEvent };
+  archive_event: { args: { eventId: string }; result: null };
+  link_event_scene: { args: { input: LinkEventSceneInput }; result: NarrativeEvent };
+  unlink_event_scene: { args: { eventId: string; sceneId: string }; result: NarrativeEvent };
+  link_event_participant: {
+    args: { input: LinkEventParticipantInput };
+    result: NarrativeEvent;
+  };
+  unlink_event_participant: {
+    args: { eventId: string; entityId: string };
+    result: NarrativeEvent;
+  };
+  link_event_evidence: { args: { input: LinkEventEvidenceInput }; result: NarrativeEvent };
+  unlink_event_evidence: {
+    args: { eventId: string; evidenceId: string };
+    result: NarrativeEvent;
+  };
 }
 
 export async function command<K extends keyof CommandMap>(
@@ -170,6 +212,8 @@ export const queryKeys = {
   entity: (entityId: string) => ["entity", entityId] as const,
   relationships: (entityId: string) => ["relationships", entityId] as const,
   narrativeStructure: ["narrativeStructure"] as const,
+  scenes: (documentId: string | null) => ["scenes", documentId] as const,
+  events: ["events"] as const,
   committedBlocks: (documentId: string, revisionId: string) =>
     ["committed-blocks", documentId, revisionId] as const,
 };

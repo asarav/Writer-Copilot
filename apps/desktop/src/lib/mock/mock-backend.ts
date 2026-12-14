@@ -8,11 +8,13 @@ import type {
   CreateBookInput,
   CreateDocumentInput,
   CreateEntityInput,
+  CreateEventInput,
   CreateFactInput,
   CreateNarrativeFrameInput,
   CreateNarrativeTimelineInput,
   CreateProjectInput,
   CreateRelationshipInput,
+  CreateSceneInput,
   CreateSnapshotInput,
   DocumentContent,
   DocumentSummary,
@@ -21,14 +23,20 @@ import type {
   EntityEvidence,
   EntityFact,
   EntityFilter,
+  EntityReference,
   EntityRelationship,
   EntityRelationships,
   EntitySummary,
   ExportResult,
   ImportPreview,
   ImportResult,
+  LinkEventEvidenceInput,
+  LinkEventParticipantInput,
+  LinkEventSceneInput,
   LinkEvidenceInput,
   LinkRelationshipEvidenceInput,
+  LinkSceneParticipantInput,
+  NarrativeEvent,
   NarrativeFrame,
   NarrativeStructure,
   NarrativeTimeline,
@@ -36,21 +44,26 @@ import type {
   ProjectSummary,
   RecentProject,
   RenameDocumentInput,
+  ReviewEventInput,
   ReviewFactInput,
   ReviewRelationshipInput,
+  ReviewSceneInput,
   ReorderDocumentInput,
   RevisionContent,
   RevisionSummary,
   SaveDraftInput,
   SaveDraftResult,
+  Scene,
   SearchInput,
   SearchResult,
   SnapshotSummary,
   UpdateEntityInput,
+  UpdateEventInput,
   UpdateFactInput,
   UpdateNarrativeFrameInput,
   UpdateNarrativeTimelineInput,
   UpdateRelationshipInput,
+  UpdateSceneInput,
   WorkspaceSnapshot,
 } from "@writer-copilot/contracts";
 import {
@@ -176,6 +189,53 @@ interface MockNarrativeTimeline {
   archivedAt: string | null;
 }
 
+interface MockScene {
+  id: string;
+  documentId: string;
+  revisionId: string;
+  startBlock: number;
+  endBlock: number;
+  title: string;
+  summary: string;
+  frameId: string;
+  timelineId: string | null;
+  locationEntityId: string | null;
+  storyOrder: number | null;
+  revealOrder: number | null;
+  manuscriptOrder: number | null;
+  reviewStatus: Scene["reviewStatus"];
+  reviewNote: string;
+  createdAt: string;
+  updatedAt: string;
+  reviewedAt: string | null;
+  archivedAt: string | null;
+  participantEntityIds: string[];
+}
+
+interface MockEvent {
+  id: string;
+  title: string;
+  summary: string;
+  frameId: string;
+  timelineId: string | null;
+  locationEntityId: string | null;
+  timeLabel: string | null;
+  validFrom: string | null;
+  validTo: string | null;
+  storyOrder: number | null;
+  revealOrder: number | null;
+  manuscriptOrder: number | null;
+  reviewStatus: NarrativeEvent["reviewStatus"];
+  reviewNote: string;
+  createdAt: string;
+  updatedAt: string;
+  reviewedAt: string | null;
+  archivedAt: string | null;
+  participantEntityIds: string[];
+  sceneIds: string[];
+  evidence: MockFactEvidence[];
+}
+
 interface MockProject {
   id: string;
   name: string;
@@ -196,6 +256,8 @@ interface MockProject {
   relationships: MockRelationship[];
   narrativeFrames: MockNarrativeFrame[];
   narrativeTimelines: MockNarrativeTimeline[];
+  scenes: MockScene[];
+  events: MockEvent[];
 }
 
 interface MockState {
@@ -366,8 +428,60 @@ function seedProject(): MockProject {
     relationships: [],
     narrativeFrames: [],
     narrativeTimelines: [],
+    scenes: [],
+    events: [],
   };
   ensureMockNarrativeDefaults(project);
+  const frame = project.narrativeFrames.find((entry) => entry.isDefault);
+  if (frame && openingRevision) {
+    const timestamp = new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString();
+    const scene: MockScene = {
+      id: id(),
+      documentId: chapterOneId,
+      revisionId: openingRevision.id,
+      startBlock: 0,
+      endBlock: 2,
+      title: "The return",
+      summary: "Mara comes home and finds the boat.",
+      frameId: frame.id,
+      timelineId: null,
+      locationEntityId: null,
+      storyOrder: 1,
+      revealOrder: 1,
+      manuscriptOrder: 1,
+      reviewStatus: "unreviewed",
+      reviewNote: "",
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      reviewedAt: null,
+      archivedAt: null,
+      participantEntityIds: [],
+    };
+    project.scenes.push(scene);
+    project.events.push({
+      id: id(),
+      title: "The boat returns",
+      summary: "The sea gives back the Cartographer's Daughter.",
+      frameId: frame.id,
+      timelineId: null,
+      locationEntityId: null,
+      timeLabel: "Dawn",
+      validFrom: null,
+      validTo: null,
+      storyOrder: 1,
+      revealOrder: 1,
+      manuscriptOrder: 1,
+      reviewStatus: "unreviewed",
+      reviewNote: "",
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      reviewedAt: null,
+      archivedAt: null,
+      participantEntityIds: [],
+      sceneIds: [scene.id],
+      evidence: [],
+    });
+  }
   return project;
 }
 
@@ -391,6 +505,8 @@ function loadState(): MockState {
       project.relationships ??= [];
       project.narrativeFrames ??= [];
       project.narrativeTimelines ??= [];
+      project.scenes ??= [];
+      project.events ??= [];
       ensureMockNarrativeDefaults(project);
     }
     return parsed;
@@ -580,6 +696,22 @@ function activeMockTimeline(project: MockProject, timelineId: string): MockNarra
   return timeline;
 }
 
+function activeMockScene(project: MockProject, sceneId: string): MockScene {
+  const scene = project.scenes.find((entry) => entry.id === sceneId && !entry.archivedAt);
+  if (!scene) {
+    throw new IpcError("validation_error", "That scene no longer exists in this project.");
+  }
+  return scene;
+}
+
+function activeMockEvent(project: MockProject, eventId: string): MockEvent {
+  const event = project.events.find((entry) => entry.id === eventId && !entry.archivedAt);
+  if (!event) {
+    throw new IpcError("validation_error", "That event no longer exists in this project.");
+  }
+  return event;
+}
+
 function assertUniqueFrameLabel(
   project: MockProject,
   parentId: string | null,
@@ -677,6 +809,53 @@ function blockTextAt(contentJson: string, index: number): string | null {
   if (!block) return null;
   const text = nodeText(block).trim();
   return text || null;
+}
+
+function narrativeTitle(value: string, field: string): string {
+  const title = narrativeName(value);
+  if (!title) throw new IpcError("validation_error", `Give this ${field} a title.`);
+  if (title.length > 200) {
+    throw new IpcError("validation_error", `${field} titles must be 200 characters or fewer.`);
+  }
+  if ([...title].some((character) => /\p{Cc}/u.test(character))) {
+    throw new IpcError("validation_error", `${field} titles must not contain control characters.`);
+  }
+  return title;
+}
+
+function narrativeSummary(value: string | null | undefined, field: string): string {
+  const summary = value?.trim() ?? "";
+  if (summary.length > 4_000) {
+    throw new IpcError("validation_error", `${field} summaries must be 4000 characters or fewer.`);
+  }
+  if ([...summary].some((character) => /\p{Cc}/u.test(character) && !"\n\t".includes(character))) {
+    throw new IpcError("validation_error", `The ${field} summary contains unsupported characters.`);
+  }
+  return summary;
+}
+
+function optionalLine(value: string | null | undefined, label: string): string | null {
+  const line = value?.trim() ?? "";
+  if (line.length > 200) {
+    throw new IpcError("validation_error", `${label} must be 200 characters or fewer.`);
+  }
+  return line || null;
+}
+
+function validateOrder(order: {
+  storyOrder: number | null;
+  revealOrder: number | null;
+  manuscriptOrder: number | null;
+}): void {
+  for (const [label, value] of [
+    ["Story order", order.storyOrder],
+    ["Reveal order", order.revealOrder],
+    ["Manuscript order", order.manuscriptOrder],
+  ] as const) {
+    if (value !== null && value > 1_000_000) {
+      throw new IpcError("validation_error", `${label} must be 1000000 or lower.`);
+    }
+  }
 }
 
 class MockBackend {
@@ -881,6 +1060,213 @@ class MockBackend {
     return result;
   }
 
+  private entityRef(project: MockProject, entityId: string | null): EntityReference | null {
+    if (!entityId) return null;
+    const entity = project.entities.find((entry) => entry.id === entityId);
+    if (!entity) return null;
+    return { id: entity.id, name: entity.name, kind: entity.kind };
+  }
+
+  private mockSceneAnchor(
+    project: MockProject,
+    scene: MockScene,
+  ): Pick<Scene, "anchorStatus" | "staleReason" | "isCurrentRevision"> {
+    const document = project.documents.find((entry) => entry.id === scene.documentId);
+    const revisions = document ? (project.revisions[document.id] ?? []) : [];
+    const revision = revisions.find((entry) => entry.id === scene.revisionId);
+    if (!document) {
+      return {
+        anchorStatus: "stale",
+        staleReason: "The source document is missing.",
+        isCurrentRevision: false,
+      };
+    }
+    if (!revision) {
+      return {
+        anchorStatus: "stale",
+        staleReason: "The source revision is missing.",
+        isCurrentRevision: false,
+      };
+    }
+    const isCurrentRevision = revisions[0]?.id === revision.id;
+    if (!isCurrentRevision) {
+      return {
+        anchorStatus: "stale",
+        staleReason: "The document has a newer revision.",
+        isCurrentRevision: false,
+      };
+    }
+    const content = project.revisionContent[revision.id] ?? EMPTY_DOCUMENT_JSON;
+    if (!blockTextAt(content, scene.startBlock) || !blockTextAt(content, scene.endBlock)) {
+      return {
+        anchorStatus: "stale",
+        staleReason: "The anchored block range no longer exists.",
+        isCurrentRevision,
+      };
+    }
+    return { anchorStatus: "current", staleReason: null, isCurrentRevision };
+  }
+
+  private requireSceneSource(
+    project: MockProject,
+    documentId: string,
+    revisionId: string,
+    startBlock: number,
+    endBlock: number,
+  ): { document: DocumentSummary; revision: RevisionSummary } {
+    if (startBlock < 0 || endBlock < startBlock) {
+      throw new IpcError(
+        "validation_error",
+        "The end block must be the same as or after the start block.",
+      );
+    }
+    const document = project.documents.find((entry) => entry.id === documentId);
+    if (!document) {
+      throw new IpcError("validation_error", "Choose an active document from this project.");
+    }
+    const revision = (project.revisions[document.id] ?? []).find(
+      (entry) => entry.id === revisionId,
+    );
+    if (!revision) {
+      throw new IpcError("validation_error", "Choose a committed revision from this project.");
+    }
+    const content = project.revisionContent[revision.id] ?? EMPTY_DOCUMENT_JSON;
+    if (!blockTextAt(content, startBlock) || !blockTextAt(content, endBlock)) {
+      throw new IpcError(
+        "validation_error",
+        "The selected block range no longer exists in this revision.",
+      );
+    }
+    return { document, revision };
+  }
+
+  private validateNarrativeContext(
+    project: MockProject,
+    frameId: string,
+    timelineId: string | null,
+    locationEntityId: string | null,
+  ): void {
+    activeMockFrame(project, frameId);
+    if (timelineId) activeMockTimeline(project, timelineId);
+    if (locationEntityId) {
+      const location = project.entities.find(
+        (entity) => entity.id === locationEntityId && entity.status === "active",
+      );
+      if (!location || location.kind !== "location") {
+        throw new IpcError(
+          "validation_error",
+          "Choose an active location entity from this project.",
+        );
+      }
+    }
+  }
+
+  private mockScene(project: MockProject, scene: MockScene): Scene {
+    const document = project.documents.find((entry) => entry.id === scene.documentId);
+    const revision = (project.revisions[scene.documentId] ?? []).find(
+      (entry) => entry.id === scene.revisionId,
+    );
+    if (!document || !revision) {
+      throw new IpcError("validation_error", "That scene source no longer exists.");
+    }
+    const events = project.events
+      .filter((event) => !event.archivedAt && event.sceneIds.includes(scene.id))
+      .map((event) => ({ id: event.id, title: event.title }));
+    return {
+      id: scene.id,
+      documentId: scene.documentId,
+      documentTitle: document.title,
+      revisionId: scene.revisionId,
+      revisionNumber: revision.revisionNumber,
+      startBlock: scene.startBlock,
+      endBlock: scene.endBlock,
+      title: scene.title,
+      summary: scene.summary,
+      frameId: scene.frameId,
+      timelineId: scene.timelineId,
+      location: this.entityRef(project, scene.locationEntityId),
+      participants: scene.participantEntityIds
+        .map((entityId) => this.entityRef(project, entityId))
+        .filter((entity): entity is EntityReference => entity !== null && entity !== undefined),
+      events,
+      order: {
+        storyOrder: scene.storyOrder,
+        revealOrder: scene.revealOrder,
+        manuscriptOrder: scene.manuscriptOrder,
+      },
+      reviewStatus: scene.reviewStatus,
+      reviewNote: scene.reviewNote,
+      ...this.mockSceneAnchor(project, scene),
+      createdAt: scene.createdAt,
+      updatedAt: scene.updatedAt,
+      reviewedAt: scene.reviewedAt,
+      archivedAt: scene.archivedAt,
+    };
+  }
+
+  private mockEvent(project: MockProject, event: MockEvent): NarrativeEvent {
+    return {
+      id: event.id,
+      title: event.title,
+      summary: event.summary,
+      frameId: event.frameId,
+      timelineId: event.timelineId,
+      location: this.entityRef(project, event.locationEntityId),
+      timeLabel: event.timeLabel,
+      validFrom: event.validFrom,
+      validTo: event.validTo,
+      participants: event.participantEntityIds
+        .map((entityId) => this.entityRef(project, entityId))
+        .filter((entity): entity is EntityReference => entity !== null && entity !== undefined),
+      scenes: event.sceneIds
+        .map((sceneId) => project.scenes.find((scene) => scene.id === sceneId))
+        .filter((scene): scene is MockScene => scene !== undefined && scene.archivedAt === null)
+        .map((scene) => ({ id: scene.id, title: scene.title })),
+      evidence: event.evidence.map((entry) => this.mockEvidence(project, entry)),
+      order: {
+        storyOrder: event.storyOrder,
+        revealOrder: event.revealOrder,
+        manuscriptOrder: event.manuscriptOrder,
+      },
+      reviewStatus: event.reviewStatus,
+      reviewNote: event.reviewNote,
+      createdAt: event.createdAt,
+      updatedAt: event.updatedAt,
+      reviewedAt: event.reviewedAt,
+      archivedAt: event.archivedAt,
+    };
+  }
+
+  private assertOrderAvailable(
+    project: MockProject,
+    table: "scenes" | "events",
+    timelineId: string | null,
+    axis: "storyOrder" | "revealOrder" | "manuscriptOrder",
+    value: number | null,
+    excludeId?: string,
+  ): void {
+    if (value === null) return;
+    const entries = table === "scenes" ? project.scenes : project.events;
+    const labels = {
+      storyOrder: "Story order",
+      revealOrder: "Reveal order",
+      manuscriptOrder: "Manuscript order",
+    } as const;
+    const duplicate = entries.some(
+      (entry) =>
+        !entry.archivedAt &&
+        entry.id !== excludeId &&
+        (entry.timelineId ?? "") === (timelineId ?? "") &&
+        entry[axis] === value,
+    );
+    if (duplicate) {
+      throw new IpcError(
+        "validation_error",
+        `${labels[axis]} ${value} is already used in this timeline.`,
+      );
+    }
+  }
+
   private mockEntityDetail(project: MockProject, entity: MockEntity): EntityDetail {
     const aliases: EntityAlias[] = entity.aliases
       .slice()
@@ -973,6 +1359,8 @@ class MockBackend {
           relationships: [],
           narrativeFrames: [],
           narrativeTimelines: [],
+          scenes: [],
+          events: [],
         };
         ensureMockNarrativeDefaults(project);
         this.state.projects.push(project);
@@ -2326,6 +2714,481 @@ class MockBackend {
         relationship.updatedAt = now();
         this.save();
         return this.mockRelationship(project, relationship);
+      }
+      case "list_scenes": {
+        const { documentId } = args as { documentId: string | null };
+        const project = this.currentProject;
+        if (documentId && !project.documents.some((entry) => entry.id === documentId)) {
+          throw new IpcError("validation_error", "That document is not active in this project.");
+        }
+        return project.scenes
+          .filter((scene) => !scene.archivedAt && (!documentId || scene.documentId === documentId))
+          .sort((left, right) => {
+            const leftDocument = project.documents.find((entry) => entry.id === left.documentId);
+            const rightDocument = project.documents.find((entry) => entry.id === right.documentId);
+            return (
+              (leftDocument?.title ?? "").localeCompare(rightDocument?.title ?? "") ||
+              (left.manuscriptOrder ?? Number.MAX_SAFE_INTEGER) -
+                (right.manuscriptOrder ?? Number.MAX_SAFE_INTEGER) ||
+              left.createdAt.localeCompare(right.createdAt)
+            );
+          })
+          .map((scene) => this.mockScene(project, scene));
+      }
+      case "create_scene": {
+        const { input } = args as { input: CreateSceneInput };
+        const project = this.currentProject;
+        const title = narrativeTitle(input.title, "scene");
+        const summary = narrativeSummary(input.summary, "scene");
+        this.requireSceneSource(
+          project,
+          input.documentId,
+          input.revisionId,
+          input.startBlock,
+          input.endBlock,
+        );
+        this.validateNarrativeContext(
+          project,
+          input.frameId,
+          input.timelineId,
+          input.locationEntityId,
+        );
+        validateOrder(input.order);
+        this.assertOrderAvailable(
+          project,
+          "scenes",
+          input.timelineId,
+          "storyOrder",
+          input.order.storyOrder,
+        );
+        this.assertOrderAvailable(
+          project,
+          "scenes",
+          input.timelineId,
+          "revealOrder",
+          input.order.revealOrder,
+        );
+        this.assertOrderAvailable(
+          project,
+          "scenes",
+          input.timelineId,
+          "manuscriptOrder",
+          input.order.manuscriptOrder,
+        );
+        const timestamp = now();
+        const scene: MockScene = {
+          id: id(),
+          documentId: input.documentId,
+          revisionId: input.revisionId,
+          startBlock: input.startBlock,
+          endBlock: input.endBlock,
+          title,
+          summary,
+          frameId: input.frameId,
+          timelineId: input.timelineId,
+          locationEntityId: input.locationEntityId,
+          storyOrder: input.order.storyOrder,
+          revealOrder: input.order.revealOrder,
+          manuscriptOrder: input.order.manuscriptOrder,
+          reviewStatus: "unreviewed",
+          reviewNote: "",
+          createdAt: timestamp,
+          updatedAt: timestamp,
+          reviewedAt: null,
+          archivedAt: null,
+          participantEntityIds: [],
+        };
+        project.scenes.push(scene);
+        project.updatedAt = timestamp;
+        this.save();
+        return this.mockScene(project, scene);
+      }
+      case "update_scene": {
+        const { input } = args as { input: UpdateSceneInput };
+        const project = this.currentProject;
+        const scene = activeMockScene(project, input.sceneId);
+        if (scene.reviewStatus === "superseded") {
+          throw new IpcError("validation_error", "A superseded scene cannot be edited.");
+        }
+        const title = narrativeTitle(input.title, "scene");
+        const summary = narrativeSummary(input.summary, "scene");
+        this.requireSceneSource(
+          project,
+          input.documentId,
+          input.revisionId,
+          input.startBlock,
+          input.endBlock,
+        );
+        this.validateNarrativeContext(
+          project,
+          input.frameId,
+          input.timelineId,
+          input.locationEntityId,
+        );
+        validateOrder(input.order);
+        for (const [axis, value] of [
+          ["storyOrder", input.order.storyOrder],
+          ["revealOrder", input.order.revealOrder],
+          ["manuscriptOrder", input.order.manuscriptOrder],
+        ] as const) {
+          this.assertOrderAvailable(
+            project,
+            "scenes",
+            input.timelineId,
+            axis,
+            value,
+            input.sceneId,
+          );
+        }
+        Object.assign(scene, {
+          documentId: input.documentId,
+          revisionId: input.revisionId,
+          startBlock: input.startBlock,
+          endBlock: input.endBlock,
+          title,
+          summary,
+          frameId: input.frameId,
+          timelineId: input.timelineId,
+          locationEntityId: input.locationEntityId,
+          storyOrder: input.order.storyOrder,
+          revealOrder: input.order.revealOrder,
+          manuscriptOrder: input.order.manuscriptOrder,
+          reviewStatus: "unreviewed" as const,
+          reviewNote: "",
+          reviewedAt: null,
+          updatedAt: now(),
+        });
+        project.updatedAt = scene.updatedAt;
+        this.save();
+        return this.mockScene(project, scene);
+      }
+      case "review_scene": {
+        const { input } = args as { input: ReviewSceneInput };
+        const project = this.currentProject;
+        const scene = activeMockScene(project, input.sceneId);
+        if (scene.reviewStatus === "superseded") {
+          throw new IpcError("validation_error", "A superseded scene cannot be reviewed again.");
+        }
+        scene.reviewStatus = input.status;
+        scene.reviewNote = input.note?.trim() ?? "";
+        scene.reviewedAt = input.status === "unreviewed" ? null : now();
+        scene.updatedAt = now();
+        project.updatedAt = scene.updatedAt;
+        this.save();
+        return this.mockScene(project, scene);
+      }
+      case "archive_scene": {
+        const { sceneId } = args as { sceneId: string };
+        const project = this.currentProject;
+        const scene = activeMockScene(project, sceneId);
+        scene.archivedAt = now();
+        scene.updatedAt = scene.archivedAt;
+        project.updatedAt = scene.updatedAt;
+        this.save();
+        return null;
+      }
+      case "link_scene_participant": {
+        const { input } = args as { input: LinkSceneParticipantInput };
+        const project = this.currentProject;
+        const scene = activeMockScene(project, input.sceneId);
+        const entity = project.entities.find(
+          (entry) => entry.id === input.entityId && entry.status === "active",
+        );
+        if (!entity) {
+          throw new IpcError("validation_error", "Choose an active entity from this project.");
+        }
+        if (scene.participantEntityIds.includes(entity.id)) {
+          throw new IpcError(
+            "validation_error",
+            "That participant is already linked to this scene.",
+          );
+        }
+        scene.participantEntityIds.push(entity.id);
+        scene.updatedAt = now();
+        project.updatedAt = scene.updatedAt;
+        this.save();
+        return this.mockScene(project, scene);
+      }
+      case "unlink_scene_participant": {
+        const { sceneId, entityId } = args as { sceneId: string; entityId: string };
+        const project = this.currentProject;
+        const scene = project.scenes.find((entry) => entry.id === sceneId);
+        if (!scene) {
+          throw new IpcError("validation_error", "That scene no longer exists in this project.");
+        }
+        if (!scene.participantEntityIds.includes(entityId)) {
+          throw new IpcError("validation_error", "That participant is not linked to this scene.");
+        }
+        scene.participantEntityIds = scene.participantEntityIds.filter(
+          (entry) => entry !== entityId,
+        );
+        scene.updatedAt = now();
+        project.updatedAt = scene.updatedAt;
+        this.save();
+        return this.mockScene(project, scene);
+      }
+      case "list_events": {
+        const project = this.currentProject;
+        return project.events
+          .filter((event) => !event.archivedAt)
+          .sort(
+            (left, right) =>
+              (left.manuscriptOrder ?? Number.MAX_SAFE_INTEGER) -
+                (right.manuscriptOrder ?? Number.MAX_SAFE_INTEGER) ||
+              left.createdAt.localeCompare(right.createdAt),
+          )
+          .map((event) => this.mockEvent(project, event));
+      }
+      case "create_event": {
+        const { input } = args as { input: CreateEventInput };
+        const project = this.currentProject;
+        const title = narrativeTitle(input.title, "event");
+        const summary = narrativeSummary(input.summary, "event");
+        this.validateNarrativeContext(
+          project,
+          input.frameId,
+          input.timelineId,
+          input.locationEntityId,
+        );
+        validateOrder(input.order);
+        for (const [axis, value] of [
+          ["storyOrder", input.order.storyOrder],
+          ["revealOrder", input.order.revealOrder],
+          ["manuscriptOrder", input.order.manuscriptOrder],
+        ] as const) {
+          this.assertOrderAvailable(project, "events", input.timelineId, axis, value);
+        }
+        const timestamp = now();
+        const event: MockEvent = {
+          id: id(),
+          title,
+          summary,
+          frameId: input.frameId,
+          timelineId: input.timelineId,
+          locationEntityId: input.locationEntityId,
+          timeLabel: optionalLine(input.timeLabel, "The time label"),
+          validFrom: optionalLine(input.validFrom, "The valid-from value"),
+          validTo: optionalLine(input.validTo, "The valid-to value"),
+          storyOrder: input.order.storyOrder,
+          revealOrder: input.order.revealOrder,
+          manuscriptOrder: input.order.manuscriptOrder,
+          reviewStatus: "unreviewed",
+          reviewNote: "",
+          createdAt: timestamp,
+          updatedAt: timestamp,
+          reviewedAt: null,
+          archivedAt: null,
+          participantEntityIds: [],
+          sceneIds: [],
+          evidence: [],
+        };
+        project.events.push(event);
+        project.updatedAt = timestamp;
+        this.save();
+        return this.mockEvent(project, event);
+      }
+      case "update_event": {
+        const { input } = args as { input: UpdateEventInput };
+        const project = this.currentProject;
+        const event = activeMockEvent(project, input.eventId);
+        if (event.reviewStatus === "superseded") {
+          throw new IpcError("validation_error", "A superseded event cannot be edited.");
+        }
+        const title = narrativeTitle(input.title, "event");
+        const summary = narrativeSummary(input.summary, "event");
+        this.validateNarrativeContext(
+          project,
+          input.frameId,
+          input.timelineId,
+          input.locationEntityId,
+        );
+        validateOrder(input.order);
+        for (const [axis, value] of [
+          ["storyOrder", input.order.storyOrder],
+          ["revealOrder", input.order.revealOrder],
+          ["manuscriptOrder", input.order.manuscriptOrder],
+        ] as const) {
+          this.assertOrderAvailable(
+            project,
+            "events",
+            input.timelineId,
+            axis,
+            value,
+            input.eventId,
+          );
+        }
+        Object.assign(event, {
+          title,
+          summary,
+          frameId: input.frameId,
+          timelineId: input.timelineId,
+          locationEntityId: input.locationEntityId,
+          timeLabel: optionalLine(input.timeLabel, "The time label"),
+          validFrom: optionalLine(input.validFrom, "The valid-from value"),
+          validTo: optionalLine(input.validTo, "The valid-to value"),
+          storyOrder: input.order.storyOrder,
+          revealOrder: input.order.revealOrder,
+          manuscriptOrder: input.order.manuscriptOrder,
+          reviewStatus: "unreviewed" as const,
+          reviewNote: "",
+          reviewedAt: null,
+          updatedAt: now(),
+        });
+        project.updatedAt = event.updatedAt;
+        this.save();
+        return this.mockEvent(project, event);
+      }
+      case "review_event": {
+        const { input } = args as { input: ReviewEventInput };
+        const project = this.currentProject;
+        const event = activeMockEvent(project, input.eventId);
+        if (event.reviewStatus === "superseded") {
+          throw new IpcError("validation_error", "A superseded event cannot be reviewed again.");
+        }
+        event.reviewStatus = input.status;
+        event.reviewNote = input.note?.trim() ?? "";
+        event.reviewedAt = input.status === "unreviewed" ? null : now();
+        event.updatedAt = now();
+        project.updatedAt = event.updatedAt;
+        this.save();
+        return this.mockEvent(project, event);
+      }
+      case "archive_event": {
+        const { eventId } = args as { eventId: string };
+        const project = this.currentProject;
+        const event = activeMockEvent(project, eventId);
+        event.archivedAt = now();
+        event.updatedAt = event.archivedAt;
+        project.updatedAt = event.updatedAt;
+        this.save();
+        return null;
+      }
+      case "link_event_scene": {
+        const { input } = args as { input: LinkEventSceneInput };
+        const project = this.currentProject;
+        const event = activeMockEvent(project, input.eventId);
+        const scene = activeMockScene(project, input.sceneId);
+        if (event.sceneIds.includes(scene.id)) {
+          throw new IpcError("validation_error", "That scene is already linked to this event.");
+        }
+        event.sceneIds.push(scene.id);
+        event.updatedAt = now();
+        project.updatedAt = event.updatedAt;
+        this.save();
+        return this.mockEvent(project, event);
+      }
+      case "unlink_event_scene": {
+        const { eventId, sceneId } = args as { eventId: string; sceneId: string };
+        const project = this.currentProject;
+        const event = activeMockEvent(project, eventId);
+        if (!event.sceneIds.includes(sceneId)) {
+          throw new IpcError("validation_error", "That scene is not linked to this event.");
+        }
+        event.sceneIds = event.sceneIds.filter((entry) => entry !== sceneId);
+        event.updatedAt = now();
+        project.updatedAt = event.updatedAt;
+        this.save();
+        return this.mockEvent(project, event);
+      }
+      case "link_event_participant": {
+        const { input } = args as { input: LinkEventParticipantInput };
+        const project = this.currentProject;
+        const event = activeMockEvent(project, input.eventId);
+        const entity = project.entities.find(
+          (entry) => entry.id === input.entityId && entry.status === "active",
+        );
+        if (!entity) {
+          throw new IpcError("validation_error", "Choose an active entity from this project.");
+        }
+        if (event.participantEntityIds.includes(entity.id)) {
+          throw new IpcError(
+            "validation_error",
+            "That participant is already linked to this event.",
+          );
+        }
+        event.participantEntityIds.push(entity.id);
+        event.updatedAt = now();
+        project.updatedAt = event.updatedAt;
+        this.save();
+        return this.mockEvent(project, event);
+      }
+      case "unlink_event_participant": {
+        const { eventId, entityId } = args as { eventId: string; entityId: string };
+        const project = this.currentProject;
+        const event = activeMockEvent(project, eventId);
+        if (!event.participantEntityIds.includes(entityId)) {
+          throw new IpcError("validation_error", "That participant is not linked to this event.");
+        }
+        event.participantEntityIds = event.participantEntityIds.filter(
+          (entry) => entry !== entityId,
+        );
+        event.updatedAt = now();
+        project.updatedAt = event.updatedAt;
+        this.save();
+        return this.mockEvent(project, event);
+      }
+      case "link_event_evidence": {
+        const { input } = args as { input: LinkEventEvidenceInput };
+        const project = this.currentProject;
+        const event = activeMockEvent(project, input.eventId);
+        const document = project.documents.find((entry) => entry.id === input.documentId);
+        if (!document) {
+          throw new IpcError("validation_error", "Choose an active document from this project.");
+        }
+        const revision = (project.revisions[document.id] ?? []).find(
+          (entry) => entry.id === input.revisionId,
+        );
+        if (!revision) {
+          throw new IpcError("validation_error", "Choose a committed revision from this project.");
+        }
+        const block = blockTextAt(
+          project.revisionContent[revision.id] ?? EMPTY_DOCUMENT_JSON,
+          input.blockIndex,
+        );
+        if (!block) {
+          throw new IpcError("validation_error", "The selected source block no longer exists.");
+        }
+        const chars = [...block];
+        const start = input.charStart ?? 0;
+        const end = input.charEnd ?? chars.length;
+        if (start > end || end > chars.length) {
+          throw new IpcError(
+            "validation_error",
+            "The evidence range is outside the selected block.",
+          );
+        }
+        const excerpt = chars.slice(start, end).join("");
+        if (!excerpt.trim()) {
+          throw new IpcError("validation_error", "The evidence range is empty.");
+        }
+        event.evidence.push({
+          id: id(),
+          documentId: document.id,
+          revisionId: revision.id,
+          blockIndex: input.blockIndex,
+          charStart: input.charStart ?? null,
+          charEnd: input.charEnd ?? null,
+          excerpt,
+          excerptHash: hashContent(excerpt),
+          createdAt: now(),
+        });
+        event.updatedAt = now();
+        project.updatedAt = event.updatedAt;
+        this.save();
+        return this.mockEvent(project, event);
+      }
+      case "unlink_event_evidence": {
+        const { eventId, evidenceId } = args as { eventId: string; evidenceId: string };
+        const project = this.currentProject;
+        const event = activeMockEvent(project, eventId);
+        if (!event.evidence.some((entry) => entry.id === evidenceId)) {
+          throw new IpcError("validation_error", "That evidence is not linked to this event.");
+        }
+        event.evidence = event.evidence.filter((entry) => entry.id !== evidenceId);
+        event.updatedAt = now();
+        project.updatedAt = event.updatedAt;
+        this.save();
+        return this.mockEvent(project, event);
       }
       case "list_committed_blocks": {
         const { documentId, revisionId } = args as {

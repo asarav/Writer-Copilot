@@ -4,6 +4,77 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-14 — Phase 2.4: scenes and events
+
+**Scope:** implement the approved Phase 2.4 plan: ADR 0016, schema 0006, scene and event services,
+typed IPC and contracts, full browser-mock parity, a Scenes & events drawer, tests, and
+documentation. Extraction, AI, automatic ordering, graph views, restore, and mobile layouts are
+not included.
+
+### Completed
+
+- Added ADR 0016 and migration `0006_scenes_and_events.sql`. Schema version is 6. Migrations 0001–
+  0005 are unchanged.
+- Added `SceneId` and `EventRecordId`; reused `FactFrame`, `FactReviewStatus`, `NarrativeOrder`,
+  `AnchorStatus`, and the shared evidence anchors.
+- Added `scenes` and `events` with project, document, frame, timeline, review, archive, and order
+  indexes. Partial unique indexes enforce order per table, timeline bucket, and axis.
+- Added `scene_events`, `scene_participants`, `event_participants`, and `event_evidence` with
+  cascading link cleanup and project-scoped reads.
+- Added `application/scenes_and_events.rs`: list scenes by project or document, list events,
+  create, update, review, archive, participant links, event scene and participant links, and event
+  evidence links. It validates project scope, active documents, committed revisions, block ranges,
+  frames, timelines, location kind, duplicate links, order bounds and uniqueness, review reset,
+  terminal supersede, archive rules, and stale anchors. Every change is audited.
+- Updated fact and relationship evidence orphan cleanup to count `event_evidence`.
+- Added eighteen Tauri commands, command-map entries, `scenes` and `events` query keys, and 86
+  generated contract types.
+- Added full browser-mock parity, including seeded scene and event records, order collisions,
+  participant and scene links, terminal review rules, and stale scene and evidence anchors.
+- Added the Scenes & events drawer with Scenes and Events views, create and edit dialogs, committed
+  block selection, location and participant checkboxes, event scene and participant links, evidence
+  attach and removal, source jump, stale warnings, review actions, and archive and supersede
+  confirmations. No graph, canvas, drag-and-drop, or mobile layout.
+- Added Rust service tests, mock parity tests, an RTL flow, a Playwright flow with stale event
+  evidence, and axe coverage for the drawer, both dialogs, evidence, and confirmations.
+- Added the component specification and updated the ADR index, data model, narrative and temporal
+  modules, traceability, roadmap, Phase 2 rest plan, deferred work, handoff, README, changelog, and
+  specification index.
+
+### Verification at this checkpoint
+
+- `cargo test -p writer-core`: **160 passed, 0 failed, 1 ignored** (the opt-in 130k search baseline).
+- `cargo clippy -p writer-core --all-targets -- -D warnings`: passed.
+- `pnpm contracts:generate`: 86 types exported; `pnpm contracts:check`: current, 86 types.
+- Desktop Vitest: **41 passed**.
+- Typecheck: passed.
+- `pnpm test:e2e`: **24 passed, 1 skipped** (the opt-in 130k perf baseline).
+- `pnpm test:a11y`: **10 passed**.
+- Visual checks at 1440×1000 and 760×900: inspected. The drawer, lists, detail, and metadata fit;
+  the 760 view stacks the list above the detail.
+- `pnpm --filter @writer-copilot/desktop build`: passed. The scenes and events drawer is lazy-loaded
+  at 46.39 kB. The main chunk is 547.03 kB, so Vite emits the existing 500 kB warning.
+- `pnpm check`: passed (formatting, ESLint, clippy, typecheck, all tests, agent validation).
+- `git diff --check`: clean.
+
+### Known gate notes
+
+- The first Playwright run could not click the tall scene dialog footer. The scene and event
+  dialogs now cap their height and scroll.
+- The first axe run flagged missing tablist parents and low-contrast tiny text. The view switcher
+  now has a tablist, and the new surfaces use darker ink.
+
+### Delivery
+
+- Committed as `feat: add scenes and events` and pushed to `origin/main`. No pull request or merge.
+- `Nightly UI` was not polled.
+
+### Known limitations
+
+- No restore for archived scenes or events.
+- No character-range selection in the scene source picker; a scene anchors whole top-level blocks.
+- Scene lists filter by one active document at a time.
+
 ## 2026-12-14 — Phase 2.3: narrative frames and time
 
 **Scope:** implement the approved Phase 2.3 plan: ADR 0015, schema 0005, frame and timeline

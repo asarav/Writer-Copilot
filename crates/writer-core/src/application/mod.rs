@@ -5,6 +5,7 @@ mod manuscript_service;
 mod narrative;
 mod narrative_structure;
 mod project_service;
+mod scenes_and_events;
 mod search;
 
 pub use global_store::{GlobalStore, RecentProjectRecord};

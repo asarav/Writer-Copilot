@@ -8,6 +8,21 @@ versioning once public releases begin.
 
 ### Added
 
+- Scenes and events: author-entered scene rows tied to one document and a committed top-level
+  block range, plus standalone events with title, summary, frame, timeline, location, free-text
+  time labels, and independent story, reveal, and manuscript order axes.
+- Scenes & events workspace drawer with separate views, create and edit dialogs, committed block
+  selection, location and participant checkboxes, event scene and participant links, shared
+  evidence, source jump, stale-anchor warnings, review actions, terminal supersede, and archive
+  confirmation.
+- SQLite schema version 6 with `scenes`, `events`, `scene_events`, `scene_participants`,
+  `event_participants`, and `event_evidence`; partial unique order indexes per table, timeline, and
+  axis; v5 upgrade and backup coverage.
+- Eighteen scene and event IPC commands with generated contracts and full browser-mock parity.
+- ADR 0016 for scenes and events and the
+  [`scenes-and-events.md`](docs/components/scenes-and-events.md) component specification.
+- Rust, mock, RTL, Playwright, and axe coverage for scene and event creation, links, review,
+  supersede, archive, and stale scene and evidence anchors.
 - Narrative frames and timelines: project-scoped frame trees with one default objective outer
   frame, story timelines with branch children, unique sibling labels, cycle checks, archive rules,
   audit events, and a Narrative structure view in the Project dialog.
@@ -64,8 +79,8 @@ versioning once public releases begin.
   and explicit conversion warnings.
 - Deterministic Markdown and TXT export from committed revisions into the project `exports/`
   folder, with audit provenance.
-- Lazy-loaded editor and history chunks. The Phase 2.3 main chunk is 530.74 kB, so Vite emits a
-  > 500 kB warning.
+- Lazy-loaded editor, history, and scenes-and-events chunks. The Phase 2.4 main chunk is
+  547.03 kB, so Vite emits a > 500 kB warning.
 - A repeatable 130k-word Playwright performance baseline and aggregation command.
 - Editorial writing workspace: manuscript sidebar, Tiptap editor, toolbar, save indicator,
   rename, history drawer, project health dialog.
@@ -84,11 +99,12 @@ versioning once public releases begin.
 - DOCX export, PDF, EPUB, project archive, worldbuilding, publication, and AI features are not
   implemented. See `docs/planning/deferred-work.md`.
 - Search is lexical only; it does not understand meaning or synonyms.
-- Narrative entities, facts, relationships, frames, and timelines are author-entered. There is
-  no extraction, automatic resolution, merge, split, graph, or scene/event model yet.
-- Archived relationships, frames, and timelines cannot be restored from the UI yet.
+- Narrative entities, facts, relationships, frames, timelines, scenes, and events are
+  author-entered. There is no extraction, automatic resolution, merge, split, or graph yet.
+- Archived entities, relationships, frames, timelines, scenes, and events cannot be restored from
+  the UI yet.
 - Existing facts and relationships keep legacy frame and timeline values. Foreign keys to the new
-  structure records arrive with scenes and events.
+  structure records are not added yet.
 - Evidence anchors cover whole top-level blocks in the UI. A new document revision marks earlier
   anchors stale, even when the quoted text did not change.
 - Import treats one file as one chapter. Chapter splitting and multi-document import are deferred.

@@ -617,6 +617,186 @@ describe("mock backend", () => {
     expect(after.timelines).toHaveLength(0);
   });
 
+  it("creates scenes and events, links sources, and marks stale anchors", async () => {
+    const chapter = await openDemoProject();
+    const structure = (await invoke("get_narrative_structure")) as {
+      defaultFrameId: string;
+    };
+    const blocks = (await invoke("list_committed_blocks", {
+      documentId: chapter.id,
+      revisionId: null,
+    })) as { revisionId: string };
+    const location = (await invoke("create_entity", {
+      input: { name: "The harbour", kind: "location", description: null },
+    })) as { id: string };
+    const actor = (await invoke("create_entity", {
+      input: { name: "Mara", kind: "character", description: null },
+    })) as { id: string };
+
+    const scene = (await invoke("create_scene", {
+      input: {
+        documentId: chapter.id,
+        revisionId: blocks.revisionId,
+        startBlock: 0,
+        endBlock: 1,
+        title: "The harbour",
+        summary: "Mara comes home.",
+        frameId: structure.defaultFrameId,
+        timelineId: null,
+        locationEntityId: location.id,
+        order: { storyOrder: 2, revealOrder: 2, manuscriptOrder: 2 },
+      },
+    })) as { id: string; anchorStatus: string; participants: unknown[] };
+    expect(scene.anchorStatus).toBe("current");
+
+    const event = (await invoke("create_event", {
+      input: {
+        title: "The boat returns",
+        summary: null,
+        frameId: structure.defaultFrameId,
+        timelineId: null,
+        locationEntityId: location.id,
+        timeLabel: "Dawn",
+        validFrom: null,
+        validTo: null,
+        order: { storyOrder: 2, revealOrder: 2, manuscriptOrder: 2 },
+      },
+    })) as { id: string; scenes: unknown[]; participants: unknown[]; evidence: unknown[] };
+
+    const linkedScene = (await invoke("link_scene_participant", {
+      input: { sceneId: scene.id, entityId: actor.id },
+    })) as { participants: Array<{ id: string }> };
+    expect(linkedScene.participants[0]?.id).toBe(actor.id);
+
+    const withScene = (await invoke("link_event_scene", {
+      input: { eventId: event.id, sceneId: scene.id },
+    })) as { scenes: Array<{ id: string }> };
+    expect(withScene.scenes[0]?.id).toBe(scene.id);
+
+    const withParticipant = (await invoke("link_event_participant", {
+      input: { eventId: event.id, entityId: actor.id },
+    })) as { participants: Array<{ id: string }> };
+    expect(withParticipant.participants[0]?.id).toBe(actor.id);
+
+    const withEvidence = (await invoke("link_event_evidence", {
+      input: {
+        eventId: event.id,
+        documentId: chapter.id,
+        revisionId: blocks.revisionId,
+        blockIndex: 0,
+        charStart: 0,
+        charEnd: 4,
+      },
+    })) as { evidence: Array<{ excerpt: string; status: string }> };
+    expect(withEvidence.evidence[0]).toMatchObject({ excerpt: "The ", status: "current" });
+
+    await invoke("review_event", {
+      input: { eventId: event.id, status: "confirmed", note: "Canon." },
+    });
+    const updated = (await invoke("update_event", {
+      input: {
+        eventId: event.id,
+        title: "The boat comes home",
+        summary: null,
+        frameId: structure.defaultFrameId,
+        timelineId: null,
+        locationEntityId: location.id,
+        timeLabel: "Dawn",
+        validFrom: null,
+        validTo: null,
+        order: { storyOrder: 2, revealOrder: 2, manuscriptOrder: 2 },
+      },
+    })) as { reviewStatus: string };
+    expect(updated.reviewStatus).toBe("unreviewed");
+
+    await invoke("commit_revision", {
+      input: {
+        documentId: chapter.id,
+        contentJson: JSON.stringify({ type: "doc", content: [paragraph("A changed opening.")] }),
+        baseRevisionId: blocks.revisionId,
+        reason: "manual",
+      },
+    });
+    const staleScenes = (await invoke("list_scenes", { documentId: chapter.id })) as Array<{
+      id: string;
+      anchorStatus: string;
+      staleReason: string | null;
+    }>;
+    expect(staleScenes.find((entry) => entry.id === scene.id)).toMatchObject({
+      anchorStatus: "stale",
+      staleReason: "The document has a newer revision.",
+    });
+    const staleEvents = (await invoke("list_events")) as Array<{
+      id: string;
+      evidence: Array<{ status: string }>;
+    }>;
+    expect(staleEvents.find((entry) => entry.id === event.id)?.evidence[0]?.status).toBe("stale");
+  });
+
+  it("enforces scene order, location, participant, and terminal review rules", async () => {
+    const chapter = await openDemoProject();
+    const structure = (await invoke("get_narrative_structure")) as {
+      defaultFrameId: string;
+    };
+    const blocks = (await invoke("list_committed_blocks", {
+      documentId: chapter.id,
+      revisionId: null,
+    })) as { revisionId: string };
+    const actor = (await invoke("create_entity", {
+      input: { name: "Mara", kind: "character", description: null },
+    })) as { id: string };
+    const input = {
+      documentId: chapter.id,
+      revisionId: blocks.revisionId,
+      startBlock: 0,
+      endBlock: 1,
+      title: "The harbour",
+      summary: null,
+      frameId: structure.defaultFrameId,
+      timelineId: null,
+      locationEntityId: null,
+      order: { storyOrder: 3, revealOrder: 3, manuscriptOrder: 3 },
+    };
+    const scene = (await invoke("create_scene", { input })) as { id: string };
+
+    await expect(
+      invoke("create_scene", { input: { ...input, title: "Another scene" } }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    await expect(
+      invoke("create_scene", {
+        input: {
+          ...input,
+          title: "Bad location",
+          locationEntityId: actor.id,
+          order: { storyOrder: 4, revealOrder: 4, manuscriptOrder: 4 },
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+
+    await invoke("link_scene_participant", {
+      input: { sceneId: scene.id, entityId: actor.id },
+    });
+    await expect(
+      invoke("link_scene_participant", {
+        input: { sceneId: scene.id, entityId: actor.id },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+
+    await invoke("review_scene", {
+      input: { sceneId: scene.id, status: "superseded", note: null },
+    });
+    await expect(
+      invoke("review_scene", {
+        input: { sceneId: scene.id, status: "confirmed", note: null },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    await invoke("archive_scene", { sceneId: scene.id });
+    const after = (await invoke("list_scenes", { documentId: chapter.id })) as Array<{
+      id: string;
+    }>;
+    expect(after.some((entry) => entry.id === scene.id)).toBe(false);
+  });
+
   it("reports unknown commands as IPC errors", async () => {
     await expect(invoke("unknown_command")).rejects.toMatchObject({
       code: "unknown_command",

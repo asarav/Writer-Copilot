@@ -82,6 +82,10 @@ A source reference must resolve to a stable location in a particular document re
 
 When text changes, stale anchors must be detectable and re-anchoring must not silently point to unrelated text.
 
+A scene source anchor is a committed revision plus a top-level block range. Event evidence uses the
+shared evidence table through `event_evidence`. A newer revision makes either anchor stale; the
+stored revision and indexes are never changed silently.
+
 ## 6. Temporal representation
 
 Do not require every event to have one absolute timestamp. Support:
@@ -124,9 +128,16 @@ Examples include kinship, allegiance, rivalry, mentorship, ownership, causation,
 
 **Phase 2.3 implementation:** `narrative_frames` stores project-scoped frame trees with a default
 objective root. `narrative_timelines` stores story roots and branches. `storyOrder`, `revealOrder`,
-and `manuscriptOrder` are separate axes; their columns and unique indexes arrive with scenes and
-events. Existing fact and relationship frame/timeline values are not rewritten in this slice.
-See [ADR 0015](../adr/0015-narrative-frames-and-time.md).
+and `manuscriptOrder` are separate axes. Existing fact and relationship frame/timeline values are
+not rewritten in this slice. See [ADR 0015](../adr/0015-narrative-frames-and-time.md).
+
+**Phase 2.4 implementation:** `scenes` and `events` are separate project-scoped tables. A scene
+stores `document_id`, a committed `revision_id`, and a top-level `start_block`/`end_block` range.
+An event has no document link and may stand alone. Both store a frame, optional timeline, optional
+location entity, three independent order values, review state, and archive time. Order uniqueness
+is partial per table, timeline bucket, and axis. `scene_events`, `scene_participants`,
+`event_participants`, and `event_evidence` keep links without copying source text. See
+[ADR 0016](../adr/0016-scenes-and-events.md).
 
 Every claim/event that may be affected by storytelling layers should be associated with a frame or have an explicit outer-frame default.
 

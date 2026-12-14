@@ -4,7 +4,7 @@ A local-first, open-source creative environment for fiction writers. The product
 
 ## Implementation status
 
-The repository currently implements the **M0–M3 foundation and Phase 2.1**:
+The repository currently implements the **M0–M3 foundation and Phases 2.1–2.4**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -20,11 +20,11 @@ The repository currently implements the **M0–M3 foundation and Phase 2.1**:
 - **Import/export:** TXT, Markdown, and DOCX import with original-source preservation and explicit
   conversion warnings; deterministic Markdown and TXT export from committed revisions.
 - **Narrative knowledge:** author-entered entities, aliases that preserve ambiguity, facts,
-  directed and symmetric relationships, nested frames, story timelines and branches, review
-  states, and evidence anchored to committed revisions. Superseded facts and relationships are
-  terminal and stale anchors stay visible.
+  directed and symmetric relationships, nested frames, story timelines and branches, scenes tied
+  to committed manuscript blocks, events, review states, and evidence anchored to committed
+  revisions. Superseded records are terminal and stale anchors stay visible.
 
-Later scenes, events, worldbuilding, publication, and AI capabilities are **not implemented yet**.
+Later worldbuilding, publication, and AI capabilities are **not implemented yet**.
 DOCX/PDF export and other deferred work are tracked in
 [`docs/planning/deferred-work.md`](docs/planning/deferred-work.md). See
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md) and
@@ -95,6 +95,7 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/planning/phase-2.3-plan.md`](docs/planning/phase-2.3-plan.md): delivered narrative frames and timelines.
 - [`docs/components/entity-relationships.md`](docs/components/entity-relationships.md): relationship model, review rules, evidence, and API.
 - [`docs/components/narrative-structure.md`](docs/components/narrative-structure.md): frame and timeline trees, default rules, and archive rules.
+- [`docs/components/scenes-and-events.md`](docs/components/scenes-and-events.md): scene and event records, source anchors, order, review, and API.
 - [`docs/planning/requirements-traceability.md`](docs/planning/requirements-traceability.md): requirement IDs and verification expectations.
 - [`docs/adr/README.md`](docs/adr/README.md): architecture decision record process and initial decisions to formalize.
 

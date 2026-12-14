@@ -74,6 +74,8 @@ id_type!(EvidenceId, "evidence");
 id_type!(RelationshipId, "relationship");
 id_type!(NarrativeFrameId, "narrative frame");
 id_type!(NarrativeTimelineId, "narrative timeline");
+id_type!(SceneId, "scene");
+id_type!(EventRecordId, "event record");
 
 #[cfg(test)]
 mod tests {

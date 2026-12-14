@@ -22,6 +22,7 @@ requirements affected, and migration implications.
 | [0013](0013-narrative-entity-and-evidence.md)  | Narrative entity identity and evidence anchors     | accepted |
 | [0014](0014-author-entered-relationships.md)   | Author-entered entity relationships                | accepted |
 | [0015](0015-narrative-frames-and-time.md)      | Narrative frames, timelines, and order contract    | accepted |
+| [0016](0016-scenes-and-events.md)              | Author-entered scenes, events, links, and evidence | accepted |
 
 ## Still open
 

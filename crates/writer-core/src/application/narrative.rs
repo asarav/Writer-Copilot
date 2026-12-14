@@ -740,6 +740,8 @@ impl ProjectSession {
                 "SELECT (SELECT COUNT(*) FROM fact_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2)
                       + (SELECT COUNT(*) FROM relationship_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM event_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2);",
                 params![project_id, evidence_id],
                 |row| row.get(0),
@@ -1140,6 +1142,8 @@ impl ProjectSession {
                 "SELECT (SELECT COUNT(*) FROM fact_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2)
                       + (SELECT COUNT(*) FROM relationship_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM event_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2);",
                 params![project_id, evidence_id],
                 |row| row.get(0),
@@ -1303,7 +1307,7 @@ impl ProjectSession {
             .collect()
     }
 
-    fn prepare_evidence(
+    pub(crate) fn prepare_evidence(
         &self,
         project_id: &str,
         document_id: &str,
@@ -1337,6 +1341,76 @@ impl ProjectSession {
         let excerpt = excerpt_for_range(&block, char_start, char_end)?;
         let hash = excerpt_hash(&excerpt);
         Ok((EvidenceId::new().to_string(), excerpt, hash, now_rfc3339()))
+    }
+
+    pub(crate) fn load_joined_evidence(
+        &self,
+        join_table: &str,
+        owner_id: &str,
+    ) -> CoreResult<Vec<EntityEvidence>> {
+        let (join_table, owner_column) = match join_table {
+            "event_evidence" => ("event_evidence", "event_id"),
+            _ => {
+                return Err(CoreError::Internal(
+                    "Unknown evidence link table.".to_string(),
+                ));
+            }
+        };
+        let project_id = self.manifest.project_id.to_string();
+        let rows = self.database.with_reader(|connection| {
+            let sql = format!(
+                "SELECT e.id, e.document_id, d.title, e.revision_id, r.revision_number,
+                        e.block_index, e.char_start, e.char_end, e.excerpt, e.excerpt_hash,
+                        e.created_at
+                 FROM evidence e
+                 JOIN {join_table} je ON je.evidence_id = e.id AND je.{owner_column} = ?1
+                 JOIN documents d ON d.id = e.document_id
+                 JOIN revisions r ON r.id = e.revision_id
+                 WHERE e.project_id = ?2
+                 ORDER BY e.created_at ASC, e.id ASC;"
+            );
+            let mut statement = connection.prepare(&sql)?;
+            let rows = statement
+                .query_map(params![owner_id, project_id], |row| {
+                    Ok(EvidenceRow {
+                        id: row.get(0)?,
+                        document_id: row.get(1)?,
+                        document_title: row.get(2)?,
+                        revision_id: row.get(3)?,
+                        revision_number: count_u32(row, 4)?,
+                        block_index: count_u32(row, 5)?,
+                        char_start: row.get(6)?,
+                        char_end: row.get(7)?,
+                        excerpt: row.get(8)?,
+                        excerpt_hash: row.get(9)?,
+                        created_at: row.get(10)?,
+                    })
+                })?
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok(rows)
+        })?;
+
+        rows.into_iter()
+            .map(|row| {
+                let (status, stale_reason, is_current_revision) = self.evaluate_anchor(&row);
+                Ok(EntityEvidence {
+                    id: row.id,
+                    document_id: row.document_id,
+                    document_title: row.document_title,
+                    revision_id: row.revision_id,
+                    revision_number: row.revision_number,
+                    block_index: row.block_index,
+                    block_id: block_label(row.block_index as usize),
+                    excerpt: row.excerpt,
+                    char_start: row.char_start,
+                    char_end: row.char_end,
+                    status,
+                    stale_reason,
+                    is_current_revision,
+                    created_at: row.created_at,
+                })
+            })
+            .collect()
     }
 
     pub fn committed_blocks(
