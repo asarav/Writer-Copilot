@@ -4,6 +4,73 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-14 — Phase 2.5: static world records
+
+**Scope:** implement the approved Phase 2.5 plan: ADR 0017, schema 0007, world profile service,
+typed IPC and contracts, full browser-mock parity, a World profile section in the Entities drawer,
+tests, and documentation. Dynamic world state, consequences, maps, extraction, AI, restore, and
+mobile layouts are not included.
+
+### Completed
+
+- Added ADR 0017 and migration `0007_world_profiles.sql`. Schema version is 7. Migrations 0001–
+  0006 are unchanged.
+- Added `WorldProfileId` and `domain/world_profiles.rs` with the location and organization profile
+  kinds and text limits.
+- Added `world_profiles` with project, entity, kind, parent, seat, review, and archive columns. A
+  partial unique index allows one active profile per entity; archived profiles remain history.
+- Added `world_profile_evidence` with shared evidence, unique pairs, and cascading cleanup.
+- Added `application/world_profiles.rs`: get by entity, create, update, review, archive, link
+  evidence, and unlink evidence. It validates active entities, kind matching, one active profile,
+  same-kind parents, parent cycles, organization seat locations, duplicate evidence anchors, review
+  reset, terminal supersede, archive rules, and stale anchors. Every change is audited.
+- Entity kind changes are rejected while an active world profile exists.
+- Shared evidence loading now supports `world_profile_evidence`; fact, relationship, and event
+  orphan cleanup counts profile evidence.
+- Added seven Tauri commands, command-map entries, the `worldProfile` query key, and 92 generated
+  contract types.
+- Added full browser-mock parity, including hierarchy and seat validation, entity kind locks,
+  duplicate evidence, terminal supersede, archive, and stale evidence after a revision.
+- Added the World profile section to location and organization details: create and edit dialog,
+  parent and seat pickers, summary, details, founded and dissolved labels, review actions, terminal
+  supersede, evidence attach and removal, source jump, stale warnings, and archive confirmation.
+- Added Rust schema and service tests, mock parity tests, two RTL flows, a Playwright flow with
+  stale evidence, and axe coverage for the profile, evidence, and archive dialogs.
+- Added the component specification and updated the ADR index, data model, world-state module,
+  traceability, roadmap, Phase 2 rest plan, deferred work, handoff, README, changelog, and
+  specification index.
+
+### Verification at this checkpoint
+
+- `cargo test -p writer-core`: **171 passed, 0 failed, 1 ignored** (the opt-in 130k search baseline).
+- `cargo clippy -p writer-core --all-targets -- -D warnings`: passed.
+- `pnpm contracts:generate`: 92 types exported; `pnpm contracts:check`: current, 92 types.
+- Desktop Vitest: **44 passed**.
+- Typecheck: passed.
+- `pnpm test:e2e`: **26 passed, 1 skipped** (the opt-in 130k perf baseline).
+- `pnpm test:a11y`: **11 passed**.
+- Visual checks at 1440×1000 and 760×900: inspected. The profile metadata, summary, actions, and
+  evidence fit; the 760 view stacks the entity list above the profile.
+- `pnpm --filter @writer-copilot/desktop build`: passed. The main chunk is 565.80 kB, so Vite emits
+  the existing 500 kB warning.
+- `pnpm check`: passed (formatting, ESLint, clippy, typecheck, all tests, agent validation).
+- `git diff --check`: clean.
+
+### Gate note
+
+- The Phase 2.4 axe gate failed on a dialog fade-in. The accessibility helper now waits for dialog
+  animations before scanning. Fixed and pushed as `48bf254` before Phase 2.5 work began.
+
+### Delivery
+
+- Committed as `feat: add world records` and pushed to `origin/main`. No pull request or merge.
+
+### Known limitations
+
+- No restore for archived world profiles.
+- No dynamic world state, event consequences, politics, economy, map, or social simulation.
+- No character-range selection in the profile evidence picker; it anchors whole top-level blocks.
+
 ## 2026-12-14 — Phase 2.4: scenes and events
 
 **Scope:** implement the approved Phase 2.4 plan: ADR 0016, schema 0006, scene and event services,

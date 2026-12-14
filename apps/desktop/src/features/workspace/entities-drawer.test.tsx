@@ -142,6 +142,76 @@ describe("EntitiesDrawer", () => {
     expect(within(card).getByRole("button", { name: "Supersede" })).toBeDisabled();
   });
 
+  it("creates a location hierarchy through the world profile dialog", async () => {
+    const user = userEvent.setup();
+    const workspace = (await mockInvoke("get_workspace")) as {
+      documents: DocumentSummary[];
+    };
+    renderDrawer(workspace.documents);
+
+    for (const name of ["The coast", "The harbour"]) {
+      await user.click(await screen.findByRole("button", { name: "New entity" }));
+      const entityDialog = screen.getByRole("dialog", { name: /Name a new entity/i });
+      await user.type(within(entityDialog).getByLabelText("Name"), name);
+      await user.selectOptions(within(entityDialog).getByLabelText("Kind"), "location");
+      await user.click(within(entityDialog).getByRole("button", { name: "Add entity" }));
+      await screen.findByRole("heading", { name });
+    }
+
+    await user.click(await screen.findByRole("button", { name: "Create profile" }));
+    const profileDialog = screen.getByRole("dialog", { name: "Write a world profile." });
+    await user.selectOptions(
+      within(profileDialog).getByLabelText("Parent location"),
+      within(profileDialog).getByRole("option", { name: "The coast" }),
+    );
+    await user.type(within(profileDialog).getByLabelText("Summary"), "A working harbour.");
+    await user.type(within(profileDialog).getByLabelText("Details"), "It floods in winter.");
+    await user.click(within(profileDialog).getByRole("button", { name: "Create profile" }));
+
+    expect(await screen.findByText(/within The coast/)).toBeInTheDocument();
+    expect(await screen.findByText("It floods in winter.")).toBeInTheDocument();
+    expect(screen.getByText("Unreviewed", { exact: true })).toBeInTheDocument();
+  });
+
+  it("creates an organization profile with a seat location", async () => {
+    const user = userEvent.setup();
+    const workspace = (await mockInvoke("get_workspace")) as {
+      documents: DocumentSummary[];
+    };
+    renderDrawer(workspace.documents);
+
+    await user.click(await screen.findByRole("button", { name: "New entity" }));
+    let entityDialog = screen.getByRole("dialog", { name: /Name a new entity/i });
+    await user.type(within(entityDialog).getByLabelText("Name"), "The harbour");
+    await user.selectOptions(within(entityDialog).getByLabelText("Kind"), "location");
+    await user.click(within(entityDialog).getByRole("button", { name: "Add entity" }));
+    await screen.findByRole("heading", { name: "The harbour" });
+
+    await user.click(screen.getByRole("button", { name: "New entity" }));
+    entityDialog = screen.getByRole("dialog", { name: /Name a new entity/i });
+    await user.type(within(entityDialog).getByLabelText("Name"), "The guild");
+    await user.selectOptions(within(entityDialog).getByLabelText("Kind"), "organization");
+    await user.click(within(entityDialog).getByRole("button", { name: "Add entity" }));
+    await screen.findByRole("heading", { name: "The guild" });
+
+    await user.click(await screen.findByRole("button", { name: "Create profile" }));
+    const profileDialog = screen.getByRole("dialog", { name: "Write a world profile." });
+    await user.selectOptions(
+      within(profileDialog).getByLabelText("Seat"),
+      within(profileDialog).getAllByRole("option", { name: "The harbour" })[0],
+    );
+    await user.type(
+      within(profileDialog).getByLabelText("Summary"),
+      "The guild keeps the coast road.",
+    );
+    await user.type(within(profileDialog).getByLabelText("Founded label"), "Year 12");
+    await user.click(within(profileDialog).getByRole("button", { name: "Create profile" }));
+
+    expect(await screen.findByText(/seat The harbour/)).toBeInTheDocument();
+    expect(await screen.findByText(/Founded Year 12/)).toBeInTheDocument();
+    expect(screen.getByText("Organization record", { exact: false })).toBeInTheDocument();
+  });
+
   it("supersedes a fact and locks it as history", async () => {
     const user = userEvent.setup();
     const workspace = (await mockInvoke("get_workspace")) as {

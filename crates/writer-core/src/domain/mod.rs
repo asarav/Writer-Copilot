@@ -6,3 +6,4 @@ pub mod narrative;
 pub mod narrative_structure;
 pub mod project;
 pub mod scenes_and_events;
+pub mod world_profiles;

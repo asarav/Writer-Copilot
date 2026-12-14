@@ -8,21 +8,22 @@ requirements affected, and migration implications.
 
 ## Accepted
 
-| ADR                                            | Decision                                           | Status   |
-| ---------------------------------------------- | -------------------------------------------------- | -------- |
-| [0001](0001-tauri-rust-react.md)               | Tauri 2, Rust core, React UI                       | accepted |
-| [0002](0002-sqlite-structured-store.md)        | SQLite for structured project state                | accepted |
-| [0003](0003-manuscript-revision-files.md)      | Structured manuscript and immutable revision files | accepted |
-| [0004](0004-local-first-privacy.md)            | Local-first privacy and external-transfer consent  | accepted |
-| [0005](0005-stable-ids-provenance.md)          | Stable IDs, provenance, rebuildable derived data   | accepted |
-| [0009](0009-modular-monolith.md)               | Modular monolith with command boundaries           | accepted |
-| [0010](0010-import-export-conversion.md)       | Local import/export conversion and preservation    | accepted |
-| [0011](0011-ipc-contract-strategy.md)          | IPC contract strategy: ts-rs plus a typed bridge   | accepted |
-| [0012](0012-document-archival-and-ordering.md) | Document archival and sibling ordering             | accepted |
-| [0013](0013-narrative-entity-and-evidence.md)  | Narrative entity identity and evidence anchors     | accepted |
-| [0014](0014-author-entered-relationships.md)   | Author-entered entity relationships                | accepted |
-| [0015](0015-narrative-frames-and-time.md)      | Narrative frames, timelines, and order contract    | accepted |
-| [0016](0016-scenes-and-events.md)              | Author-entered scenes, events, links, and evidence | accepted |
+| ADR                                            | Decision                                              | Status   |
+| ---------------------------------------------- | ----------------------------------------------------- | -------- |
+| [0001](0001-tauri-rust-react.md)               | Tauri 2, Rust core, React UI                          | accepted |
+| [0002](0002-sqlite-structured-store.md)        | SQLite for structured project state                   | accepted |
+| [0003](0003-manuscript-revision-files.md)      | Structured manuscript and immutable revision files    | accepted |
+| [0004](0004-local-first-privacy.md)            | Local-first privacy and external-transfer consent     | accepted |
+| [0005](0005-stable-ids-provenance.md)          | Stable IDs, provenance, rebuildable derived data      | accepted |
+| [0009](0009-modular-monolith.md)               | Modular monolith with command boundaries              | accepted |
+| [0010](0010-import-export-conversion.md)       | Local import/export conversion and preservation       | accepted |
+| [0011](0011-ipc-contract-strategy.md)          | IPC contract strategy: ts-rs plus a typed bridge      | accepted |
+| [0012](0012-document-archival-and-ordering.md) | Document archival and sibling ordering                | accepted |
+| [0013](0013-narrative-entity-and-evidence.md)  | Narrative entity identity and evidence anchors        | accepted |
+| [0014](0014-author-entered-relationships.md)   | Author-entered entity relationships                   | accepted |
+| [0015](0015-narrative-frames-and-time.md)      | Narrative frames, timelines, and order contract       | accepted |
+| [0016](0016-scenes-and-events.md)              | Author-entered scenes, events, links, and evidence    | accepted |
+| [0017](0017-world-records.md)                  | Static world profiles for locations and organizations | accepted |
 
 ## Still open
 

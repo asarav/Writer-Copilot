@@ -8,6 +8,7 @@ use crate::domain::narrative::{
 };
 use crate::domain::narrative_structure::TimelineKind;
 use crate::domain::project::CURRENT_SCHEMA_VERSION;
+use crate::domain::world_profiles::WorldProfileKind;
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -464,6 +465,75 @@ pub struct RelationshipEntityRef {
     pub id: String,
     pub name: String,
     pub kind: EntityKind,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct WorldProfile {
+    pub id: String,
+    pub entity: EntityReference,
+    pub kind: WorldProfileKind,
+    pub parent: Option<EntityReference>,
+    pub seat: Option<EntityReference>,
+    pub summary: String,
+    pub details: String,
+    pub founded_label: Option<String>,
+    pub dissolved_label: Option<String>,
+    pub review_status: FactReviewStatus,
+    pub review_note: String,
+    pub created_at: String,
+    pub updated_at: String,
+    pub reviewed_at: Option<String>,
+    pub archived_at: Option<String>,
+    pub evidence: Vec<EntityEvidence>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct CreateWorldProfileInput {
+    pub entity_id: String,
+    pub parent_entity_id: Option<String>,
+    pub seat_entity_id: Option<String>,
+    pub summary: Option<String>,
+    pub details: Option<String>,
+    pub founded_label: Option<String>,
+    pub dissolved_label: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct UpdateWorldProfileInput {
+    pub profile_id: String,
+    pub parent_entity_id: Option<String>,
+    pub seat_entity_id: Option<String>,
+    pub summary: Option<String>,
+    pub details: Option<String>,
+    pub founded_label: Option<String>,
+    pub dissolved_label: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct ReviewWorldProfileInput {
+    pub profile_id: String,
+    pub status: FactReviewStatus,
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct LinkWorldProfileEvidenceInput {
+    pub profile_id: String,
+    pub document_id: String,
+    pub revision_id: String,
+    pub block_index: u32,
+    pub char_start: Option<u32>,
+    pub char_end: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]

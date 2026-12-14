@@ -1,6 +1,6 @@
 # Phase 2 remaining plan: relationships through style foundations
 
-- **Status:** 2.2–2.4 delivered; 2.5–2.6 proposed
+- **Status:** 2.2–2.5 delivered; 2.6 proposed
 - **Scope:** Phase 2.2–2.6
 - **Depends on:** Phase 2.1, ADR 0013, schema version 5
 - **Platform:** desktop-only for power-user writers
@@ -37,8 +37,12 @@ Scenes & events drawer. ADR 0016 and schema version 6 define that slice. See
 [`phase-2.4-plan.md`](phase-2.4-plan.md) and
 [`docs/components/scenes-and-events.md`](../components/scenes-and-events.md).
 
-Phase 2.5 is the next implementation slice. Phases 2.5–2.6 are proposed here. Each one needs its
-ADR before schema or UI work starts.
+Phase 2.5 is delivered. It adds static world profiles for locations and organizations, same-kind
+parent hierarchy, organization seat locations, review, evidence, and archive. ADR 0017 and schema
+version 7 define that slice. See [`phase-2.5-plan.md`](phase-2.5-plan.md) and
+[`docs/components/world-records.md`](../components/world-records.md).
+
+Phase 2.6 is the next implementation slice. It needs ADR 0018 before schema or UI work starts.
 
 ## Common rules
 
@@ -230,7 +234,7 @@ No text is extracted or inferred.
 **Delivered.** Schema 0006, ADR 0016, the Rust service, IPC, contracts, browser mock, Scenes &
 events drawer, tests, and component specification are in place.
 
-## 2.5 — World records
+## 2.5 — World records (delivered)
 
 ### Goal
 
@@ -273,6 +277,9 @@ Playwright: author flow. Axe: world profile dialog.
 
 An author can record a location hierarchy and an organization profile with evidence. The app does
 not simulate world state, politics, or consequences.
+
+**Delivered.** Schema 0007, ADR 0017, the Rust service, IPC, contracts, browser mock, World profile
+section, tests, and component specification are in place.
 
 ## 2.6 — Style profile foundations
 

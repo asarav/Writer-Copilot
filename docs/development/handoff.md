@@ -6,7 +6,7 @@ decisions live in [`docs/adr`](../adr/README.md).
 
 ## Current state
 
-Milestones M0–M3 and Phases 2.1–2.4 are implemented:
+Milestones M0–M3 and Phases 2.1–2.5 are implemented:
 
 - engineering foundation (Tauri 2, Rust, React, tooling, agent harness);
 - project lifecycle (manifest, lock, SQLite, create/open/close/recent, health, backup);
@@ -24,7 +24,10 @@ Milestones M0–M3 and Phases 2.1–2.4 are implemented:
   branches, archive rules, legacy seed records, and the Narrative structure view);
 - Phase 2.4 scenes and events (committed scene anchors, events, participant and scene links,
   shared evidence, independent order axes, review reset and terminal supersede, archive, and the
-  Scenes & events drawer).
+  Scenes & events drawer);
+- Phase 2.5 static world records (location hierarchy, organization profiles and seat locations,
+  summary and details, founded and dissolved labels, shared evidence, review, archive, and the
+  World profile section).
 
 Writer Copilot is desktop-only for power-user writers. Phone-width layouts, touch-first or
 phone-specific UI, and mobile runtime support are out of scope and are not defects. A 760×900
@@ -32,21 +35,20 @@ check is a small desktop-window check, not a mobile target. Small desktop window
 dialogs and drawers usable.
 
 Phase 2.1 is committed as `c907fef`. Phases 2.2 and 2.3 are committed and pushed as `7fa7d26`;
-ADR 0014, ADR 0015, schema versions 4 and 5 are in place. Phase 2.4 is implemented with ADR 0016
-and schema version 6. The remaining Phase 2 slices are planned in
-[`docs/planning/phase-2-rest-plan.md`](../planning/phase-2-rest-plan.md). Phase 2.5 is the next
-slice and needs ADR 0017 and schema 0007. Its proposed scope is in the same plan. Phase 2.6 needs
-ADR 0018 and schema 0008. DOCX/PDF/EPUB export, project archive, extraction, AI, dynamic world
+ADR 0014, ADR 0015, schema versions 4 and 5 are in place. Phase 2.4 is delivered with ADR 0016 and
+schema version 6. Phase 2.5 is delivered with ADR 0017 and schema version 7. The remaining Phase 2
+slice is planned in [`docs/planning/phase-2-rest-plan.md`](../planning/phase-2-rest-plan.md).
+Phase 2.6 needs ADR 0018 and schema 0008. DOCX/PDF/EPUB export, project archive, extraction, AI, dynamic world
 state, visualization, and publication are later. Deferred work and its triggers live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Next actions
 
 1. Check the scheduled `Nightly UI` run and record its first real result. It still has no runs.
-2. Review [`docs/planning/phase-2.4-plan.md`](../planning/phase-2.4-plan.md) and the delivered
-   [Scenes & events component](../components/scenes-and-events.md).
-3. Prepare ADR 0017 and schema 0007 for Phase 2.5, then use
-   [`docs/planning/phase-2-rest-plan.md`](../planning/phase-2-rest-plan.md) for Phases 2.5–2.6.
+2. Review [`docs/planning/phase-2.5-plan.md`](../planning/phase-2.5-plan.md) and the delivered
+   [World records component](../components/world-records.md).
+3. Prepare ADR 0018 and schema 0008 for Phase 2.6, then use
+   [`docs/planning/phase-2-rest-plan.md`](../planning/phase-2-rest-plan.md).
 
 ## Prerequisites
 
@@ -73,8 +75,8 @@ The browser preview is a design and test harness. It uses `localStorage` and a m
 pnpm check               # format, lint, typecheck, Rust + web tests, agent config
 pnpm test:rust           # cargo test --workspace
 pnpm test:web            # Vitest
-pnpm test:e2e            # Playwright flows (24 pass, 1 opt-in perf skip)
-pnpm test:a11y           # Playwright + axe (10 checks)
+pnpm test:e2e            # Playwright flows (26 pass, 1 opt-in perf skip)
+pnpm test:a11y           # Playwright + axe (11 checks)
 pnpm contracts:check     # generated DTO freshness
 pnpm agents:check        # generated agent adapter freshness and links
 pnpm perf:aggregate      # summarize the last five 130k baseline runs

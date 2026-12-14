@@ -158,6 +158,13 @@ The system must not promote a story told inside the story into outer-world fact.
 
 ## 9. Character state and world state
 
+**Phase 2.5 implementation:** `world_profiles` stores one active static profile per location or
+organization entity. A profile derives its kind from the entity, may name a same-kind parent and an
+organization seat location, and stores summary, details, founded and dissolved labels, review, and
+archive history. `world_profile_evidence` links shared evidence. Parent cycles are rejected and an
+entity kind cannot change while an active profile exists. This is a static foundation only; no
+dynamic state or event consequence is stored. See [ADR 0017](../adr/0017-world-records.md).
+
 Represent time-varying state as versioned facts or state snapshots with explicit valid-time ranges and evidence. Keep enduring traits distinct from temporary states.
 
 Examples:

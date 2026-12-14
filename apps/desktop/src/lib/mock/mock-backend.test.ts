@@ -797,6 +797,193 @@ describe("mock backend", () => {
     expect(after.some((entry) => entry.id === scene.id)).toBe(false);
   });
 
+  it("keeps one static world profile per entity and detects stale evidence", async () => {
+    const chapter = await openDemoProject();
+    const blocks = (await invoke("list_committed_blocks", {
+      documentId: chapter.id,
+      revisionId: null,
+    })) as { revisionId: string };
+    const coast = (await invoke("create_entity", {
+      input: { name: "The coast", kind: "location", description: null },
+    })) as { id: string };
+    const harbour = (await invoke("create_entity", {
+      input: { name: "The harbour", kind: "location", description: null },
+    })) as { id: string };
+    const guild = (await invoke("create_entity", {
+      input: { name: "The guild", kind: "organization", description: null },
+    })) as { id: string };
+    const actor = (await invoke("create_entity", {
+      input: { name: "Mara", kind: "character", description: null },
+    })) as { id: string };
+
+    const coastProfile = (await invoke("create_world_profile", {
+      input: {
+        entityId: coast.id,
+        parentEntityId: null,
+        seatEntityId: null,
+        summary: "A long coast.",
+        details: null,
+        foundedLabel: null,
+        dissolvedLabel: null,
+      },
+    })) as { id: string; kind: string };
+    expect(coastProfile.kind).toBe("location");
+    await expect(
+      invoke("create_world_profile", {
+        input: {
+          entityId: coast.id,
+          parentEntityId: null,
+          seatEntityId: null,
+          summary: null,
+          details: null,
+          foundedLabel: null,
+          dissolvedLabel: null,
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+
+    await invoke("create_world_profile", {
+      input: {
+        entityId: harbour.id,
+        parentEntityId: coast.id,
+        seatEntityId: null,
+        summary: "A working harbour.",
+        details: null,
+        foundedLabel: null,
+        dissolvedLabel: null,
+      },
+    });
+    await expect(
+      invoke("create_world_profile", {
+        input: {
+          entityId: guild.id,
+          parentEntityId: coast.id,
+          seatEntityId: actor.id,
+          summary: null,
+          details: null,
+          foundedLabel: null,
+          dissolvedLabel: null,
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    const org = (await invoke("create_world_profile", {
+      input: {
+        entityId: guild.id,
+        parentEntityId: null,
+        seatEntityId: harbour.id,
+        summary: "The guild keeps the coast road.",
+        details: "It meets at the harbour.",
+        foundedLabel: "Year 12",
+        dissolvedLabel: null,
+      },
+    })) as { id: string; seat: { id: string }; reviewStatus: string };
+    expect(org.seat.id).toBe(harbour.id);
+    expect(org.reviewStatus).toBe("unreviewed");
+
+    await expect(
+      invoke("update_entity", {
+        input: {
+          entityId: coast.id,
+          name: "The coast",
+          kind: "organization",
+          description: null,
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+
+    await invoke("review_world_profile", {
+      input: { profileId: org.id, status: "confirmed", note: "Matches chapter one." },
+    });
+    const edited = (await invoke("update_world_profile", {
+      input: {
+        profileId: org.id,
+        parentEntityId: null,
+        seatEntityId: harbour.id,
+        summary: "The guild still keeps the road.",
+        details: null,
+        foundedLabel: "Year 12",
+        dissolvedLabel: null,
+      },
+    })) as { reviewStatus: string; reviewedAt: string | null };
+    expect(edited.reviewStatus).toBe("unreviewed");
+    expect(edited.reviewedAt).toBeNull();
+
+    const linked = (await invoke("link_world_profile_evidence", {
+      input: {
+        profileId: org.id,
+        documentId: chapter.id,
+        revisionId: blocks.revisionId,
+        blockIndex: 0,
+        charStart: null,
+        charEnd: null,
+      },
+    })) as { evidence: Array<{ id: string; status: string }> };
+    expect(linked.evidence[0]?.status).toBe("current");
+    await expect(
+      invoke("link_world_profile_evidence", {
+        input: {
+          profileId: org.id,
+          documentId: chapter.id,
+          revisionId: blocks.revisionId,
+          blockIndex: 0,
+          charStart: null,
+          charEnd: null,
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+
+    const unlinked = (await invoke("unlink_world_profile_evidence", {
+      profileId: org.id,
+      evidenceId: linked.evidence[0]?.id,
+    })) as { evidence: Array<{ id: string }> };
+    expect(unlinked.evidence).toHaveLength(0);
+    await invoke("link_world_profile_evidence", {
+      input: {
+        profileId: org.id,
+        documentId: chapter.id,
+        revisionId: blocks.revisionId,
+        blockIndex: 0,
+        charStart: null,
+        charEnd: null,
+      },
+    });
+
+    await invoke("commit_revision", {
+      input: {
+        documentId: chapter.id,
+        contentJson: JSON.stringify({
+          type: "doc",
+          content: [paragraph("The guild has left the harbour.")],
+        }),
+        baseRevisionId: blocks.revisionId,
+        reason: "manual",
+      },
+    });
+    const stale = (await invoke("get_world_profile", { entityId: guild.id })) as {
+      evidence: Array<{ status: string }>;
+    };
+    expect(stale.evidence[0]?.status).toBe("stale");
+
+    await invoke("review_world_profile", {
+      input: { profileId: org.id, status: "superseded", note: null },
+    });
+    await expect(
+      invoke("update_world_profile", {
+        input: {
+          profileId: org.id,
+          parentEntityId: null,
+          seatEntityId: harbour.id,
+          summary: null,
+          details: null,
+          foundedLabel: null,
+          dissolvedLabel: null,
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    await invoke("archive_world_profile", { profileId: org.id });
+    expect(await invoke("get_world_profile", { entityId: guild.id })).toBeNull();
+  });
+
   it("reports unknown commands as IPC errors", async () => {
     await expect(invoke("unknown_command")).rejects.toMatchObject({
       code: "unknown_command",

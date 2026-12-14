@@ -16,6 +16,7 @@ import type {
   CreateDocumentInput,
   CreateProjectInput,
   CreateSnapshotInput,
+  CreateWorldProfileInput,
   DocumentContent,
   DocumentSummary,
   EntityAlias,
@@ -36,6 +37,7 @@ import type {
   LinkEvidenceInput,
   LinkRelationshipEvidenceInput,
   LinkSceneParticipantInput,
+  LinkWorldProfileEvidenceInput,
   NarrativeEvent,
   NarrativeFrame,
   NarrativeStructure,
@@ -48,6 +50,7 @@ import type {
   ReviewFactInput,
   ReviewRelationshipInput,
   ReviewSceneInput,
+  ReviewWorldProfileInput,
   ReorderDocumentInput,
   RevisionContent,
   RevisionSummary,
@@ -65,7 +68,9 @@ import type {
   UpdateNarrativeTimelineInput,
   UpdateRelationshipInput,
   UpdateSceneInput,
+  UpdateWorldProfileInput,
   WorkspaceSnapshot,
+  WorldProfile,
 } from "@writer-copilot/contracts";
 import { toIpcError } from "@/lib/errors";
 import { mockInvoke } from "@/lib/mock/mock-backend";
@@ -152,6 +157,19 @@ interface CommandMap {
     result: NarrativeTimeline;
   };
   archive_narrative_timeline: { args: { timelineId: string }; result: null };
+  get_world_profile: { args: { entityId: string }; result: WorldProfile | null };
+  create_world_profile: { args: { input: CreateWorldProfileInput }; result: WorldProfile };
+  update_world_profile: { args: { input: UpdateWorldProfileInput }; result: WorldProfile };
+  review_world_profile: { args: { input: ReviewWorldProfileInput }; result: WorldProfile };
+  archive_world_profile: { args: { profileId: string }; result: null };
+  link_world_profile_evidence: {
+    args: { input: LinkWorldProfileEvidenceInput };
+    result: WorldProfile;
+  };
+  unlink_world_profile_evidence: {
+    args: { profileId: string; evidenceId: string };
+    result: WorldProfile;
+  };
   list_scenes: { args: { documentId: string | null }; result: Scene[] };
   create_scene: { args: { input: CreateSceneInput }; result: Scene };
   update_scene: { args: { input: UpdateSceneInput }; result: Scene };
@@ -212,6 +230,7 @@ export const queryKeys = {
   entity: (entityId: string) => ["entity", entityId] as const,
   relationships: (entityId: string) => ["relationships", entityId] as const,
   narrativeStructure: ["narrativeStructure"] as const,
+  worldProfile: (entityId: string) => ["world-profile", entityId] as const,
   scenes: (documentId: string | null) => ["scenes", documentId] as const,
   events: ["events"] as const,
   committedBlocks: (documentId: string, revisionId: string) =>

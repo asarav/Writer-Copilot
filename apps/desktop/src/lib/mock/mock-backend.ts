@@ -16,6 +16,7 @@ import type {
   CreateRelationshipInput,
   CreateSceneInput,
   CreateSnapshotInput,
+  CreateWorldProfileInput,
   DocumentContent,
   DocumentSummary,
   EntityAlias,
@@ -36,6 +37,7 @@ import type {
   LinkEvidenceInput,
   LinkRelationshipEvidenceInput,
   LinkSceneParticipantInput,
+  LinkWorldProfileEvidenceInput,
   NarrativeEvent,
   NarrativeFrame,
   NarrativeStructure,
@@ -48,6 +50,7 @@ import type {
   ReviewFactInput,
   ReviewRelationshipInput,
   ReviewSceneInput,
+  ReviewWorldProfileInput,
   ReorderDocumentInput,
   RevisionContent,
   RevisionSummary,
@@ -64,7 +67,10 @@ import type {
   UpdateNarrativeTimelineInput,
   UpdateRelationshipInput,
   UpdateSceneInput,
+  UpdateWorldProfileInput,
   WorkspaceSnapshot,
+  WorldProfile,
+  WorldProfileKind,
 } from "@writer-copilot/contracts";
 import {
   EMPTY_DOCUMENT_JSON,
@@ -236,6 +242,25 @@ interface MockEvent {
   evidence: MockFactEvidence[];
 }
 
+interface MockWorldProfile {
+  id: string;
+  entityId: string;
+  kind: WorldProfileKind;
+  parentEntityId: string | null;
+  seatEntityId: string | null;
+  summary: string;
+  details: string;
+  foundedLabel: string | null;
+  dissolvedLabel: string | null;
+  reviewStatus: WorldProfile["reviewStatus"];
+  reviewNote: string;
+  createdAt: string;
+  updatedAt: string;
+  reviewedAt: string | null;
+  archivedAt: string | null;
+  evidence: MockFactEvidence[];
+}
+
 interface MockProject {
   id: string;
   name: string;
@@ -258,6 +283,7 @@ interface MockProject {
   narrativeTimelines: MockNarrativeTimeline[];
   scenes: MockScene[];
   events: MockEvent[];
+  worldProfiles: MockWorldProfile[];
 }
 
 interface MockState {
@@ -430,6 +456,7 @@ function seedProject(): MockProject {
     narrativeTimelines: [],
     scenes: [],
     events: [],
+    worldProfiles: [],
   };
   ensureMockNarrativeDefaults(project);
   const frame = project.narrativeFrames.find((entry) => entry.isDefault);
@@ -507,6 +534,7 @@ function loadState(): MockState {
       project.narrativeTimelines ??= [];
       project.scenes ??= [];
       project.events ??= [];
+      project.worldProfiles ??= [];
       ensureMockNarrativeDefaults(project);
     }
     return parsed;
@@ -710,6 +738,86 @@ function activeMockEvent(project: MockProject, eventId: string): MockEvent {
     throw new IpcError("validation_error", "That event no longer exists in this project.");
   }
   return event;
+}
+
+function activeMockWorldProfile(project: MockProject, profileId: string): MockWorldProfile {
+  const profile = project.worldProfiles.find(
+    (entry) => entry.id === profileId && !entry.archivedAt,
+  );
+  if (!profile) {
+    throw new IpcError("validation_error", "That world profile no longer exists in this project.");
+  }
+  return profile;
+}
+
+function worldProfileKind(entity: MockEntity): WorldProfileKind {
+  if (entity.kind === "location" || entity.kind === "organization") return entity.kind;
+  throw new IpcError(
+    "validation_error",
+    "World profiles belong only to locations and organizations.",
+  );
+}
+
+function validateWorldProfileRelations(
+  project: MockProject,
+  entityId: string,
+  kind: WorldProfileKind,
+  parentEntityId: string | null,
+  seatEntityId: string | null,
+): void {
+  if (parentEntityId) {
+    if (parentEntityId === entityId) {
+      throw new IpcError("validation_error", "A world profile cannot be its own parent.");
+    }
+    const parent = project.entities.find(
+      (entry) => entry.id === parentEntityId && entry.status === "active",
+    );
+    if (!parent) {
+      throw new IpcError("validation_error", "Choose an active parent from this project.");
+    }
+    if (parent.kind !== kind) {
+      throw new IpcError("validation_error", "The parent must be the same kind as this profile.");
+    }
+    let current: string | null = parentEntityId;
+    for (let step = 0; step < 100 && current; step += 1) {
+      const profile = project.worldProfiles.find(
+        (entry) => entry.entityId === current && !entry.archivedAt,
+      );
+      const next = profile?.parentEntityId ?? null;
+      if (next === entityId) {
+        throw new IpcError("validation_error", "World profile parents cannot form a cycle.");
+      }
+      current = next;
+    }
+  }
+  if (seatEntityId) {
+    if (kind !== "organization") {
+      throw new IpcError("validation_error", "Only organizations can have a seat.");
+    }
+    const seat = project.entities.find(
+      (entry) => entry.id === seatEntityId && entry.status === "active",
+    );
+    if (!seat || seat.kind !== "location") {
+      throw new IpcError("validation_error", "The seat must be an active location.");
+    }
+  }
+}
+
+function worldDetails(value: string | null | undefined): string {
+  const details = value?.trim() ?? "";
+  if (details.length > 20_000) {
+    throw new IpcError(
+      "validation_error",
+      "World profile details must be 20000 characters or fewer.",
+    );
+  }
+  if ([...details].some((character) => /\p{Cc}/u.test(character) && !"\n\t".includes(character))) {
+    throw new IpcError(
+      "validation_error",
+      "The world profile details contain unsupported control characters.",
+    );
+  }
+  return details;
 }
 
 function assertUniqueFrameLabel(
@@ -1204,6 +1312,31 @@ class MockBackend {
     };
   }
 
+  private mockWorldProfile(project: MockProject, profile: MockWorldProfile): WorldProfile {
+    const entity = project.entities.find((entry) => entry.id === profile.entityId);
+    if (!entity) {
+      throw new IpcError("validation_error", "That entity no longer exists in this project.");
+    }
+    return {
+      id: profile.id,
+      entity: { id: entity.id, name: entity.name, kind: entity.kind },
+      kind: profile.kind,
+      parent: this.entityRef(project, profile.parentEntityId),
+      seat: this.entityRef(project, profile.seatEntityId),
+      summary: profile.summary,
+      details: profile.details,
+      foundedLabel: profile.foundedLabel,
+      dissolvedLabel: profile.dissolvedLabel,
+      reviewStatus: profile.reviewStatus,
+      reviewNote: profile.reviewNote,
+      createdAt: profile.createdAt,
+      updatedAt: profile.updatedAt,
+      reviewedAt: profile.reviewedAt,
+      archivedAt: profile.archivedAt,
+      evidence: profile.evidence.map((entry) => this.mockEvidence(project, entry)),
+    };
+  }
+
   private mockEvent(project: MockProject, event: MockEvent): NarrativeEvent {
     return {
       id: event.id,
@@ -1361,6 +1494,7 @@ class MockBackend {
           narrativeTimelines: [],
           scenes: [],
           events: [],
+          worldProfiles: [],
         };
         ensureMockNarrativeDefaults(project);
         this.state.projects.push(project);
@@ -1994,6 +2128,17 @@ class MockBackend {
           throw new IpcError(
             "validation_error",
             "An alias with this name already exists on this entity.",
+          );
+        }
+        if (
+          entity.kind !== input.kind &&
+          project.worldProfiles.some(
+            (profile) => profile.entityId === entity.id && !profile.archivedAt,
+          )
+        ) {
+          throw new IpcError(
+            "validation_error",
+            "A world profile locks this entity kind. Archive the profile before changing the kind.",
           );
         }
         entity.name = name;
@@ -2714,6 +2859,210 @@ class MockBackend {
         relationship.updatedAt = now();
         this.save();
         return this.mockRelationship(project, relationship);
+      }
+      case "get_world_profile": {
+        const { entityId } = args as { entityId: string };
+        const project = this.currentProject;
+        const entity = project.entities.find(
+          (entry) => entry.id === entityId && entry.status === "active",
+        );
+        if (!entity) {
+          throw new IpcError("validation_error", "That entity no longer exists in this project.");
+        }
+        worldProfileKind(entity);
+        const profile = project.worldProfiles.find(
+          (entry) => entry.entityId === entityId && !entry.archivedAt,
+        );
+        return profile ? this.mockWorldProfile(project, profile) : null;
+      }
+      case "create_world_profile": {
+        const { input } = args as { input: CreateWorldProfileInput };
+        const project = this.currentProject;
+        const entity = project.entities.find(
+          (entry) => entry.id === input.entityId && entry.status === "active",
+        );
+        if (!entity) {
+          throw new IpcError("validation_error", "Choose an active entity from this project.");
+        }
+        const kind = worldProfileKind(entity);
+        if (
+          project.worldProfiles.some(
+            (profile) => profile.entityId === entity.id && !profile.archivedAt,
+          )
+        ) {
+          throw new IpcError(
+            "validation_error",
+            "This entity already has an active world profile.",
+          );
+        }
+        const parentEntityId = input.parentEntityId?.trim() || null;
+        const seatEntityId = input.seatEntityId?.trim() || null;
+        validateWorldProfileRelations(project, entity.id, kind, parentEntityId, seatEntityId);
+        const timestamp = now();
+        const profile: MockWorldProfile = {
+          id: id(),
+          entityId: entity.id,
+          kind,
+          parentEntityId,
+          seatEntityId,
+          summary: narrativeSummary(input.summary, "world profile"),
+          details: worldDetails(input.details),
+          foundedLabel: optionalLine(input.foundedLabel, "The founded label"),
+          dissolvedLabel: optionalLine(input.dissolvedLabel, "The dissolved label"),
+          reviewStatus: "unreviewed",
+          reviewNote: "",
+          createdAt: timestamp,
+          updatedAt: timestamp,
+          reviewedAt: null,
+          archivedAt: null,
+          evidence: [],
+        };
+        project.worldProfiles.push(profile);
+        project.updatedAt = timestamp;
+        this.save();
+        return this.mockWorldProfile(project, profile);
+      }
+      case "update_world_profile": {
+        const { input } = args as { input: UpdateWorldProfileInput };
+        const project = this.currentProject;
+        const profile = activeMockWorldProfile(project, input.profileId);
+        if (profile.reviewStatus === "superseded") {
+          throw new IpcError("validation_error", "A superseded world profile cannot be edited.");
+        }
+        const parentEntityId = input.parentEntityId?.trim() || null;
+        const seatEntityId = input.seatEntityId?.trim() || null;
+        validateWorldProfileRelations(
+          project,
+          profile.entityId,
+          profile.kind,
+          parentEntityId,
+          seatEntityId,
+        );
+        profile.parentEntityId = parentEntityId;
+        profile.seatEntityId = seatEntityId;
+        profile.summary = narrativeSummary(input.summary, "world profile");
+        profile.details = worldDetails(input.details);
+        profile.foundedLabel = optionalLine(input.foundedLabel, "The founded label");
+        profile.dissolvedLabel = optionalLine(input.dissolvedLabel, "The dissolved label");
+        profile.reviewStatus = "unreviewed";
+        profile.reviewNote = "";
+        profile.reviewedAt = null;
+        profile.updatedAt = now();
+        project.updatedAt = profile.updatedAt;
+        this.save();
+        return this.mockWorldProfile(project, profile);
+      }
+      case "review_world_profile": {
+        const { input } = args as { input: ReviewWorldProfileInput };
+        const project = this.currentProject;
+        const profile = activeMockWorldProfile(project, input.profileId);
+        if (profile.reviewStatus === "superseded") {
+          throw new IpcError(
+            "validation_error",
+            "A superseded world profile cannot be reviewed again.",
+          );
+        }
+        const note = input.note?.trim() ?? "";
+        if (note.length > 1_000) {
+          throw new IpcError("validation_error", "Review notes must be 1000 characters or fewer.");
+        }
+        profile.reviewStatus = input.status;
+        profile.reviewNote = note;
+        profile.reviewedAt = input.status === "unreviewed" ? null : now();
+        profile.updatedAt = now();
+        project.updatedAt = profile.updatedAt;
+        this.save();
+        return this.mockWorldProfile(project, profile);
+      }
+      case "archive_world_profile": {
+        const { profileId } = args as { profileId: string };
+        const project = this.currentProject;
+        const profile = activeMockWorldProfile(project, profileId);
+        profile.archivedAt = now();
+        profile.updatedAt = profile.archivedAt;
+        project.updatedAt = profile.updatedAt;
+        this.save();
+        return null;
+      }
+      case "link_world_profile_evidence": {
+        const { input } = args as { input: LinkWorldProfileEvidenceInput };
+        const project = this.currentProject;
+        const profile = activeMockWorldProfile(project, input.profileId);
+        const document = project.documents.find((entry) => entry.id === input.documentId);
+        if (!document) {
+          throw new IpcError("validation_error", "Choose an active document from this project.");
+        }
+        const revision = (project.revisions[document.id] ?? []).find(
+          (entry) => entry.id === input.revisionId,
+        );
+        if (!revision) {
+          throw new IpcError("validation_error", "Choose a committed revision from this project.");
+        }
+        const block = blockTextAt(
+          project.revisionContent[revision.id] ?? EMPTY_DOCUMENT_JSON,
+          input.blockIndex,
+        );
+        if (!block) {
+          throw new IpcError("validation_error", "The selected source block no longer exists.");
+        }
+        const chars = [...block];
+        const start = input.charStart ?? 0;
+        const end = input.charEnd ?? chars.length;
+        if (start > end || end > chars.length) {
+          throw new IpcError(
+            "validation_error",
+            "The evidence range is outside the selected block.",
+          );
+        }
+        const excerpt = chars.slice(start, end).join("");
+        if (!excerpt.trim()) {
+          throw new IpcError("validation_error", "The evidence range is empty.");
+        }
+        const duplicate = profile.evidence.some(
+          (entry) =>
+            entry.documentId === document.id &&
+            entry.revisionId === revision.id &&
+            entry.blockIndex === input.blockIndex &&
+            entry.charStart === (input.charStart ?? null) &&
+            entry.charEnd === (input.charEnd ?? null),
+        );
+        if (duplicate) {
+          throw new IpcError(
+            "validation_error",
+            "That source passage is already attached to this profile.",
+          );
+        }
+        profile.evidence.push({
+          id: id(),
+          documentId: document.id,
+          revisionId: revision.id,
+          blockIndex: input.blockIndex,
+          charStart: input.charStart ?? null,
+          charEnd: input.charEnd ?? null,
+          excerpt,
+          excerptHash: hashContent(excerpt),
+          createdAt: now(),
+        });
+        profile.updatedAt = now();
+        project.updatedAt = profile.updatedAt;
+        this.save();
+        return this.mockWorldProfile(project, profile);
+      }
+      case "unlink_world_profile_evidence": {
+        const { profileId, evidenceId } = args as { profileId: string; evidenceId: string };
+        const project = this.currentProject;
+        const profile = activeMockWorldProfile(project, profileId);
+        if (!profile.evidence.some((entry) => entry.id === evidenceId)) {
+          throw new IpcError(
+            "validation_error",
+            "That evidence is not linked to this world profile.",
+          );
+        }
+        profile.evidence = profile.evidence.filter((entry) => entry.id !== evidenceId);
+        profile.updatedAt = now();
+        project.updatedAt = profile.updatedAt;
+        this.save();
+        return this.mockWorldProfile(project, profile);
       }
       case "list_scenes": {
         const { documentId } = args as { documentId: string | null };

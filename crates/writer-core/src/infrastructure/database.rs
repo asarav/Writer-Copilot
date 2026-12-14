@@ -11,7 +11,7 @@ use crate::domain::error::{CoreError, CoreResult};
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 const READ_POOL_SIZE: u32 = 4;
-pub const LATEST_SCHEMA_VERSION: u32 = 6;
+pub const LATEST_SCHEMA_VERSION: u32 = 7;
 
 pub fn read_schema_version(path: &Path) -> CoreResult<u32> {
     let connection = Connection::open(path)?;
@@ -42,6 +42,7 @@ fn migrations() -> Migrations<'static> {
             "../../migrations/0005_narrative_structure.sql"
         )),
         M::up(include_str!("../../migrations/0006_scenes_and_events.sql")),
+        M::up(include_str!("../../migrations/0007_world_profiles.sql")),
     ])
 }
 
@@ -208,7 +209,7 @@ mod tests {
             })
             .expect("document count");
         assert_eq!(documents, 1);
-        assert_eq!(read_schema_version(&path).expect("version"), 6);
+        assert_eq!(read_schema_version(&path).expect("version"), 7);
     }
 
     #[test]
@@ -265,7 +266,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((documents, revisions, imports, entities), (1, 1, 1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 6);
+        assert_eq!(read_schema_version(&path).expect("version"), 7);
     }
 
     #[test]
@@ -312,7 +313,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((entities, relationships), (1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 6);
+        assert_eq!(read_schema_version(&path).expect("version"), 7);
     }
 
     #[test]
@@ -351,7 +352,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 6);
+        assert_eq!(read_schema_version(&path).expect("original version"), 7);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 3);
         let backup_entities: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -403,7 +404,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 6);
+        assert_eq!(read_schema_version(&path).expect("original version"), 7);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 4);
         let backup_facts: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -473,7 +474,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((facts, relationships, frames, timelines), (1, 1, 0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 6);
+        assert_eq!(read_schema_version(&path).expect("version"), 7);
     }
 
     #[test]
@@ -522,7 +523,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 6);
+        assert_eq!(read_schema_version(&path).expect("original version"), 7);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 5);
         let backup_frames: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -593,7 +594,163 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((frames, timelines, scenes, events), (1, 1, 0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 6);
+        assert_eq!(read_schema_version(&path).expect("version"), 7);
+    }
+
+    fn seed_version_six(connection: &Connection) {
+        connection
+            .execute_batch(include_str!("../../migrations/0001_initial.sql"))
+            .expect("apply v1");
+        connection
+            .execute_batch(include_str!(
+                "../../migrations/0002_archive_and_imports.sql"
+            ))
+            .expect("apply v2");
+        connection
+            .execute_batch(include_str!(
+                "../../migrations/0003_entities_and_evidence.sql"
+            ))
+            .expect("apply v3");
+        connection
+            .execute_batch(include_str!("../../migrations/0004_relationships.sql"))
+            .expect("apply v4");
+        connection
+            .execute_batch(include_str!(
+                "../../migrations/0005_narrative_structure.sql"
+            ))
+            .expect("apply v5");
+        connection
+            .execute_batch(include_str!("../../migrations/0006_scenes_and_events.sql"))
+            .expect("apply v6");
+        connection
+            .execute_batch(
+                "INSERT INTO books (id, project_id, title, position, created_at, updated_at)
+                 VALUES ('book-1', 'project-1', 'Book One', 0, 'now', 'now');
+                 INSERT INTO documents
+                    (id, project_id, book_id, kind, title, position, created_at, updated_at)
+                 VALUES ('doc-1', 'project-1', 'book-1', 'chapter', 'One', 0, 'now', 'now');
+                 INSERT INTO revisions
+                    (id, project_id, document_id, revision_number, storage_path,
+                     content_hash, word_count, reason, created_at)
+                 VALUES ('rev-1', 'project-1', 'doc-1', 1, 'documents/doc-1/revisions/000001-rev-1.json',
+                         'hash', 1, 'manual', 'now');
+                 UPDATE documents SET current_revision_id = 'rev-1' WHERE id = 'doc-1';
+                 INSERT INTO entities
+                    (id, project_id, kind, name, description, status, created_at, updated_at)
+                 VALUES ('entity-1', 'project-1', 'location', 'Hall', '', 'active', 'now', 'now');
+                 INSERT INTO narrative_frames
+                    (id, project_id, label, normalized_label, kind, description, sort_order,
+                     is_default, created_at, updated_at)
+                 VALUES ('frame-1', 'project-1', 'Outer frame', 'outer frame', 'objective',
+                         '', 0, 1, 'now', 'now');
+                 INSERT INTO narrative_timelines
+                    (id, project_id, label, normalized_label, kind, description, sort_order,
+                     created_at, updated_at)
+                 VALUES ('timeline-1', 'project-1', 'Main line', 'main line', 'story', '',
+                         0, 'now', 'now');
+                 INSERT INTO scenes
+                    (id, project_id, document_id, revision_id, start_block, end_block, title,
+                     summary, frame_id, timeline_id, created_at, updated_at)
+                 VALUES ('scene-1', 'project-1', 'doc-1', 'rev-1', 0, 0, 'The hall', '',
+                         'frame-1', 'timeline-1', 'now', 'now');
+                 INSERT INTO events
+                    (id, project_id, title, summary, frame_id, timeline_id, created_at, updated_at)
+                 VALUES ('event-1', 'project-1', 'The return', '', 'frame-1', 'timeline-1',
+                         'now', 'now');
+                 INSERT INTO scene_events (project_id, scene_id, event_id, created_at)
+                 VALUES ('project-1', 'scene-1', 'event-1', 'now');
+                 INSERT INTO evidence
+                    (id, project_id, document_id, revision_id, block_index, excerpt,
+                     excerpt_hash, created_at)
+                 VALUES ('evidence-1', 'project-1', 'doc-1', 'rev-1', 0, 'Hall', 'hash', 'now');
+                 INSERT INTO event_evidence (project_id, event_id, evidence_id, created_at)
+                 VALUES ('project-1', 'event-1', 'evidence-1', 'now');",
+            )
+            .expect("seed v6 data");
+        connection
+            .pragma_update(None, "user_version", 6)
+            .expect("set version");
+    }
+
+    #[test]
+    fn upgrades_a_version_six_database_and_keeps_scenes_and_events() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("database.sqlite");
+        {
+            let connection = Connection::open(&path).expect("open v6");
+            seed_version_six(&connection);
+        }
+
+        let database = Database::open(&path).expect("upgrade database");
+        let (frames, timelines, scenes, events, links, evidence, profiles): (
+            i64,
+            i64,
+            i64,
+            i64,
+            i64,
+            i64,
+            i64,
+        ) = database
+            .with_reader(|connection| {
+                Ok(connection.query_row(
+                    "SELECT (SELECT COUNT(*) FROM narrative_frames),
+                            (SELECT COUNT(*) FROM narrative_timelines),
+                            (SELECT COUNT(*) FROM scenes),
+                            (SELECT COUNT(*) FROM events),
+                            (SELECT COUNT(*) FROM scene_events),
+                            (SELECT COUNT(*) FROM evidence),
+                            (SELECT COUNT(*) FROM world_profiles);",
+                    [],
+                    |row| {
+                        Ok((
+                            row.get(0)?,
+                            row.get(1)?,
+                            row.get(2)?,
+                            row.get(3)?,
+                            row.get(4)?,
+                            row.get(5)?,
+                            row.get(6)?,
+                        ))
+                    },
+                )?)
+            })
+            .expect("counts");
+        assert_eq!(
+            (frames, timelines, scenes, events, links, evidence, profiles),
+            (1, 1, 1, 1, 1, 1, 0)
+        );
+        assert_eq!(read_schema_version(&path).expect("version"), 7);
+    }
+
+    #[test]
+    fn backs_up_a_version_six_database_before_upgrading_it() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("database.sqlite");
+        let backup = dir.path().join("backups/pre-migration-v6.sqlite");
+        {
+            let connection = Connection::open(&path).expect("open v6");
+            seed_version_six(&connection);
+        }
+
+        backup_database(&path, &backup).expect("backup database");
+        Database::open(&path).expect("upgrade database");
+
+        assert_eq!(read_schema_version(&path).expect("original version"), 7);
+        assert_eq!(read_schema_version(&backup).expect("backup version"), 6);
+        let backup_connection = Connection::open(&backup).expect("open backup");
+        let scenes: i64 = backup_connection
+            .query_row("SELECT COUNT(*) FROM scenes;", [], |row| row.get(0))
+            .expect("backup scenes");
+        let tables: i64 = backup_connection
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master
+                 WHERE type = 'table' AND name = 'world_profiles';",
+                [],
+                |row| row.get(0),
+            )
+            .expect("backup tables");
+        assert_eq!(scenes, 1);
+        assert_eq!(tables, 0);
     }
 
     #[test]
@@ -613,5 +770,18 @@ mod tests {
             })
             .expect("query table");
         assert_eq!(table_count, 1);
+        let world_tables: i64 = database
+            .with_reader(|connection| {
+                connection
+                    .query_row(
+                        "SELECT COUNT(*) FROM sqlite_master
+                         WHERE type = 'table' AND name IN ('world_profiles', 'world_profile_evidence');",
+                        [],
+                        |row| row.get(0),
+                    )
+                    .map_err(CoreError::from)
+            })
+            .expect("world tables");
+        assert_eq!(world_tables, 2);
     }
 }

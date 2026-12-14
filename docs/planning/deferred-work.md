@@ -27,23 +27,24 @@ Status values: `deferred`, `planned`, `in progress`, `implemented`, `rejected`.
 
 ## Next milestone
 
-Phase 2.1 is implemented and committed as `c907fef`. Phases 2.2–2.4 relationships, narrative
-structure, scenes, and events are implemented in this build. The remaining Phase 2 slices are
-planned in [`phase-2-rest-plan.md`](phase-2-rest-plan.md):
+Phase 2.1 is implemented and committed as `c907fef`. Phases 2.2–2.5 relationships, narrative
+structure, scenes, events, and static world records are implemented in this build. The remaining
+Phase 2 slice is planned in [`phase-2-rest-plan.md`](phase-2-rest-plan.md):
 
-1. 2.5 static world records; ADR 0017 and schema 0007.
-2. 2.6 style profile foundations; ADR 0018 and schema 0008.
+1. 2.6 style profile foundations; ADR 0018 and schema 0008.
 
-Write and accept each ADR before its migration or UI work. Phase 2.5 is the next implementation
+Write and accept ADR 0018 before its migration or UI work. Phase 2.6 is the next implementation
 slice. Entity-resolution candidates and extraction remain Phase 3 work. Automatic merge and split
 remain deferred.
 
-Phase 2.4 deliberately leaves these out:
+Phases 2.4 and 2.5 deliberately leave these out:
 
 - extraction, AI, automatic entity resolution, merge, and split;
-- graph and timeline visualization;
+- graph, map, and timeline visualization;
+- dynamic world state, event consequences, politics, economy, or social simulation;
 - automatic ordering or re-anchoring;
-- restore for archived entities, relationships, frames, timelines, scenes, or events;
+- restore for archived entities, relationships, frames, timelines, scenes, events, or world
+  profiles;
 - character-range selection in the scene anchor UI;
 - foreign keys from existing facts and relationships to frame and timeline records.
 

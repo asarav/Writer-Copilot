@@ -94,60 +94,60 @@ Each requirement links to:
 - status (proposed, accepted, in progress, implemented, verified, deferred, rejected)
 - decision record where applicable
 
-## Implementation status (2026-12-14, Phase 2.4)
+## Implementation status (2026-12-14, Phase 2.5)
 
 Status reflects the current build. Verification names point to repository tests or the worklog.
 Deferred items are explained in [`deferred-work.md`](deferred-work.md). The remaining Phase 2
 slices are planned in [`phase-2-rest-plan.md`](phase-2-rest-plan.md).
 
-| Requirement                            | Status      | Verification or note                                                                                   |
-| -------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------ |
-| PR-001 Manuscript authoritative        | implemented | `crates/writer-core/src/application/manuscript_service.rs`; revision files are immutable               |
-| PR-002 AI never silently edits         | verified    | No AI or mutation path exists in M0–M3                                                                 |
-| PR-003 Core works offline              | verified    | No network dependency; browser mock and Rust tests                                                     |
-| PR-004 External transfer consent       | verified    | No external transfer code; ADR 0004 and ADR 0010                                                       |
-| PR-005 Provenance for derived claims   | implemented | Revision IDs and hashes; author claims carry revision, block, excerpt, and hash anchors                |
-| PR-006 Uncertainty is representable    | deferred    | Narrative intelligence phase                                                                           |
-| PR-007 Exportable data                 | implemented | Markdown/TXT export; project archive and DOCX/PDF deferred                                             |
-| PR-008 Replaceable providers           | deferred    | No model provider exists yet                                                                           |
-| PR-009 No false objective scoring      | deferred    | No scoring feature exists yet                                                                          |
-| WS-001 Project and book hierarchy      | implemented | `document_tree.rs`; archival and ordering; project rename/duplicate/relocation deferred                |
-| WS-002 Structured editor               | implemented | `editor-pane.tsx`, Tiptap/ProseMirror; find/replace added                                              |
-| WS-003 Autosave and recovery           | verified    | Rust draft tests; `persists a recovery draft across a reload`                                          |
-| WS-004 Revision history and comparison | implemented | Rust revision/snapshot tests; `opens the demo project…shows history`                                   |
-| WS-005 Import with source preservation | implemented | `import_export.rs`, `document_formats.rs`, `docx.rs`; TXT/MD/DOCX; splitting deferred                  |
-| WS-006 Offline lexical search          | implemented | `search.rs`; FTS5; 130k query median 8.3 ms; `searches committed text and opens the matching chapter`  |
-| WS-007 Export and portability          | implemented | Markdown/TXT export; DOCX/PDF/project archive deferred                                                 |
-| WS-008 Large-manuscript responsiveness | verified    | 130k: typing 1.6/1.6/1.4 ms, in-flight autosave 1.2 ms, switch 175 ms, heap 51 MB; see WORKLOG         |
-| NI-001 Stable entity identity/aliases  | implemented | `narrative.rs`, migration 0003; duplicate names and shared aliases stay separate                       |
-| NI-002 Evidence-backed facts           | implemented | Facts, review states, `fact_evidence`; Rust tests and `entities.spec.ts`                               |
-| NI-003 Source references by revision   | implemented | Revision, node index, excerpt, SHA-256; stale checks never re-anchor silently                          |
-| NI-004 Events, scenes, relationships   | implemented | Relationships in schema 4; scenes and events in schema 6 with links, review, archive, and evidence     |
-| NI-005 Narrative frames                | implemented | Nested frames, default objective frame, timelines and branches, archive rules, and audit in Phase 2.3  |
-| NI-006 Character knowledge/reveals     | deferred    | Character intelligence phase 4                                                                         |
-| NI-007 Rebuildable derived indexes     | implemented | `rebuild_search_index`; rebuild test after deleting the index                                          |
-| NI-008 Review and correction workflow  | implemented | Confirm/reject/defer/supersede; superseded is terminal; edits reset review; audit events; drawer tests |
-| SM-001, SM-002, SM-003                 | deferred    | Story meaning phase 4                                                                                  |
-| CH-001, CH-002                         | deferred    | Character intelligence phase 4                                                                         |
-| CH-003 Time-varying relationships      | implemented | Relationships, validity windows, frames, review, and evidence in Phase 2.2; arcs and development later |
-| WW-001, WW-002                         | deferred    | Dynamic world state remains Phase 4; Phase 2.5 adds static location/organization profiles              |
-| TP-001, TP-002, TP-003                 | implemented | Frame/timeline trees in 2.3; scenes and events store independent order axes in 2.4                     |
-| TP-004, TP-005                         | deferred    | Causality and independent plotlines remain later temporal/plot work                                    |
-| VZ-001…VZ-005                          | deferred    | Visualization phase 5                                                                                  |
-| CI-001, CI-002, CI-003                 | deferred    | Creative intelligence phase 6                                                                          |
-| PS-001, PS-002                         | planned     | Project style profile and voice separation foundations in Phase 2.6; analysis later                    |
-| PS-003…PS-005                          | deferred    | Prose and style phase 6                                                                                |
-| PB-001, PB-002, PB-003                 | deferred    | Publication phase 8                                                                                    |
-| PB-004 EPUB and print preflight        | deferred    | Publication phase 8                                                                                    |
-| MS-001, MS-002                         | deferred    | Marketing and series phase 9                                                                           |
-| GM-001                                 | deferred    | Optional gamification phase 9                                                                          |
+| Requirement                            | Status      | Verification or note                                                                                                                                      |
+| -------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PR-001 Manuscript authoritative        | implemented | `crates/writer-core/src/application/manuscript_service.rs`; revision files are immutable                                                                  |
+| PR-002 AI never silently edits         | verified    | No AI or mutation path exists in M0–M3                                                                                                                    |
+| PR-003 Core works offline              | verified    | No network dependency; browser mock and Rust tests                                                                                                        |
+| PR-004 External transfer consent       | verified    | No external transfer code; ADR 0004 and ADR 0010                                                                                                          |
+| PR-005 Provenance for derived claims   | implemented | Revision IDs and hashes; author claims carry revision, block, excerpt, and hash anchors                                                                   |
+| PR-006 Uncertainty is representable    | deferred    | Narrative intelligence phase                                                                                                                              |
+| PR-007 Exportable data                 | implemented | Markdown/TXT export; project archive and DOCX/PDF deferred                                                                                                |
+| PR-008 Replaceable providers           | deferred    | No model provider exists yet                                                                                                                              |
+| PR-009 No false objective scoring      | deferred    | No scoring feature exists yet                                                                                                                             |
+| WS-001 Project and book hierarchy      | implemented | `document_tree.rs`; archival and ordering; project rename/duplicate/relocation deferred                                                                   |
+| WS-002 Structured editor               | implemented | `editor-pane.tsx`, Tiptap/ProseMirror; find/replace added                                                                                                 |
+| WS-003 Autosave and recovery           | verified    | Rust draft tests; `persists a recovery draft across a reload`                                                                                             |
+| WS-004 Revision history and comparison | implemented | Rust revision/snapshot tests; `opens the demo project…shows history`                                                                                      |
+| WS-005 Import with source preservation | implemented | `import_export.rs`, `document_formats.rs`, `docx.rs`; TXT/MD/DOCX; splitting deferred                                                                     |
+| WS-006 Offline lexical search          | implemented | `search.rs`; FTS5; 130k query median 8.3 ms; `searches committed text and opens the matching chapter`                                                     |
+| WS-007 Export and portability          | implemented | Markdown/TXT export; DOCX/PDF/project archive deferred                                                                                                    |
+| WS-008 Large-manuscript responsiveness | verified    | 130k: typing 1.6/1.6/1.4 ms, in-flight autosave 1.2 ms, switch 175 ms, heap 51 MB; see WORKLOG                                                            |
+| NI-001 Stable entity identity/aliases  | implemented | `narrative.rs`, migration 0003; duplicate names and shared aliases stay separate                                                                          |
+| NI-002 Evidence-backed facts           | implemented | Facts, review states, `fact_evidence`; Rust tests and `entities.spec.ts`                                                                                  |
+| NI-003 Source references by revision   | implemented | Revision, node index, excerpt, SHA-256; stale checks never re-anchor silently                                                                             |
+| NI-004 Events, scenes, relationships   | implemented | Relationships in schema 4; scenes and events in schema 6 with links, review, archive, and evidence                                                        |
+| NI-005 Narrative frames                | implemented | Nested frames, default objective frame, timelines and branches, archive rules, and audit in Phase 2.3                                                     |
+| NI-006 Character knowledge/reveals     | deferred    | Character intelligence phase 4                                                                                                                            |
+| NI-007 Rebuildable derived indexes     | implemented | `rebuild_search_index`; rebuild test after deleting the index                                                                                             |
+| NI-008 Review and correction workflow  | implemented | Confirm/reject/defer/supersede; superseded is terminal; edits reset review; audit events; drawer tests                                                    |
+| SM-001, SM-002, SM-003                 | deferred    | Story meaning phase 4                                                                                                                                     |
+| CH-001, CH-002                         | deferred    | Character intelligence phase 4                                                                                                                            |
+| CH-003 Time-varying relationships      | implemented | Relationships, validity windows, frames, review, and evidence in Phase 2.2; arcs and development later                                                    |
+| WW-001, WW-002                         | planned     | Phase 2.5 adds static location/organization profiles, same-kind hierarchy, seat locations, and evidence; dynamic state and social response remain Phase 4 |
+| TP-001, TP-002, TP-003                 | implemented | Frame/timeline trees in 2.3; scenes and events store independent order axes in 2.4                                                                        |
+| TP-004, TP-005                         | deferred    | Causality and independent plotlines remain later temporal/plot work                                                                                       |
+| VZ-001…VZ-005                          | deferred    | Visualization phase 5                                                                                                                                     |
+| CI-001, CI-002, CI-003                 | deferred    | Creative intelligence phase 6                                                                                                                             |
+| PS-001, PS-002                         | planned     | Project style profile and voice separation foundations in Phase 2.6; analysis later                                                                       |
+| PS-003…PS-005                          | deferred    | Prose and style phase 6                                                                                                                                   |
+| PB-001, PB-002, PB-003                 | deferred    | Publication phase 8                                                                                                                                       |
+| PB-004 EPUB and print preflight        | deferred    | Publication phase 8                                                                                                                                       |
+| MS-001, MS-002                         | deferred    | Marketing and series phase 9                                                                                                                              |
+| GM-001                                 | deferred    | Optional gamification phase 9                                                                                                                             |
 
 ### Verification references
 
-- Rust domain and persistence: `cargo test -p writer-core` (160 tests, plus one ignored 130k search baseline).
-- Client logic and mock: `pnpm test:web` (41 tests).
-- User flows and accessibility: `pnpm test:e2e` (24 pass, 1 opt-in perf skip); `pnpm test:a11y` (10 checks).
-- Contract bindings: `pnpm contracts:check` (86 types current).
+- Rust domain and persistence: `cargo test -p writer-core` (171 tests, plus one ignored 130k search baseline).
+- Client logic and mock: `pnpm test:web` (44 tests).
+- User flows and accessibility: `pnpm test:e2e` (26 pass, 1 opt-in perf skip); `pnpm test:a11y` (11 checks).
+- Contract bindings: `pnpm contracts:check` (92 types current).
 - Performance method: `apps/desktop/e2e/perf.spec.ts`; aggregate with `pnpm perf:aggregate`.
 - Current commands, results, and limitations: `WORKLOG.md`.
 - Repository CI: run `49191510497` passed for `c907fef`; run `49192589949` passed for `be046a3`.

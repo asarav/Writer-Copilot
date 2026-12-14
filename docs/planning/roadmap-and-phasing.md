@@ -32,7 +32,7 @@ browser preview.
 
 ## Phase 2 — Shared narrative data foundation
 
-Status at 2026-12-14: Phase 2.1–2.4 delivered; 2.5–2.6 are planned.
+Status at 2026-12-14: Phase 2.1–2.5 delivered; 2.6 is planned.
 
 Phase 2 is delivered in slices. Phase 2.1 added the first shared narrative records. ADR 0013
 records the identity, fact, review, and evidence decisions. Entities, aliases, contradictory
@@ -55,8 +55,10 @@ The remaining slices are planned in
   timelines, participants, locations, and evidence, with review, archive, and stale anchors;
   ADR 0016 and schema 0006. See [`phase-2.4-plan.md`](phase-2.4-plan.md) and
   [`scenes-and-events.md`](../components/scenes-and-events.md).
-- 2.5 World records — proposed: static location hierarchy and organization profiles; ADR 0017 and
-  schema 0007.
+- 2.5 World records — delivered: static location hierarchy and organization profiles, seat
+  locations, review, evidence, and archive; ADR 0017 and schema 0007. See
+  [`phase-2.5-plan.md`](phase-2.5-plan.md) and
+  [`world-records.md`](../components/world-records.md).
 - 2.6 Style profile foundations — proposed: an editable project style profile; ADR 0018 and
   schema 0008.
 

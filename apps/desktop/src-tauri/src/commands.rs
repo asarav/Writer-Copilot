@@ -8,18 +8,19 @@ use writer_core::dto::{
     AddEntityAliasInput, AppInfo, BookSummary, CommandError, CommandResult, CommitRevisionInput,
     CommittedBlocks, CreateBookInput, CreateDocumentInput, CreateEntityInput, CreateEventInput,
     CreateFactInput, CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
-    CreateRelationshipInput, CreateSceneInput, CreateSnapshotInput, DocumentContent,
-    DocumentSummary, EntityDetail, EntityFact, EntityFilter, EntityRelationship,
+    CreateRelationshipInput, CreateSceneInput, CreateSnapshotInput, CreateWorldProfileInput,
+    DocumentContent, DocumentSummary, EntityDetail, EntityFact, EntityFilter, EntityRelationship,
     EntityRelationships, EntitySummary, ExportProjectInput, ExportResult, ImportManuscriptInput,
     ImportPreview, ImportResult, LinkEventEvidenceInput, LinkEventParticipantInput,
     LinkEventSceneInput, LinkEvidenceInput, LinkRelationshipEvidenceInput,
-    LinkSceneParticipantInput, NarrativeEvent, NarrativeFrame, NarrativeStructure,
-    NarrativeTimeline, ProjectHealth, ProjectSummary, RecentProject, RenameDocumentInput,
-    ReorderDocumentInput, ReviewEventInput, ReviewFactInput, ReviewRelationshipInput,
-    ReviewSceneInput, RevisionContent, RevisionSummary, SaveDraftInput, SaveDraftResult, Scene,
-    SearchIndexStatus, SearchInput, SearchResult, SnapshotSummary, UpdateEntityInput,
-    UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput,
-    UpdateRelationshipInput, UpdateSceneInput, WorkspaceSnapshot,
+    LinkSceneParticipantInput, LinkWorldProfileEvidenceInput, NarrativeEvent, NarrativeFrame,
+    NarrativeStructure, NarrativeTimeline, ProjectHealth, ProjectSummary, RecentProject,
+    RenameDocumentInput, ReorderDocumentInput, ReviewEventInput, ReviewFactInput,
+    ReviewRelationshipInput, ReviewSceneInput, ReviewWorldProfileInput, RevisionContent,
+    RevisionSummary, SaveDraftInput, SaveDraftResult, Scene, SearchIndexStatus, SearchInput,
+    SearchResult, SnapshotSummary, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
+    UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput, UpdateRelationshipInput,
+    UpdateSceneInput, UpdateWorldProfileInput, WorkspaceSnapshot, WorldProfile,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -639,6 +640,86 @@ pub async fn unlink_relationship_evidence(
     run(service, move |service| {
         service.with_session(|session| {
             session.unlink_relationship_evidence(&relationship_id, &evidence_id)
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_world_profile(
+    service: State<'_, Arc<ProjectService>>,
+    entity_id: String,
+) -> CommandResult<Option<WorldProfile>> {
+    run(service, move |service| {
+        service.with_session(|session| session.get_world_profile(&entity_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn create_world_profile(
+    service: State<'_, Arc<ProjectService>>,
+    input: CreateWorldProfileInput,
+) -> CommandResult<WorldProfile> {
+    run(service, move |service| {
+        service.with_session(|session| session.create_world_profile(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn update_world_profile(
+    service: State<'_, Arc<ProjectService>>,
+    input: UpdateWorldProfileInput,
+) -> CommandResult<WorldProfile> {
+    run(service, move |service| {
+        service.with_session(|session| session.update_world_profile(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn review_world_profile(
+    service: State<'_, Arc<ProjectService>>,
+    input: ReviewWorldProfileInput,
+) -> CommandResult<WorldProfile> {
+    run(service, move |service| {
+        service.with_session(|session| session.review_world_profile(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_world_profile(
+    service: State<'_, Arc<ProjectService>>,
+    profile_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_world_profile(&profile_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn link_world_profile_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    input: LinkWorldProfileEvidenceInput,
+) -> CommandResult<WorldProfile> {
+    run(service, move |service| {
+        service.with_session(|session| session.link_world_profile_evidence(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn unlink_world_profile_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    profile_id: String,
+    evidence_id: String,
+) -> CommandResult<WorldProfile> {
+    run(service, move |service| {
+        service.with_session(|session| {
+            session.unlink_world_profile_evidence(&profile_id, &evidence_id)
         })
     })
     .await

@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Link2,
   Loader2,
+  MapPin,
   Pencil,
   Plus,
   Search,
@@ -32,6 +33,8 @@ import type {
   FactValueType,
   RelationshipDirection,
   RelationshipReviewStatus,
+  WorldProfile,
+  WorldProfileKind,
 } from "@writer-copilot/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
@@ -111,6 +114,11 @@ const RELATIONSHIP_REVIEW_LABELS: Record<RelationshipReviewStatus, string> = {
   superseded: "Superseded",
 };
 
+const PROFILE_KIND_LABELS: Record<WorldProfileKind, string> = {
+  location: "Location record",
+  organization: "Organization record",
+};
+
 const ENTITY_KINDS = Object.keys(KIND_LABELS) as EntityKind[];
 const FACT_FRAMES = Object.keys(FRAME_LABELS) as FactFrame[];
 const VALUE_TYPES = Object.keys(VALUE_LABELS) as FactValueType[];
@@ -136,11 +144,13 @@ export function EntitiesDrawer({
     relationship?: EntityRelationship;
   } | null>(null);
   const [relationshipEvidence, setRelationshipEvidence] = useState<EntityRelationship | null>(null);
+  const [worldEvidence, setWorldEvidence] = useState<WorldProfile | null>(null);
 
   useEffect(() => {
     if (!open) return;
     void queryClient.invalidateQueries({ queryKey: ["entities"] });
     void queryClient.invalidateQueries({ queryKey: ["entity"] });
+    void queryClient.invalidateQueries({ queryKey: ["world-profile"] });
   }, [open, queryClient]);
 
   const entities = useQuery({
@@ -181,6 +191,7 @@ export function EntitiesDrawer({
       queryClient.invalidateQueries({ queryKey: ["entities"] }),
       queryClient.invalidateQueries({ queryKey: ["entity"] }),
       queryClient.invalidateQueries({ queryKey: ["relationships"] }),
+      queryClient.invalidateQueries({ queryKey: ["world-profile"] }),
     ]);
   };
 
@@ -423,6 +434,8 @@ export function EntitiesDrawer({
                       );
                   }}
                   onOpenSource={onOpenSource}
+                  allEntities={allEntities.data ?? []}
+                  onAttachWorldEvidence={setWorldEvidence}
                   relationships={relationships.data}
                   relationshipsPending={relationships.isPending}
                   relationshipsError={
@@ -521,6 +534,25 @@ export function EntitiesDrawer({
           }}
         />
       ) : null}
+      {worldEvidence ? (
+        <EvidenceDialog
+          open
+          onOpenChange={(next) => {
+            if (!next) setWorldEvidence(null);
+          }}
+          subjectLabel="world profile"
+          documents={documents}
+          onLink={(input) =>
+            command("link_world_profile_evidence", {
+              input: { profileId: worldEvidence.id, ...input },
+            })
+          }
+          onSaved={async () => {
+            await refresh();
+            setWorldEvidence(null);
+          }}
+        />
+      ) : null}
       {relationshipEvidence ? (
         <EvidenceDialog
           open
@@ -575,6 +607,8 @@ function EntityRecord({
   onAddEvidence,
   onRemoveEvidence,
   onOpenSource,
+  allEntities,
+  onAttachWorldEvidence,
   relationships,
   relationshipsPending,
   relationshipsError,
@@ -600,6 +634,8 @@ function EntityRecord({
   onAddEvidence: (fact: EntityFact) => void;
   onRemoveEvidence: (factId: string, evidenceId: string) => void;
   onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  allEntities: EntitySummary[];
+  onAttachWorldEvidence: (profile: WorldProfile) => void;
   relationships?: EntityRelationships;
   relationshipsPending: boolean;
   relationshipsError: string | null;
@@ -723,6 +759,13 @@ function EntityRecord({
           </Button>
         </form>
       </section>
+
+      <WorldProfileSection
+        entity={entity}
+        entities={allEntities}
+        onAttachEvidence={onAttachWorldEvidence}
+        onOpenSource={onOpenSource}
+      />
 
       <section className="border-t border-rule px-6 py-5" aria-labelledby="relationships-heading">
         <div className="flex items-center justify-between gap-3">
@@ -1073,6 +1116,486 @@ function RelationshipCard({
         )}
       </div>
     </li>
+  );
+}
+
+function WorldProfileSection({
+  entity,
+  entities,
+  onAttachEvidence,
+  onOpenSource,
+}: {
+  entity: EntitySummary;
+  entities: EntitySummary[];
+  onAttachEvidence: (profile: WorldProfile) => void;
+  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+}) {
+  const queryClient = useQueryClient();
+  const supported = entity.kind === "location" || entity.kind === "organization";
+  const [editOpen, setEditOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [supersedeOpen, setSupersedeOpen] = useState(false);
+
+  const profile = useQuery({
+    queryKey: queryKeys.worldProfile(entity.id),
+    queryFn: () => command("get_world_profile", { entityId: entity.id }),
+    enabled: supported,
+  });
+
+  const refresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.worldProfile(entity.id) }),
+      queryClient.invalidateQueries({ queryKey: ["world-profile"] }),
+      queryClient.invalidateQueries({ queryKey: ["entities"] }),
+    ]);
+  };
+
+  const review = useMutation({
+    mutationFn: (status: FactReviewStatus) =>
+      command("review_world_profile", {
+        input: { profileId: profile.data?.id ?? "", status, note: null },
+      }),
+    onSuccess: refresh,
+    onError: (error) =>
+      toast.error("Could not change the profile review.", { description: errorMessage(error) }),
+  });
+
+  const archive = useMutation({
+    mutationFn: (profileId: string) => command("archive_world_profile", { profileId }),
+    onSuccess: async () => {
+      setArchiveOpen(false);
+      await refresh();
+      toast.success("World profile archived.", {
+        description: "Its evidence stays in the project record as history.",
+      });
+    },
+    onError: (error) =>
+      toast.error("Could not archive the world profile.", { description: errorMessage(error) }),
+  });
+
+  if (!supported) return null;
+
+  const record = profile.data;
+  const terminal = record?.reviewStatus === "superseded";
+
+  return (
+    <section className="border-t border-rule px-6 py-5" aria-labelledby="world-profile-heading">
+      <div className="flex items-center justify-between gap-3">
+        <h3 id="world-profile-heading" className="eyebrow flex items-center gap-1.5 text-ink-faint">
+          <MapPin className="h-3 w-3" aria-hidden="true" />
+          World profile
+        </h3>
+        {record ? (
+          <Button size="sm" variant="ghost" onClick={() => setEditOpen(true)} disabled={terminal}>
+            <Pencil className="h-3 w-3" aria-hidden="true" />
+            Edit
+          </Button>
+        ) : (
+          <Button size="sm" variant="outline" onClick={() => setEditOpen(true)}>
+            <Plus className="h-3 w-3" aria-hidden="true" />
+            Create profile
+          </Button>
+        )}
+      </div>
+
+      {profile.isPending ? (
+        <div className="mt-4 flex items-center gap-2 text-sm text-ink-soft">
+          <Loader2 className="h-4 w-4 animate-spin text-vermilion" aria-hidden="true" />
+          Reading the world profile…
+        </div>
+      ) : profile.isError ? (
+        <p className="mt-4 text-sm text-vermilion" role="alert">
+          {errorMessage(profile.error)}
+        </p>
+      ) : !record ? (
+        <div className="mt-4 border border-dashed border-rule px-4 py-6 text-center">
+          <p className="text-sm text-ink-soft">
+            No world profile yet. Record what this {entity.kind} is, where it sits, and when it
+            existed.
+          </p>
+        </div>
+      ) : (
+        <div className="mt-4 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <p className="font-mono text-[0.56rem] uppercase tracking-[0.1em] text-ink-faint">
+              {PROFILE_KIND_LABELS[record.kind]}
+              {record.parent ? ` · within ${record.parent.name}` : ""}
+              {record.seat ? ` · seat ${record.seat.name}` : ""}
+            </p>
+            <span
+              className={cn(
+                "shrink-0 border px-2 py-0.5 font-mono text-[0.52rem] uppercase tracking-[0.1em]",
+                record.reviewStatus === "confirmed" && "border-moss/40 text-moss",
+                record.reviewStatus === "rejected" && "border-vermilion/40 text-vermilion",
+                record.reviewStatus === "deferred" && "border-brass/40 text-brass",
+                record.reviewStatus === "superseded" && "border-rule-strong text-ink-faint",
+                record.reviewStatus === "unreviewed" && "border-rule-strong text-ink-soft",
+              )}
+            >
+              {REVIEW_LABELS[record.reviewStatus]}
+            </span>
+          </div>
+
+          <p className="font-serif text-[1.02rem] leading-snug text-ink">
+            {record.summary || "No summary yet."}
+          </p>
+          {record.details ? (
+            <p className="whitespace-pre-line text-sm leading-relaxed text-ink-soft">
+              {record.details}
+            </p>
+          ) : null}
+          {record.foundedLabel || record.dissolvedLabel ? (
+            <p className="text-[0.7rem] leading-relaxed text-ink-faint">
+              {record.foundedLabel ? `Founded ${record.foundedLabel}` : "Founded label not set"}
+              {" · "}
+              {record.dissolvedLabel ? `Dissolved ${record.dissolvedLabel}` : "Not dissolved"}
+            </p>
+          ) : null}
+          {terminal ? (
+            <p className="text-[0.68rem] leading-relaxed text-ink-faint">
+              This profile is kept as history. It cannot be edited or reviewed again.
+            </p>
+          ) : null}
+
+          <div className="flex flex-wrap items-center gap-1">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => review.mutate("confirmed")}
+              disabled={review.isPending || terminal || record.reviewStatus === "confirmed"}
+            >
+              <Check className="h-3 w-3" aria-hidden="true" />
+              Confirm
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => review.mutate("rejected")}
+              disabled={review.isPending || terminal || record.reviewStatus === "rejected"}
+            >
+              <XCircle className="h-3 w-3" aria-hidden="true" />
+              Reject
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => review.mutate("deferred")}
+              disabled={review.isPending || terminal || record.reviewStatus === "deferred"}
+            >
+              <Clock3 className="h-3 w-3" aria-hidden="true" />
+              Defer
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setSupersedeOpen(true)}
+              disabled={review.isPending || terminal}
+            >
+              <Ban className="h-3 w-3" aria-hidden="true" />
+              Supersede
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setArchiveOpen(true)}
+              disabled={archive.isPending}
+            >
+              <Archive className="h-3 w-3" aria-hidden="true" />
+              Archive
+            </Button>
+          </div>
+
+          <div className="border-t border-rule/70 pt-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="eyebrow text-ink-faint">
+                Evidence · {formatNumber(record.evidence.length)}
+              </p>
+              <Button size="sm" variant="quiet" onClick={() => onAttachEvidence(record)}>
+                <Link2 className="h-3 w-3" aria-hidden="true" />
+                Attach
+              </Button>
+            </div>
+            {record.evidence.length === 0 ? (
+              <p className="mt-2 text-[0.7rem] text-ink-faint">No source passage attached.</p>
+            ) : (
+              <ul className="mt-2 space-y-3">
+                {record.evidence.map((evidence) => (
+                  <EvidenceCard
+                    key={evidence.id}
+                    evidence={evidence}
+                    onRemove={() => {
+                      void command("unlink_world_profile_evidence", {
+                        profileId: record.id,
+                        evidenceId: evidence.id,
+                      })
+                        .then(refresh)
+                        .catch((error) =>
+                          toast.error("Could not remove the evidence.", {
+                            description: errorMessage(error),
+                          }),
+                        );
+                    }}
+                    onOpenSource={onOpenSource}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <Dialog open={supersedeOpen} onOpenChange={setSupersedeOpen}>
+            <DialogContent aria-describedby={`supersede-profile-description-${record.id}`}>
+              <DialogHeader>
+                <p className="eyebrow text-vermilion">Terminal review</p>
+                <DialogTitle>Supersede this world profile?</DialogTitle>
+                <DialogDescription id={`supersede-profile-description-${record.id}`}>
+                  A superseded profile stays in the record as history. It cannot be edited or
+                  reviewed again.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter className="mt-6">
+                <Button variant="ghost" onClick={() => setSupersedeOpen(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() => {
+                    setSupersedeOpen(false);
+                    review.mutate("superseded");
+                  }}
+                >
+                  Supersede profile
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={archiveOpen} onOpenChange={setArchiveOpen}>
+            <DialogContent aria-describedby={`archive-profile-description-${record.id}`}>
+              <DialogHeader>
+                <p className="eyebrow text-vermilion">Archive record</p>
+                <DialogTitle>Archive this world profile?</DialogTitle>
+                <DialogDescription id={`archive-profile-description-${record.id}`}>
+                  The profile leaves the active record, but its evidence and history stay in the
+                  project.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter className="mt-6">
+                <Button variant="ghost" onClick={() => setArchiveOpen(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={() => archive.mutate(record.id)} disabled={archive.isPending}>
+                  {archive.isPending ? "Archiving…" : "Archive profile"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+      )}
+
+      {editOpen ? (
+        <WorldProfileDialog
+          key={record?.id ?? `new-${entity.id}`}
+          open
+          onOpenChange={setEditOpen}
+          entity={entity}
+          profile={record ?? null}
+          entities={entities}
+          onSaved={async () => {
+            await refresh();
+            setEditOpen(false);
+          }}
+        />
+      ) : null}
+    </section>
+  );
+}
+
+function WorldProfileDialog({
+  open,
+  onOpenChange,
+  entity,
+  profile,
+  entities,
+  onSaved,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  entity: EntitySummary;
+  profile: WorldProfile | null;
+  entities: EntitySummary[];
+  onSaved: () => Promise<void>;
+}) {
+  const [parentId, setParentId] = useState(profile?.parent?.id ?? "");
+  const [seatId, setSeatId] = useState(profile?.seat?.id ?? "");
+  const [summary, setSummary] = useState(profile?.summary ?? "");
+  const [details, setDetails] = useState(profile?.details ?? "");
+  const [founded, setFounded] = useState(profile?.foundedLabel ?? "");
+  const [dissolved, setDissolved] = useState(profile?.dissolvedLabel ?? "");
+  const [error, setError] = useState<string | null>(null);
+
+  const parents = entities.filter(
+    (entry) => entry.id !== entity.id && entry.status === "active" && entry.kind === entity.kind,
+  );
+  const seats = entities.filter((entry) => entry.status === "active" && entry.kind === "location");
+
+  const save = useMutation({
+    mutationFn: () => {
+      const common = {
+        parentEntityId: parentId || null,
+        seatEntityId: entity.kind === "organization" ? seatId || null : null,
+        summary: summary || null,
+        details: details || null,
+        foundedLabel: founded || null,
+        dissolvedLabel: dissolved || null,
+      };
+      return profile
+        ? command("update_world_profile", { input: { profileId: profile.id, ...common } })
+        : command("create_world_profile", { input: { entityId: entity.id, ...common } });
+    },
+    onSuccess: async () => {
+      toast.success(profile ? "World profile saved." : "World profile created.", {
+        description: "The record stays tied to this entity.",
+      });
+      await onSaved();
+    },
+    onError: (mutationError) => setError(errorMessage(mutationError)),
+  });
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (save.isPending) return;
+    setError(null);
+    save.mutate();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !save.isPending && onOpenChange(next)}>
+      <DialogContent aria-describedby="world-profile-dialog-description">
+        <DialogHeader>
+          <p className="eyebrow text-vermilion">
+            {profile ? "Restate the record" : "Static world record"}
+          </p>
+          <DialogTitle>{profile ? "Edit world profile." : "Write a world profile."}</DialogTitle>
+          <DialogDescription id="world-profile-dialog-description">
+            {entity.name} is a {entity.kind}. A profile records its place in the world, not its
+            changing state.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          <div>
+            <label htmlFor="world-profile-parent" className="eyebrow block text-ink-faint">
+              Parent {entity.kind}
+            </label>
+            <select
+              id="world-profile-parent"
+              value={parentId}
+              onChange={(event) => setParentId(event.target.value)}
+              className="mt-2 h-10 w-full border border-rule bg-paper-raised px-2 text-sm text-ink"
+            >
+              <option value="">No parent</option>
+              {parents.map((parent) => (
+                <option key={parent.id} value={parent.id}>
+                  {parent.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {entity.kind === "organization" ? (
+            <div>
+              <label htmlFor="world-profile-seat" className="eyebrow block text-ink-faint">
+                Seat
+              </label>
+              <select
+                id="world-profile-seat"
+                value={seatId}
+                onChange={(event) => setSeatId(event.target.value)}
+                className="mt-2 h-10 w-full border border-rule bg-paper-raised px-2 text-sm text-ink"
+              >
+                <option value="">No seat</option>
+                {seats.map((seat) => (
+                  <option key={seat.id} value={seat.id}>
+                    {seat.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+
+          <div>
+            <label htmlFor="world-profile-summary" className="eyebrow block text-ink-faint">
+              Summary
+            </label>
+            <Input
+              id="world-profile-summary"
+              value={summary}
+              onChange={(event) => setSummary(event.target.value)}
+              className="mt-2 h-10 text-sm"
+              placeholder="One line that fixes the place in the world"
+              maxLength={4000}
+            />
+          </div>
+          <div>
+            <label htmlFor="world-profile-details" className="eyebrow block text-ink-faint">
+              Details
+            </label>
+            <textarea
+              id="world-profile-details"
+              value={details}
+              onChange={(event) => setDetails(event.target.value)}
+              className="mt-2 min-h-24 w-full border border-rule bg-paper-raised px-3 py-2 font-serif text-sm leading-relaxed text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+              placeholder="Custom, geography, purpose, or history you want to keep."
+              maxLength={20000}
+            />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="world-profile-founded" className="eyebrow block text-ink-faint">
+                Founded label
+              </label>
+              <Input
+                id="world-profile-founded"
+                value={founded}
+                onChange={(event) => setFounded(event.target.value)}
+                className="mt-2 h-10 text-sm"
+                placeholder="Year 12, or the founding age"
+                maxLength={200}
+              />
+            </div>
+            <div>
+              <label htmlFor="world-profile-dissolved" className="eyebrow block text-ink-faint">
+                Dissolved label
+              </label>
+              <Input
+                id="world-profile-dissolved"
+                value={dissolved}
+                onChange={(event) => setDissolved(event.target.value)}
+                className="mt-2 h-10 text-sm"
+                placeholder="Leave empty while it stands"
+                maxLength={200}
+              />
+            </div>
+          </div>
+
+          {error ? (
+            <p
+              className="border-l-2 border-vermilion bg-vermilion/[0.05] px-3 py-2 text-sm text-vermilion-deep"
+              role="alert"
+            >
+              {error}
+            </p>
+          ) : null}
+
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={save.isPending}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={save.isPending}>
+              {save.isPending ? "Saving…" : profile ? "Save profile" : "Create profile"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 

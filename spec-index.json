@@ -25,6 +25,7 @@
     "docs/components/entity-relationships.md",
     "docs/components/narrative-structure.md",
     "docs/components/scenes-and-events.md",
+    "docs/components/world-records.md",
     "docs/components/project-and-document-lifecycle.md",
     "docs/components/publication-export-and-preflight.md",
     "docs/components/timeline-and-causality-graph.md",
@@ -47,6 +48,7 @@
     "docs/planning/phase-2.2-plan.md",
     "docs/planning/phase-2.3-plan.md",
     "docs/planning/phase-2.4-plan.md",
+    "docs/planning/phase-2.5-plan.md",
     "docs/planning/requirements-traceability.md",
     "docs/planning/roadmap-and-phasing.md",
     "spec-index.json"
@@ -67,6 +69,7 @@
     "entity-resolution-and-aliases.md",
     "narrative-structure.md",
     "scenes-and-events.md",
+    "world-records.md",
     "narrative-evidence-and-provenance.md",
     "project-and-document-lifecycle.md",
     "publication-export-and-preflight.md",

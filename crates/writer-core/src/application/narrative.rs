@@ -260,6 +260,25 @@ impl ProjectSession {
                     "That entity no longer exists in this project.".to_string(),
                 ));
             }
+            let current_kind: String = transaction.query_row(
+                "SELECT kind FROM entities WHERE id = ?1 AND project_id = ?2;",
+                params![entity_id, project_id],
+                |row| row.get(0),
+            )?;
+            if current_kind != input.kind.as_str() {
+                let active_profiles: i64 = transaction.query_row(
+                    "SELECT COUNT(*) FROM world_profiles
+                     WHERE project_id = ?1 AND entity_id = ?2 AND archived_at IS NULL;",
+                    params![project_id, entity_id],
+                    |row| row.get(0),
+                )?;
+                if active_profiles > 0 {
+                    return Err(CoreError::Validation(
+                        "A world profile locks this entity kind. Archive the profile before changing the kind."
+                            .to_string(),
+                    ));
+                }
+            }
             let conflict: Option<String> = transaction
                 .query_row(
                     "SELECT id FROM entity_aliases
@@ -742,6 +761,8 @@ impl ProjectSession {
                       + (SELECT COUNT(*) FROM relationship_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2)
                       + (SELECT COUNT(*) FROM event_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM world_profile_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2);",
                 params![project_id, evidence_id],
                 |row| row.get(0),
@@ -1144,6 +1165,8 @@ impl ProjectSession {
                       + (SELECT COUNT(*) FROM relationship_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2)
                       + (SELECT COUNT(*) FROM event_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM world_profile_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2);",
                 params![project_id, evidence_id],
                 |row| row.get(0),
@@ -1350,6 +1373,7 @@ impl ProjectSession {
     ) -> CoreResult<Vec<EntityEvidence>> {
         let (join_table, owner_column) = match join_table {
             "event_evidence" => ("event_evidence", "event_id"),
+            "world_profile_evidence" => ("world_profile_evidence", "profile_id"),
             _ => {
                 return Err(CoreError::Internal(
                     "Unknown evidence link table.".to_string(),

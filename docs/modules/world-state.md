@@ -18,6 +18,13 @@ Represent the fictional world as a dynamic system rather than a static setting. 
 - world rules: magic, cultivation, technology, law, supernatural systems
 - public sentiment: fear, loyalty, resentment, rumor, hope, legitimacy
 
+## 2.1 Static world record foundation
+
+Phase 2.5 adds one static profile per location or organization entity. A profile records a
+same-kind parent, an optional organization seat location, summary, details, founded and dissolved
+labels, review state, and evidence. It gives the world a durable structure without simulating
+change. Dynamic state, consequences, politics, economy, and social response remain later work.
+
 ## 3. Dynamic world state
 
 Events may change one or more world entities. Model:

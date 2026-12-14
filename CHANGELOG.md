@@ -8,6 +8,20 @@ versioning once public releases begin.
 
 ### Added
 
+- Static world profiles: one author-entered profile per location or organization entity, with a
+  derived profile kind, same-kind parent hierarchy, organization seat location, summary, details,
+  founded and dissolved labels, review state, evidence, and archive history. An active profile
+  locks the entity kind.
+- World profile section in the Entities drawer for location and organization details: create and
+  edit dialog, parent and seat pickers, review actions, terminal supersede, shared evidence, source
+  jump, stale-anchor warnings, and archive confirmation.
+- SQLite schema version 7 with `world_profiles` and `world_profile_evidence`; one-active-profile
+  partial index, project and hierarchy indexes, v6 upgrade and backup coverage.
+- Seven world profile IPC commands with generated contracts and full browser-mock parity.
+- ADR 0017 for static world records and the
+  [`world-records.md`](docs/components/world-records.md) component specification.
+- Rust, mock, RTL, Playwright, and axe coverage for profile hierarchy, kind locks, evidence
+  staleness, review, and archive.
 - Scenes and events: author-entered scene rows tied to one document and a committed top-level
   block range, plus standalone events with title, summary, frame, timeline, location, free-text
   time labels, and independent story, reveal, and manuscript order axes.
@@ -99,10 +113,12 @@ versioning once public releases begin.
 - DOCX export, PDF, EPUB, project archive, worldbuilding, publication, and AI features are not
   implemented. See `docs/planning/deferred-work.md`.
 - Search is lexical only; it does not understand meaning or synonyms.
-- Narrative entities, facts, relationships, frames, timelines, scenes, and events are
-  author-entered. There is no extraction, automatic resolution, merge, split, or graph yet.
-- Archived entities, relationships, frames, timelines, scenes, and events cannot be restored from
-  the UI yet.
+- Narrative entities, facts, relationships, frames, timelines, scenes, events, and world profiles
+  are author-entered. There is no extraction, automatic resolution, merge, split, or graph yet.
+- Dynamic world state, event consequences, politics, economy, maps, and social simulation are not
+  implemented. World profiles are static records.
+- Archived entities, relationships, frames, timelines, scenes, events, and world profiles cannot
+  be restored from the UI yet.
 - Existing facts and relationships keep legacy frame and timeline values. Foreign keys to the new
   structure records are not added yet.
 - Evidence anchors cover whole top-level blocks in the UI. A new document revision marks earlier

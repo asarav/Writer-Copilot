@@ -251,6 +251,47 @@ test("the scenes and events surfaces have no detectable accessibility violations
   expect(archiveResults.violations).toEqual([]);
 });
 
+test("the world profile dialogs have no detectable accessibility violations", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await page.getByRole("button", { name: "Open story entities" }).click();
+  const drawer = page.getByRole("dialog", { name: "Entities" });
+
+  await drawer.getByRole("button", { name: "New entity" }).click();
+  const entityDialog = page.getByRole("dialog", { name: /Name a new entity/i });
+  await entityDialog.getByLabel("Name").fill("The harbour");
+  await entityDialog.getByLabel("Kind").selectOption("location");
+  await entityDialog.getByRole("button", { name: "Add entity" }).click();
+  await expect(drawer.getByRole("heading", { name: "The harbour" })).toBeVisible();
+
+  const record = drawer.getByRole("region", { name: "World profile" });
+  await record.getByRole("button", { name: "Create profile" }).click();
+  const profileDialog = page.getByRole("dialog", { name: "Write a world profile." });
+  await expect(profileDialog).toBeVisible();
+  await waitForAnimations(profileDialog);
+  const profileResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(profileResults.violations).toEqual([]);
+  await profileDialog.getByLabel("Summary").fill("A working harbour.");
+  await profileDialog.getByRole("button", { name: "Create profile" }).click();
+  await expect(record.getByText("A working harbour.")).toBeVisible();
+
+  await record.getByRole("button", { name: "Attach" }).click();
+  const evidenceDialog = page.getByRole("dialog", { name: "Attach evidence." });
+  await expect(evidenceDialog).toBeVisible();
+  await waitForAnimations(evidenceDialog);
+  const evidenceResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(evidenceResults.violations).toEqual([]);
+  await evidenceDialog.getByRole("button", { name: "Cancel" }).click();
+
+  await record.getByRole("button", { name: "Archive" }).click();
+  const archiveDialog = page.getByRole("dialog", { name: "Archive this world profile?" });
+  await expect(archiveDialog).toBeVisible();
+  await waitForAnimations(archiveDialog);
+  const archiveResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(archiveResults.violations).toEqual([]);
+});
+
 test("the import dialog has no automatically detectable accessibility violations", async ({
   page,
 }) => {
