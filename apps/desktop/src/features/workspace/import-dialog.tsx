@@ -116,7 +116,7 @@ export function ImportDialog({ open, onOpenChange, onImported }: ImportDialogPro
           <div className="mt-6 border border-rule bg-paper/55 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="eyebrow text-ink-faint">Preview</p>
-              <p className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink-faint">
+              <p className="font-mono text-micro uppercase tracking-[0.12em] text-ink-faint">
                 {preview.format} · {formatNumber(preview.wordCount)} words
               </p>
             </div>

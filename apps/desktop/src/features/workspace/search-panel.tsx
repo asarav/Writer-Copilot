@@ -94,7 +94,7 @@ export function SearchPanel({ open, onOpenChange, onSelect }: SearchPanelProps) 
               spellCheck={false}
             />
           </div>
-          <p className="mt-2 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink-faint">
+          <p className="mt-2 font-mono text-micro uppercase tracking-[0.12em] text-ink-faint">
             {enabled ? `${results.data?.length ?? 0} result(s)` : "Type at least two characters"}
           </p>
         </div>

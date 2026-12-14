@@ -157,6 +157,8 @@ describe("ProjectDialog mentions", () => {
     await user.click(screen.getAllByRole("button", { name: "Review" })[0]);
     const secondReview = screen.getByRole("dialog", { name: /Review “Mara”/ });
     await user.click(within(secondReview).getByRole("button", { name: "Reject mention" }));
+    expect(within(secondReview).getByRole("alert")).toHaveTextContent(/Rejection is final/);
+    await user.click(within(secondReview).getByRole("button", { name: "Reject permanently" }));
     expect((await screen.findAllByText("Rejected")).length).toBeGreaterThan(0);
   });
 

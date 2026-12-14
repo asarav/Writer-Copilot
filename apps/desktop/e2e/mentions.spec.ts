@@ -49,6 +49,8 @@ test("scans, confirms, rejects, jumps to the source, and returns to mentions", a
   await reopened.getByRole("button", { name: "Review" }).first().click();
   const secondReview = page.getByRole("dialog", { name: /Review “Mara”/ });
   await secondReview.getByRole("button", { name: "Reject mention" }).click();
+  await expect(secondReview.getByRole("alert")).toContainText("Rejection is final");
+  await secondReview.getByRole("button", { name: "Reject permanently" }).click();
   await expect(reopened.getByText("Rejected", { exact: true }).first()).toBeVisible();
 
   expect(externalRequests).toEqual([]);

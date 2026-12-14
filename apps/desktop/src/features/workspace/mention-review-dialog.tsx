@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import type { EntityMention } from "@writer-copilot/contracts";
 import { command } from "@/lib/api";
@@ -29,6 +29,7 @@ export function MentionReviewDialog({
     mention.confirmedEntityId ?? mention.candidates[0]?.entityId ?? "",
   );
   const [note, setNote] = useState(mention.reviewNote);
+  const [confirmingReject, setConfirmingReject] = useState(false);
 
   const resolve = useMutation({
     mutationFn: (action: "confirm" | "reject") =>
@@ -134,26 +135,56 @@ export function MentionReviewDialog({
           />
         </div>
 
+        {confirmingReject ? (
+          <p
+            role="alert"
+            className="mt-5 flex items-start gap-2 border-l-2 border-vermilion bg-vermilion/[0.05] px-3 py-2 text-[0.78rem] leading-relaxed text-vermilion-deep"
+          >
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            Rejection is final. The mention cannot be reviewed again.
+          </p>
+        ) : null}
+
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose} disabled={resolve.isPending}>
-            Cancel
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => resolve.mutate("reject")}
-            disabled={resolve.isPending || mention.status === "rejected"}
-          >
-            Reject mention
-          </Button>
-          <Button
-            onClick={() => resolve.mutate("confirm")}
-            disabled={resolve.isPending || !canConfirm}
-          >
-            {resolve.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : null}
-            Confirm entity
-          </Button>
+          {confirmingReject ? (
+            <>
+              <Button variant="ghost" onClick={() => setConfirmingReject(false)}>
+                Keep mention
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => resolve.mutate("reject")}
+                disabled={resolve.isPending}
+              >
+                {resolve.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : null}
+                Reject permanently
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="ghost" onClick={onClose} disabled={resolve.isPending}>
+                Cancel
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setConfirmingReject(true)}
+                disabled={resolve.isPending || mention.status === "rejected"}
+              >
+                Reject mention
+              </Button>
+              <Button
+                onClick={() => resolve.mutate("confirm")}
+                disabled={resolve.isPending || !canConfirm}
+              >
+                {resolve.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : null}
+                Confirm entity
+              </Button>
+            </>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

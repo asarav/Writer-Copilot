@@ -4,6 +4,34 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-14 — Browser audit before scene extraction
+
+**Scope:** re-check the delivered UI in Chromium at 1440×1000, 1280×800, and 760×900. No schema
+or narrative behavior changed.
+
+### Browser check
+
+- Covered home, new project and focus return, demo project, edit, autosave, `Ctrl+S`, history and
+  diff, search, find, entities, scenes and events, project health, narrative structure, style,
+  mentions, source jump, tab keys, and header layout.
+- No horizontal overflow, console errors, page errors, or external requests at any size.
+- The Project dialog stayed inside every viewport. The four-tab row fit at 760 (654 px in a 654 px
+  row). The mention review dialog measured 576×589 at every size.
+- The source jump selected `Mara`.
+- Screenshots and the JSON report are in the system temp folder under `writer-ui-check`.
+
+### Fixes
+
+- The search result count used 9.6 px. It now uses the 10 px `text-micro` token, and so does the
+  import file metadata.
+- Final mention rejection was a single click. It now asks for confirmation, explains that the
+  decision is final, and offers “Keep mention” before “Reject permanently”. RTL and Playwright
+  coverage assert the intermediate state.
+
+### Next action
+
+Run the focused tests, commit this checkpoint, and start the Phase 3.2 plan.
+
 ## 2026-12-14 — Phase 3.1 entity mentions delivered
 
 **Scope:** deterministic name and alias mentions, review queue, source jump, contracts, mock,
