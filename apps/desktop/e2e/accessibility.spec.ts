@@ -1,20 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator } from "./support/fixtures";
 
 async function waitForAnimations(locator: Locator) {
   await locator.evaluate((node) =>
     Promise.all(node.getAnimations({ subtree: true }).map((animation) => animation.finished)),
   );
 }
-
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    if (!window.sessionStorage.getItem("writer-copilot.e2e")) {
-      window.localStorage.clear();
-      window.sessionStorage.setItem("writer-copilot.e2e", "1");
-    }
-  });
-});
 
 test("the project home has no automatically detectable accessibility violations", async ({
   page,
@@ -172,6 +163,7 @@ test("the narrative structure dialogs have no detectable accessibility violation
   await dialog.getByRole("button", { name: "Add story timeline" }).click();
   const timelineDialog = page.getByRole("dialog", { name: "Add a timeline." });
   await expect(timelineDialog).toBeVisible();
+  await waitForAnimations(timelineDialog);
   const timelineResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(timelineResults.violations).toEqual([]);
   await timelineDialog.getByLabel("Label").fill("Main line");

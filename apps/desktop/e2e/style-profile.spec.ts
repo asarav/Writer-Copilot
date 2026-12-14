@@ -1,23 +1,4 @@
-import { expect, test } from "@playwright/test";
-
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    if (!window.sessionStorage.getItem("writer-copilot.e2e")) {
-      window.localStorage.clear();
-      window.sessionStorage.setItem("writer-copilot.e2e", "1");
-    }
-  });
-});
-
-async function openProjectDialog(page: import("@playwright/test").Page) {
-  await page.goto("/");
-  await page.getByRole("button", { name: /open demo project/i }).click();
-  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Project health and settings" }).click();
-  const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
-  await expect(dialog).toBeVisible();
-  return dialog;
-}
+import { expect, openProjectDialog, test } from "./support/fixtures";
 
 test("saves the style profile and reopens it without an external request", async ({ page }) => {
   const externalRequests: string[] = [];

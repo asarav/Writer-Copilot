@@ -1,33 +1,4 @@
-import { expect, test } from "@playwright/test";
-
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    if (!window.sessionStorage.getItem("writer-copilot.e2e")) {
-      window.localStorage.clear();
-      window.sessionStorage.setItem("writer-copilot.e2e", "1");
-    }
-  });
-});
-
-async function openDemo(page: import("@playwright/test").Page) {
-  await page.goto("/");
-  await page.getByRole("button", { name: /open demo project/i }).click();
-  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Open story entities" }).click();
-  return page.getByRole("dialog", { name: "Entities" });
-}
-
-async function createEntity(
-  page: import("@playwright/test").Page,
-  drawer: import("@playwright/test").Locator,
-  name: string,
-) {
-  await drawer.getByRole("button", { name: "New entity" }).click();
-  const dialog = page.getByRole("dialog", { name: /Name a new entity/i });
-  await dialog.getByLabel("Name").fill(name);
-  await dialog.getByRole("button", { name: "Add entity" }).click();
-  await expect(drawer.getByRole("heading", { name })).toBeVisible();
-}
+import { createEntity, expect, openEntities, test } from "./support/fixtures";
 
 async function addFact(
   page: import("@playwright/test").Page,
@@ -45,7 +16,7 @@ async function addFact(
 test("records two entities with the same name and reviews an evidence-backed fact", async ({
   page,
 }) => {
-  const drawer = await openDemo(page);
+  const drawer = await openEntities(page);
 
   await createEntity(page, drawer, "Mara");
   await createEntity(page, drawer, "Mara");
@@ -81,7 +52,7 @@ test("records two entities with the same name and reviews an evidence-backed fac
 });
 
 test("shows a stale evidence anchor after the chapter changes", async ({ page }) => {
-  const drawer = await openDemo(page);
+  const drawer = await openEntities(page);
   await createEntity(page, drawer, "Mara");
   await addFact(page, drawer, "carries", "a knife");
   await expect(drawer.getByText("Unreviewed")).toBeVisible();

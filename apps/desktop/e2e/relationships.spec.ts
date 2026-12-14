@@ -1,35 +1,4 @@
-import { expect, test } from "@playwright/test";
-
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    if (!window.sessionStorage.getItem("writer-copilot.e2e")) {
-      window.localStorage.clear();
-      window.sessionStorage.setItem("writer-copilot.e2e", "1");
-    }
-  });
-});
-
-async function openDemo(page: import("@playwright/test").Page) {
-  await page.goto("/");
-  await page.getByRole("button", { name: /open demo project/i }).click();
-  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Open story entities" }).click();
-  return page.getByRole("dialog", { name: "Entities" });
-}
-
-async function createEntity(
-  page: import("@playwright/test").Page,
-  drawer: import("@playwright/test").Locator,
-  name: string,
-  description: string,
-) {
-  await drawer.getByRole("button", { name: "New entity" }).click();
-  const dialog = page.getByRole("dialog", { name: /Name a new entity/i });
-  await dialog.getByLabel("Name").fill(name);
-  await dialog.getByLabel("Description").fill(description);
-  await dialog.getByRole("button", { name: "Add entity" }).click();
-  await expect(drawer.getByRole("heading", { name })).toBeVisible();
-}
+import { createEntity, expect, openEntities, test } from "./support/fixtures";
 
 async function createRelationship(
   page: import("@playwright/test").Page,
@@ -49,9 +18,9 @@ async function createRelationship(
 test("links two same-name entities, attaches evidence, and supersedes the link", async ({
   page,
 }) => {
-  const drawer = await openDemo(page);
-  await createEntity(page, drawer, "Mara", "Returns home.");
-  await createEntity(page, drawer, "Mara", "A different Mara.");
+  const drawer = await openEntities(page);
+  await createEntity(page, drawer, "Mara", { description: "Returns home." });
+  await createEntity(page, drawer, "Mara", { description: "A different Mara." });
 
   await drawer.getByRole("button", { name: /^Mara/ }).first().click();
   await createRelationship(page, drawer);
@@ -76,9 +45,9 @@ test("links two same-name entities, attaches evidence, and supersedes the link",
 });
 
 test("shows a stale relationship anchor after the chapter changes", async ({ page }) => {
-  const drawer = await openDemo(page);
-  await createEntity(page, drawer, "Mara", "Returns home.");
-  await createEntity(page, drawer, "Hall", "The cliff hall.");
+  const drawer = await openEntities(page);
+  await createEntity(page, drawer, "Mara", { description: "Returns home." });
+  await createEntity(page, drawer, "Hall", { description: "The cliff hall." });
   await drawer.getByRole("button", { name: /^Mara/ }).first().click();
   await createRelationship(page, drawer, "Hall");
 

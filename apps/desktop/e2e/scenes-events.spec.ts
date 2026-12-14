@@ -1,33 +1,4 @@
-import { expect, test } from "@playwright/test";
-
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    if (!window.sessionStorage.getItem("writer-copilot.e2e")) {
-      window.localStorage.clear();
-      window.sessionStorage.setItem("writer-copilot.e2e", "1");
-    }
-  });
-});
-
-async function openDemo(page: import("@playwright/test").Page) {
-  await page.goto("/");
-  await page.getByRole("button", { name: /open demo project/i }).click();
-  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-}
-
-async function createEntity(
-  page: import("@playwright/test").Page,
-  drawer: import("@playwright/test").Locator,
-  name: string,
-  kind: "character" | "location",
-) {
-  await drawer.getByRole("button", { name: "New entity" }).click();
-  const dialog = page.getByRole("dialog", { name: /Name a new entity/i });
-  await dialog.getByLabel("Name").fill(name);
-  await dialog.getByLabel("Kind").selectOption(kind);
-  await dialog.getByRole("button", { name: "Add entity" }).click();
-  await expect(drawer.getByRole("heading", { name })).toBeVisible();
-}
+import { createEntity, expect, openDemo, test } from "./support/fixtures";
 
 test("creates a scene and event, links story records, and marks event evidence stale", async ({
   page,
@@ -36,8 +7,8 @@ test("creates a scene and event, links story records, and marks event evidence s
 
   await page.getByRole("button", { name: "Open story entities" }).click();
   const entities = page.getByRole("dialog", { name: "Entities" });
-  await createEntity(page, entities, "Mara", "character");
-  await createEntity(page, entities, "The harbour", "location");
+  await createEntity(page, entities, "Mara", { kind: "character" });
+  await createEntity(page, entities, "The harbour", { kind: "location" });
   await entities.getByRole("button", { name: "Close dialog" }).click();
 
   await page.getByRole("button", { name: "Open scenes and events" }).click();

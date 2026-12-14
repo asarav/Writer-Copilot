@@ -1,13 +1,4 @@
-import { expect, test } from "@playwright/test";
-
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    if (!window.sessionStorage.getItem("writer-copilot.e2e")) {
-      window.localStorage.clear();
-      window.sessionStorage.setItem("writer-copilot.e2e", "1");
-    }
-  });
-});
+import { expect, test } from "./support/fixtures";
 
 test("returns focus to the New project button after Escape", async ({ page }) => {
   await page.goto("/");

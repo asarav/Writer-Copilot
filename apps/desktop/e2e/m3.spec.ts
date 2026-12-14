@@ -1,19 +1,4 @@
-import { expect, test } from "@playwright/test";
-
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    if (!window.sessionStorage.getItem("writer-copilot.e2e")) {
-      window.localStorage.clear();
-      window.sessionStorage.setItem("writer-copilot.e2e", "1");
-    }
-  });
-});
-
-async function openDemo(page: import("@playwright/test").Page) {
-  await page.goto("/");
-  await page.getByRole("button", { name: /open demo project/i }).click();
-  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-}
+import { expect, openDemo, test } from "./support/fixtures";
 
 test("finds and replaces text in the open chapter", async ({ page }) => {
   await openDemo(page);
