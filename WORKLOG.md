@@ -9,10 +9,10 @@ see [`docs/development/handoff.md`](docs/development/handoff.md).
 **Scope:** implement the approved Phase 2.3 plan: ADR 0015, schema 0005, frame and timeline
 services, legacy seeding, typed IPC and contracts, full browser-mock parity, a Narrative structure
 view, tests, and documentation. Scenes, events, graph views, extraction, and AI are not included.
-No commit, push, pull request, or merge was made. The nightly gate was not polled.
+The verified work is committed as `7fa7d26` and pushed to `origin/main`; the commit also includes
+Phase 2.2. No pull request or merge was made. The nightly gate was not polled.
 
-**Branch state:** `main`, uncommitted working tree on top of `be046a3`. The Phase 2.2 changes are
-still uncommitted.
+**Branch state:** `main` at `7fa7d26`, clean and level with `origin/main`.
 
 ### Completed
 
@@ -37,6 +37,8 @@ still uncommitted.
   audit events, and independent order axes. Added mock and RTL coverage, a new Playwright spec, and
   narrative-structure axe coverage.
 - Updated the ADR index to resolve the old ADR 0006 topic through ADR 0015.
+- Corrected the relationship frame values and Phase 2.3 limitation. Updated the Phase 2 rest plan
+  to schema version 5 and future schema 6–8.
 
 ### Verification at this checkpoint
 
@@ -61,7 +63,7 @@ passed all 9 checks.
 
 ### Delivery
 
-- Not committed, staged, pushed, or merged. The working tree is left for review.
+- Committed and pushed as `7fa7d26` to `origin/main`. No pull request or merge.
 - `Nightly UI` still has no runs and was not polled.
 
 ### Decisions recorded
@@ -83,9 +85,10 @@ passed all 9 checks.
 
 ### Next actions
 
-1. Review the uncommitted Phase 2.2 and 2.3 tree. Commit only when the user asks.
-2. Check the scheduled `Nightly UI` run and record its first real result.
-3. Write and accept ADR 0016 before Phase 2.4 scenes and events and schema 0006.
+1. Check the scheduled `Nightly UI` run and record its first real result.
+2. Review the proposed [`Phase 2.4 plan`](docs/planning/phase-2.4-plan.md) and accept ADR 0016
+   before code or schema 0006.
+3. After the ADR is accepted, implement scenes and events, then run all gates.
 
 ## 2026-12-14 — Phase 2.2: author-entered relationships
 

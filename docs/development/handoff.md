@@ -28,22 +28,22 @@ phone-specific UI, and mobile runtime support are out of scope and are not defec
 check is a small desktop-window check, not a mobile target. Small desktop windows must still keep
 dialogs and drawers usable.
 
-Phase 2.1 is committed as `c907fef` and pushed. Phases 2.2 and 2.3 are implemented in the
-working tree but are not committed or pushed; ADR 0014, ADR 0015, schema versions 4 and 5 are in
-place. The remaining Phase 2 slices are planned in
+Phase 2.1 is committed as `c907fef`. Phases 2.2 and 2.3 are committed and pushed as `7fa7d26`;
+ADR 0014, ADR 0015, schema versions 4 and 5 are in place. The working tree is clean and level with
+`origin/main`. The remaining Phase 2 slices are planned in
 [`docs/planning/phase-2-rest-plan.md`](../planning/phase-2-rest-plan.md). Phase 2.4 is the next
-slice and needs ADR 0016 and schema 0006. Phases 2.5–2.6 need ADR 0017–0018. DOCX/PDF/EPUB
-export, project archive, extraction, AI, dynamic world state, visualization, and publication are
-later. Deferred work and its triggers live in
+slice and needs ADR 0016 and schema 0006. Its proposed scope and work order are in
+[`docs/planning/phase-2.4-plan.md`](../planning/phase-2.4-plan.md). Phases 2.5–2.6 need ADR
+0017–0018. DOCX/PDF/EPUB export, project archive, extraction, AI, dynamic world state,
+visualization, and publication are later. Deferred work and its triggers live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Next actions
 
 1. Check the scheduled `Nightly UI` run and record its first real result. It still has no runs.
-2. Review and commit the Phase 2.2 and 2.3 working tree when the user asks. Do not commit it as
-   part of the implementation build.
+2. Review [`docs/planning/phase-2.4-plan.md`](../planning/phase-2.4-plan.md) and accept ADR 0016
+   before Phase 2.4 code or schema 0006.
 3. Use [`docs/planning/phase-2-rest-plan.md`](../planning/phase-2-rest-plan.md) for Phase 2.4–2.6.
-   Phase 2.4 needs ADR 0016 and schema 0006 before code.
 
 ## Prerequisites
 

@@ -52,7 +52,8 @@ The remaining slices are planned in
   [`phase-2.3-plan.md`](phase-2.3-plan.md) and
   [`narrative-structure.md`](../components/narrative-structure.md).
 - 2.4 Scenes and events — proposed: scene and event records linked to committed blocks, frames,
-  timelines, participants, locations, and evidence; ADR 0016 and schema 0006.
+  timelines, participants, locations, and evidence; ADR 0016 and schema 0006. See
+  [`phase-2.4-plan.md`](phase-2.4-plan.md).
 - 2.5 World records — proposed: static location hierarchy and organization profiles; ADR 0017 and
   schema 0007.
 - 2.6 Style profile foundations — proposed: an editable project style profile; ADR 0018 and

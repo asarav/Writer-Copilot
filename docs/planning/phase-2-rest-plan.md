@@ -31,8 +31,9 @@ frame, legacy seed records, the shared order contract, and the Narrative structu
 and schema version 5 define that slice. See [`phase-2.3-plan.md`](phase-2.3-plan.md) and
 [`docs/components/narrative-structure.md`](../components/narrative-structure.md).
 
-Phase 2.4 is the next implementation slice. Phases 2.4–2.6 are proposed here. Each one needs its
-ADR before schema or UI work starts.
+Phase 2.4 is the next implementation slice. Its proposed scope and work order are in
+[`phase-2.4-plan.md`](phase-2.4-plan.md). Phases 2.4–2.6 are proposed here. Each one needs its ADR
+before schema or UI work starts.
 
 ## Common rules
 
