@@ -4,6 +4,22 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-14 — Phase 3.1 planning
+
+**Scope:** plan the first Phase 3 slice. No schema, command, or UI code was added.
+
+- Added ADR 0019: deterministic entity mentions and a review queue.
+- Added `docs/planning/phase-3.1-plan.md` for schema version 9, the scan/list/resolve service,
+  typed IPC and mock parity, the Mentions tab, and the planned tests.
+- Updated the ADR index, traceability for NI-001, NI-003, NI-007, and NI-008, roadmap, deferred
+  work, handoff, and specification index.
+- The plan uses exact case-insensitive name and alias matching, Unicode character anchors,
+  longest-match and word-boundary rules, and author-only confirmation. It does not create entities
+  from mentions and does not merge identities.
+
+Committed as `docs: plan entity mention discovery` and pushed to `origin/main`. No pull request or
+merge.
+
 ## 2026-12-14 — Post-2.6 verification
 
 **Scope:** rerun the full gate set on the clean Phase 2.6 and CI tree before planning Phase 3.1. No

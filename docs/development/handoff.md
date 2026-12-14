@@ -37,9 +37,10 @@ dialogs and drawers usable.
 Phase 2.1 is committed as `c907fef`. Phases 2.2 and 2.3 are committed and pushed as `7fa7d26`;
 ADR 0014, ADR 0015, schema versions 4 and 5 are in place. Phase 2.4 is delivered with ADR 0016 and
 schema version 6. Phase 2.5 is delivered with ADR 0017 and schema version 7. Phase 2.6 is delivered
-with ADR 0018 and schema version 8. Phase 2 is complete. The next slice is Phase 3 extraction and
-resolution candidates. DOCX/PDF/EPUB export, project archive, extraction, AI, dynamic world state,
-visualization, and publication are later. Deferred work and its triggers live in
+with ADR 0018 and schema version 8. Phase 2 is complete. Phase 3.1 is planned: deterministic entity
+mentions with a review queue, ADR 0019, and planned schema version 9. DOCX/PDF/EPUB export, project
+archive, scene and event extraction, AI, dynamic world state, visualization, and publication are
+later. Deferred work and its triggers live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Next actions
@@ -48,7 +49,8 @@ visualization, and publication are later. Deferred work and its triggers live in
    now start at 04:17 UTC.
 2. Review [`docs/planning/phase-2.6-plan.md`](../planning/phase-2.6-plan.md) and the delivered
    [authorial style profile](../components/authorial-style-profile.md).
-3. Plan Phase 3 extraction and resolution candidates. Use
+3. Implement Phase 3.1 from [`docs/planning/phase-3.1-plan.md`](../planning/phase-3.1-plan.md)
+   after reviewing [ADR 0019](../adr/0019-entity-mentions.md). Use
    [`docs/planning/phase-2-rest-plan.md`](../planning/phase-2-rest-plan.md) for the closed Phase 2
    scope.
 
