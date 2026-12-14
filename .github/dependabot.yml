@@ -18,3 +18,6 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # The action tag follows Rust releases. Bump it with rust-toolchain.toml.
+    ignore:
+      - dependency-name: "dtolnay/rust-toolchain"

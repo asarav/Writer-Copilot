@@ -13,8 +13,12 @@ see [`docs/development/handoff.md`](docs/development/handoff.md).
 - Manually dispatched run `49312414711` on `6b02425`. Playwright and accessibility passed.
 - The CI failure on `5a48e66` and the cancelled run on `01ce3a1` came from the concurrency rule
   cancelling older runs when a new push arrived. They were not test failures.
-- CI run `49312402456` on `6b02425`: Web, Rust, and Windows passed. The macOS build-only job was
-  still queued after 15 minutes. This is a runner wait, not a failure.
+- CI run `49312402456` on `6b02425` was marked failed because GitHub cancelled the queued arm64
+  macOS job after 15 minutes. Web, Rust, and Windows passed.
+- Switched the build-only job to `macos-15-intel`. CI run `49316105414` on `fdebc20` passed all four
+  jobs, including macOS.
+- Closed Dependabot PR #5. It asked for Rust `1.120.0`, which does not exist. Added a Dependabot
+  ignore for `dtolnay/rust-toolchain`; bump that action with `rust-toolchain.toml`.
 
 ## 2026-12-14 — Phase 2.6: project style foundations
 
