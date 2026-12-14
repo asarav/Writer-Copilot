@@ -1188,7 +1188,6 @@ function SceneDialog({
       return saved;
     },
     onSuccess: async (saved) => {
-      toast.success(scene ? "Scene updated." : "Scene added.");
       await onSaved(saved);
     },
     onError: (mutationError) => setError(errorMessage(mutationError)),
@@ -1505,7 +1504,6 @@ function EventDialog({
       return saved;
     },
     onSuccess: async (saved) => {
-      toast.success(event ? "Event updated." : "Event added.");
       await onSaved(saved);
     },
     onError: (mutationError) => setError(errorMessage(mutationError)),

@@ -157,6 +157,8 @@ versioning once public releases begin.
   profile at 1440, 1280, or 760.
 - Saving a style profile no longer shows a duplicate success toast over the dialog footer or editor
   status bar. Opening a project no longer leaves an “Opened …” toast on screen.
+- Entity, fact, relationship, world profile, scene, event, frame, and timeline saves no longer
+  stack success toasts over their drawer or dialog. The updated view is the confirmation.
 - Icon-only header actions now have native `title` text for pointer users.
 - Small metadata is at least 10 px, with 11.2 px for ordinary metadata.
 - Axe scans no longer race dialog opening animations.

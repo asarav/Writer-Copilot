@@ -34,6 +34,7 @@ test("records two entities with the same name and reviews an evidence-backed fac
   await expect(drawer.getByText(/Also used by Mara/i).first()).toBeVisible();
 
   await addFact(page, drawer, "carries", "a knife");
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
 
   await expect(drawer.getByText("Unreviewed")).toBeVisible();
   await drawer.getByRole("button", { name: "Confirm" }).click();

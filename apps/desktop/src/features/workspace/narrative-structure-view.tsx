@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Archive, GitBranch, Loader2, Pencil, Plus, Star } from "lucide-react";
-import { toast } from "sonner";
 import type {
   FactFrame,
   NarrativeFrame,
@@ -399,7 +398,6 @@ export function FrameDialog({
         : command("create_narrative_frame", { input: payload });
     },
     onSuccess: async () => {
-      toast.success(frame ? "Frame updated." : "Frame added.");
       await onSaved();
     },
     onError: (mutationError) => setError(errorMessage(mutationError)),
@@ -555,7 +553,6 @@ export function TimelineDialog({
         : command("create_narrative_timeline", { input: payload });
     },
     onSuccess: async () => {
-      toast.success(timeline ? "Timeline updated." : "Timeline added.");
       await onSaved();
     },
     onError: (mutationError) => setError(errorMessage(mutationError)),

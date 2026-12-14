@@ -116,7 +116,6 @@ export function ProjectDialog({
     mutationFn: (frameId: string) => command("set_default_narrative_frame", { frameId }),
     onSuccess: async () => {
       await refresh();
-      toast.success("Default frame changed.");
     },
     onError: (error) => {
       toast.error("Could not set the default frame.", { description: errorMessage(error) });
@@ -127,7 +126,6 @@ export function ProjectDialog({
     mutationFn: (frameId: string) => command("archive_narrative_frame", { frameId }),
     onSuccess: async () => {
       await refresh();
-      toast.success("Frame archived.");
     },
     onError: (error) => {
       toast.error("Could not archive the frame.", { description: errorMessage(error) });
@@ -138,7 +136,6 @@ export function ProjectDialog({
     mutationFn: (timelineId: string) => command("archive_narrative_timeline", { timelineId }),
     onSuccess: async () => {
       await refresh();
-      toast.success("Timeline archived.");
     },
     onError: (error) => {
       toast.error("Could not archive the timeline.", { description: errorMessage(error) });

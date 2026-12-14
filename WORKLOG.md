@@ -4,6 +4,38 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-14 — Browser verification checkpoint before Phase 3.1
+
+**Scope:** re-check the delivered UI at three desktop sizes before starting entity mentions.
+
+### Browser check
+
+- Chromium at 1440×1000, 1280×800, and 760×900 against `http://localhost:1420`.
+- Home, new project and focus return, demo project, edit, autosave, `Ctrl+S`, history, search,
+  find, entities, aliases, facts, scenes, project tabs, style save, tab persistence, and header
+  layout worked.
+- No console errors, page errors, external requests, or horizontal overflow. The Project dialog
+  stayed inside every viewport and kept one width (896 px at 1440/1280, 728 px at 760).
+- The smallest text stayed at 10 px. Header icon buttons kept matching `title` text.
+- Screenshots were inspected. No new layout or readability defect was found.
+
+### Fix
+
+- Removed success toasts for entity, fact, relationship, world profile, scene, event, frame, and
+  timeline saves. The view already shows the result. The toasts stacked over drawers and dialog
+  footers. Errors and archive confirmations remain.
+- Added an Entities browser assertion that creating an entity and fact leaves no toast stack.
+
+### Verification
+
+- `pnpm --filter @writer-copilot/desktop typecheck`: passed.
+- Targeted Entities and Style profile Playwright tests: 3 passed.
+- Full browser and accessibility gates run before the checkpoint commit.
+
+### Next action
+
+Start Phase 3.1 slice 1: schema 0009 and the mention matcher.
+
 ## 2026-12-14 — Browser-verified UI fixes, dialog split, and Phase 3 plan
 
 **Scope:** verify the delivered UI at three desktop sizes, fix only reproduced issues, split the

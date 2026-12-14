@@ -1450,9 +1450,6 @@ function WorldProfileDialog({
         : command("create_world_profile", { input: { entityId: entity.id, ...common } });
     },
     onSuccess: async () => {
-      toast.success(profile ? "World profile saved." : "World profile created.", {
-        description: "The record stays tied to this entity.",
-      });
       await onSaved();
     },
     onError: (mutationError) => setError(errorMessage(mutationError)),
@@ -1842,7 +1839,6 @@ function EntityDialog({
             input: { name: name.trim(), kind, description: description.trim() || null },
           }),
     onSuccess: async (saved) => {
-      toast.success(entity ? "Entity updated." : "Entity added.");
       await onSaved(saved);
     },
     onError: (mutationError) => setError(errorMessage(mutationError)),
@@ -1987,7 +1983,6 @@ function FactDialog({
         : command("create_fact", { input: { subjectEntityId: entityId, ...payload } });
     },
     onSuccess: async () => {
-      toast.success(fact ? "Fact updated." : "Fact added.");
       await onSaved();
     },
     onError: (mutationError) => setError(errorMessage(mutationError)),
@@ -2271,7 +2266,6 @@ function RelationshipDialog({
           });
     },
     onSuccess: async () => {
-      toast.success(relationship ? "Relationship updated." : "Relationship added.");
       await onSaved();
     },
     onError: (mutationError) => setError(errorMessage(mutationError)),
