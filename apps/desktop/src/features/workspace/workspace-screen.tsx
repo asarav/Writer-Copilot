@@ -84,6 +84,7 @@ export function WorkspaceScreen() {
   const [findRequest, setFindRequest] = useState<FindRequest | null>(null);
   const [switching, setSwitching] = useState(false);
   const editorActions = useRef<EditorActions | null>(null);
+  const projectButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const workspace = useQuery({
     queryKey: queryKeys.workspace,
@@ -338,7 +339,10 @@ export function WorkspaceScreen() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-13 shrink-0 items-center justify-between gap-4 border-b border-rule bg-paper-raised/80 px-5">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="hidden font-mono text-[0.6rem] uppercase tracking-[0.16em] text-ink-faint sm:inline">
+            <span
+              className="hidden max-w-[12rem] truncate whitespace-nowrap font-mono text-[0.6rem] uppercase tracking-[0.16em] text-ink-faint lg:inline"
+              title={workspace.data.project.name}
+            >
               {workspace.data.project.name}
             </span>
             <span className="hidden h-3 w-px bg-rule sm:block" aria-hidden="true" />
@@ -410,6 +414,7 @@ export function WorkspaceScreen() {
               <span className="hidden md:inline">History</span>
             </Button>
             <Button
+              ref={projectButtonRef}
               variant="ghost"
               size="sm"
               onClick={() => setProjectOpen(true)}
@@ -531,6 +536,7 @@ export function WorkspaceScreen() {
         project={workspace.data.project}
         onCloseProject={() => closeProject.mutate()}
         closing={closeProject.isPending}
+        returnFocusRef={projectButtonRef}
       />
     </div>
   );

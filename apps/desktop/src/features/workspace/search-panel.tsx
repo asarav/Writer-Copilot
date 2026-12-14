@@ -1,4 +1,4 @@
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, RefreshCw, Search, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
@@ -24,6 +24,7 @@ interface SearchPanelProps {
 export function SearchPanel({ open, onOpenChange, onSelect }: SearchPanelProps) {
   const queryClient = useQueryClient();
   const [query, setQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const deferred = useDeferredValue(query.trim());
   const enabled = open && deferred.length >= 2;
 
@@ -57,7 +58,14 @@ export function SearchPanel({ open, onOpenChange, onSelect }: SearchPanelProps) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl gap-0 p-0" aria-describedby="search-description">
+      <DialogContent
+        className="max-w-2xl gap-0 p-0"
+        aria-describedby="search-description"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          searchInputRef.current?.focus();
+        }}
+      >
         <DialogHeader className="border-b border-rule px-6 py-5">
           <p className="eyebrow text-vermilion">Find a passage</p>
           <DialogTitle className="text-[1.9rem]">Search the manuscript</DialogTitle>
@@ -76,8 +84,8 @@ export function SearchPanel({ open, onOpenChange, onSelect }: SearchPanelProps) 
               aria-hidden="true"
             />
             <Input
+              ref={searchInputRef}
               id="manuscript-search"
-              autoFocus
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search a phrase or a name"

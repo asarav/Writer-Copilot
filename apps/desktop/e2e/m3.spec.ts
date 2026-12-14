@@ -31,6 +31,16 @@ test("finds and replaces text in the open chapter", async ({ page }) => {
   await expect(page.locator(".tiptap")).not.toContainText("tide");
 });
 
+test("returns focus to the search trigger after Escape", async ({ page }) => {
+  await openDemo(page);
+  const trigger = page.getByRole("button", { name: "Search manuscript" }).first();
+  await trigger.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
 test("searches committed text and opens the matching chapter", async ({ page }) => {
   await openDemo(page);
 

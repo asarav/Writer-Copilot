@@ -119,9 +119,26 @@ versioning once public releases begin.
   monolith, IPC strategy, local import/export conversion, and document archival/ordering.
 - Contributing, security, development handoff, and worklog documentation.
 
+### Fixed
+
+- Dialog opening no longer jumps left before settling, because the animation uses `scale` instead
+  of a competing `transform`.
+- The style profile save action now stays visible below the scrolling fields. The dialog fits a
+  1280×800 viewport.
+- Project tabs now expose `aria-controls`, linked tab panels, roving focus, and Arrow, Home, and
+  End key navigation.
+- Dialogs return focus to the button that opened them, including history, search, entities, and
+  the new project dialog.
+- The project name in the workspace header no longer wraps under the toolbar at narrow widths.
+
 ### Known issues
 
 - Windows is the only runtime-tested target; macOS and Linux runtime support is later work.
+- The Project dialog width changes between tabs (672, 896, and 768 pixels at 1440) to fit each
+  view.
+- Toast messages sit at the bottom right and can briefly cover a dialog footer or the editor status
+  bar.
+- Some dense sidebar and metadata labels use 8.8–10.5 px type. They remain legible but are small.
 - DOCX export, PDF, EPUB, project archive, worldbuilding, publication, and AI features are not
   implemented. See `docs/planning/deferred-work.md`.
 - Search is lexical only; it does not understand meaning or synonyms.

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type RefObject } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FolderOpen } from "lucide-react";
 import { toast } from "sonner";
@@ -20,9 +20,14 @@ import { Input } from "@/components/ui/input";
 interface CreateProjectDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  returnFocusRef?: RefObject<HTMLButtonElement | null>;
 }
 
-export function CreateProjectDialog({ open, onOpenChange }: CreateProjectDialogProps) {
+export function CreateProjectDialog({
+  open,
+  onOpenChange,
+  returnFocusRef,
+}: CreateProjectDialogProps) {
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
   const [locationOverride, setLocationOverride] = useState<string | null>(null);
@@ -90,7 +95,13 @@ export function CreateProjectDialog({ open, onOpenChange }: CreateProjectDialogP
 
   return (
     <Dialog open={open} onOpenChange={(next) => !createProject.isPending && resetAndClose(next)}>
-      <DialogContent aria-describedby="create-project-description">
+      <DialogContent
+        aria-describedby="create-project-description"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          returnFocusRef?.current?.focus();
+        }}
+      >
         <DialogHeader>
           <p className="eyebrow text-vermilion">New project</p>
           <DialogTitle>Give the work a name.</DialogTitle>

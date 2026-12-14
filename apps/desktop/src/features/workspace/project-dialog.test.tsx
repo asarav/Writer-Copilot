@@ -30,6 +30,37 @@ beforeEach(async () => {
   });
 });
 
+describe("ProjectDialog tabs", () => {
+  it("links tabs to panels and moves with arrow, Home, and End keys", async () => {
+    const user = userEvent.setup();
+    const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;
+    renderDialog(workspace.project);
+
+    const projectTab = screen.getByRole("tab", { name: "Project" });
+    expect(projectTab).toHaveAttribute("aria-controls", "project-panel-project");
+    expect(screen.getByRole("tabpanel", { name: "Project" })).toHaveAttribute(
+      "id",
+      "project-panel-project",
+    );
+
+    projectTab.focus();
+    await user.keyboard("{ArrowRight}");
+    const narrativeTab = screen.getByRole("tab", { name: "Narrative structure" });
+    expect(narrativeTab).toHaveFocus();
+    expect(narrativeTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel", { name: "Narrative structure" })).toHaveAttribute(
+      "id",
+      "project-panel-narrative",
+    );
+
+    await user.keyboard("{End}");
+    expect(screen.getByRole("tab", { name: "Style profile" })).toHaveFocus();
+
+    await user.keyboard("{Home}");
+    expect(projectTab).toHaveFocus();
+  });
+});
+
 describe("ProjectDialog style profile", () => {
   it("creates a profile, saves it, and shows it after reopen", async () => {
     const user = userEvent.setup();

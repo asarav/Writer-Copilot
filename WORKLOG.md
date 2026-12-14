@@ -4,6 +4,54 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-14 — Browser UI review and fixes
+
+**Scope:** test the implemented Phase 2.1–2.6 UI in Chromium at 1440×1000, 1280×800, and
+760×900. Phase 3.1 is still planning only, so the Mentions tab was not present.
+
+### Browser checks
+
+- Home, demo project, new-project dialog, autosave, manual commit, history diff, search, replace,
+  archive and restore, entity creation, scenes drawer, and style profile save all worked.
+- No console errors and no external requests.
+- Screenshots were inspected at all three sizes. The temporary browser profile and screenshots
+  stayed outside the repository.
+
+### Fixes
+
+- Dialog opening jumped left during its 220 ms entrance. The keyframe animated `transform` while
+  Tailwind positioned the dialog with the separate `translate` property, so both offsets applied.
+  The keyframe now animates `scale` only.
+- The style profile save button was below the visible end of a 58vh scroll area at every tested
+  size. The action row is now outside the scrolling fields, and the panel is capped at 48vh. The
+  dialog fits 1280×800.
+- Project tabs had no `aria-controls`, no linked panel IDs, and no Arrow/Home/End navigation. They
+  now use roving focus and labelled panels.
+- History, search, and entity dialogs closed to `BODY` instead of their trigger. The shared dialog
+  wrapper now restores the opener. Search focuses its field without losing the opener.
+- The workspace project name wrapped to two lines in the 52 px header at 1280 and 760. It is now
+  hidden below `lg` and truncated with a title above it. The sidebar project name has a title.
+
+### Remaining minor issues
+
+- The Project dialog changes width between tabs to fit each view.
+- Bottom-right toasts can briefly cover a dialog footer or the editor status bar.
+- Dense sidebar and metadata labels use 8.8–10.5 px type.
+
+### Verification
+
+- `pnpm check`: passed. Rust: 181 passed, 0 failed, 1 ignored. Desktop Vitest: 47 passed.
+- Desktop build: passed; main chunk 578.02 kB with the existing size warning.
+- `pnpm test:e2e`: **30 passed, 1 skipped**.
+- `pnpm test:a11y`: **12 passed**.
+- `git diff --check`: clean.
+
+### Next action
+
+Implement Phase 3.1 from [`docs/planning/phase-3.1-plan.md`](docs/planning/phase-3.1-plan.md):
+start with schema `0009_entity_mentions.sql`, then the matcher, three commands, contracts and mock,
+the Mentions tab, and tests. No PR or merge.
+
 ## 2026-12-14 — Phase 3.1 planning
 
 **Scope:** plan the first Phase 3 slice. No schema, command, or UI code was added.

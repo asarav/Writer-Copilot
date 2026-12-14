@@ -1,5 +1,6 @@
 import {
   forwardRef,
+  useRef,
   type ComponentProps,
   type ComponentPropsWithoutRef,
   type ElementRef,
@@ -35,30 +36,52 @@ interface DialogContentProps extends ComponentPropsWithoutRef<typeof DialogPrimi
 export const DialogContent = forwardRef<
   ElementRef<typeof DialogPrimitive.Content>,
   DialogContentProps
->(({ className, children, hideClose = false, ...props }, ref) => (
-  <DialogPrimitive.Portal>
-    <DialogOverlay />
-    <DialogPrimitive.Content
-      ref={ref}
-      className={cn(
-        "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-rule bg-paper-raised p-7 shadow-sheet focus:outline-none sm:p-9",
-        "data-[state=open]:animate-[dialog-in_220ms_var(--ease-soft)]",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-      {hideClose ? null : (
-        <DialogPrimitive.Close
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center text-ink-faint transition-colors hover:text-ink focus-visible:outline-vermilion"
-          aria-label="Close dialog"
+>(
+  (
+    { className, children, hideClose = false, onOpenAutoFocus, onCloseAutoFocus, ...props },
+    ref,
+  ) => {
+    const openerRef = useRef<HTMLElement | null>(null);
+
+    return (
+      <DialogPrimitive.Portal>
+        <DialogOverlay />
+        <DialogPrimitive.Content
+          ref={ref}
+          className={cn(
+            "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-rule bg-paper-raised p-7 shadow-sheet focus:outline-none sm:p-9",
+            "data-[state=open]:animate-[dialog-in_220ms_var(--ease-soft)]",
+            className,
+          )}
+          onOpenAutoFocus={(event) => {
+            if (document.activeElement instanceof HTMLElement) {
+              openerRef.current = document.activeElement;
+            }
+            onOpenAutoFocus?.(event);
+          }}
+          onCloseAutoFocus={(event) => {
+            if (openerRef.current?.isConnected) {
+              event.preventDefault();
+              openerRef.current.focus();
+            }
+            onCloseAutoFocus?.(event);
+          }}
+          {...props}
         >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </DialogPrimitive.Close>
-      )}
-    </DialogPrimitive.Content>
-  </DialogPrimitive.Portal>
-));
+          {children}
+          {hideClose ? null : (
+            <DialogPrimitive.Close
+              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center text-ink-faint transition-colors hover:text-ink focus-visible:outline-vermilion"
+              aria-label="Close dialog"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </DialogPrimitive.Close>
+          )}
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    );
+  },
+);
 DialogContent.displayName = "DialogContent";
 
 export function DialogHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {

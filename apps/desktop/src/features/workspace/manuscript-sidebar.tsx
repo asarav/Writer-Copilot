@@ -67,7 +67,10 @@ export function ManuscriptSidebar({
 
       <div className="border-b border-white/[0.07] px-5 py-5">
         <p className="eyebrow text-[0.55rem] text-cream/60">Project</p>
-        <h1 className="mt-2 truncate font-serif text-[1.35rem] leading-tight text-cream">
+        <h1
+          className="mt-2 truncate font-serif text-[1.35rem] leading-tight text-cream"
+          title={projectName}
+        >
           {projectName}
         </h1>
       </div>

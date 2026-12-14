@@ -37,6 +37,8 @@ test("saves the style profile and reopens it without an external request", async
   await dialog.getByRole("tab", { name: "Style profile" }).click();
   await expect(dialog.getByText("No style profile yet")).toBeVisible();
   await dialog.getByRole("button", { name: "Create style profile" }).click();
+  const saveProfile = dialog.getByRole("button", { name: "Save profile" });
+  await expect(saveProfile).toBeInViewport();
 
   await dialog.getByLabel("Audience").fill("Adult");
   await dialog.getByLabel("Genres").fill("Fantasy, Mystery");
@@ -47,16 +49,29 @@ test("saves the style profile and reopens it without an external request", async
   await dialog.getByLabel("Style preferences").fill("Concrete verbs. Short paragraphs in action.");
   await dialog.getByLabel("Avoid list").fill("Purple prose.");
   await dialog.getByLabel("Content boundaries").fill("No on-page torture.");
-  await dialog.getByRole("button", { name: "Save profile" }).click();
+  await saveProfile.click();
   await expect(dialog.getByText("Saved", { exact: true })).toBeVisible();
   await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 10_000 });
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.waitForTimeout(200);
+  const box = await dialog.boundingBox();
+  expect(box).not.toBeNull();
+  if (!box) throw new Error("Style dialog has no box");
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(800);
+  await expect(saveProfile).toBeInViewport();
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await dialog.getByRole("heading", { name: "Intended style" }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: "test-results/style-profile-1440.png", fullPage: true });
 
   await page.setViewportSize({ width: 760, height: 900 });
+  await page.waitForTimeout(200);
+  await expect(saveProfile).toBeInViewport();
   await page.screenshot({ path: "test-results/style-profile-760.png", fullPage: true });
 
   await dialog.getByRole("button", { name: "Keep writing" }).click();
+  await expect(page.getByRole("button", { name: "Project health and settings" })).toBeFocused();
   await page.getByRole("button", { name: "Project health and settings" }).click();
   const reopened = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await reopened.getByRole("tab", { name: "Style profile" }).click();

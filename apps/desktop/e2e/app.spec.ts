@@ -9,6 +9,16 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test("returns focus to the New project button after Escape", async ({ page }) => {
+  await page.goto("/");
+  const newProject = page.getByRole("button", { name: /new project/i });
+  await newProject.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(newProject).toBeFocused();
+});
+
 test("opens the demo project, autosaves, commits, and shows history", async ({ page }) => {
   await page.goto("/");
 

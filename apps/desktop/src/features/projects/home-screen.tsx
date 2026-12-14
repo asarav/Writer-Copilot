@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
@@ -41,6 +41,7 @@ export function HomeScreen() {
   const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
   const [openingFolder, setOpeningFolder] = useState(false);
+  const newProjectRef = useRef<HTMLButtonElement | null>(null);
 
   const recentProjects = useQuery({
     queryKey: queryKeys.recentProjects,
@@ -138,7 +139,12 @@ export function HomeScreen() {
                 className="mt-9 flex flex-wrap items-center gap-3 animate-rise"
                 style={{ animationDelay: "250ms" }}
               >
-                <Button size="lg" variant="accent" onClick={() => setCreateOpen(true)}>
+                <Button
+                  ref={newProjectRef}
+                  size="lg"
+                  variant="accent"
+                  onClick={() => setCreateOpen(true)}
+                >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   New project
                 </Button>
@@ -299,7 +305,11 @@ export function HomeScreen() {
         </footer>
       </div>
 
-      <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <CreateProjectDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        returnFocusRef={newProjectRef}
+      />
     </div>
   );
 }

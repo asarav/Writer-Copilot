@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { useMutation, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import {
   Archive,
@@ -44,9 +44,12 @@ interface ProjectDialogProps {
   project: ProjectSummary;
   onCloseProject: () => void;
   closing: boolean;
+  returnFocusRef?: RefObject<HTMLButtonElement | null>;
 }
 
 type View = "project" | "narrative" | "style";
+
+const TAB_ORDER: View[] = ["project", "narrative", "style"];
 
 const FRAME_OPTIONS: { value: FactFrame; label: string }[] = [
   { value: "objective", label: "Objective" },
@@ -73,6 +76,7 @@ export function ProjectDialog({
   project,
   onCloseProject,
   closing,
+  returnFocusRef,
 }: ProjectDialogProps) {
   const [view, setView] = useState<View>("project");
   const [frameEditor, setFrameEditor] = useState<{
@@ -106,6 +110,20 @@ export function ProjectDialog({
   const handleCloseProject = () => {
     resetViews();
     onCloseProject();
+  };
+
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const index = TAB_ORDER.indexOf(view);
+    let nextIndex = index;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % TAB_ORDER.length;
+    if (event.key === "ArrowLeft") nextIndex = (index - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = TAB_ORDER.length - 1;
+    if (nextIndex === index) return;
+    event.preventDefault();
+    const next = TAB_ORDER[nextIndex];
+    setView(next);
+    document.getElementById(`project-tab-${next}`)?.focus();
   };
 
   const health = useQuery({
@@ -167,6 +185,10 @@ export function ProjectDialog({
             view === "narrative" ? "max-w-4xl" : view === "style" ? "max-w-3xl" : "max-w-2xl"
           }
           aria-describedby="project-dialog-description"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            returnFocusRef?.current?.focus();
+          }}
         >
           <DialogHeader>
             <p className="eyebrow text-vermilion">Project desk</p>
@@ -181,14 +203,30 @@ export function ProjectDialog({
             className="mt-5 flex gap-1 border-b border-rule"
             role="tablist"
             aria-label="Project views"
+            onKeyDown={handleTabKeyDown}
           >
-            <TabButton active={view === "project"} onClick={() => setView("project")}>
+            <TabButton
+              active={view === "project"}
+              tabId="project-tab-project"
+              panelId="project-panel-project"
+              onClick={() => setView("project")}
+            >
               Project
             </TabButton>
-            <TabButton active={view === "narrative"} onClick={() => setView("narrative")}>
+            <TabButton
+              active={view === "narrative"}
+              tabId="project-tab-narrative"
+              panelId="project-panel-narrative"
+              onClick={() => setView("narrative")}
+            >
               Narrative structure
             </TabButton>
-            <TabButton active={view === "style"} onClick={() => setView("style")}>
+            <TabButton
+              active={view === "style"}
+              tabId="project-tab-style"
+              panelId="project-panel-style"
+              onClick={() => setView("style")}
+            >
               Style profile
             </TabButton>
           </div>
@@ -293,10 +331,14 @@ export function ProjectDialog({
 
 function TabButton({
   active,
+  tabId,
+  panelId,
   onClick,
   children,
 }: {
   active: boolean;
+  tabId: string;
+  panelId: string;
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -304,7 +346,10 @@ function TabButton({
     <button
       type="button"
       role="tab"
+      id={tabId}
+      aria-controls={panelId}
       aria-selected={active}
+      tabIndex={active ? 0 : -1}
       onClick={onClick}
       className={`-mb-px border-b-2 px-3 py-2 text-[0.7rem] uppercase tracking-[0.12em] transition-colors focus-visible:outline-vermilion ${
         active ? "border-vermilion text-ink" : "border-transparent text-ink-faint hover:text-ink"
@@ -323,7 +368,7 @@ function ProjectView({
   health: UseQueryResult<ProjectHealth>;
 }) {
   return (
-    <div role="tabpanel" aria-label="Project">
+    <div role="tabpanel" id="project-panel-project" aria-labelledby="project-tab-project">
       <div className="mt-6 border border-rule bg-paper/55 p-4">
         <p className="eyebrow text-ink-faint">Location</p>
         <p className="mt-1.5 break-all font-mono text-[0.68rem] leading-relaxed text-ink-soft">
@@ -397,7 +442,12 @@ function NarrativeView({
   settingDefault: boolean;
 }) {
   return (
-    <div role="tabpanel" aria-label="Narrative structure" className="mt-5">
+    <div
+      role="tabpanel"
+      id="project-panel-narrative"
+      aria-labelledby="project-tab-narrative"
+      className="mt-5"
+    >
       {structure.isPending ? (
         <div className="flex items-center gap-2 py-10 text-sm text-ink-soft">
           <Loader2 className="h-4 w-4 animate-spin text-vermilion" aria-hidden="true" />

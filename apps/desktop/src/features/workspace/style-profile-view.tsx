@@ -39,6 +39,12 @@ const DISTANCE_OPTIONS: { value: NarrativeDistance; label: string }[] = [
   { value: "varied", label: "Varied" },
 ];
 
+const STYLE_PANEL_PROPS = {
+  role: "tabpanel" as const,
+  id: "project-panel-style",
+  "aria-labelledby": "project-tab-style",
+};
+
 interface StyleForm {
   audience: string;
   genresText: string;
@@ -151,8 +157,7 @@ export function StyleProfileView() {
   if (profile.isPending) {
     return (
       <div
-        role="tabpanel"
-        aria-label="Style profile"
+        {...STYLE_PANEL_PROPS}
         className="mt-5 flex items-center gap-2 py-10 text-sm text-ink-soft"
       >
         <Loader2 className="h-4 w-4 animate-spin text-vermilion" aria-hidden="true" />
@@ -163,7 +168,7 @@ export function StyleProfileView() {
 
   if (profile.isError) {
     return (
-      <div role="tabpanel" aria-label="Style profile" className="mt-5">
+      <div {...STYLE_PANEL_PROPS} className="mt-5">
         <p
           role="alert"
           className="border-l-2 border-vermilion bg-vermilion/[0.05] px-3 py-2 text-sm text-vermilion-deep"
@@ -179,7 +184,7 @@ export function StyleProfileView() {
 
   if (!profile.data && !form) {
     return (
-      <div role="tabpanel" aria-label="Style profile" className="mt-5">
+      <div {...STYLE_PANEL_PROPS} className="mt-5">
         <div className="border border-dashed border-rule px-5 py-8 text-center">
           <h3 className="font-serif text-xl text-ink">No style profile yet</h3>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-soft">
@@ -202,8 +207,8 @@ export function StyleProfileView() {
   if (!form) return null;
 
   return (
-    <div role="tabpanel" aria-label="Style profile" className="mt-5">
-      <div className="scroll-thin max-h-[58vh] overflow-y-auto pr-1">
+    <div {...STYLE_PANEL_PROPS} className="mt-5 flex max-h-[48vh] flex-col">
+      <div className="scroll-thin min-h-0 flex-1 overflow-y-auto pr-1">
         <div className="border border-rule bg-paper/55 p-4">
           <h3 className="font-serif text-xl text-ink">Intended style</h3>
           <p className="mt-1 max-w-2xl text-[0.72rem] leading-relaxed text-ink-soft">
@@ -342,10 +347,12 @@ export function StyleProfileView() {
             />
           </div>
         </div>
+      </div>
 
+      <div className="mt-3 border-t border-rule/70 pt-3">
         <FieldError>{save.isError ? errorMessage(save.error) : null}</FieldError>
 
-        <div className="mt-4 flex items-center justify-between gap-3 border-t border-rule/70 pt-3">
+        <div className="mt-3 flex items-center justify-between gap-3">
           <p className="flex items-center gap-1.5 text-[0.68rem] text-ink-faint" aria-live="polite">
             {save.isPending ? (
               <>
