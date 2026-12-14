@@ -119,6 +119,15 @@ versioning once public releases begin.
   monolith, IPC strategy, local import/export conversion, and document archival/ordering.
 - Contributing, security, development handoff, and worklog documentation.
 
+### Changed
+
+- The Project dialog and Entities drawer now load on demand. The main bundle falls from 578.02 kB
+  to 489.96 kB, and the Vite size warning is cleared.
+- Shared Playwright setup now lives in `apps/desktop/e2e/support/fixtures.ts`. Each spec uses the
+  same clean mock state, demo opener, project opener, and entity helper.
+- The detailed Phase 3.1 plan now fixes the schema, pagination, current-revision, unresolved, and
+  source-jump rules.
+
 ### Fixed
 
 - Dialog opening no longer jumps left before settling, because the animation uses `scale` instead

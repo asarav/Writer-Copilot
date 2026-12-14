@@ -4,6 +4,62 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-14 — UI regression check, lazy loading, and Phase 3.1 detail
+
+**Scope:** re-test the Phase 2.1–2.6 UI, clean up duplicated browser setup and eager dialog code,
+and expand the Phase 3.1 plan. No mention schema, command, or UI code was added.
+
+### Browser check
+
+- Used Chromium at 1440×1000, 1280×800, and 760×900 against the browser preview at
+  `http://localhost:1420`.
+- Home, new project, demo project, autosave, commit, history, search, replace, archive/restore,
+  entities, scenes, style save, focus return, tab keys, and header layout worked.
+- Dialog opening stayed centered, the style save action stayed in view, the style dialog fit
+  1280×800, and the project name was hidden at 760.
+- No console errors, page errors, or external requests. Screenshots were inspected at all three
+  sizes.
+
+### Cleanup
+
+- Added `apps/desktop/e2e/support/fixtures.ts` with a clean-state `test` fixture plus `openDemo`,
+  `openEntities`, `openProjectDialog`, and `createEntity`. Converted the nine normal specs. The
+  performance spec keeps the base test because it sets its own mock state.
+- Lazy-loaded `ProjectDialog` and `EntitiesDrawer`. The main bundle fell from 578.02 kB to
+  489.96 kB (88.06 kB less), and the Vite 500 kB warning cleared.
+- Removed the redundant `ProjectDialog` focus ref. The shared dialog restore still returns focus to
+  the Project button, and the style-profile browser test passes.
+- Kept the explicit new-project focus ref because its input autofocus races the shared capture.
+- Did not split the large entity and scene drawers in this pass.
+
+### Phase 3.1 plan
+
+- Updated ADR 0019 and `docs/planning/phase-3.1-plan.md` with:
+  - stored excerpt and excerpt start;
+  - no project foreign key (the project database has no `projects` table);
+  - unique anchor on revision, block, and character range;
+  - current-revision-only list with old anchors kept as history;
+  - unresolved behavior when active candidates disappear;
+  - pagination, counts, filters, and ordering;
+  - exact matching, Unicode offset mapping, and excerpts;
+  - confirm/reject transitions and audit payload rules;
+  - source jump with UTF-16 conversion;
+  - four implementation slices and their tests.
+
+### Verification
+
+- `pnpm check`: passed.
+- Desktop build: passed; main chunk 489.96 kB with no size warning.
+- `pnpm test:e2e`: 30 passed, 1 intentional performance skip.
+- `pnpm test:a11y`: 12 passed. The timeline dialog now waits for its opening animation before
+  the Axe scan, so opacity does not depress the contrast reading.
+- `git diff --check`: clean.
+
+### Next action
+
+Start Phase 3.1 slice 1: migration `0009_entity_mentions.sql`, database version 9, and the
+normalization matcher. No PR or merge.
+
 ## 2026-12-14 — Browser UI review and fixes
 
 **Scope:** test the implemented Phase 2.1–2.6 UI in Chromium at 1440×1000, 1280×800, and

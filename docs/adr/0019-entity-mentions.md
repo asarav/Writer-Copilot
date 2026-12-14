@@ -43,7 +43,9 @@ A mention belongs to one project and one exact committed-revision anchor:
 - normalized surface text.
 
 Offsets are Unicode character offsets, not byte offsets. A mention never moves to a newer revision
-on its own. A rescan of a newer revision creates new mention anchors.
+on its own. A rescan of a newer revision creates new mention anchors. The scan also stores a short
+excerpt and the surface start within that excerpt, so the review list does not read revision files
+again.
 
 ### Candidates and ambiguity
 
@@ -54,6 +56,10 @@ A mention with no candidate is `unresolved`.
 Same-name entities stay separate and stay `ambiguous` until the author chooses. No match becomes
 canon automatically. Candidate generation never picks a winner.
 
+A new scan only creates a mention when at least one active candidate exists. An unreviewed mention
+that loses all active candidates on a later scan becomes `unresolved`. Confirmed and rejected
+mentions keep their status. This keeps every state reachable without inventing name extraction.
+
 ### Review states
 
 - `unresolved`: no candidate entity.
@@ -62,13 +68,17 @@ canon automatically. Candidate generation never picks a winner.
 - `confirmed`: the author selected one existing entity.
 - `rejected`: the author rejected the mention.
 
-Only the author can confirm a match. A scan never confirms, rejects, or merges anything.
+Only the author can confirm a match. A scan never confirms, rejects, or merges anything. The author
+can correct a confirmation by choosing another candidate, or reject a confirmed mention. Rejection
+is final in Phase 3.1; an undo action is later work.
 
 ### Rescan rules
 
 - Confirmed and rejected mentions are author decisions and are preserved.
 - Unreviewed mentions for a document revision may be removed and rebuilt.
 - A newer revision produces new anchors. Old anchors stay as history.
+- The review list defaults to current revisions only. Old anchors are not deleted, but a new
+  revision needs a new review.
 - A rescan never changes a confirmed entity.
 - If an entity is archived, the mention stays visible but cannot be newly confirmed to it.
 
@@ -89,14 +99,18 @@ audit payload.
 Schema version 9 adds:
 
 - `entity_mentions`: ID, project, document, revision, block index, character start and end,
-  surface, normalized surface, status, optional confirmed entity, review note, and timestamps;
+  surface, normalized surface, excerpt, excerpt start, status, optional confirmed entity, review
+  note, and timestamps;
 - `mention_candidates`: project, mention, entity, match kind (`name` or `alias`), and created time.
 
-The mention table has a unique key on revision anchor and normalized surface; the surface text is
-stored as found. The candidate table has a unique pair of mention and entity. The mention table
-references document, revision, and confirmed entity. The candidate table references project,
-mention, and entity, with cascade cleanup from the mention. Indexes cover project/status,
-document/revision, confirmed entity, and candidate entity.
+The mention table has a unique key on `(revision_id, block_index, char_start, char_end)`. This
+allows the same surface at different positions. The surface text is stored as found. A check
+requires a confirmed entity only in the `confirmed` state. The candidate table has a primary key
+on mention and entity; if a name and alias are identical, the match kind is `name`. The mention
+table references document, revision, and confirmed entity. The candidate table references mention
+and entity, with cascade cleanup from the mention. The project database has no `projects` table, so
+project scope comes from the manifest and `project_id` filters, not a project foreign key. Indexes
+cover project/status, document/revision, confirmed entity, and candidate entity.
 
 ## Alternatives considered
 
