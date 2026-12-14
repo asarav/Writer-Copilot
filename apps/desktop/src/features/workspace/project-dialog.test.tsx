@@ -6,7 +6,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { DocumentSummary, ProjectSummary, WorkspaceSnapshot } from "@writer-copilot/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { ProjectDialog, type View } from "@/features/workspace/project-dialog";
-import type { MentionFilters } from "@/features/workspace/mentions-view";
 
 function renderDialog(
   project: ProjectSummary,
@@ -18,7 +17,6 @@ function renderDialog(
   });
   function Harness() {
     const [open, setOpen] = useState(true);
-    const [filters, setFilters] = useState<MentionFilters>({ status: null, documentId: null });
     const [view, setView] = useState<View>("project");
     return (
       <>
@@ -32,8 +30,6 @@ function renderDialog(
           onCloseProject={() => undefined}
           closing={false}
           documents={documents}
-          mentionFilters={filters}
-          onMentionFiltersChange={setFilters}
           onMentionSource={onMentionSource}
           view={view}
           onViewChange={setView}

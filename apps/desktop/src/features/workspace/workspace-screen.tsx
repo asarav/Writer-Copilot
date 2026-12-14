@@ -24,7 +24,6 @@ import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import type { EditorActions, EditorSelectionRequest } from "@/features/workspace/editor-pane";
-import type { MentionFilters } from "@/features/workspace/mentions-view";
 import type { View as ProjectView } from "@/features/workspace/project-dialog";
 import { ManuscriptSidebar } from "@/features/workspace/manuscript-sidebar";
 import { SearchPanel } from "@/features/workspace/search-panel";
@@ -94,10 +93,6 @@ export function WorkspaceScreen() {
   const [archiveTarget, setArchiveTarget] = useState<DocumentSummary | null>(null);
   const [findRequest, setFindRequest] = useState<FindRequest | null>(null);
   const [selectionRequest, setSelectionRequest] = useState<EditorSelectionRequest | null>(null);
-  const [mentionFilters, setMentionFilters] = useState<MentionFilters>({
-    status: null,
-    documentId: null,
-  });
   const [projectView, setProjectView] = useState<ProjectView>("project");
   const [switching, setSwitching] = useState(false);
   const editorActions = useRef<EditorActions | null>(null);
@@ -607,8 +602,6 @@ export function WorkspaceScreen() {
           onCloseProject={() => closeProject.mutate()}
           closing={closeProject.isPending}
           documents={documents}
-          mentionFilters={mentionFilters}
-          onMentionFiltersChange={setMentionFilters}
           onMentionSource={handleMentionSource}
           view={projectView}
           onViewChange={setProjectView}

@@ -38,8 +38,6 @@ interface ProjectDialogProps {
   onCloseProject: () => void;
   closing: boolean;
   documents: DocumentSummary[];
-  mentionFilters: MentionFilters;
-  onMentionFiltersChange: (filters: MentionFilters) => void;
   onMentionSource: (mention: EntityMention) => void;
   view: View;
   onViewChange: (view: View) => void;
@@ -56,12 +54,14 @@ export function ProjectDialog({
   onCloseProject,
   closing,
   documents,
-  mentionFilters,
-  onMentionFiltersChange,
   onMentionSource,
   view,
   onViewChange,
 }: ProjectDialogProps) {
+  const [mentionFilters, setMentionFilters] = useState<MentionFilters>({
+    status: null,
+    documentId: null,
+  });
   const [frameEditor, setFrameEditor] = useState<{
     frame?: NarrativeFrame;
     parentId: string | null;
@@ -220,7 +220,7 @@ export function ProjectDialog({
             ) : view === "mentions" ? (
               <MentionsView
                 filters={mentionFilters}
-                onFiltersChange={onMentionFiltersChange}
+                onFiltersChange={setMentionFilters}
                 documents={documents}
                 onSource={onMentionSource}
               />

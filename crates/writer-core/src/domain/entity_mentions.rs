@@ -150,7 +150,7 @@ pub fn raw_block_text_at(document: &Value, index: usize) -> Option<String> {
 
 struct NormalizedText {
     text: String,
-    source_indices: Vec<usize>,
+    char_map: Vec<usize>,
     original_len: usize,
 }
 
@@ -158,27 +158,27 @@ impl NormalizedText {
     fn new(value: &str) -> Self {
         let chars: Vec<char> = value.chars().collect();
         let mut text = String::new();
-        let mut source_indices = Vec::new();
+        let mut char_map = Vec::new();
         let mut last_was_space = false;
         for (index, character) in chars.iter().enumerate() {
             if character.is_whitespace() {
                 if !text.is_empty() && !last_was_space {
                     text.push(' ');
-                    source_indices.push(index);
+                    char_map.push(index);
                     last_was_space = true;
                 }
                 continue;
             }
             for lower in character.to_lowercase() {
                 text.push(lower);
-                source_indices.push(index);
+                char_map.push(index);
             }
             last_was_space = false;
         }
-        source_indices.push(chars.len());
+        char_map.push(chars.len());
         Self {
             text,
-            source_indices,
+            char_map,
             original_len: chars.len(),
         }
     }
@@ -235,8 +235,8 @@ pub fn find_mentions(text: &str, patterns: &[MentionPattern]) -> Vec<MentionMatc
             if !is_whole_source_range(&normalized, index, length) {
                 continue;
             }
-            let start = normalized.source_indices[index];
-            let end = normalized.source_indices[index + length - 1] + 1;
+            let start = normalized.char_map[index];
+            let end = normalized.char_map[index + length - 1] + 1;
             if !boundary_is_safe(&original_chars, start, end) {
                 continue;
             }
@@ -264,8 +264,8 @@ pub fn find_mentions(text: &str, patterns: &[MentionPattern]) -> Vec<MentionMatc
             if !is_whole_source_range(&normalized, index, length) {
                 continue;
             }
-            let start = normalized.source_indices[index];
-            let end = normalized.source_indices[index + length - 1] + 1;
+            let start = normalized.char_map[index];
+            let end = normalized.char_map[index + length - 1] + 1;
             if !boundary_is_safe(&original_chars, start, end) {
                 continue;
             }
@@ -281,8 +281,8 @@ pub fn find_mentions(text: &str, patterns: &[MentionPattern]) -> Vec<MentionMatc
             }
         }
 
-        let start = normalized.source_indices[index];
-        let end = normalized.source_indices[index + length - 1] + 1;
+        let start = normalized.char_map[index];
+        let end = normalized.char_map[index + length - 1] + 1;
         let surface: String = original_chars[start..end].iter().collect();
         if !surface.trim().is_empty()
             && surface.chars().count() <= MAX_SURFACE_CHARS
@@ -313,15 +313,15 @@ pub fn find_mentions(text: &str, patterns: &[MentionPattern]) -> Vec<MentionMatc
 
 fn is_whole_source_range(normalized: &NormalizedText, start: usize, length: usize) -> bool {
     let end = start + length;
-    if start > 0 && normalized.source_indices[start] == normalized.source_indices[start - 1] {
+    if start > 0 && normalized.char_map[start] == normalized.char_map[start - 1] {
         return false;
     }
     if end < normalized.text.chars().count()
-        && normalized.source_indices[end] == normalized.source_indices[end - 1]
+        && normalized.char_map[end] == normalized.char_map[end - 1]
     {
         return false;
     }
-    if normalized.source_indices[start] >= normalized.original_len {
+    if normalized.char_map[start] >= normalized.original_len {
         return false;
     }
     true
