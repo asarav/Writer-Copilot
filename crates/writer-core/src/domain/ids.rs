@@ -77,6 +77,7 @@ id_type!(NarrativeTimelineId, "narrative timeline");
 id_type!(SceneId, "scene");
 id_type!(EventRecordId, "event record");
 id_type!(WorldProfileId, "world profile");
+id_type!(MentionId, "entity mention");
 
 #[cfg(test)]
 mod tests {

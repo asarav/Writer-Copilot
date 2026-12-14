@@ -1,4 +1,5 @@
 pub mod document_formats;
+pub mod entity_mentions;
 pub mod error;
 pub mod ids;
 pub mod manuscript;

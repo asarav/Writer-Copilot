@@ -11,7 +11,7 @@ use crate::domain::error::{CoreError, CoreResult};
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 const READ_POOL_SIZE: u32 = 4;
-pub const LATEST_SCHEMA_VERSION: u32 = 8;
+pub const LATEST_SCHEMA_VERSION: u32 = 9;
 
 pub fn read_schema_version(path: &Path) -> CoreResult<u32> {
     let connection = Connection::open(path)?;
@@ -46,6 +46,7 @@ fn migrations() -> Migrations<'static> {
         M::up(include_str!(
             "../../migrations/0008_project_style_profile.sql"
         )),
+        M::up(include_str!("../../migrations/0009_entity_mentions.sql")),
     ])
 }
 
@@ -160,6 +161,7 @@ fn apply_reader_pragmas(connection: &Connection) -> rusqlite::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rusqlite::params;
 
     #[test]
     fn upgrades_a_version_one_database_and_keeps_documents() {
@@ -212,7 +214,7 @@ mod tests {
             })
             .expect("document count");
         assert_eq!(documents, 1);
-        assert_eq!(read_schema_version(&path).expect("version"), 8);
+        assert_eq!(read_schema_version(&path).expect("version"), 9);
     }
 
     #[test]
@@ -269,7 +271,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((documents, revisions, imports, entities), (1, 1, 1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 8);
+        assert_eq!(read_schema_version(&path).expect("version"), 9);
     }
 
     #[test]
@@ -316,7 +318,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((entities, relationships), (1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 8);
+        assert_eq!(read_schema_version(&path).expect("version"), 9);
     }
 
     #[test]
@@ -355,7 +357,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 8);
+        assert_eq!(read_schema_version(&path).expect("original version"), 9);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 3);
         let backup_entities: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -407,7 +409,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 8);
+        assert_eq!(read_schema_version(&path).expect("original version"), 9);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 4);
         let backup_facts: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -477,7 +479,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((facts, relationships, frames, timelines), (1, 1, 0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 8);
+        assert_eq!(read_schema_version(&path).expect("version"), 9);
     }
 
     #[test]
@@ -526,7 +528,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 8);
+        assert_eq!(read_schema_version(&path).expect("original version"), 9);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 5);
         let backup_frames: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -597,7 +599,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((frames, timelines, scenes, events), (1, 1, 0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 8);
+        assert_eq!(read_schema_version(&path).expect("version"), 9);
     }
 
     fn seed_version_six(connection: &Connection) {
@@ -734,7 +736,7 @@ mod tests {
             ),
             (1, 1, 1, 1, 1, 1, 1, 0)
         );
-        assert_eq!(read_schema_version(&path).expect("version"), 8);
+        assert_eq!(read_schema_version(&path).expect("version"), 9);
     }
 
     #[test]
@@ -750,7 +752,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 8);
+        assert_eq!(read_schema_version(&path).expect("original version"), 9);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 6);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let scenes: i64 = backup_connection
@@ -807,7 +809,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((profiles, styles), (1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 8);
+        assert_eq!(read_schema_version(&path).expect("version"), 9);
     }
 
     #[test]
@@ -823,7 +825,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 8);
+        assert_eq!(read_schema_version(&path).expect("original version"), 9);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 7);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let profiles: i64 = backup_connection
@@ -839,6 +841,157 @@ mod tests {
             .expect("backup style table");
         assert_eq!(profiles, 1);
         assert_eq!(tables, 0);
+    }
+
+    fn seed_version_eight(connection: &Connection) {
+        seed_version_seven(connection);
+        connection
+            .execute_batch(include_str!(
+                "../../migrations/0008_project_style_profile.sql"
+            ))
+            .expect("apply v8");
+        connection
+            .execute_batch(
+                "INSERT INTO project_style_profiles
+                    (project_id, audience, genres_json, point_of_view, tense, narrative_distance,
+                     voice_notes, style_preferences, avoid_list, content_boundaries,
+                     created_at, updated_at)
+                 VALUES ('project-1', 'Adult', '[\"Fantasy\"]', 'third_limited', 'past', 'close',
+                         '', '', '', '', 'now', 'now');",
+            )
+            .expect("seed v8 data");
+        connection
+            .pragma_update(None, "user_version", 8)
+            .expect("set version");
+    }
+
+    #[test]
+    fn upgrades_a_version_eight_database_and_keeps_the_style_profile() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("database.sqlite");
+        {
+            let connection = Connection::open(&path).expect("open v8");
+            seed_version_eight(&connection);
+        }
+
+        let database = Database::open(&path).expect("upgrade database");
+        let (styles, mentions, candidates): (i64, i64, i64) = database
+            .with_reader(|connection| {
+                Ok(connection.query_row(
+                    "SELECT (SELECT COUNT(*) FROM project_style_profiles),
+                            (SELECT COUNT(*) FROM entity_mentions),
+                            (SELECT COUNT(*) FROM mention_candidates);",
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )?)
+            })
+            .expect("counts");
+        assert_eq!((styles, mentions, candidates), (1, 0, 0));
+        assert_eq!(read_schema_version(&path).expect("version"), 9);
+    }
+
+    #[test]
+    fn backs_up_a_version_eight_database_before_upgrading_it() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("database.sqlite");
+        let backup = dir.path().join("backups/pre-migration-v8.sqlite");
+        {
+            let connection = Connection::open(&path).expect("open v8");
+            seed_version_eight(&connection);
+        }
+
+        backup_database(&path, &backup).expect("backup database");
+        Database::open(&path).expect("upgrade database");
+
+        assert_eq!(read_schema_version(&path).expect("original version"), 9);
+        assert_eq!(read_schema_version(&backup).expect("backup version"), 8);
+        let backup_connection = Connection::open(&backup).expect("open backup");
+        let styles: i64 = backup_connection
+            .query_row("SELECT COUNT(*) FROM project_style_profiles;", [], |row| {
+                row.get(0)
+            })
+            .expect("backup styles");
+        let tables: i64 = backup_connection
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master
+                 WHERE type = 'table' AND name IN ('entity_mentions', 'mention_candidates');",
+                [],
+                |row| row.get(0),
+            )
+            .expect("backup mention tables");
+        assert_eq!(styles, 1);
+        assert_eq!(tables, 0);
+    }
+
+    #[test]
+    fn rejects_invalid_mention_rows() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("database.sqlite");
+        let connection = Connection::open(&path).expect("open database");
+        connection
+            .execute_batch(include_str!("../../migrations/0001_initial.sql"))
+            .expect("apply v1");
+        connection
+            .execute_batch(include_str!(
+                "../../migrations/0002_archive_and_imports.sql"
+            ))
+            .expect("apply v2");
+        connection
+            .execute_batch(include_str!(
+                "../../migrations/0003_entities_and_evidence.sql"
+            ))
+            .expect("apply v3");
+        connection
+            .execute_batch(include_str!("../../migrations/0004_relationships.sql"))
+            .expect("apply v4");
+        connection
+            .execute_batch(include_str!(
+                "../../migrations/0005_narrative_structure.sql"
+            ))
+            .expect("apply v5");
+        connection
+            .execute_batch(include_str!("../../migrations/0006_scenes_and_events.sql"))
+            .expect("apply v6");
+        connection
+            .execute_batch(include_str!("../../migrations/0007_world_profiles.sql"))
+            .expect("apply v7");
+        connection
+            .execute_batch(include_str!(
+                "../../migrations/0008_project_style_profile.sql"
+            ))
+            .expect("apply v8");
+        connection
+            .execute_batch(include_str!("../../migrations/0009_entity_mentions.sql"))
+            .expect("apply v9");
+        connection
+            .execute_batch("PRAGMA foreign_keys = OFF;")
+            .expect("disable foreign keys");
+
+        let insert = |id: &str,
+                      status: &str,
+                      entity: Option<&str>,
+                      reviewed: Option<&str>,
+                      start: i64,
+                      end: i64,
+                      excerpt_start: i64| {
+            connection.execute(
+                "INSERT INTO entity_mentions
+                    (id, project_id, document_id, revision_id, block_index, char_start, char_end,
+                     surface, normalized_surface, excerpt, excerpt_start, status,
+                     confirmed_entity_id, review_note, created_at, updated_at, reviewed_at)
+                 VALUES (?1, 'project-1', 'doc-1', 'rev-1', 0, ?2, ?3, 'Mara', 'mara',
+                         'Mara', ?4, ?5, ?6, '', 'now', 'now', ?7);",
+                params![id, start, end, excerpt_start, status, entity, reviewed],
+            )
+        };
+
+        insert("mention-1", "candidate", None, None, 0, 4, 0).expect("valid mention");
+        assert!(insert("mention-2", "bogus", None, None, 5, 9, 0).is_err());
+        assert!(insert("mention-3", "confirmed", None, Some("now"), 5, 9, 0).is_err());
+        assert!(insert("mention-4", "candidate", None, Some("now"), 5, 9, 0).is_err());
+        assert!(insert("mention-5", "candidate", None, None, 9, 9, 0).is_err());
+        assert!(insert("mention-6", "candidate", None, None, 9, 13, 99).is_err());
+        assert!(insert("mention-7", "candidate", None, None, 0, 4, 0).is_err());
     }
 
     #[test]
@@ -884,5 +1037,18 @@ mod tests {
             })
             .expect("style table");
         assert_eq!(style_tables, 1);
+        let mention_tables: i64 = database
+            .with_reader(|connection| {
+                connection
+                    .query_row(
+                        "SELECT COUNT(*) FROM sqlite_master
+                         WHERE type = 'table' AND name IN ('entity_mentions', 'mention_candidates');",
+                        [],
+                        |row| row.get(0),
+                    )
+                    .map_err(CoreError::from)
+            })
+            .expect("mention tables");
+        assert_eq!(mention_tables, 2);
     }
 }
