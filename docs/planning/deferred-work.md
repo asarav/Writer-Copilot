@@ -26,9 +26,10 @@ Status values: `deferred`, `planned`, `in progress`, `implemented`, `rejected`.
 
 ## Next milestone
 
-Phase 2.1 is implemented in the current working tree. The next Phase 2 slice is a choice between
-relationships, scene/event records, or an entity-resolution candidate queue. Write the ADR for the
-chosen slice before adding tables. Extraction, AI, automatic merge, and split remain deferred.
+Phase 2.1 is implemented and committed as `c907fef`. The next slice is author-entered
+relationships, planned in [`phase-2.2-plan.md`](phase-2.2-plan.md). Write and accept ADR 0014 before
+adding tables. Scene/event records follow. Entity-resolution candidates and extraction remain
+Phase 3 work. Automatic merge and split remain deferred.
 
 ## Resolved entries
 

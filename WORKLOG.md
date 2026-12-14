@@ -11,8 +11,8 @@ review states, project ownership, a minimal authoring and review drawer, tests, 
 No extraction, AI, automatic resolution, merge, split, relationships, events, scenes, or full
 timeline model.
 
-**Branch state:** `main`, working tree changes are not committed. No CI run was made. `Nightly UI`
-still has no runs and remains unverified.
+**Branch state:** `main`, committed as `c907fef` and pushed to `origin/main`. CI run `49191510497`
+passed all four jobs. `Nightly UI` still has no runs and remains unverified.
 
 ### Completed
 
@@ -59,6 +59,13 @@ still has no runs and remains unverified.
   1440×1000 and 760×900. The stale banner replaced Open source as expected. Escape closed the
   drawer. The drawer stayed inside the viewport with no horizontal overflow.
 
+### Delivery
+
+- Committed as `c907fef` (`Implement Phase 2.1 narrative entities and evidence`) and pushed.
+- CI run `49191510497` passed: Web and tooling, Rust core, Windows compile and tests, and macOS
+  build-only.
+- `Nightly UI` still has 0 runs. `gh` is not installed, so the workflow was not dispatched.
+
 ### Decisions recorded
 
 - ADR 0013: author-entered narrative entities, facts, and revision-anchored evidence.
@@ -83,8 +90,9 @@ still has no runs and remains unverified.
 
 ### Next actions
 
-1. Commit and push Phase 2.1, then record the commit and CI result here.
-2. Plan Phase 2.2: author-entered relationships. Write ADR 0014 before adding tables.
+1. Write ADR 0014 for author-entered relationships. The slice plan is
+   [`docs/planning/phase-2.2-plan.md`](docs/planning/phase-2.2-plan.md).
+2. Implement relationships only after the ADR is accepted.
 3. Trigger `Nightly UI` or wait for its schedule, and record the first real run.
 
 ## 2026-12-13 — M2.1 and M3: tree basics, search, import/export

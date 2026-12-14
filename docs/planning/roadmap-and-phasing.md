@@ -39,11 +39,14 @@ and evidence decisions. Entities, aliases, contradictory facts, revision-anchore
 review states are implemented with a minimal authoring drawer. There is no extraction or
 automatic merge.
 
+Phase 2.2 is planned as author-entered relationships; see
+[`phase-2.2-plan.md`](phase-2.2-plan.md). ADR 0014 must be accepted first.
+
 - entities and aliases (delivered in Phase 2.1)
 - source references and provenance (delivered in Phase 2.1; whole-block anchors)
 - facts and verification (delivered in Phase 2.1; confirm, reject, defer, supersede)
-- characters and relationships (characters delivered; relationship edges planned)
-- scenes and events (entity kind exists; scene/event records planned)
+- characters and relationships (characters delivered; relationship edges planned for Phase 2.2)
+- scenes and events (entity kind exists; scene/event records after Phase 2.2)
 - locations and organizations (entity kinds delivered; world records planned)
 - narrative frames (stored on facts; frame navigation and queries planned)
 - time and plot structures designed for non-linear stories (planned)

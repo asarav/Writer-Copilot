@@ -121,7 +121,7 @@ Deferred items are explained in [`deferred-work.md`](deferred-work.md).
 | NI-001 Stable entity identity/aliases  | implemented | `narrative.rs`, migration 0003; duplicate names and shared aliases stay separate                       |
 | NI-002 Evidence-backed facts           | implemented | Facts, review states, `fact_evidence`; Rust tests and `entities.spec.ts`                               |
 | NI-003 Source references by revision   | implemented | Revision, node index, excerpt, SHA-256; stale checks never re-anchor silently                          |
-| NI-004 Events, scenes, relationships   | deferred    | Planned Phase 2.2 or later                                                                             |
+| NI-004 Events, scenes, relationships   | planned     | Relationships in Phase 2.2; see `phase-2.2-plan.md`; scenes/events after                               |
 | NI-005 Narrative frames                | deferred    | Frame fields stored on facts; frame navigation and full epistemic model deferred                       |
 | NI-006 Character knowledge/reveals     | deferred    | Character intelligence phase 4                                                                         |
 | NI-007 Rebuildable derived indexes     | implemented | `rebuild_search_index`; rebuild test after deleting the index                                          |

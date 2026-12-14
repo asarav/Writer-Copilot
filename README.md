@@ -4,7 +4,7 @@ A local-first, open-source creative environment for fiction writers. The product
 
 ## Implementation status
 
-The repository currently implements the **M0–M3 foundation**:
+The repository currently implements the **M0–M3 foundation and Phase 2.1**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -19,8 +19,12 @@ The repository currently implements the **M0–M3 foundation**:
   index and jump-to-passage results.
 - **Import/export:** TXT, Markdown, and DOCX import with original-source preservation and explicit
   conversion warnings; deterministic Markdown and TXT export from committed revisions.
+- **Narrative knowledge:** author-entered entities, aliases that preserve ambiguity, facts,
+  review states, and evidence anchored to committed revisions. Superseded facts are terminal and
+  stale anchors stay visible.
 
-Later narrative, worldbuilding, publication, and AI capabilities are **not implemented yet**.
+Later relationships, scenes, events, worldbuilding, publication, and AI capabilities are **not
+implemented yet**.
 DOCX/PDF export and other deferred work are tracked in
 [`docs/planning/deferred-work.md`](docs/planning/deferred-work.md). See
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md) and
@@ -87,6 +91,7 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/architecture/evaluation-and-quality.md`](docs/architecture/evaluation-and-quality.md): narrative, literary, creative, and software quality benchmarks.
 - [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md): staged implementation and dependency-aware delivery.
 - [`docs/planning/deferred-work.md`](docs/planning/deferred-work.md): out-of-scope items, reasons, and triggers.
+- [`docs/planning/phase-2.2-plan.md`](docs/planning/phase-2.2-plan.md): planned author-entered relationships.
 - [`docs/planning/requirements-traceability.md`](docs/planning/requirements-traceability.md): requirement IDs and verification expectations.
 - [`docs/adr/README.md`](docs/adr/README.md): architecture decision record process and initial decisions to formalize.
 

@@ -19,10 +19,11 @@ Milestones M0–M3 and Phase 2.1 are implemented:
 - Phase 2.1 narrative entities and evidence (entity kinds, aliases, ambiguous names, facts,
   review states, revision-anchored evidence, stale warnings, and an Entities drawer).
 
-Phase 2.1 is uncommitted in the current working tree. The last CI run covers M3. Phase 2.2 is next:
-relationships, scenes/events, or an entity-resolution candidate queue. Write the ADR before adding
-tables. DOCX/PDF/EPUB export, project archive, extraction, AI, worldbuilding, visualization, and
-publication are later. Deferred work and its triggers live in
+Phase 2.1 is committed as `c907fef` and pushed. CI run `49191510497` passed all four jobs. Phase 2.2
+is planned as author-entered relationships in
+[`docs/planning/phase-2.2-plan.md`](../planning/phase-2.2-plan.md). Write and accept ADR 0014
+before adding tables. DOCX/PDF/EPUB export, project archive, extraction, AI, worldbuilding,
+visualization, and publication are later. Deferred work and its triggers live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Prerequisites
@@ -67,9 +68,9 @@ pnpm perf:aggregate
 
 ## CI status
 
-CI run `49184243188` passed on `main` for commit `a3b2123`; all four jobs succeeded after the
-pnpm pin fix. Phase 2.1 is uncommitted, so it has no CI result. `Nightly UI` still has no runs, so
-its status is unverified. Check with:
+CI run `49191510497` passed on `main` for commit `c907fef`; all four jobs succeeded (Web and
+tooling, Rust core, Windows compile and tests, macOS build-only). `Nightly UI` still has no runs,
+so its status is unverified. Check with:
 
 ```sh
 curl -sS "https://api.github.com/repos/asarav/Writer-Copilot/actions/runs?branch=main&per_page=100"
