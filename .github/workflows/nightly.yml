@@ -2,7 +2,8 @@ name: Nightly UI
 
 on:
   schedule:
-    - cron: "0 4 * * *"
+    # Avoid minute 0. GitHub can drop scheduled runs at the start of the hour.
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:
