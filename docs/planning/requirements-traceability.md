@@ -86,10 +86,59 @@ This document provides stable identifiers for major requirements. Module specifi
 
 ## Verification
 
-Each requirement must link to:
+Each requirement links to:
 
 - owning specification
 - implementation issue or task
 - test or manual verification procedure
 - status (proposed, accepted, in progress, implemented, verified, deferred, rejected)
 - decision record where applicable
+
+## Implementation status (2026-12-13, M0–M3)
+
+Status reflects the current build. Verification names point to repository tests or the worklog.
+Deferred items are explained in [`deferred-work.md`](deferred-work.md).
+
+| Requirement                            | Status      | Verification or note                                                                                  |
+| -------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------- |
+| PR-001 Manuscript authoritative        | implemented | `crates/writer-core/src/application/manuscript_service.rs`; revision files are immutable              |
+| PR-002 AI never silently edits         | verified    | No AI or mutation path exists in M0–M3                                                                |
+| PR-003 Core works offline              | verified    | No network dependency; browser mock and Rust tests                                                    |
+| PR-004 External transfer consent       | verified    | No external transfer code; ADR 0004 and ADR 0010                                                      |
+| PR-005 Provenance for derived claims   | implemented | Revision IDs and revision hashes; narrative claims deferred                                           |
+| PR-006 Uncertainty is representable    | deferred    | Narrative intelligence phase                                                                          |
+| PR-007 Exportable data                 | implemented | Markdown/TXT export; project archive and DOCX/PDF deferred                                            |
+| PR-008 Replaceable providers           | deferred    | No model provider exists yet                                                                          |
+| PR-009 No false objective scoring      | deferred    | No scoring feature exists yet                                                                         |
+| WS-001 Project and book hierarchy      | implemented | `document_tree.rs`; archival and ordering; project rename/duplicate/relocation deferred               |
+| WS-002 Structured editor               | implemented | `editor-pane.tsx`, Tiptap/ProseMirror; find/replace added                                             |
+| WS-003 Autosave and recovery           | verified    | Rust draft tests; `persists a recovery draft across a reload`                                         |
+| WS-004 Revision history and comparison | implemented | Rust revision/snapshot tests; `opens the demo project…shows history`                                  |
+| WS-005 Import with source preservation | implemented | `import_export.rs`, `document_formats.rs`, `docx.rs`; TXT/MD/DOCX; splitting deferred                 |
+| WS-006 Offline lexical search          | implemented | `search.rs`; FTS5; 130k query median 8.3 ms; `searches committed text and opens the matching chapter` |
+| WS-007 Export and portability          | implemented | Markdown/TXT export; DOCX/PDF/project archive deferred                                                |
+| WS-008 Large-manuscript responsiveness | verified    | 130k: typing 1.6/1.6/1.4 ms, in-flight autosave 1.2 ms, switch 175 ms, heap 51 MB; see WORKLOG        |
+| NI-001…NI-006, NI-008                  | deferred    | Narrative intelligence phases 2–4                                                                     |
+| NI-007 Rebuildable derived indexes     | implemented | `rebuild_search_index`; rebuild test after deleting the index                                         |
+| SM-001, SM-002, SM-003                 | deferred    | Story meaning phase 4                                                                                 |
+| CH-001, CH-002, CH-003                 | deferred    | Character intelligence phase 4                                                                        |
+| WW-001, WW-002                         | deferred    | World state phase 4                                                                                   |
+| TP-001…TP-005                          | deferred    | Temporal and plot phase 4                                                                             |
+| VZ-001…VZ-005                          | deferred    | Visualization phase 5                                                                                 |
+| CI-001, CI-002, CI-003                 | deferred    | Creative intelligence phase 6                                                                         |
+| PS-001…PS-005                          | deferred    | Prose and style phase 6                                                                               |
+| PB-001, PB-002, PB-003                 | deferred    | Publication phase 8                                                                                   |
+| PB-004 EPUB and print preflight        | deferred    | Publication phase 8                                                                                   |
+| MS-001, MS-002                         | deferred    | Marketing and series phase 9                                                                          |
+| GM-001                                 | deferred    | Optional gamification phase 9                                                                         |
+
+### Verification references
+
+- Rust domain and persistence: `cargo test -p writer-core` (73 tests, plus one ignored 130k search baseline).
+- Client logic and mock: `pnpm test:web` (25 tests).
+- User flows and accessibility: `pnpm test:e2e` (12 tests, 5 axe checks).
+- Performance method: `apps/desktop/e2e/perf.spec.ts`; aggregate with `pnpm perf:aggregate`.
+- Current commands, results, and limitations: `WORKLOG.md`.
+- Repository CI: latest observed `main` run `49178159327` is red at `pnpm/action-setup` because the
+  workflow and `package.json` both pinned pnpm. The duplicate pin is removed in the working tree,
+  but no new remote run exists until a push. `Nightly UI` has no runs.

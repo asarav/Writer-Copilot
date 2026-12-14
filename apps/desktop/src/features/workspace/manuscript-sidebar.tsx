@@ -1,5 +1,22 @@
-import { BookOpen, CornerDownRight, HardDrive, History, Plus } from "lucide-react";
-import type { BookSummary, DocumentSummary } from "@writer-copilot/contracts";
+import { useState } from "react";
+import {
+  Archive,
+  ArchiveRestore,
+  ArrowDown,
+  ArrowUp,
+  BookOpen,
+  ChevronDown,
+  CornerDownRight,
+  HardDrive,
+  History,
+  Plus,
+  Search,
+} from "lucide-react";
+import type {
+  ArchivedDocumentSummary,
+  BookSummary,
+  DocumentSummary,
+} from "@writer-copilot/contracts";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { BrandMark } from "@/components/brand-mark";
@@ -9,23 +26,39 @@ interface ManuscriptSidebarProps {
   projectName: string;
   books: BookSummary[];
   documents: DocumentSummary[];
+  archivedDocuments: ArchivedDocumentSummary[];
   selectedId: string | null;
   onSelect: (documentId: string) => void;
   onCreateChapter: () => void;
   creatingChapter: boolean;
   onOpenHistory: () => void;
+  onOpenSearch: () => void;
+  onArchive: (document: DocumentSummary) => void;
+  onRestore: (documentId: string) => void;
+  restoringId: string | null;
+  onMove: (documentId: string, direction: "up" | "down") => void;
+  movingId: string | null;
 }
 
 export function ManuscriptSidebar({
   projectName,
   books,
   documents,
+  archivedDocuments,
   selectedId,
   onSelect,
   onCreateChapter,
   creatingChapter,
   onOpenHistory,
+  onOpenSearch,
+  onArchive,
+  onRestore,
+  restoringId,
+  onMove,
+  movingId,
 }: ManuscriptSidebarProps) {
+  const [archivedOpen, setArchivedOpen] = useState(false);
+
   return (
     <aside className="flex w-[16.5rem] shrink-0 flex-col bg-ink text-cream lg:w-[18rem]">
       <div className="border-b border-white/10 px-5 py-5">
@@ -92,21 +125,31 @@ export function ManuscriptSidebar({
                   </button>
                 ) : (
                   <ul>
-                    {roots.map((document) => (
+                    {roots.map((document, index) => (
                       <li key={document.id}>
                         <SidebarDocument
                           document={document}
                           selected={document.id === selectedId}
                           onSelect={onSelect}
+                          onArchive={onArchive}
+                          onMove={onMove}
+                          moving={movingId === document.id}
+                          canMoveUp={index > 0}
+                          canMoveDown={index < roots.length - 1}
                         />
                         {bookDocuments
                           .filter((child) => child.parentId === document.id)
-                          .map((child) => (
+                          .map((child, childIndex, scenes) => (
                             <SidebarDocument
                               key={child.id}
                               document={child}
                               selected={child.id === selectedId}
                               onSelect={onSelect}
+                              onArchive={onArchive}
+                              onMove={onMove}
+                              moving={movingId === child.id}
+                              canMoveUp={childIndex > 0}
+                              canMoveDown={childIndex < scenes.length - 1}
                               nested
                             />
                           ))}
@@ -118,9 +161,60 @@ export function ManuscriptSidebar({
             );
           })
         )}
+
+        {archivedDocuments.length > 0 ? (
+          <div className="mt-2 border-t border-white/10 pt-3">
+            <button
+              type="button"
+              onClick={() => setArchivedOpen((value) => !value)}
+              aria-expanded={archivedOpen}
+              className="flex w-full items-center justify-between px-3 py-2 text-left text-[0.62rem] font-medium uppercase tracking-[0.16em] text-cream/60 transition-colors hover:text-cream/85"
+            >
+              <span className="flex items-center gap-2">
+                <Archive className="h-3 w-3" aria-hidden="true" />
+                Archived ({archivedDocuments.length})
+              </span>
+              <ChevronDown
+                className={cn("h-3 w-3 transition-transform", archivedOpen && "rotate-180")}
+                aria-hidden="true"
+              />
+            </button>
+            {archivedOpen ? (
+              <ul className="mt-1 space-y-1">
+                {archivedDocuments.map((entry) => (
+                  <li key={entry.document.id} className="border border-white/10 px-3 py-2">
+                    <p className="truncate text-[0.78rem] text-cream/80">{entry.document.title}</p>
+                    <p className="mt-0.5 truncate font-mono text-[0.55rem] uppercase tracking-[0.1em] text-cream/50">
+                      {entry.bookTitle}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onRestore(entry.document.id)}
+                      disabled={restoringId === entry.document.id}
+                      className="mt-2 flex items-center gap-1.5 text-[0.65rem] uppercase tracking-[0.1em] text-vermilion-soft transition-colors hover:text-cream disabled:opacity-50"
+                      aria-label={`Restore ${entry.document.title}`}
+                    >
+                      <ArchiveRestore className="h-3 w-3" aria-hidden="true" />
+                      {restoringId === entry.document.id ? "Restoring…" : "Restore"}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
       </nav>
 
-      <div className="border-t border-white/10 p-4">
+      <div className="space-y-2 border-t border-white/10 p-4">
+        <Button
+          variant="sidebar"
+          size="sm"
+          className="w-full justify-start border border-white/10 px-3"
+          onClick={onOpenSearch}
+        >
+          <Search className="h-3.5 w-3.5" aria-hidden="true" />
+          Search manuscript
+        </Button>
         <Button
           variant="sidebar"
           size="sm"
@@ -130,7 +224,7 @@ export function ManuscriptSidebar({
           <History className="h-3.5 w-3.5" aria-hidden="true" />
           History & snapshots
         </Button>
-        <p className="mt-3 flex items-center gap-2 px-1 text-[0.6rem] uppercase tracking-[0.16em] text-cream/60">
+        <p className="flex items-center gap-2 px-1 pt-1 text-[0.6rem] uppercase tracking-[0.16em] text-cream/60">
           <HardDrive className="h-3 w-3" aria-hidden="true" />
           Local project
         </p>
@@ -143,36 +237,79 @@ function SidebarDocument({
   document,
   selected,
   onSelect,
+  onArchive,
+  onMove,
+  moving,
+  canMoveUp,
+  canMoveDown,
   nested = false,
 }: {
   document: DocumentSummary;
   selected: boolean;
   onSelect: (documentId: string) => void;
+  onArchive: (document: DocumentSummary) => void;
+  onMove: (documentId: string, direction: "up" | "down") => void;
+  moving: boolean;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
   nested?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      data-active={selected}
-      aria-current={selected ? "page" : undefined}
-      onClick={() => onSelect(document.id)}
+    <div
       className={cn(
-        "sidebar-doc flex w-full items-center gap-2 py-[0.45rem] pr-3 text-left text-[0.82rem]",
-        nested ? "pl-10" : "pl-6",
-        selected
-          ? "bg-white/[0.055] text-cream"
-          : "text-cream/55 hover:bg-white/[0.03] hover:text-cream/85",
+        "group flex items-center gap-0.5",
+        selected ? "bg-white/[0.055]" : "hover:bg-white/[0.03]",
       )}
     >
-      {nested ? (
-        <CornerDownRight className="h-3 w-3 shrink-0 text-cream/60" aria-hidden="true" />
-      ) : null}
-      <span className="min-w-0 flex-1 truncate">{document.title}</span>
-      {document.wordCount > 0 ? (
-        <span className="shrink-0 font-mono text-[0.55rem] text-cream/60">
-          {formatNumber(document.wordCount)}
-        </span>
-      ) : null}
-    </button>
+      <button
+        type="button"
+        data-active={selected}
+        aria-current={selected ? "page" : undefined}
+        onClick={() => onSelect(document.id)}
+        className={cn(
+          "sidebar-doc flex min-w-0 flex-1 items-center gap-2 py-[0.45rem] pr-1 text-left text-[0.82rem]",
+          nested ? "pl-10" : "pl-6",
+          selected ? "text-cream" : "text-cream/55 hover:text-cream/85",
+        )}
+      >
+        {nested ? (
+          <CornerDownRight className="h-3 w-3 shrink-0 text-cream/60" aria-hidden="true" />
+        ) : null}
+        <span className="min-w-0 flex-1 truncate">{document.title}</span>
+        {document.wordCount > 0 ? (
+          <span className="shrink-0 font-mono text-[0.55rem] text-cream/60">
+            {formatNumber(document.wordCount)}
+          </span>
+        ) : null}
+      </button>
+      <div className="flex shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        <button
+          type="button"
+          onClick={() => onMove(document.id, "up")}
+          disabled={!canMoveUp || moving}
+          aria-label={`Move ${document.title} up`}
+          className="flex h-6 w-5 items-center justify-center text-cream/45 hover:text-cream disabled:opacity-25"
+        >
+          <ArrowUp className="h-3 w-3" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={() => onMove(document.id, "down")}
+          disabled={!canMoveDown || moving}
+          aria-label={`Move ${document.title} down`}
+          className="flex h-6 w-5 items-center justify-center text-cream/45 hover:text-cream disabled:opacity-25"
+        >
+          <ArrowDown className="h-3 w-3" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={() => onArchive(document)}
+          aria-label={`Archive ${document.title}`}
+          className="flex h-6 w-5 items-center justify-center text-cream/45 hover:text-vermilion-soft"
+        >
+          <Archive className="h-3 w-3" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
   );
 }

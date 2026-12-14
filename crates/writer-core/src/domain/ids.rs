@@ -66,6 +66,7 @@ id_type!(DocumentId, "document");
 id_type!(RevisionId, "revision");
 id_type!(SnapshotId, "snapshot");
 id_type!(EventId, "event");
+id_type!(ImportId, "import");
 
 #[cfg(test)]
 mod tests {

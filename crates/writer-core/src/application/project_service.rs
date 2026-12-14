@@ -69,13 +69,16 @@ impl ProjectSession {
 
         let database = Database::open(&paths.database)?;
         verify_project_meta(&database, &manifest)?;
-
-        Ok(Self {
+        let session = Self {
             manifest,
             paths,
             database,
             _lock: lock,
-        })
+        };
+        if let Err(error) = session.ensure_search_index() {
+            tracing::warn!(?error, "could not prepare the search index");
+        }
+        Ok(session)
     }
 
     pub fn summary(&self) -> CoreResult<ProjectSummary> {
@@ -185,6 +188,25 @@ impl ProjectSession {
             detail: Some(format!(
                 "{recovery_drafts} recovery draft(s), {pending} pending write marker(s)"
             )),
+        });
+
+        let index = self.search_index_status();
+        let lag = self.search_index_lag().unwrap_or(0);
+        checks.push(ProjectHealthCheck {
+            id: "search-index".to_string(),
+            label: "Search index".to_string(),
+            status: if lag == 0 {
+                HealthStatus::Ok
+            } else {
+                HealthStatus::Warning
+            },
+            detail: match index {
+                Ok(index) => Some(format!(
+                    "{} document(s), {} block(s), {} stale",
+                    index.indexed_documents, index.indexed_blocks, lag
+                )),
+                Err(error) => Some(error.to_string()),
+            },
         });
 
         let status = overall_status(&checks);

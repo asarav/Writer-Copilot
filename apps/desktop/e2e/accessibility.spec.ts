@@ -33,6 +33,34 @@ test("the writing workspace has no automatically detectable accessibility violat
   expect(results.violations).toEqual([]);
 });
 
+test("the search dialog has no automatically detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await page.getByRole("button", { name: "Search manuscript" }).first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+
+  expect(results.violations).toEqual([]);
+});
+
+test("the import dialog has no automatically detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await page.getByRole("button", { name: "Import manuscript file" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+
+  expect(results.violations).toEqual([]);
+});
+
 test("the history drawer has no automatically detectable accessibility violations", async ({
   page,
 }) => {

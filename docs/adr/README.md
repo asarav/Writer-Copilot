@@ -8,24 +8,25 @@ requirements affected, and migration implications.
 
 ## Accepted
 
-| ADR                                       | Decision                                           | Status   |
-| ----------------------------------------- | -------------------------------------------------- | -------- |
-| [0001](0001-tauri-rust-react.md)          | Tauri 2, Rust core, React UI                       | accepted |
-| [0002](0002-sqlite-structured-store.md)   | SQLite for structured project state                | accepted |
-| [0003](0003-manuscript-revision-files.md) | Structured manuscript and immutable revision files | accepted |
-| [0004](0004-local-first-privacy.md)       | Local-first privacy and external-transfer consent  | accepted |
-| [0005](0005-stable-ids-provenance.md)     | Stable IDs, provenance, rebuildable derived data   | accepted |
-| [0009](0009-modular-monolith.md)          | Modular monolith with command boundaries           | accepted |
-| [0011](0011-ipc-contract-strategy.md)     | IPC contract strategy: ts-rs plus a typed bridge   | accepted |
+| ADR                                            | Decision                                           | Status   |
+| ---------------------------------------------- | -------------------------------------------------- | -------- |
+| [0001](0001-tauri-rust-react.md)               | Tauri 2, Rust core, React UI                       | accepted |
+| [0002](0002-sqlite-structured-store.md)        | SQLite for structured project state                | accepted |
+| [0003](0003-manuscript-revision-files.md)      | Structured manuscript and immutable revision files | accepted |
+| [0004](0004-local-first-privacy.md)            | Local-first privacy and external-transfer consent  | accepted |
+| [0005](0005-stable-ids-provenance.md)          | Stable IDs, provenance, rebuildable derived data   | accepted |
+| [0009](0009-modular-monolith.md)               | Modular monolith with command boundaries           | accepted |
+| [0010](0010-import-export-conversion.md)       | Local import/export conversion and preservation    | accepted |
+| [0011](0011-ipc-contract-strategy.md)          | IPC contract strategy: ts-rs plus a typed bridge   | accepted |
+| [0012](0012-document-archival-and-ordering.md) | Document archival and sibling ordering             | accepted |
 
 ## Still open
 
-The initial backlog also calls for decisions on:
+The initial backlog still calls for decisions on:
 
 - temporal/narrative-frame model for non-linear stories (ADR 0006);
 - model/provider capability abstraction (ADR 0007);
-- visual asset metadata and project-directory storage (ADR 0008);
-- import conversion and original-source preservation (ADR 0010).
+- visual asset metadata and project-directory storage (ADR 0008).
 
 These are not implemented yet. Write the ADR before implementing the corresponding milestone.
 Do not treat a technology mentioned in the master specification as permanently decided until an

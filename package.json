@@ -29,6 +29,7 @@
     "contracts:generate": "node scripts/contracts/generate.mjs",
     "contracts:check": "node scripts/contracts/generate.mjs --check",
     "fixtures:manuscript": "node scripts/fixtures/generate-manuscript.mjs",
+    "perf:aggregate": "node scripts/perf/aggregate.mjs",
     "prepare": "lefthook install"
   },
   "devDependencies": {

@@ -11,7 +11,7 @@ use crate::domain::error::{CoreError, CoreResult};
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 const READ_POOL_SIZE: u32 = 4;
-pub const LATEST_SCHEMA_VERSION: u32 = 1;
+pub const LATEST_SCHEMA_VERSION: u32 = 2;
 
 pub fn read_schema_version(path: &Path) -> CoreResult<u32> {
     let connection = Connection::open(path)?;
@@ -29,9 +29,12 @@ pub fn backup_database(path: &Path, destination: &Path) -> CoreResult<()> {
 }
 
 fn migrations() -> Migrations<'static> {
-    Migrations::new(vec![M::up(include_str!(
-        "../../migrations/0001_initial.sql"
-    ))])
+    Migrations::new(vec![
+        M::up(include_str!("../../migrations/0001_initial.sql")),
+        M::up(include_str!(
+            "../../migrations/0002_archive_and_imports.sql"
+        )),
+    ])
 }
 
 pub struct Database {
@@ -145,6 +148,60 @@ fn apply_reader_pragmas(connection: &Connection) -> rusqlite::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn upgrades_a_version_one_database_and_keeps_documents() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("database.sqlite");
+        {
+            let connection = Connection::open(&path).expect("open v1");
+            connection
+                .execute_batch(include_str!("../../migrations/0001_initial.sql"))
+                .expect("apply v1");
+            connection
+                .execute(
+                    "INSERT INTO books (id, project_id, title, position, created_at, updated_at)
+                     VALUES ('book-1', 'project-1', 'Book One', 0, 'now', 'now');",
+                    [],
+                )
+                .expect("insert book");
+            connection
+                .execute(
+                    "INSERT INTO documents
+                        (id, project_id, book_id, kind, title, position, created_at, updated_at)
+                     VALUES ('doc-1', 'project-1', 'book-1', 'chapter', 'One', 0, 'now', 'now');",
+                    [],
+                )
+                .expect("insert document");
+            connection
+                .pragma_update(None, "user_version", 1)
+                .expect("set version");
+        }
+
+        let database = Database::open(&path).expect("upgrade database");
+        let archived_column: i64 = database
+            .with_reader(|connection| {
+                connection
+                    .query_row(
+                        "SELECT COUNT(*) FROM pragma_table_info('documents')
+                         WHERE name = 'archived_at';",
+                        [],
+                        |row| row.get(0),
+                    )
+                    .map_err(CoreError::from)
+            })
+            .expect("column check");
+        assert_eq!(archived_column, 1);
+        let documents: i64 = database
+            .with_reader(|connection| {
+                connection
+                    .query_row("SELECT COUNT(*) FROM documents;", [], |row| row.get(0))
+                    .map_err(CoreError::from)
+            })
+            .expect("document count");
+        assert_eq!(documents, 1);
+        assert_eq!(read_schema_version(&path).expect("version"), 2);
+    }
 
     #[test]
     fn migrates_and_verifies_a_fresh_database() {

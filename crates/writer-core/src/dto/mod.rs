@@ -121,6 +121,16 @@ pub struct WorkspaceSnapshot {
     pub project: ProjectSummary,
     pub books: Vec<BookSummary>,
     pub documents: Vec<DocumentSummary>,
+    pub archived_documents: Vec<ArchivedDocumentSummary>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct ArchivedDocumentSummary {
+    pub document: DocumentSummary,
+    pub book_title: String,
+    pub archived_at: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -237,10 +247,108 @@ pub struct RenameDocumentInput {
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct ReorderDocumentInput {
+    pub document_id: String,
+    /// One of `up` or `down`.
+    pub direction: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
 pub struct CreateSnapshotInput {
     pub document_id: String,
     pub name: String,
     pub revision_id: Option<String>,
+}
+
+// --- Search contracts -------------------------------------------------------
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct SearchInput {
+    pub query: String,
+    pub book_id: Option<String>,
+    pub document_id: Option<String>,
+    pub limit: Option<u32>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct SearchResult {
+    pub document_id: String,
+    pub document_title: String,
+    pub book_id: String,
+    pub book_title: String,
+    pub revision_id: String,
+    pub block_id: String,
+    pub snippet: String,
+    pub score: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct SearchIndexStatus {
+    pub indexed_documents: u32,
+    pub indexed_blocks: u32,
+    pub rebuilt_at: String,
+}
+
+// --- Import and export contracts -------------------------------------------
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct ImportPreview {
+    pub path: String,
+    pub format: String,
+    pub title: String,
+    pub headings: Vec<String>,
+    pub word_count: u32,
+    pub warnings: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct ImportManuscriptInput {
+    pub path: String,
+    pub book_id: Option<String>,
+    pub title: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct ImportResult {
+    pub document: DocumentSummary,
+    pub revision: RevisionSummary,
+    pub source_copy_path: String,
+    pub format: String,
+    pub word_count: u32,
+    pub warnings: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct ExportProjectInput {
+    /// One of `markdown` or `text`.
+    pub format: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct ExportResult {
+    pub path: String,
+    pub format: String,
+    pub document_count: u32,
+    pub word_count: u32,
+    pub warnings: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, TS)]

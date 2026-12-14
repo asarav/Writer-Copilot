@@ -9,10 +9,10 @@ repository. Tool-specific files under `.github/`, `.cline/`, `.cursor/`, `.kilo/
 
 ## Project
 
-Writer Copilot is a local-first, open-source creative environment for fiction writers. The
-current implementation covers milestones M0–M2: engineering foundation, project lifecycle, and
+Writer Copilot is a local-first, open-source creative environment for fiction writers. The current implementation covers milestones M0–M3: engineering foundation, project lifecycle,
 the writing core (editor, recovery drafts, append-only revisions, snapshots, restore, basic
-diff). The long-term product vision lives in [`MASTER-SPEC.md`](MASTER-SPEC.md) and the component
+diff), document archival and ordering, in-editor find/replace, offline search, and manuscript
+import/export. The long-term product vision lives in [`MASTER-SPEC.md`](MASTER-SPEC.md) and the component
 specifications in [`docs/components/`](docs/components/).
 
 The stack is Tauri 2, Rust (edition 2024), React 19, TypeScript strict, Vite, Tailwind CSS v4,
@@ -41,7 +41,7 @@ MIT OR Apache-2.0.
   `documents/<document-id>/revisions/`. SQLite stores metadata, indexes, books, documents, and
   snapshots. Derived data must be rebuildable.
 - Autosave writes a recovery draft, not a committed revision. Commits happen on manual save,
-  document switch, restore, or close. A commit based on a stale revision is rejected with
+  document switch, restore, close, or import. A commit based on a stale revision is rejected with
   `revision_conflict`; never overwrite another writer silently.
 - Use UUIDv7 IDs and SHA-256 content hashes. IDs are stable; display names and file names are not
   identifiers.
@@ -220,9 +220,14 @@ Freebuff reads this file and `.agents/skills` directly.
 - Windows is the only runtime-tested desktop target. Ubuntu CI and macOS build-only support are
   configured but not yet exercised as daily drivers.
 - One project per window; no multi-window or multi-project workspace.
-- No search, import, export, DOCX/PDF, worldbuilding, or AI features yet. Those are M3+.
-- The project tree supports books, chapters, and one level of nested documents; scene-level
-  operations, drag-and-drop ordering, and document deletion are not implemented.
+- No DOCX/PDF/EPUB export, project archive, worldbuilding, or AI features yet. Those are later
+  milestones.
+- The project tree supports books, chapters, and one level of nested documents. Archival,
+  restore, and keyboard-accessible up/down ordering exist; drag-and-drop, multi-level nesting, and
+  project rename/duplicate/relocation are not implemented.
+- Search indexes committed text only. It is lexical (FTS5), not semantic.
+- Import supports TXT, Markdown, and DOCX locally; one file becomes one chapter. DOCX export, PDF,
+  EPUB, project archive, and multi-document import are not implemented.
 - Revision diff is paragraph-level and bounded; it is a comprehension aid, not a merge tool.
 - The browser preview mock is not a persistence guarantee. It exists for design work and tests.
 - Native desktop smoke tests (WebdriverIO/tauri-driver) are documented but not implemented.

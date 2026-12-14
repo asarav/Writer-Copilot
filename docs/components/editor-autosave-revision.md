@@ -12,7 +12,7 @@ Use a structured document tree rather than plain HTML as the canonical editing r
 
 - keyboard-first operation
 - undo/redo
-- find/replace
+- find/replace (literal search, match case, replace, replace all)
 - selection and source anchors
 - scene breaks and chapter structures
 - image/caption nodes where supported
@@ -40,6 +40,18 @@ On abnormal termination, detect an uncommitted recovery buffer or journal and of
 
 Narrative facts and editorial observations must reference a document revision and stable node/range anchors. When text changes, anchors may become stale. Re-anchoring must be conservative and visibly indicate uncertainty.
 
+## Import commits
+
+An imported manuscript creates its initial revision through the normal commit service with
+reason `import`. It uses the same stale-base and immutable-file rules as every other commit.
+
 ## Performance acceptance
 
-Benchmark at 130k words and larger stress sizes. Measure typing latency, scrolling, chapter switching, autosave latency, undo/redo, and memory. Background NLP must not block editor input.
+Benchmark at 130k words and larger stress sizes. Measure typing latency, scrolling, chapter
+switching, autosave latency, undo/redo, and memory. Background NLP must not block editor input.
+
+Baseline on 2026-12-14 (Windows, i7-13620H, Vite dev, 26 × 5,000-word chapters): typing median
+1.4–1.6 ms, worst keystroke 6.4 ms, chapter switch 175 ms median, history open 107 ms median,
+heap 51 MB median. Typing while a held autosave promise is in flight stays at 1.2 ms median and
+2.5 ms worst. The repeatable spec is `apps/desktop/e2e/perf.spec.ts`; results are recorded in the
+worklog.

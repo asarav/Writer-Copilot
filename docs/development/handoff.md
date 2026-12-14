@@ -6,15 +6,20 @@ decisions live in [`docs/adr`](../adr/README.md).
 
 ## Current state
 
-Milestones M0–M2 are implemented:
+Milestones M0–M3 are implemented:
 
 - engineering foundation (Tauri 2, Rust, React, tooling, agent harness);
 - project lifecycle (manifest, lock, SQLite, create/open/close/recent, health, backup);
 - writing core (books/documents, Tiptap editor, autosave recovery drafts, append-only revisions,
-  snapshots, restore, paragraph diff).
+  snapshots, restore, paragraph diff);
+- M2.1 tree and editor basics (document archival/restore, keyboard-accessible ordering,
+  find/replace);
+- M3 search and import/export (offline FTS5 search, TXT/Markdown/DOCX import with preserved
+  originals, deterministic Markdown/TXT export).
 
-M3 (search, import/export) is next but not started. AI, worldbuilding, visualization, and
-publication features are later milestones.
+Phase 2 (shared narrative data foundation) is next. DOCX/PDF/EPUB export, project archive, AI,
+worldbuilding, visualization, and publication features are later milestones. Deferred work and
+its triggers live in [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Prerequisites
 
@@ -45,6 +50,26 @@ pnpm test:e2e            # Playwright flows (install browser first)
 pnpm test:a11y           # Playwright + axe
 pnpm contracts:check     # generated DTO freshness
 pnpm agents:check        # generated agent adapter freshness and links
+pnpm perf:aggregate      # summarize the last five 130k baseline runs
+```
+
+The performance baseline is opt-in:
+
+```sh
+pnpm fixtures:manuscript
+PERF_BASELINE=1 pnpm --filter @writer-copilot/desktop exec playwright test e2e/perf.spec.ts
+pnpm perf:aggregate
+```
+
+## CI status
+
+The latest observed `main` CI run is `49178159327` (red). All four jobs failed at
+`pnpm/action-setup` because the workflow pinned pnpm 10 while `package.json` pinned
+`pnpm@10.10.0`. The duplicate pin is removed in the working tree, but no new remote run exists
+until a push. `Nightly UI` has no runs yet. Check with:
+
+```sh
+curl -sS "https://api.github.com/repos/asarav/Writer-Copilot/actions/runs?branch=main&per_page=100"
 ```
 
 On Windows PowerShell, cargo writes diagnostics to stderr and the wrapper can report exit code 1
@@ -60,9 +85,10 @@ pnpm --filter @writer-copilot/desktop exec playwright install chromium
 
 ```text
 crates/writer-core/
-  src/domain/            IDs, errors, manifest, manuscript validation, hashing
-  src/application/       project and manuscript use cases
-  src/infrastructure/    SQLite pool/migrations, atomic files, revision store
+  src/domain/            IDs, errors, manifest, manuscript validation, hashing,
+                         TXT/Markdown parsing and rendering
+  src/application/       project, manuscript, tree, search, and import/export use cases
+  src/infrastructure/    SQLite pool/migrations, atomic files, revision store, DOCX reader
   src/dto/               ts-rs contracts
   migrations/            append-only SQL
 packages/contracts/
@@ -114,6 +140,21 @@ upgrade paths, backup behavior, and failure cases.
 
 Use the `manuscript-editor` skill. Preserve the draft/commit distinction, conflict detection, and
 recovery semantics. Verify by editing, reloading, committing, comparing, snapshotting, restoring.
+Find/replace lives in `src/lib/find-replace.ts` and `find-replace-bar.tsx`; it deliberately does
+not match across inline mark boundaries.
+
+### Change search
+
+Search is derived from committed current revisions only. Update `application/search.rs`, keep the
+`search_blocks` FTS5 table rebuildable, and test stale-index recovery plus archived documents.
+The UI is `search-panel.tsx`; the browser mock scans committed revision content directly.
+
+### Change import or export
+
+Read ADR 0010 first. Import copies the original into `imports/<id>/`, parses locally, and creates
+the initial revision through the normal commit service with reason `import`. Export reads
+committed revisions only and writes atomically into `exports/`. Keep conversion warnings explicit;
+never drop unsupported content silently.
 
 ### Change the interface
 
@@ -159,6 +200,12 @@ broken.
 - **PowerShell exit code 1 with passing tests** — cargo writes to stderr; inspect the summary.
 - **Generated contract mismatch** — run `pnpm contracts:generate`, commit the result, and verify
   the bridge and mock.
+- **Search returns nothing** — the index is derived. Run “Rebuild index” in the search panel, or
+  check that the chapter has a committed revision. Drafts are not indexed.
+- **Import warning** — warnings are expected for DOCX tables, numbering, images, links, underline,
+  and headings below level three. The original source is kept under `imports/`.
+- **Import or export denied** — the project folder must be writable. Imports copy into the project;
+  exports write into `exports/`.
 
 ## Definition of a clean handoff
 

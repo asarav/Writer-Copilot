@@ -1,16 +1,41 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, History, Loader2, ShieldCheck, TriangleAlert } from "lucide-react";
+import {
+  BookOpen,
+  Download,
+  History,
+  Loader2,
+  Search,
+  ShieldCheck,
+  TriangleAlert,
+  Upload,
+} from "lucide-react";
 import { toast } from "sonner";
-import type { DocumentContent, WorkspaceSnapshot } from "@writer-copilot/contracts";
+import type {
+  DocumentContent,
+  DocumentSummary,
+  WorkspaceSnapshot,
+} from "@writer-copilot/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { EditorPane, type EditorActions } from "@/features/workspace/editor-pane";
-import { HistoryDrawer } from "@/features/workspace/history-drawer";
+import type { EditorActions } from "@/features/workspace/editor-pane";
 import { ManuscriptSidebar } from "@/features/workspace/manuscript-sidebar";
 import { ProjectDialog } from "@/features/workspace/project-dialog";
+import { SearchPanel } from "@/features/workspace/search-panel";
+import { ImportDialog } from "@/features/workspace/import-dialog";
+import { ExportDialog } from "@/features/workspace/export-dialog";
+import { ArchiveDocumentDialog } from "@/features/workspace/archive-document-dialog";
+
+const EditorPane = lazy(() =>
+  import("@/features/workspace/editor-pane").then((module) => ({ default: module.EditorPane })),
+);
+const HistoryDrawer = lazy(() =>
+  import("@/features/workspace/history-drawer").then((module) => ({
+    default: module.HistoryDrawer,
+  })),
+);
 
 const CHAPTER_NUMBERS = [
   "One",
@@ -28,6 +53,13 @@ const CHAPTER_NUMBERS = [
 ];
 
 const EMPTY_DOCUMENTS: WorkspaceSnapshot["documents"] = [];
+const EMPTY_ARCHIVED: WorkspaceSnapshot["archivedDocuments"] = [];
+
+interface FindRequest {
+  query: string;
+  token: number;
+  blockId?: string;
+}
 
 export function WorkspaceScreen() {
   const queryClient = useQueryClient();
@@ -35,6 +67,11 @@ export function WorkspaceScreen() {
   const [reloadToken, setReloadToken] = useState(0);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [projectOpen, setProjectOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [archiveTarget, setArchiveTarget] = useState<DocumentSummary | null>(null);
+  const [findRequest, setFindRequest] = useState<FindRequest | null>(null);
   const [switching, setSwitching] = useState(false);
   const editorActions = useRef<EditorActions | null>(null);
 
@@ -45,6 +82,7 @@ export function WorkspaceScreen() {
 
   const workspaceData = workspace.data;
   const documents = workspaceData?.documents ?? EMPTY_DOCUMENTS;
+  const archivedDocuments = workspaceData?.archivedDocuments ?? EMPTY_ARCHIVED;
   const storageKey = workspaceData
     ? `writer-copilot:last-document:${workspaceData.project.id}`
     : null;
@@ -121,6 +159,49 @@ export function WorkspaceScreen() {
     },
   });
 
+  const archive = useMutation({
+    mutationFn: async (document: DocumentSummary) => {
+      if (document.id === activeId) {
+        await editorActions.current?.commit("switch");
+      }
+      await command("archive_document", { documentId: document.id });
+      return document;
+    },
+    onSuccess: async (document) => {
+      setArchiveTarget(null);
+      if (document.id === activeId) setSelectedId(null);
+      await queryClient.invalidateQueries({ queryKey: queryKeys.workspace });
+      toast.success(`“${document.title}” archived.`, {
+        description: "Its revisions stay on disk. Restore it from the sidebar.",
+      });
+    },
+    onError: (error) => {
+      toast.error("Could not archive this chapter.", { description: errorMessage(error) });
+    },
+  });
+
+  const restore = useMutation({
+    mutationFn: (documentId: string) => command("restore_document", { documentId }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.workspace });
+      toast.success("Chapter restored.");
+    },
+    onError: (error) => {
+      toast.error("Could not restore this chapter.", { description: errorMessage(error) });
+    },
+  });
+
+  const reorder = useMutation({
+    mutationFn: (input: { documentId: string; direction: "up" | "down" }) =>
+      command("reorder_document", { input }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.workspace });
+    },
+    onError: (error) => {
+      toast.error("Could not move this chapter.", { description: errorMessage(error) });
+    },
+  });
+
   const closeProject = useMutation({
     mutationFn: async () => {
       await editorActions.current?.commit("close");
@@ -145,12 +226,29 @@ export function WorkspaceScreen() {
     setSwitching(true);
     try {
       await editorActions.current?.commit("switch");
+      setFindRequest(null);
       setSelectedId(documentId);
     } catch {
       // commit() already surfaced the failure; stay in the current chapter.
     } finally {
       setSwitching(false);
     }
+  };
+
+  const clearFindRequest = useCallback(() => setFindRequest(null), []);
+
+  const handleSearchSelect = (documentId: string, query: string, blockId: string) => {
+    void (async () => {
+      try {
+        if (documentId !== activeId) {
+          await editorActions.current?.commit("switch");
+        }
+        setSelectedId(documentId);
+        setFindRequest({ query, token: Date.now(), blockId });
+      } catch {
+        // commit() already surfaced the failure; stay in the current chapter.
+      }
+    })();
   };
 
   const handleRestored = (content: DocumentContent) => {
@@ -197,11 +295,18 @@ export function WorkspaceScreen() {
         projectName={workspace.data.project.name}
         books={workspace.data.books}
         documents={documents}
+        archivedDocuments={archivedDocuments}
         selectedId={activeId}
-        onSelect={handleSelect}
+        onSelect={(documentId) => void handleSelect(documentId)}
         onCreateChapter={() => createChapter.mutate()}
         creatingChapter={createChapter.isPending}
         onOpenHistory={() => setHistoryOpen(true)}
+        onOpenSearch={() => setSearchOpen(true)}
+        onArchive={setArchiveTarget}
+        onRestore={(documentId) => restore.mutate(documentId)}
+        restoringId={restore.isPending ? (restore.variables ?? null) : null}
+        onMove={(documentId, direction) => reorder.mutate({ documentId, direction })}
+        movingId={reorder.isPending ? (reorder.variables?.documentId ?? null) : null}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -223,6 +328,33 @@ export function WorkspaceScreen() {
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search manuscript"
+            >
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden lg:inline">Search</span>
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setImportOpen(true)}
+              aria-label="Import manuscript file"
+            >
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden lg:inline">Import</span>
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setExportOpen(true)}
+              aria-label="Export project"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden lg:inline">Export</span>
+            </Button>
             <Button
               variant="ghost"
               size="sm"
@@ -267,13 +399,17 @@ export function WorkspaceScreen() {
               </div>
             </div>
           ) : (
-            <EditorPane
-              key={`${activeDocument.documentId}:${reloadToken}`}
-              document={activeDocument}
-              bookTitle={bookTitle}
-              actionsRef={editorActions}
-              onRequestReload={reloadDocument}
-            />
+            <Suspense fallback={<EditorFallback label="Preparing the editor…" />}>
+              <EditorPane
+                key={`${activeDocument.documentId}:${reloadToken}`}
+                document={activeDocument}
+                bookTitle={bookTitle}
+                actionsRef={editorActions}
+                onRequestReload={reloadDocument}
+                findRequest={findRequest}
+                onFindConsumed={clearFindRequest}
+              />
+            </Suspense>
           )
         ) : (
           <WorkspaceEmptyState
@@ -285,22 +421,48 @@ export function WorkspaceScreen() {
       </div>
 
       {activeId ? (
-        <HistoryDrawer
-          open={historyOpen}
-          onOpenChange={setHistoryOpen}
-          documentId={activeId}
-          documentTitle={activeDocument?.title ?? selectedSummary?.title ?? "Untitled chapter"}
-          getCurrentContent={() =>
-            editorActions.current?.getContent() ??
-            activeDocument?.contentJson ??
-            '{"type":"doc","content":[]}'
-          }
-          onBeforeMutation={async () => {
-            await editorActions.current?.commit("manual");
-          }}
-          onRestored={handleRestored}
-        />
+        <Suspense fallback={null}>
+          <HistoryDrawer
+            open={historyOpen}
+            onOpenChange={setHistoryOpen}
+            documentId={activeId}
+            documentTitle={activeDocument?.title ?? selectedSummary?.title ?? "Untitled chapter"}
+            getCurrentContent={() =>
+              editorActions.current?.getContent() ??
+              activeDocument?.contentJson ??
+              '{"type":"doc","content":[]}'
+            }
+            onBeforeMutation={async () => {
+              await editorActions.current?.commit("manual");
+            }}
+            onRestored={handleRestored}
+          />
+        </Suspense>
       ) : null}
+
+      <SearchPanel open={searchOpen} onOpenChange={setSearchOpen} onSelect={handleSearchSelect} />
+      <ImportDialog
+        key={importOpen ? "import-open" : "import-closed"}
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        onImported={(documentId) => {
+          setFindRequest(null);
+          setSelectedId(documentId);
+        }}
+      />
+      <ExportDialog
+        key={exportOpen ? "export-open" : "export-closed"}
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+      />
+      <ArchiveDocumentDialog
+        document={archiveTarget}
+        busy={archive.isPending}
+        onCancel={() => setArchiveTarget(null)}
+        onConfirm={() => {
+          if (archiveTarget) archive.mutate(archiveTarget);
+        }}
+      />
 
       <ProjectDialog
         open={projectOpen}
@@ -309,6 +471,17 @@ export function WorkspaceScreen() {
         onCloseProject={() => closeProject.mutate()}
         closing={closeProject.isPending}
       />
+    </div>
+  );
+}
+
+function EditorFallback({ label }: { label: string }) {
+  return (
+    <div className="flex flex-1 items-center justify-center">
+      <div className="flex items-center gap-3 text-ink-soft">
+        <Loader2 className="h-4 w-4 animate-spin text-vermilion" aria-hidden="true" />
+        <span className="font-serif text-lg">{label}</span>
+      </div>
     </div>
   );
 }

@@ -4,6 +4,204 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-13 — M2.1 and M3: tree basics, search, import/export
+
+**Scope:** execute the approved next-steps plan: deferred-work register, baseline verification,
+130k performance measurement, document archival/ordering, find/replace, offline search, and
+manuscript import/export.
+
+**Branch state:** `main`, uncommitted working tree on top of `4164e69`. No commit, tag, or push
+was made.
+
+### Completed
+
+#### Step 0 — Deferred-work register
+
+- Added `docs/planning/deferred-work.md` with reasons, requirement links, triggers, and status.
+- Added it to `spec-index.json` and the README documentation map.
+- Recorded the resolved Vite chunk warning and all out-of-scope items, including project
+  rename/duplicate/archive/relocation, scene-level tree work, PDF/DOCX/EPUB export, native smoke
+  tests, revision retention, cross-platform runtime, multi-window, mock durability, later
+  narrative/AI phases, and a performance CI gate.
+
+#### Step 1 — Baseline verification
+
+- `pnpm check` passed before changes: format, lint, typecheck, 42 Rust tests, 18 Vitest tests, and
+  agent validation.
+- GitHub Actions were checked through the public REST API with `curl` on 2026-12-14. No
+  `GITHUB_TOKEN` or `GH_TOKEN` is set; unauthenticated access returned HTTP 200.
+  - Latest `CI` run on `main`: run `49178159327`, conclusion `failure`, commit
+    `4164e694bb198d6c98f66e31b03711ad0e43c047` (2026-12-13T23:21:04Z),
+    https://github.com/asarav/Writer-Copilot/actions/runs/49178159327.
+  - Failing jobs and steps: `Web and tooling` (step 3), `Rust core` (step 6), `Windows compile and
+tests` (step 5), and `macOS build-only` (step 5). Every failure is the step
+    `Run pnpm/action-setup@v4`.
+  - The check-run annotation gives the cause: “Multiple versions of pnpm specified: version 10 in
+    the GitHub Action config” and `pnpm@10.10.0` in `package.json`. The workflows pinned
+    `version: 10` while `packageManager` already pins the version.
+  - Fix applied in the working tree: removed the duplicate `version: 10` from `ci.yml` and
+    `nightly.yml`, so the action reads `packageManager`. This fix is uncommitted and cannot
+    produce a new remote run without a push (not allowed in this task).
+  - Workflow `Nightly UI` (id `452785192`): **0 runs**, on any branch. Its schedule is 04:00 UTC;
+    it has not run yet. Its status is unverified, not green.
+  - Reproduce with:
+    `curl -sS https://api.github.com/repos/asarav/Writer-Copilot/actions/runs?branch=main&per_page=100`
+    and `curl -sS https://api.github.com/repos/asarav/Writer-Copilot/actions/workflows/452785192/runs`.
+  - Current state: the latest observed CI run is **red**; the fix is local and unverified by a
+    remote run.
+
+#### Step 2 — 130k-word baseline
+
+- Generated the deterministic corpus: 130,000 words, 26 chapters, seed `20261213`, SHA-256
+  `38effe8e5d07ef763c935f801bfb2c59e79d7eeeead82e61b744dc8bfb31a0eb`.
+- Added `apps/desktop/e2e/perf.spec.ts` (opt-in) and `pnpm perf:aggregate`.
+- Ran five times on Windows 10.0.26300, Intel i7-13620H, 32 GB RAM, Vite dev build.
+
+| Metric                                | Median             | Worst               |
+| ------------------------------------- | ------------------ | ------------------- |
+| Initial project load                  | 1,068 ms           | 1,152 ms            |
+| Typing median, chapter start          | 1.8 ms             | 2.3 ms              |
+| Typing median, chapter middle         | 1.8 ms             | 2.5 ms              |
+| Typing median, chapter end            | 1.6 ms             | 2.1 ms              |
+| Worst keystroke, start / middle / end | 7.1 / 3.0 / 4.6 ms | 11.4 / 4.0 / 7.0 ms |
+| Autosave to saved status              | 1,447 ms           | 1,477 ms            |
+| Chapter switch                        | 187 ms             | 235 ms              |
+| History drawer open                   | 128 ms             | 159 ms              |
+| Used JS heap                          | 48 MB              | 58 MB               |
+
+Autosave includes the 900 ms debounce. This is the first recorded baseline, so no prior-commit
+regression comparison exists yet. The next performance bottleneck is initial load and chapter
+switch on the dev build, not typing.
+
+#### Step 3 — M2.1 tree and editor basics
+
+- ADR 0012 accepts archival instead of hard deletion and swaps adjacent sibling positions.
+- Migration `0002_archive_and_imports.sql` adds `documents.archived_at`, a status/position index,
+  and the `imports` provenance table. SQLite `user_version` is now 2; the pre-migration backup
+  path is exercised by an upgrade test.
+- Document archival cascades to scenes, restore appends the document at the end of its sibling
+  group, and archived rows are excluded from workspace counts, search, and export.
+- Keyboard-accessible up/down buttons reorder active siblings. No drag-only interaction.
+- In-editor find/replace supports match count, case sensitivity, previous/next, replace, and
+  replace all. Matches do not cross inline mark boundaries.
+- Editor and history drawer are lazy-loaded. The production build no longer warns about a
+  > 500 kB chunk; the editor chunk is 423 kB.
+
+#### Step 4 — M3 search
+
+- FTS5 was already available in the bundled SQLite build and in `search_blocks` from schema 1.
+- Added derived indexing of top-level blocks from committed current revisions only. Drafts are
+  not indexed; archived documents are removed.
+- Index reconciliation runs on project open, after restore, after commit, and on an explicit
+  rebuild. Health reports indexed documents, blocks, and stale count.
+- Added `search_project` and `rebuild_search_index` with filters for book and document, snippets,
+  revision IDs, and block IDs.
+- Added the search dialog with keyboard navigation, highlighted snippets, jump to passage, and a
+  rebuild action.
+
+#### Step 5 — M3 import/export
+
+- ADR 0010 accepts local TXT/Markdown/DOCX import and Markdown/TXT export. DOCX export, PDF, EPUB,
+  and project archive are deferred.
+- Import pipeline: detect, copy original to `imports/<id>/source.<ext>`, parse locally, validate,
+  create a chapter, and commit its first revision with reason `import`. Failures leave no
+  document or source copy.
+- DOCX reads `word/document.xml` with `zip` + `quick-xml`; headings, bold, italic, and strike are
+  preserved. Tables, numbering, images, links, underline, and deep headings produce warnings.
+- Export builds from committed current revisions in book/document order, writes to staging, moves
+  atomically into `exports/`, and records a provenance audit event with a content hash and
+  revision IDs. Plain text reports lost formatting.
+- Import paths are built from a generated import ID, never from the chosen file name;
+  `revision_store::rejects_escaping_paths` covers the storage boundary.
+- Added import preview/confirm and export dialogs, plus browser-mock implementations and tests.
+
+#### Step 6 — Close-out
+
+- Native WebdriverIO/tauri-driver smoke testing is explicitly deferred in the register and
+  roadmap because this milestone has no stable native automation runner.
+- Added an ignored native FTS5 latency test, `searches_130k_words_within_budget`. It builds a
+  130,000-word, 26-document, 1,300-block corpus and measures the real SQLite index.
+- Final five-run baseline. The autosave row now measures typing while the save promise is held
+  open, not typing after the save:
+
+| Metric                                    | Previous baseline   | Final baseline     | Change                      |
+| ----------------------------------------- | ------------------- | ------------------ | --------------------------- |
+| Initial load, median                      | 1,068 ms            | 899 ms             | −169 ms                     |
+| Typing start / middle / end median        | 1.8 / 1.8 / 1.6 ms  | 1.6 / 1.6 / 1.4 ms | within 0.2 ms               |
+| Worst keystroke, start / middle / end     | 11.4 / 4.0 / 7.0 ms | 6.4 / 2.9 / 5.7 ms | lower                       |
+| Typing during in-flight autosave, median  | not measured        | 1.2 ms             | 36 samples per run          |
+| Worst keystroke during in-flight autosave | not measured        | 2.5 ms             | 2.3 ms median of run worsts |
+| Autosave to saved status (no hold)        | 1,447 ms            | 1,414 ms           | −33 ms                      |
+| Chapter switch, median                    | 187 ms              | 175 ms             | −12 ms                      |
+| History open, median                      | 128 ms              | 107 ms             | −21 ms                      |
+| Heap, median                              | 48 MB               | 51 MB              | +3 MB, within run range     |
+
+- Method for the in-flight sample: the spec waits for `Saving draft…`, collects and discards the
+  trigger keystrokes, then types 36 characters while the browser mock holds the `save_draft`
+  promise open for 1,500 ms. The mock writes, then delays the promise; the 36 keystrokes overlap
+  the pending promise. The hold is a test control, not native disk latency. The standard 1,414 ms
+  autosave figure still includes the 900 ms debounce and is measured without the hold.
+- Native FTS5 at 130k words: index rebuild 148.9 ms, query median 8.3 ms, worst 10.7 ms
+  (20 queries after rebuild). This is the reference for future search changes.
+- README, roadmap, traceability, ADR index, component specs, handoff, changelog, and this worklog
+  are updated.
+- Next milestone is Phase 2 (shared narrative data foundation). First action: write the ADR for
+  narrative entity identity, aliases, and evidence/source references before adding tables.
+
+### Verification at this checkpoint
+
+- `cargo test -p writer-core`: **73 passed, 0 failed, 1 ignored** (the 130k search baseline).
+- `cargo clippy --workspace --all-targets -- -D warnings`: clean.
+- `pnpm --filter @writer-copilot/desktop test`: **25 passed** across `editor-content`,
+  `find-replace`, `mock-backend`, and `HomeScreen`.
+- `pnpm test:e2e`: **12 passed** (existing flows plus find/replace, search jump, archive/restore,
+  and import/export; five axe checks included).
+- `pnpm test:a11y`: **5 passed**; no automatically detectable WCAG 2 A/AA violations in the home
+  screen, workspace, search dialog, import dialog, or history drawer.
+- `pnpm --filter @writer-copilot/desktop build`: passes; editor chunk 423 kB, no size warning.
+- `pnpm contracts:check`: current, 32 exported types.
+- `pnpm agents:check`: valid; 39 generated adapter files after `pnpm agents:sync`.
+- `pnpm check`: passes end to end after the final formatting and lint fixes.
+- Native search latency: `cargo test -p writer-core searches_130k_words_within_budget -- --ignored --nocapture` passes; 8.3 ms median.
+- Performance: final five-run baseline above, including in-flight autosave typing (1.2 ms median,
+  2.5 ms worst); results in `fixtures/generated/perf-summary.json`.
+- Manual browser verification: find/replace, search result jump, archive/restore, reorder,
+  import preview/confirm, and export path were exercised by Playwright. I did not separately
+  inspect the screenshots.
+
+### Decisions recorded
+
+- ADR 0010: local import/export conversion and original-source preservation.
+- ADR 0012: document archival and sibling ordering.
+- Revision reason `import` is now accepted for the initial imported revision.
+- Search indexes committed text only; the index is derived and rebuildable.
+- One import file maps to one chapter in M3.
+
+### Known limitations
+
+- The latest main CI run is red at the pnpm setup step. The local workflow fix is uncommitted, so
+  no green remote run exists yet. `Nightly UI` has never run.
+- DOCX export, PDF, EPUB, project archive export, and multi-document import are not implemented.
+- DOCX parsing is partial: tables, numbering, images, and underline are warned, not preserved.
+- Search is lexical only; no semantic or cross-mark phrase matching.
+- Find/replace matches within single text nodes; a phrase split by bold/italic is not found.
+- Native desktop smoke tests are not automated.
+- Project rename/duplicate/archive/relocation remain deferred.
+- The 130k measurement is a dev-build browser-preview baseline, not a packaged desktop release
+  measurement.
+- Autosave typing is measured against a held mock promise, not a slow native disk write. Import
+  runs on the blocking pool, but a native large-file responsiveness test is deferred.
+
+### Next actions
+
+1. After a push outside this task, confirm that the first new CI run uses `packageManager` and
+   turns green. Trigger `Nightly UI` manually once, or wait for its 04:00 UTC schedule, and record
+   the first run. The latest observed run is still the red `49178159327`.
+2. Write the Phase 2 ADR for narrative entity identity, aliases, evidence, and source references;
+   then add the schema and review workflow.
+3. Keep the 130k baseline as the comparison point for editor changes. Re-run it before claiming a
+   performance improvement.
+
 ## 2026-12-13 — Foundation: M0–M2
 
 **Scope:** initial implementation push for engineering foundation (M0), project lifecycle (M1),

@@ -13,6 +13,18 @@ export async function chooseProjectFolder(): Promise<string | null> {
   return typeof selected === "string" ? selected : null;
 }
 
+export async function chooseManuscriptFile(): Promise<string | null> {
+  if (!isDesktop) return null;
+  const { open } = await import("@tauri-apps/plugin-dialog");
+  const selected = await open({
+    multiple: false,
+    directory: false,
+    title: "Import a manuscript",
+    filters: [{ name: "Manuscript", extensions: ["txt", "md", "markdown", "docx"] }],
+  });
+  return typeof selected === "string" ? selected : null;
+}
+
 export async function chooseParentFolder(): Promise<string | null> {
   if (!isDesktop) return null;
   const { open } = await import("@tauri-apps/plugin-dialog");

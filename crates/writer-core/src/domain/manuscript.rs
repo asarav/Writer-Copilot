@@ -9,7 +9,7 @@ pub const DRAFT_FORMAT: &str = "writer-copilot-recovery-draft";
 pub const EDITOR_SCHEMA_VERSION: u32 = 1;
 pub const MAX_CONTENT_BYTES: usize = 32 * 1024 * 1024;
 pub const DOCUMENT_KINDS: &[&str] = &["chapter", "scene", "note"];
-pub const COMMIT_REASONS: &[&str] = &["manual", "autosave", "switch", "close", "restore"];
+pub const COMMIT_REASONS: &[&str] = &["manual", "autosave", "switch", "close", "restore", "import"];
 
 /// The canonical representation stored in revision files is ProseMirror JSON
 /// with a `doc` root. We keep the transport as a JSON string so React never
@@ -95,7 +95,10 @@ pub fn count_words(value: &Value) -> u32 {
                 if map.get("type").and_then(Value::as_str) == Some("text")
                     && let Some(text) = map.get("text").and_then(Value::as_str)
                 {
-                    *total += text.split_whitespace().count() as u64;
+                    *total += text
+                        .split_whitespace()
+                        .filter(|word| word.chars().any(char::is_alphanumeric))
+                        .count() as u64;
                 }
                 for child in map.values() {
                     visit(child, total);

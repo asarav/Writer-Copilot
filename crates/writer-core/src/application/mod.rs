@@ -1,6 +1,9 @@
+mod document_tree;
 mod global_store;
+mod import_export;
 mod manuscript_service;
 mod project_service;
+mod search;
 
 pub use global_store::{GlobalStore, RecentProjectRecord};
 pub use project_service::{ProjectService, ProjectSession};

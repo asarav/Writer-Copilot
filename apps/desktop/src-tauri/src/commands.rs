@@ -7,8 +7,10 @@ use writer_core::domain::error::CoreResult;
 use writer_core::dto::{
     AppInfo, BookSummary, CommandError, CommandResult, CommitRevisionInput, CreateBookInput,
     CreateDocumentInput, CreateProjectInput, CreateSnapshotInput, DocumentContent, DocumentSummary,
-    ProjectHealth, ProjectSummary, RecentProject, RenameDocumentInput, RevisionContent,
-    RevisionSummary, SaveDraftInput, SaveDraftResult, SnapshotSummary, WorkspaceSnapshot,
+    ExportProjectInput, ExportResult, ImportManuscriptInput, ImportPreview, ImportResult,
+    ProjectHealth, ProjectSummary, RecentProject, RenameDocumentInput, ReorderDocumentInput,
+    RevisionContent, RevisionSummary, SaveDraftInput, SaveDraftResult, SearchIndexStatus,
+    SearchInput, SearchResult, SnapshotSummary, WorkspaceSnapshot,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -130,6 +132,93 @@ pub async fn rename_document(
 ) -> CommandResult<DocumentSummary> {
     run(service, move |service| {
         service.with_session(|session| session.rename_document(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_document(
+    service: State<'_, Arc<ProjectService>>,
+    document_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_document(&document_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn restore_document(
+    service: State<'_, Arc<ProjectService>>,
+    document_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.restore_document(&document_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn reorder_document(
+    service: State<'_, Arc<ProjectService>>,
+    input: ReorderDocumentInput,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.reorder_document(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn search_project(
+    service: State<'_, Arc<ProjectService>>,
+    input: SearchInput,
+) -> CommandResult<Vec<SearchResult>> {
+    run(service, move |service| {
+        service.with_session(|session| session.search(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn rebuild_search_index(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<SearchIndexStatus> {
+    run(service, |service| {
+        service.with_session(|session| session.rebuild_search_index())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn preview_import(
+    service: State<'_, Arc<ProjectService>>,
+    path: String,
+) -> CommandResult<ImportPreview> {
+    run(service, move |service| {
+        service.with_session(|session| session.preview_import(&path))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn import_manuscript(
+    service: State<'_, Arc<ProjectService>>,
+    input: ImportManuscriptInput,
+) -> CommandResult<ImportResult> {
+    run(service, move |service| {
+        service.with_session(|session| session.import_manuscript(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn export_project(
+    service: State<'_, Arc<ProjectService>>,
+    input: ExportProjectInput,
+) -> CommandResult<ExportResult> {
+    run(service, move |service| {
+        service.with_session(|session| session.export_project(input))
     })
     .await
 }

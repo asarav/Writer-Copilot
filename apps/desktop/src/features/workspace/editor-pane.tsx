@@ -39,6 +39,7 @@ import { formatClock, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { SaveIndicator, type SaveTone } from "@/components/save-indicator";
 import { Button } from "@/components/ui/button";
+import { FindReplaceBar } from "@/features/workspace/find-replace-bar";
 
 export type CommitReason = "manual" | "switch" | "close";
 
@@ -54,6 +55,8 @@ interface EditorPaneProps {
   bookTitle: string;
   actionsRef: MutableRefObject<EditorActions | null>;
   onRequestReload: () => Promise<void>;
+  findRequest?: { query: string; token: number; blockId?: string } | null;
+  onFindConsumed?: () => void;
 }
 
 interface SaveState {
@@ -62,7 +65,14 @@ interface SaveState {
   detail?: string;
 }
 
-export function EditorPane({ document, bookTitle, actionsRef, onRequestReload }: EditorPaneProps) {
+export function EditorPane({
+  document,
+  bookTitle,
+  actionsRef,
+  onRequestReload,
+  findRequest = null,
+  onFindConsumed,
+}: EditorPaneProps) {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState(document.title);
   const [words, setWords] = useState(document.wordCount);
@@ -72,6 +82,8 @@ export function EditorPane({ document, bookTitle, actionsRef, onRequestReload }:
   const [recoveryBusy, setRecoveryBusy] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [toolbarTick, setToolbarTick] = useState(0);
+  const [findOpen, setFindOpen] = useState(Boolean(findRequest));
+  const [findTick, setFindTick] = useState(0);
   const [save, setSave] = useState<SaveState>(() => initialSaveState(document));
 
   const contentRef = useRef(document.contentJson);
@@ -148,6 +160,7 @@ export function EditorPane({ document, bookTitle, actionsRef, onRequestReload }:
       contentRef.current = JSON.stringify(instance.getJSON());
       dirtyRef.current = true;
       sequenceRef.current += 1;
+      setFindTick((value) => value + 1);
       refreshCounts(instance);
       setSave({
         tone: "dirty",
@@ -240,16 +253,28 @@ export function EditorPane({ document, bookTitle, actionsRef, onRequestReload }:
     };
   }, [actionsRef, commit]);
 
+  const closeFind = useCallback(() => {
+    setFindOpen(false);
+    onFindConsumed?.();
+  }, [onFindConsumed]);
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
         commit("manual").catch(() => undefined);
       }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "f") {
+        event.preventDefault();
+        setFindOpen(true);
+      }
+      if (event.key === "Escape" && findOpen) {
+        closeFind();
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [commit]);
+  }, [commit, findOpen, closeFind]);
 
   const renameDocument = async () => {
     const trimmed = title.trim();
@@ -355,6 +380,19 @@ export function EditorPane({ document, bookTitle, actionsRef, onRequestReload }:
 
       <EditorToolbar editor={editor} tick={toolbarTick} />
 
+      {(findOpen || findRequest) && editor ? (
+        <FindReplaceBar
+          key={findRequest?.token ?? "local"}
+          editor={editor}
+          revision={findTick}
+          initialQuery={findRequest?.query ?? ""}
+          initialBlockIndex={
+            findRequest?.blockId ? blockIndexFromId(findRequest.blockId) : undefined
+          }
+          onClose={closeFind}
+        />
+      ) : null}
+
       <main
         className="scroll-thin relative min-h-0 flex-1 overflow-y-auto bg-[#ece4d5]"
         aria-label="Manuscript"
@@ -410,12 +448,19 @@ export function EditorPane({ document, bookTitle, actionsRef, onRequestReload }:
         <div className="flex items-center gap-4 text-[0.66rem] text-ink-faint sm:gap-6">
           <span className="font-mono uppercase tracking-[0.12em]">{formatNumber(words)} words</span>
           <span className="hidden font-mono uppercase tracking-[0.12em] sm:inline">
-            Ctrl+S commit
+            Ctrl+S commit · Ctrl+F find
           </span>
         </div>
       </footer>
     </div>
   );
+}
+
+function blockIndexFromId(blockId: string): number | undefined {
+  const match = /^block-(\d+)$/.exec(blockId);
+  if (!match?.[1]) return undefined;
+  const index = Number(match[1]);
+  return Number.isInteger(index) ? index : undefined;
 }
 
 function initialSaveState(document: DocumentContent): SaveState {

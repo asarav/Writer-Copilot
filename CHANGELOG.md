@@ -17,6 +17,18 @@ versioning once public releases begin.
 - Append-only revision history with stale-base conflict detection.
 - Named snapshots and restore-as-new-revision.
 - Paragraph-level revision comparison, bounded for large documents.
+- Document archival and restore without deleting revision files, with keyboard-accessible sibling
+  ordering.
+- In-editor find and replace with match count, match case, next/previous, replace, and replace all.
+- Offline FTS5 search over committed revisions, with snippets, jump-to-passage, a rebuildable
+  derived index, and an index health check.
+- TXT, Markdown, and DOCX import with original-source preservation, preview, provenance metadata,
+  and explicit conversion warnings.
+- Deterministic Markdown and TXT export from committed revisions into the project `exports/`
+  folder, with audit provenance.
+- Lazy-loaded editor and history chunks; the production build no longer warns about a >500 kB
+  chunk.
+- A repeatable 130k-word Playwright performance baseline and aggregation command.
 - Editorial writing workspace: manuscript sidebar, Tiptap editor, toolbar, save indicator,
   rename, history drawer, project health dialog.
 - Typed IPC contracts generated from Rust DTOs with `ts-rs`, a typed frontend command bridge, and
@@ -25,11 +37,14 @@ versioning once public releases begin.
 - Cross-tool agent harness with canonical `AGENTS.md`, skills, roles, generated adapters for six
   tools, and CI-ready validation.
 - ADRs for the stack, SQLite, manuscript revisions, privacy, identity/provenance, modular
-  monolith, and IPC strategy.
+  monolith, IPC strategy, local import/export conversion, and document archival/ordering.
 - Contributing, security, development handoff, and worklog documentation.
 
 ### Known issues
 
 - Windows is the only runtime-tested target; macOS and Linux runtime support is later work.
-- Import/export, search, worldbuilding, publication, and AI features are not implemented.
-- Native desktop smoke tests are not yet automated.
+- DOCX export, PDF, EPUB, project archive, worldbuilding, publication, and AI features are not
+  implemented. See `docs/planning/deferred-work.md`.
+- Search is lexical only; it does not understand meaning or synonyms.
+- Import treats one file as one chapter. Chapter splitting and multi-document import are deferred.
+- Native desktop smoke tests are not yet automated; Playwright runs against the browser preview.

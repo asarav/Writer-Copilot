@@ -9,14 +9,23 @@ import type {
   CreateSnapshotInput,
   DocumentContent,
   DocumentSummary,
+  ExportProjectInput,
+  ExportResult,
+  ImportManuscriptInput,
+  ImportPreview,
+  ImportResult,
   ProjectHealth,
   ProjectSummary,
   RecentProject,
   RenameDocumentInput,
+  ReorderDocumentInput,
   RevisionContent,
   RevisionSummary,
   SaveDraftInput,
   SaveDraftResult,
+  SearchIndexStatus,
+  SearchInput,
+  SearchResult,
   SnapshotSummary,
   WorkspaceSnapshot,
 } from "@writer-copilot/contracts";
@@ -39,6 +48,14 @@ interface CommandMap {
   create_book: { args: { input: CreateBookInput }; result: BookSummary };
   create_document: { args: { input: CreateDocumentInput }; result: DocumentSummary };
   rename_document: { args: { input: RenameDocumentInput }; result: DocumentSummary };
+  archive_document: { args: { documentId: string }; result: null };
+  restore_document: { args: { documentId: string }; result: null };
+  reorder_document: { args: { input: ReorderDocumentInput }; result: null };
+  search_project: { args: { input: SearchInput }; result: SearchResult[] };
+  rebuild_search_index: { args: undefined; result: SearchIndexStatus };
+  preview_import: { args: { path: string }; result: ImportPreview };
+  import_manuscript: { args: { input: ImportManuscriptInput }; result: ImportResult };
+  export_project: { args: { input: ExportProjectInput }; result: ExportResult };
   load_document: { args: { documentId: string }; result: DocumentContent };
   save_draft: { args: { input: SaveDraftInput }; result: SaveDraftResult };
   discard_draft: { args: { documentId: string }; result: null };
@@ -73,4 +90,5 @@ export const queryKeys = {
   revisions: (documentId: string) => ["revisions", documentId] as const,
   snapshots: (documentId: string) => ["snapshots", documentId] as const,
   projectHealth: ["project-health"] as const,
+  search: (query: string, bookId: string | null) => ["search", query, bookId] as const,
 };

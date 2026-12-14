@@ -2,6 +2,7 @@
 // Do not edit the generated files by hand.
 
 export type { AppInfo } from "./generated/AppInfo";
+export type { ArchivedDocumentSummary } from "./generated/ArchivedDocumentSummary";
 export type { BookSummary } from "./generated/BookSummary";
 export type { CommandError } from "./generated/CommandError";
 export type { CommitRevisionInput } from "./generated/CommitRevisionInput";
@@ -11,15 +12,24 @@ export type { CreateProjectInput } from "./generated/CreateProjectInput";
 export type { CreateSnapshotInput } from "./generated/CreateSnapshotInput";
 export type { DocumentContent } from "./generated/DocumentContent";
 export type { DocumentSummary } from "./generated/DocumentSummary";
+export type { ExportProjectInput } from "./generated/ExportProjectInput";
+export type { ExportResult } from "./generated/ExportResult";
 export type { HealthStatus } from "./generated/HealthStatus";
+export type { ImportManuscriptInput } from "./generated/ImportManuscriptInput";
+export type { ImportPreview } from "./generated/ImportPreview";
+export type { ImportResult } from "./generated/ImportResult";
 export type { ProjectHealth } from "./generated/ProjectHealth";
 export type { ProjectHealthCheck } from "./generated/ProjectHealthCheck";
 export type { ProjectSummary } from "./generated/ProjectSummary";
 export type { RecentProject } from "./generated/RecentProject";
 export type { RenameDocumentInput } from "./generated/RenameDocumentInput";
+export type { ReorderDocumentInput } from "./generated/ReorderDocumentInput";
 export type { RevisionContent } from "./generated/RevisionContent";
 export type { RevisionSummary } from "./generated/RevisionSummary";
 export type { SaveDraftInput } from "./generated/SaveDraftInput";
 export type { SaveDraftResult } from "./generated/SaveDraftResult";
+export type { SearchIndexStatus } from "./generated/SearchIndexStatus";
+export type { SearchInput } from "./generated/SearchInput";
+export type { SearchResult } from "./generated/SearchResult";
 export type { SnapshotSummary } from "./generated/SnapshotSummary";
 export type { WorkspaceSnapshot } from "./generated/WorkspaceSnapshot";

@@ -4,7 +4,7 @@ A local-first, open-source creative environment for fiction writers. The product
 
 ## Implementation status
 
-The repository currently implements the **M0–M2 foundation**:
+The repository currently implements the **M0–M3 foundation**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -13,10 +13,18 @@ The repository currently implements the **M0–M2 foundation**:
 - **Writing core:** books and chapters, autosave recovery drafts, append-only revision files,
   stale-revision conflict detection, named snapshots, restore-as-new-revision, and paragraph-level
   comparison.
+- **Tree and editor basics:** document archival and restore, keyboard-accessible chapter and
+  scene reordering, and in-editor find/replace.
+- **Search:** offline FTS5 lexical search over committed revisions, with a rebuildable derived
+  index and jump-to-passage results.
+- **Import/export:** TXT, Markdown, and DOCX import with original-source preservation and explicit
+  conversion warnings; deterministic Markdown and TXT export from committed revisions.
 
-M3 (search, import/export) and later narrative, worldbuilding, publication, and AI capabilities
-are **not implemented yet**. See [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md)
-and [`WORKLOG.md`](WORKLOG.md) for the current state and next actions.
+Later narrative, worldbuilding, publication, and AI capabilities are **not implemented yet**.
+DOCX/PDF export and other deferred work are tracked in
+[`docs/planning/deferred-work.md`](docs/planning/deferred-work.md). See
+[`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md) and
+[`WORKLOG.md`](WORKLOG.md) for the current state and next actions.
 
 ## Quickstart
 
@@ -78,6 +86,7 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/modules/gamification.md`](docs/modules/gamification.md): optional productivity and game experiences.
 - [`docs/architecture/evaluation-and-quality.md`](docs/architecture/evaluation-and-quality.md): narrative, literary, creative, and software quality benchmarks.
 - [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md): staged implementation and dependency-aware delivery.
+- [`docs/planning/deferred-work.md`](docs/planning/deferred-work.md): out-of-scope items, reasons, and triggers.
 - [`docs/planning/requirements-traceability.md`](docs/planning/requirements-traceability.md): requirement IDs and verification expectations.
 - [`docs/adr/README.md`](docs/adr/README.md): architecture decision record process and initial decisions to formalize.
 

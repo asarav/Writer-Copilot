@@ -14,17 +14,27 @@ This roadmap is dependency-aware, not a promise of fixed dates. Each phase requi
 
 ## Phase 1 — Writing foundation
 
-- project lifecycle
-- book/chapter/document organization
-- structured editor
-- autosave and recovery
-- import DOCX/TXT/Markdown
-- revision snapshots and comparison
-- FTS5 search
-- DOCX/Markdown/TXT/PDF export
-- local asset storage
+Status at 2026-12-13: delivered except where marked.
+
+- project lifecycle (delivered in M1; project rename/duplicate/archive/relocation deferred)
+- book/chapter/document organization (delivered; scene-level operations and drag-and-drop deferred)
+- structured editor (delivered; find/replace added in M2.1)
+- autosave and recovery (delivered in M2)
+- import DOCX/TXT/Markdown (delivered; one file per chapter, splitting deferred)
+- revision snapshots and comparison (delivered in M2)
+- FTS5 search (delivered in M3)
+- DOCX/Markdown/TXT/PDF export (Markdown/TXT delivered; DOCX and PDF deferred)
+- local asset storage (folders exist; asset workflows deferred)
+
+Deferred items and their triggers are tracked in [`deferred-work.md`](deferred-work.md). Native
+Windows smoke automation is also deferred; the current user-flow gate runs Playwright against the
+browser preview.
 
 ## Phase 2 — Shared narrative data foundation
+
+This is the next milestone after M3 closes. Start with an ADR for the narrative entity and
+evidence schema, then add entities, aliases, and source references on top of the existing
+revision identity.
 
 - entities and aliases
 - source references and provenance

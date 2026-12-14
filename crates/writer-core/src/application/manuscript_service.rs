@@ -100,6 +100,7 @@ impl ProjectSession {
             project,
             books,
             documents,
+            archived_documents: self.archived_documents()?,
         })
     }
 
@@ -253,6 +254,7 @@ impl ProjectSession {
             Some(&document_id),
             serde_json::json!({ "title": title }),
         );
+        self.update_search_title(&document_id, &title);
 
         self.database.with_reader(|connection| {
             let row = query_document(connection, &project_id, &document_id)?;
@@ -463,6 +465,9 @@ impl ProjectSession {
                 "reason": reason,
             }),
         );
+        if let Err(error) = self.index_document(&row.id) {
+            tracing::warn!(?error, "revision committed but search indexing failed");
+        }
 
         Ok(RevisionSummary {
             id: revision_id,
