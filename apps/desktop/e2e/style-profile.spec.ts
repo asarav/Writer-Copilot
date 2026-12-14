@@ -15,7 +15,16 @@ test("saves the style profile and reopens it without an external request", async
 
   await page.setViewportSize({ width: 1440, height: 1000 });
   const dialog = await openProjectDialog(page);
-  await dialog.getByRole("tab", { name: "Style profile" }).click();
+  const widths: number[] = [];
+  for (const tab of ["Project", "Narrative structure", "Style profile"]) {
+    await dialog.getByRole("tab", { name: tab }).click();
+    await page.waitForTimeout(200);
+    const shell = await dialog.boundingBox();
+    expect(shell).not.toBeNull();
+    if (shell) widths.push(Math.round(shell.width));
+  }
+  expect(new Set(widths).size).toBe(1);
+
   await expect(dialog.getByText("No style profile yet")).toBeVisible();
   await dialog.getByRole("button", { name: "Create style profile" }).click();
   const saveProfile = dialog.getByRole("button", { name: "Save profile" });
@@ -55,7 +64,10 @@ test("saves the style profile and reopens it without an external request", async
   await expect(page.getByRole("button", { name: "Project health and settings" })).toBeFocused();
   await page.getByRole("button", { name: "Project health and settings" }).click();
   const reopened = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
-  await reopened.getByRole("tab", { name: "Style profile" }).click();
+  await expect(reopened.getByRole("tab", { name: "Style profile" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(reopened.getByLabel("Audience")).toHaveValue("Adult");
   await expect(reopened.getByLabel("Genres")).toHaveValue("Fantasy, Mystery");
   await expect(reopened.getByLabel("Point of view")).toHaveValue("third_limited");

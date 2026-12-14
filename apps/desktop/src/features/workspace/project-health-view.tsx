@@ -1,0 +1,71 @@
+import type { UseQueryResult } from "@tanstack/react-query";
+import { CheckCircle2, CircleAlert, XCircle } from "lucide-react";
+import type { HealthStatus, ProjectHealth, ProjectSummary } from "@writer-copilot/contracts";
+import { errorMessage } from "@/lib/errors";
+import { formatNumber, formatRelative, truncateMiddle } from "@/lib/format";
+
+export function ProjectHealthView({
+  project,
+  health,
+}: {
+  project: ProjectSummary;
+  health: UseQueryResult<ProjectHealth>;
+}) {
+  return (
+    <div role="tabpanel" id="project-panel-project" aria-labelledby="project-tab-project">
+      <div className="mt-6 border border-rule bg-paper/55 p-4">
+        <p className="eyebrow text-ink-faint">Location</p>
+        <p className="mt-1.5 break-all font-mono text-meta leading-relaxed text-ink-soft">
+          {truncateMiddle(project.path, 96)}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-meta uppercase tracking-[0.12em] text-ink-faint">
+          <span>Schema {project.schemaVersion}</span>
+          <span>{formatNumber(project.documentCount)} documents</span>
+          <span>{formatNumber(project.wordCount)} words</span>
+          <span>Updated {formatRelative(project.updatedAt)}</span>
+        </div>
+      </div>
+
+      <div className="mt-6">
+        <p className="eyebrow text-ink-faint">Health check</p>
+        {health.isPending ? (
+          <div className="mt-3 space-y-2">
+            {[0, 1, 2, 3].map((item) => (
+              <div key={item} className="h-9 animate-pulse bg-paper-deep/40" />
+            ))}
+          </div>
+        ) : health.isError ? (
+          <p className="mt-3 border-l-2 border-vermilion bg-vermilion/[0.05] px-3 py-2 text-sm text-vermilion-deep">
+            {errorMessage(health.error)}
+          </p>
+        ) : health.data ? (
+          <ul className="mt-3 divide-y divide-rule/60 border-y border-rule/60">
+            {health.data.checks.map((check) => (
+              <li key={check.id} className="flex items-start gap-3 py-2.5">
+                <StatusIcon status={check.status} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[0.8rem] text-ink">{check.label}</p>
+                  {check.detail ? (
+                    <p className="mt-0.5 break-words font-mono text-micro leading-relaxed text-ink-faint">
+                      {check.detail}
+                    </p>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function StatusIcon({ status }: { status: HealthStatus }) {
+  if (status === "ok") {
+    return <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-moss" aria-hidden="true" />;
+  }
+  if (status === "warning") {
+    return <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-brass" aria-hidden="true" />;
+  }
+  return <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-vermilion" aria-hidden="true" />;
+}
