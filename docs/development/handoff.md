@@ -96,9 +96,9 @@ pnpm perf:aggregate
 
 ## CI status
 
-CI run `49336994771` passed on `main` for commit `7eb17f2`; all four jobs succeeded (Web and
-tooling, Rust core, Windows compile and tests, macOS build-only). The next push adds a fifth
-Browser and accessibility job that installs Chromium and runs the full Playwright suite.
+CI run `49349005734` passed on `main` for commit `42daf59`; all five jobs succeeded (Web and
+tooling, Browser and accessibility, Rust core, Windows compile and tests, macOS build-only). The
+browser job installs Chromium, runs the full Playwright suite, and uploads the report on failure.
 `Nightly UI` passed its first manual run on `6b02425`; scheduled runs remain separate. Check with:
 
 ```sh

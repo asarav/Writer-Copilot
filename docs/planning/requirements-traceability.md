@@ -150,6 +150,5 @@ Phase 2 slices are recorded in [`phase-2-rest-plan.md`](phase-2-rest-plan.md).
 - Contract bindings: `pnpm contracts:check` (97 types current).
 - Performance method: `apps/desktop/e2e/perf.spec.ts`; aggregate with `pnpm perf:aggregate`.
 - Current commands, results, and limitations: `WORKLOG.md`.
-- Repository CI: run `49336994771` passed for `7eb17f2` with all four jobs. The next run adds a
-  fifth browser job. `Nightly UI` passed its first manual run on `6b02425`; scheduled runs remain
-  separate.
+- Repository CI: run `49349005734` passed for `42daf59` with all five jobs, including the browser
+  job. `Nightly UI` passed its first manual run on `6b02425`; scheduled runs remain separate.
