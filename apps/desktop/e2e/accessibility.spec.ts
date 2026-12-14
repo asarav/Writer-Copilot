@@ -201,6 +201,39 @@ test("the style profile tab and form have no detectable accessibility violations
   expect(formResults.violations).toEqual([]);
 });
 
+test("the mentions tab, list, and review dialog have no detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await page.getByRole("button", { name: "Open story entities" }).click();
+  const drawer = page.getByRole("dialog", { name: "Entities" });
+  await drawer.getByRole("button", { name: "New entity" }).click();
+  const entityDialog = page.getByRole("dialog", { name: /Name a new entity/i });
+  await entityDialog.getByLabel("Name").fill("Mara");
+  await entityDialog.getByRole("button", { name: "Add entity" }).click();
+  await expect(drawer.getByRole("heading", { name: "Mara" })).toBeVisible();
+  await drawer.getByRole("button", { name: "Close dialog" }).click();
+
+  await page.getByRole("button", { name: "Project health and settings" }).click();
+  const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
+  await dialog.getByRole("tab", { name: "Mentions" }).click();
+  await dialog.getByRole("button", { name: "Scan project" }).click();
+  await expect(dialog.getByText("2 mentions")).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
+
+  const listResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(listResults.violations).toEqual([]);
+
+  await dialog.getByRole("button", { name: "Review" }).first().click();
+  const review = page.getByRole("dialog", { name: /Review “Mara”/ });
+  await expect(review).toBeVisible();
+  await waitForAnimations(review);
+  const reviewResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(reviewResults.violations).toEqual([]);
+});
+
 test("the scenes and events surfaces have no detectable accessibility violations", async ({
   page,
 }) => {

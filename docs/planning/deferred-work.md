@@ -30,14 +30,14 @@ Status values: `deferred`, `planned`, `in progress`, `implemented`, `rejected`.
 
 Phase 2.1 is implemented and committed as `c907fef`. Phases 2.2–2.6 relationships, narrative
 structure, scenes, events, static world records, and project style foundations are implemented in
-this build. Phase 2 is complete. Phase 3.1 is specified in
+this build. Phase 2 is complete. Phase 3.1 is delivered in
 [`phase-3.1-plan.md`](phase-3.1-plan.md): deterministic name and alias mentions, a review queue,
 ADR 0019, and schema 0009. The later Phase 3 slices are outlined in
 [`phase-3-rest-plan.md`](phase-3-rest-plan.md). The closed Phase 2 record is in
 [`phase-2-rest-plan.md`](phase-2-rest-plan.md).
 
 Phase 2.6 delivered one local project style profile with ADR 0018 and schema 0008. It does not
-analyze prose. Phase 3.1 plans mention discovery only. Scene and event extraction, dialogue
+analyze prose. Phase 3.1 delivers mention discovery only. Scene and event extraction, dialogue
 attribution, new entity creation from mentions, and automatic merge and split remain later work.
 
 Phases 2.4–2.6 deliberately leave these out:

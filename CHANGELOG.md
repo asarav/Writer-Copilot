@@ -8,6 +8,16 @@ versioning once public releases begin.
 
 ### Added
 
+- Deterministic entity mentions with schema version 9: raw-block Unicode scalar anchors, name and
+  alias matching, per-candidate match kinds, 500-character excerpts, and an 800-character
+  normalized-surface limit.
+- Mentions tab in the Project dialog with scan, five status counts, document and status filters,
+  load more, review dialog, archived-candidate blocking, and terminal rejection.
+- Source jump through a dedicated editor selection request with UTF-16 conversion, stale-revision
+  rejection, and a “Back to mentions” action that keeps filters.
+- Three mention IPC commands with generated contracts and browser-mock parity.
+- Rust, mock, RTL, Playwright, and axe coverage for scanning, isolation, stale revisions,
+  pagination, review, source return, and the mention tab.
 - A `ui` CI job installs Chromium, runs `pnpm test:e2e`, and uploads the Playwright report on
   failure. `Nightly UI` remains separate.
 - [`phase-3-rest-plan.md`](docs/planning/phase-3-rest-plan.md) outlines Phase 3.2–3.6: scene and

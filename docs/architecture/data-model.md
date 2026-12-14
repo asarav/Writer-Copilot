@@ -86,13 +86,15 @@ A scene source anchor is a committed revision plus a top-level block range. Even
 shared evidence table through `event_evidence`. A newer revision makes either anchor stale; the
 stored revision and indexes are never changed silently.
 
-Phase 3.1 plans an entity mention anchor with project, document, committed revision, top-level
+Phase 3.1 stores an entity mention anchor with project, document, committed revision, top-level
 block index, Unicode scalar start and end, surface, normalized surface, excerpt, excerpt start,
-status, optional confirmed entity, and review time. Candidate entities link through a separate
-table with a name or alias match kind and an archived read flag. The stored excerpt keeps original
-spacing. Lists join the document's current revision; old anchors remain stored as history. The
-project database has no project table, so project scope comes from the manifest and `project_id`
-filters.
+status, optional confirmed entity, and review time. Offsets use raw top-level block text. Candidate
+entities link through a separate table; each row stores its own name or alias match kind and reads
+an archived flag from the entity. The stored excerpt keeps original spacing and is limited to 500
+characters; normalized surfaces allow 800. Lists join the document's current revision. Older
+confirmed and rejected anchors remain stored as history; older unreviewed anchors are deleted by
+the next scan. The project database has no project table, so project scope comes from the manifest
+and `project_id` filters.
 
 ## 6. Temporal representation
 

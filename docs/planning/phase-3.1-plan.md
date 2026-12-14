@@ -1,6 +1,6 @@
 # Phase 3.1 plan: entity mentions and review queue
 
-- **Status:** planned
+- **Status:** delivered
 - **Requirements:** NI-001, NI-003, NI-007, NI-008
 - **Depends on:** Phase 2.1 entities and aliases, schema version 8
 - **Decision gate:** ADR 0019
@@ -30,6 +30,16 @@ reliable mention base without guessing identity.
 7. Rescans preserve confirmed and rejected decisions.
 8. Phase 3.1 does not create an entity from a mention.
 9. Every confirmation, rejection, and scan is audited.
+10. A shared surface records `(entity_id, match_kind)` for each candidate, so one entity can match
+    by name and another by alias.
+11. Match offsets are relative to raw top-level block text, not trimmed block text.
+12. The excerpt limit is 500 characters. `normalized_surface` allows 800 characters because
+    lowercasing can expand a character.
+13. A `char_map` ends with a sentinel. Whole-source and word-boundary checks use original
+    characters.
+14. Source-return filters live in `ProjectDialog`; the dialog stays mounted while closed.
+15. Source selection uses a dedicated editor `selectionRequest`, not the find/replace query.
+16. Mention DTOs live in `dto/entity_mentions.rs` and are re-exported from `dto/mod.rs`.
 
 ## Schema 0009: `0009_entity_mentions.sql`
 
@@ -66,8 +76,9 @@ Constraints:
 - `reviewed_at` is required for `confirmed` and `rejected`, and NULL for other states.
 - `char_end > char_start`.
 - `excerpt_start >= 0`, `excerpt_start <= length(excerpt)`, and `excerpt` is trimmed.
-- `surface` and `normalized_surface` are limited by validation to the alias limit.
-- `excerpt` is limited to 400 characters.
+- `surface` is limited by validation to 200 characters.
+- `normalized_surface` is limited to 800 characters because lowercase expansion can grow it.
+- `excerpt` is limited to 500 characters.
 
 Indexes:
 
@@ -109,7 +120,9 @@ Add `crates/writer-core/src/domain/entity_mentions.rs`.
 - `MentionStatus`: `unresolved`, `candidate`, `ambiguous`, `confirmed`, `rejected`.
 - `MentionMatchKind`: `name`, `alias`.
 - `MentionPattern`: entity ID, normalized text, match kind.
-- `MentionMatch`: entity IDs, start, end, surface, normalized surface.
+- `MentionMatch`: candidate list of `(entity ID, match kind)`, start, end, surface, normalized
+  surface.
+- `MentionExcerpt`: excerpt text and surface start.
 
 ### Normalization
 
@@ -120,7 +133,8 @@ Add `crates/writer-core/src/domain/entity_mentions.rs`.
 
 Do not strip accents, punctuation, or apostrophes. Composed and decomposed accents stay distinct.
 Case expansion is handled by mapping every produced lowercase character to the same source
-character.
+character. The map ends with a sentinel at the original character count, so the end of a match is
+unambiguous. Matching rejects a range that starts or ends inside one expanded source character.
 
 ### Matching
 
@@ -130,9 +144,14 @@ character.
 - At each position, take the longest pattern that fits.
 - Do not match if the character before or after the match is alphanumeric. Apostrophes, hyphens,
   underscores, and punctuation are boundaries, so `Mara` matches in `Mara's`.
+- Take the longest pattern that fits and passes the original-character boundary check. If a longer
+  text fails the boundary, try the next shorter pattern.
 - After a match, continue after its end. A shorter name inside a longer match is not separate.
-- If several patterns have the same longest text, create one mention with all their entity IDs.
+- If several patterns have the same longest text, create one mention and keep one candidate per
+  entity. If candidate A matches by name and candidate B by alias, store each match kind on its
+  own candidate. If one entity matches both ways, keep `name`.
 - Convert normalized start and end back to original character offsets with `char_map`.
+- Check word boundaries on the original characters.
 - Store the surface exactly as it appears in the block.
 
 ### Excerpt
@@ -144,7 +163,8 @@ Build `excerpt` from the block around the match:
 - up to 120 characters after the surface;
 - trim the ends, but keep the original internal spacing;
 - keep the surface start in `excerpt_start`;
-- add an ellipsis when text was clipped.
+- add an ellipsis when text was clipped;
+- limit the stored excerpt to 500 characters.
 
 Do not collapse whitespace inside the stored excerpt. CSS can collapse it for display. Keeping the
 original text makes `excerpt_start` and the scalar length of `surface` select the exact phrase for
@@ -166,7 +186,8 @@ Process:
 2. Skip archived entities and archived documents.
 3. Load each active document with a `current_revision_id`.
 4. Read the current revision file through the existing revision store.
-5. Parse the top-level blocks and get block text with `block_text_at`.
+5. Parse the top-level blocks and get raw block text with a new helper. Do not use
+   `block_text_at`, because it trims and would shift every offset.
 6. Read and parse every current revision, then run the matcher and build mentions,
    candidates, and excerpts in memory.
 7. Open one write transaction and reconcile the database. Do not hold the transaction while
@@ -182,7 +203,8 @@ Reconciliation:
 - Recompute an unreviewed mention from its active candidates: one is `candidate`, several are
   `ambiguous`, and none is `unresolved`.
 - Delete an unreviewed mention if its anchor no longer exists in the same revision.
-- Leave mentions from older revisions in the database. They are history.
+- Delete unreviewed mentions whose revision is no longer a current active revision. Older
+  confirmed and rejected mentions stay as history.
 - Never delete a confirmed or rejected mention.
 - If a document revision cannot be read or parsed, fail before writing and return a clear error.
 
@@ -221,7 +243,8 @@ Rules:
 - The frontend uses `useInfiniteQuery`; a filter change clears pages and starts at offset 0.
 - Project-scoped and parameterized SQL only.
 
-Old revision mentions stay stored but are not listed in Phase 3.1.
+Current revisions only are listed. Older confirmed and rejected mentions stay stored as history;
+older unreviewed mentions are removed by the next scan. A new revision needs a new scan.
 
 ### `resolve_entity_mention`
 
@@ -282,8 +305,9 @@ DTO fields are camelCase. Command failures use `{ code, message, details? }`.
 
 ## Mentions UI
 
-Add `apps/desktop/src/features/workspace/mentions-view.tsx`. Keep `project-dialog.tsx` as the tab
-shell; do not put the review queue inside it.
+Split the UI into `mentions-view.tsx`, `mention-row.tsx`, and `mention-review-dialog.tsx`. Keep
+`project-dialog.tsx` as the tab shell; do not put the review queue inside it. Filters are controlled
+by `ProjectDialog` so they survive closing the dialog.
 
 ### Tab
 
@@ -301,7 +325,8 @@ The dialog must still fit 1280×800 and keep its action area visible.
 
 - **Scan project** button with busy text and an inline result summary.
 - Five status counts: unresolved, candidate, ambiguous, confirmed, rejected.
-- Status and document filters. Changing either resets to the first page.
+- Status and document filters. Changing either resets to the first page. Filter state is held in
+  `ProjectDialog`, which stays mounted while closed.
 - Current-revision note: "New revisions need a new scan."
 - Load more when `items.length < total`.
 
@@ -334,7 +359,7 @@ Source jump:
 
 - Close the Project dialog.
 - Open the mention document and committed revision.
-- Set the find request to the block and surface.
+- Send a dedicated `selectionRequest` to `EditorPane`; do not reuse the find/replace query.
 - Convert the Unicode character offset to a UTF-16 editor position.
 - Select the nearest match at or after the stored offset.
 - If the revision is no longer current, show a stale anchor message and do not jump.
@@ -475,6 +500,16 @@ Keep each slice green before the next. Do not combine schema, service, and UI in
 
 Record the main chunk size. The lazy project and entity surfaces reduced it from 578.02 kB to
 489.96 kB before this slice.
+
+## Delivery result
+
+Schema version 9, the deterministic matcher, scan/list/resolve service, three Tauri commands,
+browser mock, mentions tab, source jump, and browser/axe coverage are delivered. The Mentions tab
+keeps its filters while the Project dialog is closed. Source jumps use a dedicated `selectionRequest`
+and select the exact surface in the current revision.
+
+Phase 3.2 is the next outline. It covers scene and event extraction. It is not implemented in this
+slice.
 
 ## Out of scope
 

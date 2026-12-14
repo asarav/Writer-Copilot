@@ -39,20 +39,18 @@ dialogs and drawers usable.
 Phase 2.1 is committed as `c907fef`. Phases 2.2 and 2.3 are committed and pushed as `7fa7d26`;
 ADR 0014, ADR 0015, schema versions 4 and 5 are in place. Phase 2.4 is delivered with ADR 0016 and
 schema version 6. Phase 2.5 is delivered with ADR 0017 and schema version 7. Phase 2.6 is delivered
-with ADR 0018 and schema version 8. Phase 2 is complete. Phase 3.1 is specified in detail:
-deterministic entity mentions with a review queue, ADR 0019, and planned schema version 9. Phases
-3.2–3.6 are outlined. DOCX/PDF/EPUB export, project archive, AI, dynamic world state, visualization,
+with ADR 0018 and schema version 8. Phase 3.1 is delivered with ADR 0019 and schema version 9:
+deterministic entity mentions with a review queue. Phase 3.2 is the next outline. Phases 3.2–3.6
+are outlined. DOCX/PDF/EPUB export, project archive, AI, dynamic world state, visualization,
 and publication are later. Deferred work and its triggers live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Next actions
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
-2. Start Phase 3.1 from [`docs/planning/phase-3.1-plan.md`](../planning/phase-3.1-plan.md) after
-   reviewing [ADR 0019](../adr/0019-entity-mentions.md). Land schema and matcher, service and
-   contracts, UI, then browser tests and docs as separate commits.
-3. Use [`docs/planning/phase-3-rest-plan.md`](../planning/phase-3-rest-plan.md) for Phase 3.2–3.6
-   direction. Only 3.1 is ready to implement.
+2. Start Phase 3.2 from [`docs/planning/phase-3-rest-plan.md`](../planning/phase-3-rest-plan.md).
+   Phase 3.1 is complete; use its mention anchors, review states, and audit conventions.
+3. Keep the mention scan explicit. It never runs on open, typing, autosave, or commit.
 
 ## Prerequisites
 

@@ -4,6 +4,47 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-14 — Phase 3.1 entity mentions delivered
+
+**Scope:** deterministic name and alias mentions, review queue, source jump, contracts, mock,
+browser coverage, and documentation. Schema version 9.
+
+### Browser check
+
+- Chromium at 1440×1000, 1280×800, and 760×900 against `http://localhost:1420`.
+- Mentions empty, scanned list, review dialog, confirmation, filter, source jump, and selected
+  surface matched.
+- The Project dialog stayed inside each viewport. Its measured boxes were 896×968 at 1440×1000,
+  896×736 at 1280×800, and 728×868 at 760×900. The footer stayed visible.
+- No horizontal overflow, console errors, page errors, or external requests.
+- Smallest visible text was 10 px. Status counts and candidate metadata use 10.4 px (0.65 rem).
+- Screenshots: `empty-*`, `list-*`, `review-*`, and `source-*` at all three sizes in the system
+  temp folder. `source-*` reported the selected text as `Mara`.
+
+### Delivered
+
+- Migration 0009 with `entity_mentions` and `mention_candidates`, checks for status, confirmed
+  entity, review time, offsets, trimmed excerpt, and duplicate anchors, plus four indexes.
+- Raw-block matcher with per-candidate name/alias matches, original-character boundaries, an
+  end-sentinel character map, 500-character excerpts, and an 800-character normalized limit.
+- Scan/list/resolve service. Scans read every current revision before one write transaction,
+  preserve confirmed and rejected rows, remove stale unreviewed anchors, and audit counts only.
+- Three Tauri commands, generated contracts, typed bridge, and browser-mock parity.
+- Mentions tab with status counts, document and status filters held in `ProjectDialog`, infinite
+  loading, review dialog, archived-candidate blocking, and terminal rejection.
+- Source jump through a dedicated `selectionRequest`, UTF-16 conversion, stale-revision rejection,
+  and a “Back to mentions” action that restores filters.
+- Rust, mock, RTL, Playwright, and axe coverage. `pnpm test:e2e`: 32 passed, 1 intentional perf
+  skip. `pnpm test:a11y`: 13 passed. Desktop Vitest: 49 passed.
+
+### Verification
+
+- `cargo test -p writer-core`, clippy, desktop typecheck, desktop Vitest, `pnpm contracts:check`,
+  and `git diff --check` passed before the slice commits.
+- `pnpm check` passed. Desktop build passed; main chunk 498.11 kB (gzip 144.61 kB).
+- `pnpm test:e2e`, `pnpm test:a11y`, and `pnpm contracts:check` passed.
+- Final CI results are recorded after the push.
+
 ## 2026-12-14 — Browser verification checkpoint before Phase 3.1
 
 **Scope:** re-check the delivered UI at three desktop sizes before starting entity mentions.

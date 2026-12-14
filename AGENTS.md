@@ -7,11 +7,16 @@ repository. Tool-specific files under `.github/`, `.cline/`, `.cursor/`, `.kilo/
 
 ## Project
 
-Writer Copilot is a local-first, open-source creative environment for fiction writers. The current implementation covers milestones M0–M3: engineering foundation, project lifecycle,
-the writing core (editor, recovery drafts, append-only revisions, snapshots, restore, basic
-diff), document archival and ordering, in-editor find/replace, offline search, and manuscript
-import/export. The long-term product vision lives in [`MASTER-SPEC.md`](MASTER-SPEC.md) and the component
-specifications in [`docs/components/`](docs/components/).
+Writer Copilot is a local-first, open-source creative environment for fiction writers. The current
+implementation covers milestones M0–M3 and Phases 2.1–2.6: engineering foundation, project
+lifecycle, the writing core (editor, recovery drafts, append-only revisions, snapshots, restore,
+basic diff), document archival and ordering, in-editor find/replace, offline search, manuscript
+import/export, entities and aliases, facts and evidence, relationships, narrative frames and
+timelines, scenes and events, static world profiles, and the project style profile. Phase 3.1 is
+delivered: deterministic entity mentions with a review queue and source jump, ADR 0019, and schema
+version 9. Phase 3.2 is the next outline. The long-term product vision lives in
+[`MASTER-SPEC.md`](MASTER-SPEC.md) and the component specifications in
+[`docs/components/`](docs/components/).
 
 The stack is Tauri 2, Rust (edition 2024), React 19, TypeScript strict, Vite, Tailwind CSS v4,
 and Tiptap/ProseMirror. The app identifier is `com.writercopilot.desktop`. The license is dual
