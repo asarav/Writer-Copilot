@@ -4,6 +4,18 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-14 — Nightly UI check
+
+**Scope:** check the Nightly UI workflow and fix its schedule.
+
+- Nightly UI had zero runs. The schedule was `0 4 * * *`, at the start of the hour.
+- Moved the schedule to `17 4 * * *` so GitHub is less likely to drop the run under load.
+- Manually dispatched run `49312414711` on `6b02425`. Playwright and accessibility passed.
+- The CI failure on `5a48e66` and the cancelled run on `01ce3a1` came from the concurrency rule
+  cancelling older runs when a new push arrived. They were not test failures.
+- CI run `49312402456` on `6b02425`: Web, Rust, and Windows passed. The macOS build-only job was
+  still queued after 15 minutes. This is a runner wait, not a failure.
+
 ## 2026-12-14 — Phase 2.6: project style foundations
 
 **Scope:** implement the approved Phase 2.6 plan: ADR 0018, schema 0008, a local project style

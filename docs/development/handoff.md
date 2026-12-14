@@ -44,7 +44,8 @@ visualization, and publication are later. Deferred work and its triggers live in
 
 ## Next actions
 
-1. Check the scheduled `Nightly UI` run and record its first real result. It still has no runs.
+1. Keep the `Nightly UI` workflow green. Its first manual run passed on `6b02425`; scheduled runs
+   now start at 04:17 UTC.
 2. Review [`docs/planning/phase-2.6-plan.md`](../planning/phase-2.6-plan.md) and the delivered
    [authorial style profile](../components/authorial-style-profile.md).
 3. Plan Phase 3 extraction and resolution candidates. Use
