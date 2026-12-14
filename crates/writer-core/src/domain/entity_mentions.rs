@@ -498,4 +498,26 @@ mod tests {
     fn excerpt_rejects_an_outside_range() {
         assert!(excerpt_for_mention("short", 0, 99).is_err());
     }
+
+    #[test]
+    fn matches_names_and_aliases_in_public_domain_prose() {
+        let passages = include_str!("../../tests/fixtures/public_domain/pride_and_prejudice.txt");
+        let patterns = vec![
+            pattern("mr-bennet", "Mr. Bennet", MentionMatchKind::Name),
+            pattern("mrs-bennet", "his lady", MentionMatchKind::Alias),
+            pattern("netherfield", "Netherfield Park", MentionMatchKind::Name),
+        ];
+        let matches = passages
+            .split("\n\n")
+            .flat_map(|passage| find_mentions(passage, &patterns))
+            .collect::<Vec<_>>();
+
+        assert_eq!(
+            surfaces(&matches),
+            vec!["Mr. Bennet", "his lady", "Netherfield Park", "Mr. Bennet"]
+        );
+        assert_eq!(matches[0].candidates[0].entity_id, "mr-bennet");
+        assert_eq!(matches[1].candidates[0].match_kind, MentionMatchKind::Alias);
+        assert_eq!(matches[2].candidates[0].entity_id, "netherfield");
+    }
 }
