@@ -43,6 +43,7 @@ import type {
   NarrativeStructure,
   NarrativeTimeline,
   ProjectHealth,
+  ProjectStyleProfile,
   ProjectSummary,
   RecentProject,
   RenameDocumentInput,
@@ -66,6 +67,7 @@ import type {
   UpdateFactInput,
   UpdateNarrativeFrameInput,
   UpdateNarrativeTimelineInput,
+  UpdateProjectStyleProfileInput,
   UpdateRelationshipInput,
   UpdateSceneInput,
   UpdateWorldProfileInput,
@@ -87,6 +89,11 @@ interface CommandMap {
   close_project: { args: undefined; result: null };
   current_project: { args: undefined; result: ProjectSummary | null };
   check_project_health: { args: undefined; result: ProjectHealth };
+  get_project_style_profile: { args: undefined; result: ProjectStyleProfile | null };
+  update_project_style_profile: {
+    args: { input: UpdateProjectStyleProfileInput };
+    result: ProjectStyleProfile;
+  };
   get_workspace: { args: undefined; result: WorkspaceSnapshot };
   create_book: { args: { input: CreateBookInput }; result: BookSummary };
   create_document: { args: { input: CreateDocumentInput }; result: DocumentSummary };
@@ -225,6 +232,7 @@ export const queryKeys = {
   revisions: (documentId: string) => ["revisions", documentId] as const,
   snapshots: (documentId: string) => ["snapshots", documentId] as const,
   projectHealth: ["project-health"] as const,
+  projectStyleProfile: ["project-style-profile"] as const,
   search: (query: string, bookId: string | null) => ["search", query, bookId] as const,
   entities: (query: string, kind: string | null) => ["entities", query, kind] as const,
   entity: (entityId: string) => ["entity", entityId] as const,

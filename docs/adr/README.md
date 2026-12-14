@@ -24,6 +24,7 @@ requirements affected, and migration implications.
 | [0015](0015-narrative-frames-and-time.md)      | Narrative frames, timelines, and order contract       | accepted |
 | [0016](0016-scenes-and-events.md)              | Author-entered scenes, events, links, and evidence    | accepted |
 | [0017](0017-world-records.md)                  | Static world profiles for locations and organizations | accepted |
+| [0018](0018-project-style-profile.md)          | Local project style profile foundations               | accepted |
 
 ## Still open
 

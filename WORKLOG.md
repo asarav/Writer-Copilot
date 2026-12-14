@@ -4,6 +4,61 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-14 — Phase 2.6: project style foundations
+
+**Scope:** implement the approved Phase 2.6 plan: ADR 0018, schema 0008, a local project style
+profile, typed IPC and contracts, browser-mock parity, a Style profile tab in the Project dialog,
+tests, and documentation. Prose analysis, scoring, AI, evidence, review, archive, book-level or
+character-level layers, and mobile layouts are not included.
+
+### Completed
+
+- Added ADR 0018 and migration `0008_project_style_profile.sql`. Schema version is 8. Migrations
+  0001–0007 are unchanged.
+- Added `project_style_profiles`, keyed by `project_id`, with audience, genres JSON, point of view,
+  tense, narrative distance, four free-text fields, and timestamps. Database checks cover the three
+  fixed values and valid genre JSON.
+- Added `domain/style_profile.rs`: point of view, tense, and distance values; audience 120
+  characters; 12 genres at 60 characters; four free-text fields at 4,000 characters; control
+  character checks; case-insensitive genre deduplication.
+- Added `application/style_profile.rs`: empty-state read, validated upsert for the open project, and
+  one `project.style_profile.updated` audit event per update with field names only.
+- Added two Tauri commands, the `projectStyleProfile` query key, 97 generated contracts, and full
+  browser-mock parity with the same validation and `null` empty state.
+- Added the Style profile tab to the Project dialog with audience, genres, viewpoint, tense,
+  distance, voice notes, preferences, avoid list, and boundaries. It has loading, empty, error,
+  unsaved, saving, and saved states and states that the profile is local author intent, not an AI
+  verdict.
+- Added Rust schema and service tests, mock parity and failure tests, an RTL save-and-reopen test,
+  a Playwright save-and-reopen flow with an external-request assertion, and axe coverage for the
+  empty state and form.
+- Added ADR 0018 and the Phase 2.6 plan. Updated the ADR index, data model, prose and style module,
+  authorial style component, traceability, roadmap, Phase 2 rest plan, deferred work, handoff,
+  README, changelog, and specification index.
+
+### Verification at this checkpoint
+
+- `cargo test -p writer-core`: **181 passed, 0 failed, 1 ignored** (the opt-in 130k search baseline).
+- `cargo clippy -p writer-core --all-targets -- -D warnings`: passed.
+- `pnpm contracts:check`: current, 97 types.
+- Desktop Vitest: **46 passed** (7 files).
+- Typecheck: passed.
+- `pnpm test:e2e`: **28 passed, 1 skipped** (the opt-in 130k perf baseline).
+- `pnpm test:a11y`: **12 passed**.
+- Visual checks at 1440×1000 and 760×900: inspected. The Style profile tab shows the heading, help
+  text, audience, genres, fixed-value selects, voice notes, and the dialog footer at both sizes. The
+  form scrolls inside the dialog.
+- `pnpm --filter @writer-copilot/desktop build`: passed. The main chunk is 576.69 kB, so Vite emits
+  the existing 500 kB warning.
+- `pnpm check`: passed.
+- Tauri check: passed.
+- `git diff --check`: clean.
+
+### Delivery
+
+- Committed as `feat: add style profile foundations` and pushed to `origin/main`. No pull request
+  or merge.
+
 ## 2026-12-14 — Phase 2.5 re-verification
 
 **Scope:** rerun the full gate set on the clean Phase 2.5 tree before starting Phase 2.6. No tracked

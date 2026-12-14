@@ -191,6 +191,13 @@ Plotlines are not chapters. A plotline may span books and contain or connect to 
 
 ## 11. Style and creative profiles
 
+**Phase 2.6 implementation:** `project_style_profiles` stores one local profile per project. It
+holds audience, genres, point of view, tense, narrative distance, voice notes, style preferences,
+an avoid list, and content boundaries. Point of view, tense, and distance use fixed values. Genres
+are validated JSON. The profile is author intent only; it has no evidence, review state, archive,
+restore, or history, and it does not analyze prose or call a model. See
+[ADR 0018](../adr/0018-project-style-profile.md).
+
 Store authorial style profiles and per-project overrides. Support:
 
 - qualitative preferences

@@ -186,6 +186,27 @@ test("the narrative structure dialogs have no detectable accessibility violation
   expect(archiveResults.violations).toEqual([]);
 });
 
+test("the style profile tab and form have no detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await page.getByRole("button", { name: "Project health and settings" }).click();
+  const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
+  await dialog.getByRole("tab", { name: "Style profile" }).click();
+  await expect(dialog.getByText("No style profile yet")).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
+
+  const emptyResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(emptyResults.violations).toEqual([]);
+
+  await dialog.getByRole("button", { name: "Create style profile" }).click();
+  await expect(dialog.getByLabel("Audience")).toBeVisible();
+  const formResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(formResults.violations).toEqual([]);
+});
+
 test("the scenes and events surfaces have no detectable accessibility violations", async ({
   page,
 }) => {

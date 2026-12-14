@@ -8,6 +8,18 @@ versioning once public releases begin.
 
 ### Added
 
+- Project style profile: one local author-entered profile per project with audience, genres, point
+  of view, tense, narrative distance, voice notes, style preferences, avoid list, and content
+  boundaries. Fixed values are validated; genres are stored as validated JSON.
+- Style profile tab in the Project dialog with loading, empty, error, unsaved, saving, and saved
+  states. The profile is author intent only; it has no score, analysis, evidence, review, archive, or
+  model call.
+- SQLite schema version 8 with `project_style_profiles`; v7 upgrade and backup coverage.
+- Two project style IPC commands with generated contracts and full browser-mock parity.
+- ADR 0018 for the project style profile and the
+  [`phase-2.6-plan.md`](docs/planning/phase-2.6-plan.md) plan.
+- Rust, mock, RTL, Playwright, and axe coverage for validation, persistence, project isolation,
+  audit, and the style form.
 - Static world profiles: one author-entered profile per location or organization entity, with a
   derived profile kind, same-kind parent hierarchy, organization seat location, summary, details,
   founded and dissolved labels, review state, evidence, and archive history. An active profile

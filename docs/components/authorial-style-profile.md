@@ -4,6 +4,16 @@
 
 Represent the author's intended prose characteristics and provide contextual preferences for editorial analysis and generation.
 
+## Implemented foundation (Phase 2.6)
+
+One local project profile stores audience, genres, point of view, tense, narrative distance, voice
+notes, style preferences, an avoid list, and content boundaries. Point of view, tense, and distance
+use fixed values. The profile is edited in the Project dialog and audited on every update. It has
+no evidence, review, archive, or history.
+
+This foundation does not analyze prose, score writing, or call a model. Global, book, narrator,
+character, and scene-level layers remain later work.
+
 ## Profile layers
 
 - global author preferences (optional)

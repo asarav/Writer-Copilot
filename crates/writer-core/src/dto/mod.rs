@@ -8,6 +8,7 @@ use crate::domain::narrative::{
 };
 use crate::domain::narrative_structure::TimelineKind;
 use crate::domain::project::CURRENT_SCHEMA_VERSION;
+use crate::domain::style_profile::{NarrativeDistance, NarrativeTense, PointOfView};
 use crate::domain::world_profiles::WorldProfileKind;
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -534,6 +535,39 @@ pub struct LinkWorldProfileEvidenceInput {
     pub block_index: u32,
     pub char_start: Option<u32>,
     pub char_end: Option<u32>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct ProjectStyleProfile {
+    pub project_id: String,
+    pub audience: String,
+    pub genres: Vec<String>,
+    pub point_of_view: PointOfView,
+    pub tense: NarrativeTense,
+    pub narrative_distance: NarrativeDistance,
+    pub voice_notes: String,
+    pub style_preferences: String,
+    pub avoid_list: String,
+    pub content_boundaries: String,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct UpdateProjectStyleProfileInput {
+    pub audience: String,
+    pub genres: Vec<String>,
+    pub point_of_view: PointOfView,
+    pub tense: NarrativeTense,
+    pub narrative_distance: NarrativeDistance,
+    pub voice_notes: String,
+    pub style_preferences: String,
+    pub avoid_list: String,
+    pub content_boundaries: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]

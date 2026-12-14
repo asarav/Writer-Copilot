@@ -38,11 +38,15 @@ import type {
   LinkRelationshipEvidenceInput,
   LinkSceneParticipantInput,
   LinkWorldProfileEvidenceInput,
+  NarrativeDistance,
   NarrativeEvent,
   NarrativeFrame,
   NarrativeStructure,
+  NarrativeTense,
   NarrativeTimeline,
+  PointOfView,
   ProjectHealth,
+  ProjectStyleProfile,
   ProjectSummary,
   RecentProject,
   RenameDocumentInput,
@@ -65,6 +69,7 @@ import type {
   UpdateFactInput,
   UpdateNarrativeFrameInput,
   UpdateNarrativeTimelineInput,
+  UpdateProjectStyleProfileInput,
   UpdateRelationshipInput,
   UpdateSceneInput,
   UpdateWorldProfileInput,
@@ -284,6 +289,7 @@ interface MockProject {
   scenes: MockScene[];
   events: MockEvent[];
   worldProfiles: MockWorldProfile[];
+  styleProfile: ProjectStyleProfile | null;
 }
 
 interface MockState {
@@ -457,6 +463,7 @@ function seedProject(): MockProject {
     scenes: [],
     events: [],
     worldProfiles: [],
+    styleProfile: null,
   };
   ensureMockNarrativeDefaults(project);
   const frame = project.narrativeFrames.find((entry) => entry.isDefault);
@@ -535,6 +542,7 @@ function loadState(): MockState {
       project.scenes ??= [];
       project.events ??= [];
       project.worldProfiles ??= [];
+      project.styleProfile ??= null;
       ensureMockNarrativeDefaults(project);
     }
     return parsed;
@@ -564,6 +572,65 @@ function relationshipKind(value: string): string {
     );
   }
   return kind;
+}
+
+const STYLE_POINTS_OF_VIEW: PointOfView[] = [
+  "first",
+  "second",
+  "third_limited",
+  "third_omniscient",
+  "multiple",
+  "other",
+];
+const STYLE_TENSES: NarrativeTense[] = ["past", "present", "future", "mixed"];
+const STYLE_DISTANCES: NarrativeDistance[] = ["intimate", "close", "balanced", "distant", "varied"];
+
+function styleLine(value: string, field: string, max: number): string {
+  const line = value.trim();
+  if (!line) throw new IpcError("validation_error", `${field} is required.`);
+  if (line.length > max) {
+    throw new IpcError("validation_error", `${field} must be ${max} characters or fewer.`);
+  }
+  if ([...line].some((character) => /\p{Cc}/u.test(character))) {
+    throw new IpcError("validation_error", `${field} must not contain control characters.`);
+  }
+  return line;
+}
+
+function styleText(value: string, field: string): string {
+  const text = value.trim();
+  if (text.length > 4_000) {
+    throw new IpcError("validation_error", `${field} must be 4000 characters or fewer.`);
+  }
+  if (
+    [...text].some(
+      (character) => /\p{Cc}/u.test(character) && character !== "\n" && character !== "\t",
+    )
+  ) {
+    throw new IpcError("validation_error", `${field} must not contain control characters.`);
+  }
+  return text;
+}
+
+function styleGenres(values: string[]): string[] {
+  const genres: string[] = [];
+  for (const value of values) {
+    const label = value.trim();
+    if (!label) continue;
+    if (label.length > 60) {
+      throw new IpcError("validation_error", "Each genre must be 60 characters or fewer.");
+    }
+    if ([...label].some((character) => /\p{Cc}/u.test(character))) {
+      throw new IpcError("validation_error", "A genre must not contain control characters.");
+    }
+    if (!genres.some((existing) => existing.toLocaleLowerCase() === label.toLocaleLowerCase())) {
+      genres.push(label);
+    }
+  }
+  if (genres.length > 12) {
+    throw new IpcError("validation_error", "Use at most 12 genres.");
+  }
+  return genres;
 }
 
 function narrativeLabel(value: string): string {
@@ -1496,6 +1563,7 @@ class MockBackend {
           scenes: [],
           events: [],
           worldProfiles: [],
+          styleProfile: null,
         };
         ensureMockNarrativeDefaults(project);
         this.state.projects.push(project);
@@ -2860,6 +2928,40 @@ class MockBackend {
         relationship.updatedAt = now();
         this.save();
         return this.mockRelationship(project, relationship);
+      }
+      case "get_project_style_profile":
+        return this.currentProject.styleProfile;
+      case "update_project_style_profile": {
+        const { input } = args as { input: UpdateProjectStyleProfileInput };
+        if (!STYLE_POINTS_OF_VIEW.includes(input.pointOfView)) {
+          throw new IpcError("validation_error", "Choose a valid point of view.");
+        }
+        if (!STYLE_TENSES.includes(input.tense)) {
+          throw new IpcError("validation_error", "Choose a valid narrative tense.");
+        }
+        if (!STYLE_DISTANCES.includes(input.narrativeDistance)) {
+          throw new IpcError("validation_error", "Choose a valid narrative distance.");
+        }
+        const project = this.currentProject;
+        const timestamp = now();
+        const profile: ProjectStyleProfile = {
+          projectId: project.id,
+          audience: styleLine(input.audience, "Audience", 120),
+          genres: styleGenres(input.genres),
+          pointOfView: input.pointOfView,
+          tense: input.tense,
+          narrativeDistance: input.narrativeDistance,
+          voiceNotes: styleText(input.voiceNotes, "Voice notes"),
+          stylePreferences: styleText(input.stylePreferences, "Style preferences"),
+          avoidList: styleText(input.avoidList, "Avoid list"),
+          contentBoundaries: styleText(input.contentBoundaries, "Content boundaries"),
+          createdAt: project.styleProfile?.createdAt ?? timestamp,
+          updatedAt: timestamp,
+        };
+        project.styleProfile = profile;
+        project.updatedAt = timestamp;
+        this.save();
+        return profile;
       }
       case "get_world_profile": {
         const { entityId } = args as { entityId: string };

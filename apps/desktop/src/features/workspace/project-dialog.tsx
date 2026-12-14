@@ -27,6 +27,7 @@ import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber, formatRelative, truncateMiddle } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { StyleProfileView } from "@/features/workspace/style-profile-view";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -45,7 +46,7 @@ interface ProjectDialogProps {
   closing: boolean;
 }
 
-type View = "project" | "narrative";
+type View = "project" | "narrative" | "style";
 
 const FRAME_OPTIONS: { value: FactFrame; label: string }[] = [
   { value: "objective", label: "Objective" },
@@ -162,14 +163,17 @@ export function ProjectDialog({
     <>
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent
-          className={view === "narrative" ? "max-w-4xl" : "max-w-2xl"}
+          className={
+            view === "narrative" ? "max-w-4xl" : view === "style" ? "max-w-3xl" : "max-w-2xl"
+          }
           aria-describedby="project-dialog-description"
         >
           <DialogHeader>
             <p className="eyebrow text-vermilion">Project desk</p>
             <DialogTitle>{project.name}</DialogTitle>
             <DialogDescription id="project-dialog-description">
-              Local project settings, health, and the frames and timelines behind the story.
+              Local project settings, health, the intended style, and the frames and timelines
+              behind the story.
             </DialogDescription>
           </DialogHeader>
 
@@ -184,10 +188,15 @@ export function ProjectDialog({
             <TabButton active={view === "narrative"} onClick={() => setView("narrative")}>
               Narrative structure
             </TabButton>
+            <TabButton active={view === "style"} onClick={() => setView("style")}>
+              Style profile
+            </TabButton>
           </div>
 
           {view === "project" ? (
             <ProjectView project={project} health={health} />
+          ) : view === "style" ? (
+            <StyleProfileView />
           ) : (
             <NarrativeView
               structure={structure}

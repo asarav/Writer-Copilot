@@ -7,6 +7,7 @@ mod narrative_structure;
 mod project_service;
 mod scenes_and_events;
 mod search;
+mod style_profile;
 mod world_profiles;
 
 pub use global_store::{GlobalStore, RecentProjectRecord};

@@ -32,15 +32,16 @@ browser preview.
 
 ## Phase 2 — Shared narrative data foundation
 
-Status at 2026-12-14: Phase 2.1–2.5 delivered; 2.6 is planned.
+Status at 2026-12-14: Phase 2.1–2.6 delivered. Phase 2 is complete.
 
 Phase 2 is delivered in slices. Phase 2.1 added the first shared narrative records. ADR 0013
 records the identity, fact, review, and evidence decisions. Entities, aliases, contradictory
 facts, revision-anchored evidence, and review states are implemented with a minimal authoring
 drawer. There is no extraction or automatic merge.
 
-The remaining slices are planned in
-[`phase-2-rest-plan.md`](phase-2-rest-plan.md). Each slice needs its ADR before schema or UI work.
+The Phase 2 slices are recorded in
+[`phase-2-rest-plan.md`](phase-2-rest-plan.md). Each slice needed its ADR before schema or UI
+work.
 
 - 2.1 Entity and evidence foundation — delivered: entities, aliases, facts, review states, and
   revision-anchored evidence.
@@ -59,8 +60,10 @@ The remaining slices are planned in
   locations, review, evidence, and archive; ADR 0017 and schema 0007. See
   [`phase-2.5-plan.md`](phase-2.5-plan.md) and
   [`world-records.md`](../components/world-records.md).
-- 2.6 Style profile foundations — proposed: an editable project style profile; ADR 0018 and
-  schema 0008.
+- 2.6 Style profile foundations — delivered: one editable project style profile with audience,
+  genres, viewpoint, tense, distance, voice notes, preferences, avoid list, and boundaries; ADR
+  0018 and schema 0008. See [`phase-2.6-plan.md`](phase-2.6-plan.md) and
+  [`authorial-style-profile.md`](../components/authorial-style-profile.md).
 
 Extraction and automatic merge remain Phase 3. Dynamic world state is Phase 4. Graph and timeline
 visualization is Phase 5. AI style analysis is Phase 6.

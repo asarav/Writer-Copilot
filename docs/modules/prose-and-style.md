@@ -25,6 +25,12 @@ Each project supports an editable profile containing:
 
 Support authorial voice, narrator voice, POV-specific styles, and individual character speech profiles separately.
 
+**Phase 2.6 foundation:** the Project dialog has a **Style profile** tab. It saves one local profile
+per project with audience, genres, point of view, tense, narrative distance, voice notes, style
+preferences, an avoid list, and content boundaries. This is author intent only. It does not analyze
+prose, produce a score, or call a model. Narrator, POV, and character voice layers remain later
+work. See [ADR 0018](../adr/0018-project-style-profile.md).
+
 ## 3. Linguistic analysis
 
 Deterministic and NLP analysis may include:

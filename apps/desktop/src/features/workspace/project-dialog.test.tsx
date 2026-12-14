@@ -30,6 +30,41 @@ beforeEach(async () => {
   });
 });
 
+describe("ProjectDialog style profile", () => {
+  it("creates a profile, saves it, and shows it after reopen", async () => {
+    const user = userEvent.setup();
+    const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;
+    const first = renderDialog(workspace.project);
+
+    await user.click(screen.getByRole("tab", { name: "Style profile" }));
+    expect(await screen.findByText("No style profile yet")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Create style profile" }));
+
+    await user.type(screen.getByLabelText("Audience"), "Adult");
+    await user.type(screen.getByLabelText("Genres"), "Fantasy, Mystery");
+    await user.selectOptions(screen.getByLabelText("Point of view"), "first");
+    await user.selectOptions(screen.getByLabelText("Tense"), "present");
+    await user.selectOptions(screen.getByLabelText("Narrative distance"), "intimate");
+    await user.type(screen.getByLabelText("Voice notes"), "Dry and precise.");
+    await user.type(screen.getByLabelText("Style preferences"), "Concrete verbs.");
+    await user.type(screen.getByLabelText("Avoid list"), "Purple prose.");
+    await user.type(screen.getByLabelText("Content boundaries"), "No on-page torture.");
+    await user.click(screen.getByRole("button", { name: "Save profile" }));
+
+    expect(await screen.findByText("Saved", { exact: true })).toBeInTheDocument();
+    first.unmount();
+
+    renderDialog(workspace.project);
+    await user.click(screen.getByRole("tab", { name: "Style profile" }));
+    expect(await screen.findByDisplayValue("Adult")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Fantasy, Mystery")).toBeInTheDocument();
+    expect(screen.getByLabelText("Point of view")).toHaveValue("first");
+    expect(screen.getByLabelText("Tense")).toHaveValue("present");
+    expect(screen.getByLabelText("Narrative distance")).toHaveValue("intimate");
+    expect(screen.getByDisplayValue("No on-page torture.")).toBeInTheDocument();
+  });
+});
+
 describe("ProjectDialog narrative structure", () => {
   it("creates a nested frame, changes the default, and archives a frame", async () => {
     const user = userEvent.setup();

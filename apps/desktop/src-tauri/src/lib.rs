@@ -85,6 +85,8 @@ pub fn run() {
             commands::archive_relationship,
             commands::link_relationship_evidence,
             commands::unlink_relationship_evidence,
+            commands::get_project_style_profile,
+            commands::update_project_style_profile,
             commands::get_world_profile,
             commands::create_world_profile,
             commands::update_world_profile,

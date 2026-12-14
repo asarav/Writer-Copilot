@@ -984,6 +984,115 @@ describe("mock backend", () => {
     expect(await invoke("get_world_profile", { entityId: guild.id })).toBeNull();
   });
 
+  it("saves one validated style profile per project", async () => {
+    await openDemoProject();
+    expect(await invoke("get_project_style_profile")).toBeNull();
+
+    const created = (await invoke("update_project_style_profile", {
+      input: {
+        audience: " Adult ",
+        genres: ["Fantasy", " fantasy ", "Mystery", ""],
+        pointOfView: "third_limited",
+        tense: "past",
+        narrativeDistance: "close",
+        voiceNotes: " Dry and precise. ",
+        stylePreferences: "Concrete verbs.",
+        avoidList: "Purple prose.",
+        contentBoundaries: "No on-page torture.",
+      },
+    })) as {
+      projectId: string;
+      audience: string;
+      genres: string[];
+      createdAt: string;
+    };
+    expect(created.audience).toBe("Adult");
+    expect(created.genres).toEqual(["Fantasy", "Mystery"]);
+
+    const updated = (await invoke("update_project_style_profile", {
+      input: {
+        audience: "Young adult",
+        genres: ["Adventure"],
+        pointOfView: "first",
+        tense: "present",
+        narrativeDistance: "intimate",
+        voiceNotes: "Warmer.",
+        stylePreferences: "Short sentences.",
+        avoidList: "",
+        contentBoundaries: "",
+      },
+    })) as { createdAt: string; audience: string; genres: string[] };
+    expect(updated.createdAt).toBe(created.createdAt);
+    expect(updated.audience).toBe("Young adult");
+    expect(updated.genres).toEqual(["Adventure"]);
+
+    await expect(
+      invoke("update_project_style_profile", {
+        input: {
+          audience: " ",
+          genres: [],
+          pointOfView: "third_limited",
+          tense: "past",
+          narrativeDistance: "close",
+          voiceNotes: "",
+          stylePreferences: "",
+          avoidList: "",
+          contentBoundaries: "",
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    await expect(
+      invoke("update_project_style_profile", {
+        input: {
+          audience: "Adult",
+          genres: Array.from({ length: 13 }, (_, index) => `Genre ${index}`),
+          pointOfView: "third_limited",
+          tense: "past",
+          narrativeDistance: "close",
+          voiceNotes: "",
+          stylePreferences: "",
+          avoidList: "",
+          contentBoundaries: "",
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    await expect(
+      invoke("update_project_style_profile", {
+        input: {
+          audience: "Adult",
+          genres: [],
+          pointOfView: "first",
+          tense: "past",
+          narrativeDistance: "close",
+          voiceNotes: "bad\u0000text",
+          stylePreferences: "",
+          avoidList: "",
+          contentBoundaries: "",
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    await expect(
+      invoke("update_project_style_profile", {
+        input: {
+          audience: "Adult",
+          genres: [],
+          pointOfView: "first_person",
+          tense: "past",
+          narrativeDistance: "close",
+          voiceNotes: "",
+          stylePreferences: "",
+          avoidList: "",
+          contentBoundaries: "",
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+
+    await invoke("create_project", {
+      input: { name: "Style Isolation", parentDirectory: "~/Documents" },
+    });
+    expect(await invoke("get_project_style_profile")).toBeNull();
+  });
+
   it("reports unknown commands as IPC errors", async () => {
     await expect(invoke("unknown_command")).rejects.toMatchObject({
       code: "unknown_command",

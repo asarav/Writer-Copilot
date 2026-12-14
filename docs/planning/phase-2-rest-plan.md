@@ -1,8 +1,8 @@
 # Phase 2 remaining plan: relationships through style foundations
 
-- **Status:** 2.2–2.5 delivered; 2.6 proposed
+- **Status:** 2.2–2.6 delivered; Phase 2 complete
 - **Scope:** Phase 2.2–2.6
-- **Depends on:** Phase 2.1, ADR 0013, schema version 5
+- **Depends on:** Phase 2.1, ADR 0013, schema version 8
 - **Platform:** desktop-only for power-user writers
 - **Decision gates:** ADR 0014–0018, one per slice
 
@@ -42,7 +42,13 @@ parent hierarchy, organization seat locations, review, evidence, and archive. AD
 version 7 define that slice. See [`phase-2.5-plan.md`](phase-2.5-plan.md) and
 [`docs/components/world-records.md`](../components/world-records.md).
 
-Phase 2.6 is the next implementation slice. It needs ADR 0018 before schema or UI work starts.
+Phase 2.6 is delivered. It adds one local project style profile with audience, genres, point of
+view, tense, narrative distance, voice notes, style preferences, an avoid list, and content
+boundaries. ADR 0018 and schema version 8 define that slice. See
+[`phase-2.6-plan.md`](phase-2.6-plan.md) and
+[`docs/components/authorial-style-profile.md`](../components/authorial-style-profile.md).
+
+Phase 2 is complete. Extraction and resolution candidates are Phase 3 work.
 
 ## Common rules
 
@@ -54,8 +60,8 @@ Phase 2.6 is the next implementation slice. It needs ADR 0018 before schema or U
 - Review states are `unreviewed`, `confirmed`, `rejected`, `deferred`, and `superseded`.
   `superseded` is terminal.
 - Every create, edit, review, archive, evidence link, and unlink writes an audit event.
-- Migrations are append-only. Add schema versions 7–8; do not edit migrations 0001–0006. Back up
-  the database before an upgrade and test fresh and upgrade paths.
+- Migrations are append-only. Add schema version 8; do not edit migrations 0001–0007. Back up the
+  database before an upgrade and test fresh and upgrade paths.
 - Rust owns validation and persistence. Add DTOs, Tauri commands, contracts, the typed bridge,
   and the browser mock together.
 - The UI targets a desktop window. Check 1440×1000 and 760×900. Mobile layouts, touch-first UI,
@@ -71,9 +77,9 @@ Phase 2.6 is the next implementation slice. It needs ADR 0018 before schema or U
 | 2.3   | Nested frames, timelines, branches, order       | NI-005, TP-001–003             | ADR 0015 | 0005   | Phase 2.1  |
 | 2.4   | Scene and event records with links and evidence | NI-004, NI-005, TP-001, TP-003 | ADR 0016 | 0006   | 2.2, 2.3   |
 | 2.5   | Static location and organization profiles       | Static WW foundation           | ADR 0017 | 0007   | 2.2        |
-| 2.6   | Project style profile foundations               | PS-001, PS-002                 | ADR 0018 | 0008   | Phase 2.1  |
+| 2.6   | Project style profile foundations — delivered   | PS-001, PS-002                 | ADR 0018 | 0008   | Phase 2.1  |
 
-2.6 is independent of 2.2–2.5. It stays last so the project keeps one implementation focus.
+2.6 was independent of 2.2–2.5. It stayed last so the project kept one implementation focus.
 
 ## Why 2.3 comes before 2.4
 

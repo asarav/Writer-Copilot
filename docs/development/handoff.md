@@ -36,19 +36,20 @@ dialogs and drawers usable.
 
 Phase 2.1 is committed as `c907fef`. Phases 2.2 and 2.3 are committed and pushed as `7fa7d26`;
 ADR 0014, ADR 0015, schema versions 4 and 5 are in place. Phase 2.4 is delivered with ADR 0016 and
-schema version 6. Phase 2.5 is delivered with ADR 0017 and schema version 7. The remaining Phase 2
-slice is planned in [`docs/planning/phase-2-rest-plan.md`](../planning/phase-2-rest-plan.md).
-Phase 2.6 needs ADR 0018 and schema 0008. DOCX/PDF/EPUB export, project archive, extraction, AI, dynamic world
-state, visualization, and publication are later. Deferred work and its triggers live in
+schema version 6. Phase 2.5 is delivered with ADR 0017 and schema version 7. Phase 2.6 is delivered
+with ADR 0018 and schema version 8. Phase 2 is complete. The next slice is Phase 3 extraction and
+resolution candidates. DOCX/PDF/EPUB export, project archive, extraction, AI, dynamic world state,
+visualization, and publication are later. Deferred work and its triggers live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Next actions
 
 1. Check the scheduled `Nightly UI` run and record its first real result. It still has no runs.
-2. Review [`docs/planning/phase-2.5-plan.md`](../planning/phase-2.5-plan.md) and the delivered
-   [World records component](../components/world-records.md).
-3. Prepare ADR 0018 and schema 0008 for Phase 2.6, then use
-   [`docs/planning/phase-2-rest-plan.md`](../planning/phase-2-rest-plan.md).
+2. Review [`docs/planning/phase-2.6-plan.md`](../planning/phase-2.6-plan.md) and the delivered
+   [authorial style profile](../components/authorial-style-profile.md).
+3. Plan Phase 3 extraction and resolution candidates. Use
+   [`docs/planning/phase-2-rest-plan.md`](../planning/phase-2-rest-plan.md) for the closed Phase 2
+   scope.
 
 ## Prerequisites
 

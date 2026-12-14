@@ -14,13 +14,14 @@ use writer_core::dto::{
     ImportPreview, ImportResult, LinkEventEvidenceInput, LinkEventParticipantInput,
     LinkEventSceneInput, LinkEvidenceInput, LinkRelationshipEvidenceInput,
     LinkSceneParticipantInput, LinkWorldProfileEvidenceInput, NarrativeEvent, NarrativeFrame,
-    NarrativeStructure, NarrativeTimeline, ProjectHealth, ProjectSummary, RecentProject,
-    RenameDocumentInput, ReorderDocumentInput, ReviewEventInput, ReviewFactInput,
+    NarrativeStructure, NarrativeTimeline, ProjectHealth, ProjectStyleProfile, ProjectSummary,
+    RecentProject, RenameDocumentInput, ReorderDocumentInput, ReviewEventInput, ReviewFactInput,
     ReviewRelationshipInput, ReviewSceneInput, ReviewWorldProfileInput, RevisionContent,
     RevisionSummary, SaveDraftInput, SaveDraftResult, Scene, SearchIndexStatus, SearchInput,
     SearchResult, SnapshotSummary, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
-    UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput, UpdateRelationshipInput,
-    UpdateSceneInput, UpdateWorldProfileInput, WorkspaceSnapshot, WorldProfile,
+    UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput,
+    UpdateRelationshipInput, UpdateSceneInput, UpdateWorldProfileInput, WorkspaceSnapshot,
+    WorldProfile,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -641,6 +642,27 @@ pub async fn unlink_relationship_evidence(
         service.with_session(|session| {
             session.unlink_relationship_evidence(&relationship_id, &evidence_id)
         })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_project_style_profile(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<Option<ProjectStyleProfile>> {
+    run(service, |service| {
+        service.with_session(|session| session.get_project_style_profile())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn update_project_style_profile(
+    service: State<'_, Arc<ProjectService>>,
+    input: UpdateProjectStyleProfileInput,
+) -> CommandResult<ProjectStyleProfile> {
+    run(service, move |service| {
+        service.with_session(|session| session.update_project_style_profile(input))
     })
     .await
 }

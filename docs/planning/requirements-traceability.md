@@ -94,11 +94,11 @@ Each requirement links to:
 - status (proposed, accepted, in progress, implemented, verified, deferred, rejected)
 - decision record where applicable
 
-## Implementation status (2026-12-14, Phase 2.5)
+## Implementation status (2026-12-14, Phase 2.6)
 
 Status reflects the current build. Verification names point to repository tests or the worklog.
-Deferred items are explained in [`deferred-work.md`](deferred-work.md). The remaining Phase 2
-slices are planned in [`phase-2-rest-plan.md`](phase-2-rest-plan.md).
+Deferred items are explained in [`deferred-work.md`](deferred-work.md). Phase 2 is complete; the
+Phase 2 slices are recorded in [`phase-2-rest-plan.md`](phase-2-rest-plan.md).
 
 | Requirement                            | Status      | Verification or note                                                                                                                                          |
 | -------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -135,7 +135,7 @@ slices are planned in [`phase-2-rest-plan.md`](phase-2-rest-plan.md).
 | TP-004, TP-005                         | deferred    | Causality and independent plotlines remain later temporal/plot work                                                                                           |
 | VZ-001…VZ-005                          | deferred    | Visualization phase 5                                                                                                                                         |
 | CI-001, CI-002, CI-003                 | deferred    | Creative intelligence phase 6                                                                                                                                 |
-| PS-001, PS-002                         | planned     | Project style profile and voice separation foundations in Phase 2.6; analysis later                                                                           |
+| PS-001, PS-002                         | in progress | PS-001 delivered: one editable project style profile in Phase 2.6. PS-002 stores POV and voice notes; narrator and character voice layers remain later work   |
 | PS-003…PS-005                          | deferred    | Prose and style phase 6                                                                                                                                       |
 | PB-001, PB-002, PB-003                 | deferred    | Publication phase 8                                                                                                                                           |
 | PB-004 EPUB and print preflight        | deferred    | Publication phase 8                                                                                                                                           |

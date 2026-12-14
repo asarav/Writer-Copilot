@@ -27,17 +27,17 @@ Status values: `deferred`, `planned`, `in progress`, `implemented`, `rejected`.
 
 ## Next milestone
 
-Phase 2.1 is implemented and committed as `c907fef`. Phases 2.2–2.5 relationships, narrative
-structure, scenes, events, and static world records are implemented in this build. The remaining
-Phase 2 slice is planned in [`phase-2-rest-plan.md`](phase-2-rest-plan.md):
+Phase 2.1 is implemented and committed as `c907fef`. Phases 2.2–2.6 relationships, narrative
+structure, scenes, events, static world records, and project style foundations are implemented in
+this build. Phase 2 is complete. The next implementation slice is Phase 3 extraction and
+resolution candidates. The closed Phase 2 record is in
+[`phase-2-rest-plan.md`](phase-2-rest-plan.md); Phase 3 needs its own plan and ADRs.
 
-1. 2.6 style profile foundations; ADR 0018 and schema 0008.
+Phase 2.6 delivered one local project style profile with ADR 0018 and schema 0008. It does not
+analyze prose. Entity-resolution candidates and extraction remain Phase 3 work. Automatic merge and
+split remain deferred.
 
-Write and accept ADR 0018 before its migration or UI work. Phase 2.6 is the next implementation
-slice. Entity-resolution candidates and extraction remain Phase 3 work. Automatic merge and split
-remain deferred.
-
-Phases 2.4 and 2.5 deliberately leave these out:
+Phases 2.4–2.6 deliberately leave these out:
 
 - extraction, AI, automatic entity resolution, merge, and split;
 - graph, map, and timeline visualization;

@@ -21,9 +21,9 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–2.
   conversion warnings; deterministic Markdown and TXT export from committed revisions.
 - **Narrative knowledge:** author-entered entities, aliases that preserve ambiguity, facts,
   directed and symmetric relationships, nested frames, story timelines and branches, scenes tied
-  to committed manuscript blocks, events, static location and organization world profiles, review
-  states, and evidence anchored to committed revisions. Superseded records are terminal and stale
-  anchors stay visible.
+  to committed manuscript blocks, events, static location and organization world profiles, one
+  local project style profile, review states, and evidence anchored to committed revisions.
+  Superseded records are terminal and stale anchors stay visible.
 
 Dynamic world state, publication, and AI capabilities are **not implemented yet**.
 DOCX/PDF export and other deferred work are tracked in
