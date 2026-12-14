@@ -24,12 +24,10 @@ import { formatNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import type { EditorActions } from "@/features/workspace/editor-pane";
 import { ManuscriptSidebar } from "@/features/workspace/manuscript-sidebar";
-import { ProjectDialog } from "@/features/workspace/project-dialog";
 import { SearchPanel } from "@/features/workspace/search-panel";
 import { ImportDialog } from "@/features/workspace/import-dialog";
 import { ExportDialog } from "@/features/workspace/export-dialog";
 import { ArchiveDocumentDialog } from "@/features/workspace/archive-document-dialog";
-import { EntitiesDrawer } from "@/features/workspace/entities-drawer";
 
 const EditorPane = lazy(() =>
   import("@/features/workspace/editor-pane").then((module) => ({ default: module.EditorPane })),
@@ -42,6 +40,16 @@ const HistoryDrawer = lazy(() =>
 const ScenesAndEventsDrawer = lazy(() =>
   import("@/features/workspace/scenes-and-events-drawer").then((module) => ({
     default: module.ScenesAndEventsDrawer,
+  })),
+);
+const ProjectDialog = lazy(() =>
+  import("@/features/workspace/project-dialog").then((module) => ({
+    default: module.ProjectDialog,
+  })),
+);
+const EntitiesDrawer = lazy(() =>
+  import("@/features/workspace/entities-drawer").then((module) => ({
+    default: module.EntitiesDrawer,
   })),
 );
 
@@ -84,7 +92,6 @@ export function WorkspaceScreen() {
   const [findRequest, setFindRequest] = useState<FindRequest | null>(null);
   const [switching, setSwitching] = useState(false);
   const editorActions = useRef<EditorActions | null>(null);
-  const projectButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const workspace = useQuery({
     queryKey: queryKeys.workspace,
@@ -414,7 +421,6 @@ export function WorkspaceScreen() {
               <span className="hidden md:inline">History</span>
             </Button>
             <Button
-              ref={projectButtonRef}
               variant="ghost"
               size="sm"
               onClick={() => setProjectOpen(true)}
@@ -490,12 +496,14 @@ export function WorkspaceScreen() {
       ) : null}
 
       <SearchPanel open={searchOpen} onOpenChange={setSearchOpen} onSelect={handleSearchSelect} />
-      <EntitiesDrawer
-        open={entitiesOpen}
-        onOpenChange={setEntitiesOpen}
-        documents={documents}
-        onOpenSource={handleEntitySource}
-      />
+      <Suspense fallback={null}>
+        <EntitiesDrawer
+          open={entitiesOpen}
+          onOpenChange={setEntitiesOpen}
+          documents={documents}
+          onOpenSource={handleEntitySource}
+        />
+      </Suspense>
       <Suspense fallback={null}>
         <ScenesAndEventsDrawer
           open={scenesOpen}
@@ -530,14 +538,15 @@ export function WorkspaceScreen() {
         }}
       />
 
-      <ProjectDialog
-        open={projectOpen}
-        onOpenChange={setProjectOpen}
-        project={workspace.data.project}
-        onCloseProject={() => closeProject.mutate()}
-        closing={closeProject.isPending}
-        returnFocusRef={projectButtonRef}
-      />
+      <Suspense fallback={null}>
+        <ProjectDialog
+          open={projectOpen}
+          onOpenChange={setProjectOpen}
+          project={workspace.data.project}
+          onCloseProject={() => closeProject.mutate()}
+          closing={closeProject.isPending}
+        />
+      </Suspense>
     </div>
   );
 }

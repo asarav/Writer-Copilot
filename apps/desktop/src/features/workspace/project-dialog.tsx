@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { useMutation, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import {
   Archive,
@@ -44,7 +44,6 @@ interface ProjectDialogProps {
   project: ProjectSummary;
   onCloseProject: () => void;
   closing: boolean;
-  returnFocusRef?: RefObject<HTMLButtonElement | null>;
 }
 
 type View = "project" | "narrative" | "style";
@@ -76,7 +75,6 @@ export function ProjectDialog({
   project,
   onCloseProject,
   closing,
-  returnFocusRef,
 }: ProjectDialogProps) {
   const [view, setView] = useState<View>("project");
   const [frameEditor, setFrameEditor] = useState<{
@@ -185,10 +183,6 @@ export function ProjectDialog({
             view === "narrative" ? "max-w-4xl" : view === "style" ? "max-w-3xl" : "max-w-2xl"
           }
           aria-describedby="project-dialog-description"
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            returnFocusRef?.current?.focus();
-          }}
         >
           <DialogHeader>
             <p className="eyebrow text-vermilion">Project desk</p>
