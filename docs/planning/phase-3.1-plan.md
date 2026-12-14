@@ -26,16 +26,16 @@ merge. The author confirms an existing entity or rejects the mention.
 8. Phase 3.1 does not create an entity from a mention.
 9. Every confirmation, rejection, and scan is audited.
 
-## Schema 0009
+## Schema 0009: `0009_entity_mentions.sql`
 
-Add `entity_mentions`:
+Add migration `0009_entity_mentions.sql` with `entity_mentions`:
 
 - ID, project, document, revision, block index, character start and end;
 - surface and normalized surface;
 - status;
 - optional confirmed entity and review note;
 - created, updated, and reviewed timestamps;
-- unique key on revision anchor and normalized surface;
+- unique key on revision anchor and normalized surface, with surface stored as found;
 - foreign keys to document, revision, and confirmed entity;
 - indexes for project/status, document/revision, and confirmed entity.
 
@@ -43,7 +43,7 @@ Add `mention_candidates`:
 
 - project, mention, entity, match kind (`name` or `alias`), created time;
 - primary key on mention and entity;
-- foreign keys with cascade cleanup;
+- foreign keys to project, mention, and entity, with cascade cleanup from the mention;
 - index on project and entity.
 
 Migrations 0001–0008 stay unchanged. A version 8 database is backed up before upgrade.
@@ -89,7 +89,7 @@ Add a **Mentions** tab to the Project dialog.
 - Mention rows with document, excerpt, source jump, and candidate entities.
 - Confirmation selects one existing candidate. Rejection asks for confirmation.
 - Loading, empty, error, and success states.
-- Editorial styling. No score, graph, bulk auto-merge, or mobile layout.
+- Editorial styling. No score, graph, bulk merge, or mobile layout.
 - Check 1440×1000 and 760×900.
 
 ## Tests

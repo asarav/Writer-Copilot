@@ -51,7 +51,8 @@ One mention can have several candidate entities. This happens when a name or ali
 mention with one candidate is `candidate`. A mention with more than one candidate is `ambiguous`.
 A mention with no candidate is `unresolved`.
 
-Same-name entities stay separate. Candidate generation never picks a winner.
+Same-name entities stay separate and stay `ambiguous` until the author chooses. No match becomes
+canon automatically. Candidate generation never picks a winner.
 
 ### Review states
 
@@ -91,9 +92,11 @@ Schema version 9 adds:
   surface, normalized surface, status, optional confirmed entity, review note, and timestamps;
 - `mention_candidates`: project, mention, entity, match kind (`name` or `alias`), and created time.
 
-The mention table has a unique key on revision anchor and normalized surface. The candidate table
-has a unique pair of mention and entity. Foreign keys keep project records consistent. Indexes
-cover project/status, document/revision, confirmed entity, and candidate entity.
+The mention table has a unique key on revision anchor and normalized surface; the surface text is
+stored as found. The candidate table has a unique pair of mention and entity. The mention table
+references document, revision, and confirmed entity. The candidate table references project,
+mention, and entity, with cascade cleanup from the mention. Indexes cover project/status,
+document/revision, confirmed entity, and candidate entity.
 
 ## Alternatives considered
 
