@@ -24,6 +24,8 @@ import type {
   EntityEvidence,
   EntityFact,
   EntityFilter,
+  EntityMention,
+  EntityMentionList,
   EntityReference,
   EntityRelationship,
   EntityRelationships,
@@ -38,6 +40,7 @@ import type {
   LinkRelationshipEvidenceInput,
   LinkSceneParticipantInput,
   LinkWorldProfileEvidenceInput,
+  ListEntityMentionsInput,
   NarrativeDistance,
   NarrativeEvent,
   NarrativeFrame,
@@ -54,12 +57,14 @@ import type {
   ReviewFactInput,
   ReviewRelationshipInput,
   ReviewSceneInput,
+  ResolveEntityMentionInput,
   ReviewWorldProfileInput,
   ReorderDocumentInput,
   RevisionContent,
   RevisionSummary,
   SaveDraftInput,
   SaveDraftResult,
+  ScanEntityMentionsResult,
   Scene,
   SearchInput,
   SearchResult,
@@ -266,6 +271,29 @@ interface MockWorldProfile {
   evidence: MockFactEvidence[];
 }
 
+interface MockMentionCandidate {
+  entityId: string;
+  matchKind: "name" | "alias";
+}
+
+interface MockMention {
+  id: string;
+  documentId: string;
+  revisionId: string;
+  blockIndex: number;
+  charStart: number;
+  charEnd: number;
+  surface: string;
+  normalizedSurface: string;
+  excerpt: string;
+  excerptStart: number;
+  status: EntityMention["status"];
+  confirmedEntityId: string | null;
+  reviewNote: string;
+  reviewedAt: string | null;
+  candidates: MockMentionCandidate[];
+}
+
 interface MockProject {
   id: string;
   name: string;
@@ -290,6 +318,7 @@ interface MockProject {
   events: MockEvent[];
   worldProfiles: MockWorldProfile[];
   styleProfile: ProjectStyleProfile | null;
+  mentions: MockMention[];
 }
 
 interface MockState {
@@ -464,6 +493,7 @@ function seedProject(): MockProject {
     events: [],
     worldProfiles: [],
     styleProfile: null,
+    mentions: [],
   };
   ensureMockNarrativeDefaults(project);
   const frame = project.narrativeFrames.find((entry) => entry.isDefault);
@@ -543,6 +573,7 @@ function loadState(): MockState {
       project.events ??= [];
       project.worldProfiles ??= [];
       project.styleProfile ??= null;
+      project.mentions ??= [];
       ensureMockNarrativeDefaults(project);
     }
     return parsed;
@@ -985,6 +1016,359 @@ function blockTextAt(contentJson: string, index: number): string | null {
   if (!block) return null;
   const text = nodeText(block).trim();
   return text || null;
+}
+
+function rawBlockTextAt(contentJson: string, index: number): string | null {
+  const block = parseEditorDocument(contentJson).content?.[index];
+  return block ? nodeText(block) : null;
+}
+
+interface MockMentionPattern {
+  entityId: string;
+  text: string;
+  matchKind: "name" | "alias";
+}
+
+interface MockMentionMatch {
+  charStart: number;
+  charEnd: number;
+  surface: string;
+  normalizedSurface: string;
+  excerpt: string;
+  excerptStart: number;
+  candidates: MockMentionCandidate[];
+}
+
+function normalizeMentionText(value: string): {
+  chars: string[];
+  text: string;
+  map: number[];
+  original: string[];
+} {
+  const original = [...value];
+  const chars: string[] = [];
+  const map: number[] = [];
+  let lastWasSpace = false;
+  original.forEach((character, index) => {
+    if (/\s/u.test(character)) {
+      if (chars.length > 0 && !lastWasSpace) {
+        chars.push(" ");
+        map.push(index);
+        lastWasSpace = true;
+      }
+      return;
+    }
+    for (const lower of character.toLocaleLowerCase()) {
+      chars.push(lower);
+      map.push(index);
+    }
+    lastWasSpace = false;
+  });
+  map.push(original.length);
+  return { chars, text: chars.join(""), map, original };
+}
+
+function mockMentionPatterns(project: MockProject): MockMentionPattern[] {
+  const patterns: MockMentionPattern[] = [];
+  const seen = new Set<string>();
+  for (const entity of project.entities.filter((entry) => entry.status === "active")) {
+    const values: Array<[string, "name" | "alias"]> = [
+      [entity.name, "name"],
+      ...entity.aliases.map((alias): [string, "alias"] => [alias.name, "alias"]),
+    ];
+    for (const [value, matchKind] of values) {
+      const normalized = normalizeMentionText(value).text.trim();
+      const key = `${matchKind}:${normalized}`;
+      if (!normalized || normalized.length > 800 || seen.has(key)) continue;
+      seen.add(key);
+      patterns.push({ entityId: entity.id, text: normalized, matchKind });
+    }
+  }
+  return patterns;
+}
+
+function boundaryIsSafe(chars: string[], start: number, end: number): boolean {
+  const isWord = (character: string | undefined) =>
+    character !== undefined && /[\p{L}\p{N}]/u.test(character);
+  return !isWord(chars[start - 1]) && !isWord(chars[end]);
+}
+
+function wholeSourceRange(
+  normalized: { chars: string[]; map: number[] },
+  start: number,
+  length: number,
+): boolean {
+  const end = start + length;
+  if (start > 0 && normalized.map[start] === normalized.map[start - 1]) return false;
+  if (end < normalized.chars.length && normalized.map[end] === normalized.map[end - 1]) {
+    return false;
+  }
+  return true;
+}
+
+function excerptForMention(
+  block: string,
+  start: number,
+  end: number,
+): { text: string; start: number } {
+  const chars = [...block];
+  let contextStart = Math.max(0, start - 120);
+  let contextEnd = Math.min(chars.length, end + 120);
+  while (contextStart < start && /\s/u.test(chars[contextStart])) contextStart += 1;
+  while (contextEnd > end && /\s/u.test(chars[contextEnd - 1])) contextEnd -= 1;
+  const prefix = contextStart > 0 ? "…" : "";
+  const suffix = contextEnd < chars.length ? "…" : "";
+  return {
+    text: `${prefix}${chars.slice(contextStart, contextEnd).join("")}${suffix}`,
+    start: prefix.length + start - contextStart,
+  };
+}
+
+function findMockMentionMatches(text: string, patterns: MockMentionPattern[]): MockMentionMatch[] {
+  if (patterns.length === 0) return [];
+  const normalized = normalizeMentionText(text);
+  const byFirst = new Map<string, MockMentionPattern[]>();
+  for (const pattern of patterns) {
+    const first = [...pattern.text][0];
+    const entries = byFirst.get(first) ?? [];
+    entries.push(pattern);
+    byFirst.set(first, entries);
+  }
+  for (const entries of byFirst.values()) {
+    entries.sort((left, right) => [...right.text].length - [...left.text].length);
+  }
+  const matches: MockMentionMatch[] = [];
+  let index = 0;
+  while (index < normalized.chars.length) {
+    const candidates = byFirst.get(normalized.chars[index]);
+    if (!candidates) {
+      index += 1;
+      continue;
+    }
+    let matchedLength = 0;
+    for (const pattern of candidates) {
+      const length = [...pattern.text].length;
+      if (index + length > normalized.chars.length) continue;
+      if (normalized.chars.slice(index, index + length).join("") !== pattern.text) continue;
+      if (!wholeSourceRange(normalized, index, length)) continue;
+      const start = normalized.map[index];
+      const end = normalized.map[index + length - 1] + 1;
+      if (!boundaryIsSafe(normalized.original, start, end)) continue;
+      matchedLength = length;
+      break;
+    }
+    if (!matchedLength) {
+      index += 1;
+      continue;
+    }
+    const matchedText = normalized.chars.slice(index, index + matchedLength).join("");
+    const byEntity = new Map<string, "name" | "alias">();
+    for (const pattern of candidates) {
+      if ([...pattern.text].length !== matchedLength || pattern.text !== matchedText) continue;
+      if (!wholeSourceRange(normalized, index, matchedLength)) continue;
+      const start = normalized.map[index];
+      const end = normalized.map[index + matchedLength - 1] + 1;
+      if (!boundaryIsSafe(normalized.original, start, end)) continue;
+      const current = byEntity.get(pattern.entityId);
+      if (!current || (current === "alias" && pattern.matchKind === "name")) {
+        byEntity.set(pattern.entityId, pattern.matchKind);
+      }
+    }
+    const start = normalized.map[index];
+    const end = normalized.map[index + matchedLength - 1] + 1;
+    const surface = normalized.original.slice(start, end).join("");
+    if (surface.trim() && [...surface].length <= 200) {
+      const excerpt = excerptForMention(text, start, end);
+      matches.push({
+        charStart: start,
+        charEnd: end,
+        surface,
+        normalizedSurface: matchedText,
+        excerpt: excerpt.text,
+        excerptStart: excerpt.start,
+        candidates: [...byEntity.entries()]
+          .map(([entityId, matchKind]) => ({ entityId, matchKind }))
+          .sort((left, right) => left.entityId.localeCompare(right.entityId)),
+      });
+    }
+    index += matchedLength;
+  }
+  return matches;
+}
+
+function mentionStatusFor(candidates: MockMentionCandidate[]): EntityMention["status"] {
+  if (candidates.length === 0) return "unresolved";
+  return candidates.length === 1 ? "candidate" : "ambiguous";
+}
+
+function scanMockMentions(project: MockProject): ScanEntityMentionsResult {
+  const patterns = mockMentionPatterns(project);
+  const documents = project.documents;
+  let blocksScanned = 0;
+  let mentionsCreated = 0;
+  let mentionsUpdated = 0;
+  let mentionsRemoved = 0;
+  const started = Date.now();
+  for (const document of documents) {
+    const revision = project.revisions[document.id]?.[0];
+    if (!revision) continue;
+    const content = project.revisionContent[revision.id] ?? EMPTY_DOCUMENT_JSON;
+    const existing = project.mentions.filter((mention) => mention.revisionId === revision.id);
+    const existingByAnchor = new Map(
+      existing.map((mention) => [
+        `${mention.blockIndex}:${mention.charStart}:${mention.charEnd}`,
+        mention,
+      ]),
+    );
+    const matchedAnchors = new Set<string>();
+    let blockIndex = 0;
+    while (true) {
+      const block = rawBlockTextAt(content, blockIndex);
+      if (block === null) break;
+      if (block.trim()) {
+        blocksScanned += 1;
+        const found = findMockMentionMatches(block, patterns);
+        for (const match of found) {
+          const key = `${blockIndex}:${match.charStart}:${match.charEnd}`;
+          matchedAnchors.add(key);
+          const previous = existingByAnchor.get(key);
+          if (previous) {
+            if (previous.status === "confirmed" || previous.status === "rejected") continue;
+            previous.surface = match.surface;
+            previous.normalizedSurface = match.normalizedSurface;
+            previous.excerpt = match.excerpt;
+            previous.excerptStart = match.excerptStart;
+            previous.candidates = match.candidates;
+            previous.status = mentionStatusFor(match.candidates);
+            mentionsUpdated += 1;
+          } else {
+            project.mentions.push({
+              id: id(),
+              documentId: document.id,
+              revisionId: revision.id,
+              blockIndex,
+              charStart: match.charStart,
+              charEnd: match.charEnd,
+              surface: match.surface,
+              normalizedSurface: match.normalizedSurface,
+              excerpt: match.excerpt,
+              excerptStart: match.excerptStart,
+              status: mentionStatusFor(match.candidates),
+              confirmedEntityId: null,
+              reviewNote: "",
+              reviewedAt: null,
+              candidates: match.candidates,
+            });
+            mentionsCreated += 1;
+          }
+        }
+      }
+      blockIndex += 1;
+    }
+    const obsolete = existing.filter(
+      (mention) =>
+        mention.status !== "confirmed" &&
+        mention.status !== "rejected" &&
+        !matchedAnchors.has(`${mention.blockIndex}:${mention.charStart}:${mention.charEnd}`),
+    );
+    if (obsolete.length > 0) {
+      const obsoleteIds = new Set(obsolete.map((mention) => mention.id));
+      project.mentions = project.mentions.filter((mention) => !obsoleteIds.has(mention.id));
+      mentionsRemoved += obsolete.length;
+    }
+  }
+  const unresolved = project.mentions.filter((mention) => {
+    const document = project.documents.find((entry) => entry.id === mention.documentId);
+    return (
+      mention.status === "unresolved" &&
+      document !== undefined &&
+      project.revisions[document.id]?.[0]?.id === mention.revisionId
+    );
+  }).length;
+  return {
+    documentsScanned: documents.length,
+    blocksScanned,
+    mentionsCreated,
+    mentionsUpdated,
+    mentionsRemoved,
+    mentionsUnresolved: unresolved,
+    skippedArchivedDocuments: project.archived.length,
+    scanTimeMs: Date.now() - started,
+  };
+}
+
+function mockMentionDto(project: MockProject, mention: MockMention): EntityMention {
+  const document = project.documents.find((entry) => entry.id === mention.documentId);
+  const revision = (project.revisions[mention.documentId] ?? []).find(
+    (entry) => entry.id === mention.revisionId,
+  );
+  return {
+    id: mention.id,
+    documentId: mention.documentId,
+    documentTitle: document?.title ?? "Archived document",
+    revisionId: mention.revisionId,
+    revisionNumber: revision?.revisionNumber ?? 1,
+    blockIndex: mention.blockIndex,
+    blockId: `block-${mention.blockIndex}`,
+    charStart: mention.charStart,
+    charEnd: mention.charEnd,
+    surface: mention.surface,
+    excerpt: mention.excerpt,
+    excerptStart: mention.excerptStart,
+    status: mention.status,
+    confirmedEntityId: mention.confirmedEntityId,
+    reviewNote: mention.reviewNote,
+    reviewedAt: mention.reviewedAt,
+    candidates: mention.candidates.flatMap((candidate) => {
+      const entity = project.entities.find((entry) => entry.id === candidate.entityId);
+      if (!entity) return [];
+      return [
+        {
+          entityId: entity.id,
+          entityName: entity.name,
+          entityKind: entity.kind,
+          entityDescription: entity.description,
+          matchKind: candidate.matchKind,
+          entityArchived: entity.status === "archived",
+        },
+      ];
+    }),
+  };
+}
+
+function mockMentionList(project: MockProject, input: ListEntityMentionsInput): EntityMentionList {
+  const current = project.documents.flatMap((document, order) => {
+    const revision = project.revisions[document.id]?.[0];
+    if (!revision) return [];
+    return project.mentions
+      .filter((mention) => mention.revisionId === revision.id)
+      .map((mention) => ({ mention, order }));
+  });
+  const counts = { unresolved: 0, candidate: 0, ambiguous: 0, confirmed: 0, rejected: 0 };
+  for (const { mention } of current) {
+    if (!input.documentId || mention.documentId === input.documentId) counts[mention.status] += 1;
+  }
+  const filtered = current
+    .filter(({ mention }) => !input.status || mention.status === input.status)
+    .filter(({ mention }) => !input.documentId || mention.documentId === input.documentId)
+    .sort(
+      (left, right) =>
+        left.order - right.order ||
+        left.mention.blockIndex - right.mention.blockIndex ||
+        left.mention.charStart - right.mention.charStart ||
+        left.mention.id.localeCompare(right.mention.id),
+    );
+  const limit = Math.min(100, Math.max(1, input.limit ?? 50));
+  const offset = Math.max(0, input.offset ?? 0);
+  return {
+    items: filtered
+      .slice(offset, offset + limit)
+      .map(({ mention }) => mockMentionDto(project, mention)),
+    total: filtered.length,
+    limit,
+    offset,
+    counts,
+  };
 }
 
 function narrativeTitle(value: string, field: string): string {
@@ -1564,6 +1948,7 @@ class MockBackend {
           events: [],
           worldProfiles: [],
           styleProfile: null,
+          mentions: [],
         };
         ensureMockNarrativeDefaults(project);
         this.state.projects.push(project);
@@ -2928,6 +3313,74 @@ class MockBackend {
         relationship.updatedAt = now();
         this.save();
         return this.mockRelationship(project, relationship);
+      }
+      case "scan_entity_mentions": {
+        const project = this.currentProject;
+        const result = scanMockMentions(project);
+        this.save();
+        return result;
+      }
+      case "list_entity_mentions": {
+        const { input } = args as { input: ListEntityMentionsInput };
+        return mockMentionList(this.currentProject, input);
+      }
+      case "resolve_entity_mention": {
+        const { input } = args as { input: ResolveEntityMentionInput };
+        const project = this.currentProject;
+        const mention = project.mentions.find((entry) => entry.id === input.mentionId);
+        if (!mention) {
+          throw new IpcError("validation_error", "That mention no longer exists in this project.");
+        }
+        const document = project.documents.find((entry) => entry.id === mention.documentId);
+        const currentRevision = document ? project.revisions[document.id]?.[0] : undefined;
+        if (!document || currentRevision?.id !== mention.revisionId) {
+          throw new IpcError(
+            "validation_error",
+            "That mention belongs to an older revision. Scan the project again.",
+          );
+        }
+        if (mention.status === "rejected") {
+          throw new IpcError("validation_error", "A rejected mention is final in this version.");
+        }
+        const note = input.note?.trim() ?? "";
+        if (note.length > 1_000) {
+          throw new IpcError("validation_error", "Review notes must be 1000 characters or fewer.");
+        }
+        if (
+          [...note].some(
+            (character) => /\p{Cc}/u.test(character) && character !== "\n" && character !== "\t",
+          )
+        ) {
+          throw new IpcError(
+            "validation_error",
+            "The review note contains unsupported control characters.",
+          );
+        }
+        if (input.action === "confirm") {
+          if (!input.entityId) {
+            throw new IpcError("validation_error", "Choose an entity before confirming.");
+          }
+          const candidate = mention.candidates.find((entry) => entry.entityId === input.entityId);
+          const entity = project.entities.find(
+            (entry) => entry.id === input.entityId && entry.status === "active",
+          );
+          if (!candidate || !entity) {
+            throw new IpcError(
+              "validation_error",
+              "That entity is not an active candidate for this mention.",
+            );
+          }
+          mention.status = "confirmed";
+          mention.confirmedEntityId = entity.id;
+        } else {
+          mention.status = "rejected";
+          mention.confirmedEntityId = null;
+        }
+        mention.reviewNote = note;
+        mention.reviewedAt = now();
+        project.updatedAt = mention.reviewedAt;
+        this.save();
+        return mockMentionDto(project, mention);
       }
       case "get_project_style_profile":
         return this.currentProject.styleProfile;

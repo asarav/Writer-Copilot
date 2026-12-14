@@ -1,4 +1,5 @@
 mod document_tree;
+mod entity_mentions;
 mod global_store;
 mod import_export;
 mod manuscript_service;

@@ -9,19 +9,20 @@ use writer_core::dto::{
     CommittedBlocks, CreateBookInput, CreateDocumentInput, CreateEntityInput, CreateEventInput,
     CreateFactInput, CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
     CreateRelationshipInput, CreateSceneInput, CreateSnapshotInput, CreateWorldProfileInput,
-    DocumentContent, DocumentSummary, EntityDetail, EntityFact, EntityFilter, EntityRelationship,
-    EntityRelationships, EntitySummary, ExportProjectInput, ExportResult, ImportManuscriptInput,
-    ImportPreview, ImportResult, LinkEventEvidenceInput, LinkEventParticipantInput,
-    LinkEventSceneInput, LinkEvidenceInput, LinkRelationshipEvidenceInput,
-    LinkSceneParticipantInput, LinkWorldProfileEvidenceInput, NarrativeEvent, NarrativeFrame,
-    NarrativeStructure, NarrativeTimeline, ProjectHealth, ProjectStyleProfile, ProjectSummary,
-    RecentProject, RenameDocumentInput, ReorderDocumentInput, ReviewEventInput, ReviewFactInput,
+    DocumentContent, DocumentSummary, EntityDetail, EntityFact, EntityFilter, EntityMention,
+    EntityMentionList, EntityRelationship, EntityRelationships, EntitySummary, ExportProjectInput,
+    ExportResult, ImportManuscriptInput, ImportPreview, ImportResult, LinkEventEvidenceInput,
+    LinkEventParticipantInput, LinkEventSceneInput, LinkEvidenceInput,
+    LinkRelationshipEvidenceInput, LinkSceneParticipantInput, LinkWorldProfileEvidenceInput,
+    ListEntityMentionsInput, NarrativeEvent, NarrativeFrame, NarrativeStructure, NarrativeTimeline,
+    ProjectHealth, ProjectStyleProfile, ProjectSummary, RecentProject, RenameDocumentInput,
+    ReorderDocumentInput, ResolveEntityMentionInput, ReviewEventInput, ReviewFactInput,
     ReviewRelationshipInput, ReviewSceneInput, ReviewWorldProfileInput, RevisionContent,
-    RevisionSummary, SaveDraftInput, SaveDraftResult, Scene, SearchIndexStatus, SearchInput,
-    SearchResult, SnapshotSummary, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
-    UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput,
-    UpdateRelationshipInput, UpdateSceneInput, UpdateWorldProfileInput, WorkspaceSnapshot,
-    WorldProfile,
+    RevisionSummary, SaveDraftInput, SaveDraftResult, ScanEntityMentionsResult, Scene,
+    SearchIndexStatus, SearchInput, SearchResult, SnapshotSummary, UpdateEntityInput,
+    UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput,
+    UpdateProjectStyleProfileInput, UpdateRelationshipInput, UpdateSceneInput,
+    UpdateWorldProfileInput, WorkspaceSnapshot, WorldProfile,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -663,6 +664,38 @@ pub async fn update_project_style_profile(
 ) -> CommandResult<ProjectStyleProfile> {
     run(service, move |service| {
         service.with_session(|session| session.update_project_style_profile(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn scan_entity_mentions(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<ScanEntityMentionsResult> {
+    run(service, |service| {
+        service.with_session(|session| session.scan_entity_mentions())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_entity_mentions(
+    service: State<'_, Arc<ProjectService>>,
+    input: ListEntityMentionsInput,
+) -> CommandResult<EntityMentionList> {
+    run(service, move |service| {
+        service.with_session(|session| session.list_entity_mentions(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn resolve_entity_mention(
+    service: State<'_, Arc<ProjectService>>,
+    input: ResolveEntityMentionInput,
+) -> CommandResult<EntityMention> {
+    run(service, move |service| {
+        service.with_session(|session| session.resolve_entity_mention(input))
     })
     .await
 }

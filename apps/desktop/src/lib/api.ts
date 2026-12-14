@@ -23,6 +23,8 @@ import type {
   EntityDetail,
   EntityFact,
   EntityFilter,
+  EntityMention,
+  EntityMentionList,
   EntityRelationship,
   EntityRelationships,
   EntitySummary,
@@ -38,6 +40,7 @@ import type {
   LinkRelationshipEvidenceInput,
   LinkSceneParticipantInput,
   LinkWorldProfileEvidenceInput,
+  ListEntityMentionsInput,
   NarrativeEvent,
   NarrativeFrame,
   NarrativeStructure,
@@ -51,12 +54,14 @@ import type {
   ReviewFactInput,
   ReviewRelationshipInput,
   ReviewSceneInput,
+  ResolveEntityMentionInput,
   ReviewWorldProfileInput,
   ReorderDocumentInput,
   RevisionContent,
   RevisionSummary,
   SaveDraftInput,
   SaveDraftResult,
+  ScanEntityMentionsResult,
   Scene,
   SearchIndexStatus,
   SearchInput,
@@ -89,6 +94,15 @@ interface CommandMap {
   close_project: { args: undefined; result: null };
   current_project: { args: undefined; result: ProjectSummary | null };
   check_project_health: { args: undefined; result: ProjectHealth };
+  scan_entity_mentions: { args: undefined; result: ScanEntityMentionsResult };
+  list_entity_mentions: {
+    args: { input: ListEntityMentionsInput };
+    result: EntityMentionList;
+  };
+  resolve_entity_mention: {
+    args: { input: ResolveEntityMentionInput };
+    result: EntityMention;
+  };
   get_project_style_profile: { args: undefined; result: ProjectStyleProfile | null };
   update_project_style_profile: {
     args: { input: UpdateProjectStyleProfileInput };
@@ -233,6 +247,8 @@ export const queryKeys = {
   snapshots: (documentId: string) => ["snapshots", documentId] as const,
   projectHealth: ["project-health"] as const,
   projectStyleProfile: ["project-style-profile"] as const,
+  entityMentions: (status: string | null, documentId: string | null) =>
+    ["entity-mentions", status, documentId] as const,
   search: (query: string, bookId: string | null) => ["search", query, bookId] as const,
   entities: (query: string, kind: string | null) => ["entities", query, kind] as const,
   entity: (entityId: string) => ["entity", entityId] as const,

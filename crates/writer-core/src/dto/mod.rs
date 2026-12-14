@@ -11,6 +11,9 @@ use crate::domain::project::CURRENT_SCHEMA_VERSION;
 use crate::domain::style_profile::{NarrativeDistance, NarrativeTense, PointOfView};
 use crate::domain::world_profiles::WorldProfileKind;
 
+mod entity_mentions;
+pub use entity_mentions::*;
+
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../packages/contracts/src/generated/")]
