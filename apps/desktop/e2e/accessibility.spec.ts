@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator } from "./support/fixtures";
 
+test.use({ reducedMotion: "reduce" });
+
 async function waitForAnimations(locator: Locator) {
   await locator.evaluate((node) =>
     Promise.all(node.getAnimations({ subtree: true }).map((animation) => animation.finished)),
