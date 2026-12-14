@@ -3,6 +3,7 @@ mod global_store;
 mod import_export;
 mod manuscript_service;
 mod narrative;
+mod narrative_structure;
 mod project_service;
 mod search;
 

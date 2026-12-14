@@ -32,25 +32,34 @@ browser preview.
 
 ## Phase 2 — Shared narrative data foundation
 
-Status at 2026-12-14: Phase 2.1 delivered; the rest is planned.
+Status at 2026-12-14: Phase 2.1–2.3 delivered; 2.4–2.6 are planned.
 
-Phase 2.1 added the first shared narrative records. ADR 0013 records the identity, fact, review,
-and evidence decisions. Entities, aliases, contradictory facts, revision-anchored evidence, and
-review states are implemented with a minimal authoring drawer. There is no extraction or
-automatic merge.
+Phase 2 is delivered in slices. Phase 2.1 added the first shared narrative records. ADR 0013
+records the identity, fact, review, and evidence decisions. Entities, aliases, contradictory
+facts, revision-anchored evidence, and review states are implemented with a minimal authoring
+drawer. There is no extraction or automatic merge.
 
-Phase 2.2 is planned as author-entered relationships; see
-[`phase-2.2-plan.md`](phase-2.2-plan.md). ADR 0014 must be accepted first.
+The remaining slices are planned in
+[`phase-2-rest-plan.md`](phase-2-rest-plan.md). Each slice needs its ADR before schema or UI work.
 
-- entities and aliases (delivered in Phase 2.1)
-- source references and provenance (delivered in Phase 2.1; whole-block anchors)
-- facts and verification (delivered in Phase 2.1; confirm, reject, defer, supersede)
-- characters and relationships (characters delivered; relationship edges planned for Phase 2.2)
-- scenes and events (entity kind exists; scene/event records after Phase 2.2)
-- locations and organizations (entity kinds delivered; world records planned)
-- narrative frames (stored on facts; frame navigation and queries planned)
-- time and plot structures designed for non-linear stories (planned)
-- project style profile foundations (planned)
+- 2.1 Entity and evidence foundation — delivered: entities, aliases, facts, review states, and
+  revision-anchored evidence.
+- 2.2 Relationships — delivered: directed and symmetric links between entities, with a dedicated
+  evidence join table, review states, archive, and the Relationships section. ADR 0014 and schema 0004. See [`phase-2.2-plan.md`](phase-2.2-plan.md) and
+  [`entity-relationships.md`](../components/entity-relationships.md).
+- 2.3 Narrative frames and time — delivered: nested frames, story timelines and branches,
+  default frame, archive rules, and the order contract; ADR 0015 and schema 0005. See
+  [`phase-2.3-plan.md`](phase-2.3-plan.md) and
+  [`narrative-structure.md`](../components/narrative-structure.md).
+- 2.4 Scenes and events — proposed: scene and event records linked to committed blocks, frames,
+  timelines, participants, locations, and evidence; ADR 0016 and schema 0006.
+- 2.5 World records — proposed: static location hierarchy and organization profiles; ADR 0017 and
+  schema 0007.
+- 2.6 Style profile foundations — proposed: an editable project style profile; ADR 0018 and
+  schema 0008.
+
+Extraction and automatic merge remain Phase 3. Dynamic world state is Phase 4. Graph and timeline
+visualization is Phase 5. AI style analysis is Phase 6.
 
 ## Phase 3 — Narrative extraction and retrieval
 
@@ -124,3 +133,5 @@ Phase 2.2 is planned as author-entered relationships; see
 ## Cross-phase rule
 
 Do not postpone foundational data decisions merely because their user-facing feature is deferred. In particular, provenance, temporal frames, stable entity IDs, visual asset metadata, revision identity, and project portability must be designed early.
+
+Writer Copilot is desktop-only for power-user writers. Mobile layouts, mobile runtime support, and touch-first or phone-specific UI are out of scope across every phase.

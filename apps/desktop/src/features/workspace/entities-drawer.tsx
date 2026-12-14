@@ -24,10 +24,14 @@ import type {
   EntityEvidence,
   EntityFact,
   EntityKind,
+  EntityRelationship,
+  EntityRelationships,
   EntitySummary,
   FactFrame,
   FactReviewStatus,
   FactValueType,
+  RelationshipDirection,
+  RelationshipReviewStatus,
 } from "@writer-copilot/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
@@ -94,6 +98,19 @@ const VALUE_LABELS: Record<FactValueType, string> = {
   date: "Date",
 };
 
+const RELATIONSHIP_DIRECTION_LABELS: Record<RelationshipDirection, string> = {
+  directed: "Directed",
+  symmetric: "Mutual",
+};
+
+const RELATIONSHIP_REVIEW_LABELS: Record<RelationshipReviewStatus, string> = {
+  unreviewed: "Unreviewed",
+  confirmed: "Confirmed",
+  rejected: "Rejected",
+  deferred: "Deferred",
+  superseded: "Superseded",
+};
+
 const ENTITY_KINDS = Object.keys(KIND_LABELS) as EntityKind[];
 const FACT_FRAMES = Object.keys(FRAME_LABELS) as FactFrame[];
 const VALUE_TYPES = Object.keys(VALUE_LABELS) as FactValueType[];
@@ -114,6 +131,11 @@ export function EntitiesDrawer({
     null,
   );
   const [evidenceFact, setEvidenceFact] = useState<EntityFact | null>(null);
+  const [relationshipTarget, setRelationshipTarget] = useState<{
+    entityId: string;
+    relationship?: EntityRelationship;
+  } | null>(null);
+  const [relationshipEvidence, setRelationshipEvidence] = useState<EntityRelationship | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -147,10 +169,18 @@ export function EntitiesDrawer({
     enabled: open && Boolean(activeId),
   });
 
+  const relationships = useQuery({
+    queryKey: queryKeys.relationships(activeId ?? "none"),
+    queryFn: () => command("list_entity_relationships", { entityId: activeId ?? "" }),
+    enabled: open && Boolean(activeId),
+    staleTime: 0,
+  });
+
   const refresh = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["entities"] }),
       queryClient.invalidateQueries({ queryKey: ["entity"] }),
+      queryClient.invalidateQueries({ queryKey: ["relationships"] }),
     ]);
   };
 
@@ -197,6 +227,35 @@ export function EntitiesDrawer({
     },
     onError: (error) => {
       toast.error("Could not change the review state.", { description: errorMessage(error) });
+    },
+  });
+
+  const reviewRelationship = useMutation({
+    mutationFn: (input: {
+      relationshipId: string;
+      status: RelationshipReviewStatus;
+      note: string | null;
+    }) => command("review_relationship", { input }),
+    onSuccess: async () => {
+      await refresh();
+    },
+    onError: (error) => {
+      toast.error("Could not change the relationship review.", {
+        description: errorMessage(error),
+      });
+    },
+  });
+
+  const archiveRelationship = useMutation({
+    mutationFn: (relationshipId: string) => command("archive_relationship", { relationshipId }),
+    onSuccess: async () => {
+      await refresh();
+      toast.success("Relationship archived.", {
+        description: "Its evidence stays in the project record.",
+      });
+    },
+    onError: (error) => {
+      toast.error("Could not archive the relationship.", { description: errorMessage(error) });
     },
   });
 
@@ -364,6 +423,40 @@ export function EntitiesDrawer({
                       );
                   }}
                   onOpenSource={onOpenSource}
+                  relationships={relationships.data}
+                  relationshipsPending={relationships.isPending}
+                  relationshipsError={
+                    relationships.error ? errorMessage(relationships.error) : null
+                  }
+                  onAddRelationship={() =>
+                    setRelationshipTarget({ entityId: detail.data.entity.id })
+                  }
+                  onEditRelationship={(relationship) =>
+                    setRelationshipTarget({
+                      entityId: detail.data.entity.id,
+                      relationship,
+                    })
+                  }
+                  onReviewRelationship={(relationshipId, status) =>
+                    reviewRelationship.mutate({ relationshipId, status, note: null })
+                  }
+                  reviewingRelationship={reviewRelationship.isPending}
+                  onArchiveRelationship={(relationshipId) =>
+                    archiveRelationship.mutate(relationshipId)
+                  }
+                  onAddRelationshipEvidence={setRelationshipEvidence}
+                  onRemoveRelationshipEvidence={(relationshipId, evidenceId) => {
+                    void command("unlink_relationship_evidence", {
+                      relationshipId,
+                      evidenceId,
+                    })
+                      .then(refresh)
+                      .catch((error) =>
+                        toast.error("Could not remove the evidence.", {
+                          description: errorMessage(error),
+                        }),
+                      );
+                  }}
                 />
               )}
             </section>
@@ -415,11 +508,51 @@ export function EntitiesDrawer({
           onOpenChange={(next) => {
             if (!next) setEvidenceFact(null);
           }}
-          fact={evidenceFact}
+          subjectLabel="fact"
           documents={documents}
+          onLink={(input) =>
+            command("link_fact_evidence", {
+              input: { factId: evidenceFact.id, ...input },
+            })
+          }
           onSaved={async () => {
             await refresh();
             setEvidenceFact(null);
+          }}
+        />
+      ) : null}
+      {relationshipEvidence ? (
+        <EvidenceDialog
+          open
+          onOpenChange={(next) => {
+            if (!next) setRelationshipEvidence(null);
+          }}
+          subjectLabel="relationship"
+          documents={documents}
+          onLink={(input) =>
+            command("link_relationship_evidence", {
+              input: { relationshipId: relationshipEvidence.id, ...input },
+            })
+          }
+          onSaved={async () => {
+            await refresh();
+            setRelationshipEvidence(null);
+          }}
+        />
+      ) : null}
+      {relationshipTarget ? (
+        <RelationshipDialog
+          key={relationshipTarget.relationship?.id ?? "new-relationship"}
+          open
+          onOpenChange={(next) => {
+            if (!next) setRelationshipTarget(null);
+          }}
+          sourceEntityId={relationshipTarget.entityId}
+          relationship={relationshipTarget.relationship}
+          entities={allEntities.data ?? []}
+          onSaved={async () => {
+            await refresh();
+            setRelationshipTarget(null);
           }}
         />
       ) : null}
@@ -442,6 +575,16 @@ function EntityRecord({
   onAddEvidence,
   onRemoveEvidence,
   onOpenSource,
+  relationships,
+  relationshipsPending,
+  relationshipsError,
+  onAddRelationship,
+  onEditRelationship,
+  onReviewRelationship,
+  reviewingRelationship,
+  onArchiveRelationship,
+  onAddRelationshipEvidence,
+  onRemoveRelationshipEvidence,
 }: {
   detail: EntityDetail;
   aliasBusy: boolean;
@@ -457,6 +600,16 @@ function EntityRecord({
   onAddEvidence: (fact: EntityFact) => void;
   onRemoveEvidence: (factId: string, evidenceId: string) => void;
   onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  relationships?: EntityRelationships;
+  relationshipsPending: boolean;
+  relationshipsError: string | null;
+  onAddRelationship: () => void;
+  onEditRelationship: (relationship: EntityRelationship) => void;
+  onReviewRelationship: (relationshipId: string, status: RelationshipReviewStatus) => void;
+  reviewingRelationship: boolean;
+  onArchiveRelationship: (relationshipId: string) => void;
+  onAddRelationshipEvidence: (relationship: EntityRelationship) => void;
+  onRemoveRelationshipEvidence: (relationshipId: string, evidenceId: string) => void;
 }) {
   const [aliasName, setAliasName] = useState("");
   const entity = detail.entity;
@@ -571,6 +724,75 @@ function EntityRecord({
         </form>
       </section>
 
+      <section className="border-t border-rule px-6 py-5" aria-labelledby="relationships-heading">
+        <div className="flex items-center justify-between gap-3">
+          <h3 id="relationships-heading" className="eyebrow text-ink-faint">
+            Relationships
+          </h3>
+          <Button size="sm" variant="outline" onClick={onAddRelationship}>
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            Add relationship
+          </Button>
+        </div>
+        {relationshipsPending ? (
+          <div className="mt-4 flex items-center gap-2 text-sm text-ink-soft">
+            <Loader2 className="h-4 w-4 animate-spin text-vermilion" aria-hidden="true" />
+            Reading relationships…
+          </div>
+        ) : relationshipsError ? (
+          <p className="mt-4 text-sm text-vermilion" role="alert">
+            {relationshipsError}
+          </p>
+        ) : !relationships ||
+          relationships.outgoing.length +
+            relationships.incoming.length +
+            relationships.symmetric.length ===
+            0 ? (
+          <p className="mt-4 border border-dashed border-rule px-4 py-6 text-center text-sm text-ink-soft">
+            No relationships yet. Link this entity to another part of the story.
+          </p>
+        ) : (
+          <div className="mt-4 space-y-5">
+            <RelationshipGroup
+              title="Outgoing"
+              items={relationships.outgoing}
+              entityId={entity.id}
+              reviewing={reviewingRelationship}
+              onEdit={onEditRelationship}
+              onReview={onReviewRelationship}
+              onArchive={onArchiveRelationship}
+              onAddEvidence={onAddRelationshipEvidence}
+              onRemoveEvidence={onRemoveRelationshipEvidence}
+              onOpenSource={onOpenSource}
+            />
+            <RelationshipGroup
+              title="Incoming"
+              items={relationships.incoming}
+              entityId={entity.id}
+              reviewing={reviewingRelationship}
+              onEdit={onEditRelationship}
+              onReview={onReviewRelationship}
+              onArchive={onArchiveRelationship}
+              onAddEvidence={onAddRelationshipEvidence}
+              onRemoveEvidence={onRemoveRelationshipEvidence}
+              onOpenSource={onOpenSource}
+            />
+            <RelationshipGroup
+              title="Mutual"
+              items={relationships.symmetric}
+              entityId={entity.id}
+              reviewing={reviewingRelationship}
+              onEdit={onEditRelationship}
+              onReview={onReviewRelationship}
+              onArchive={onArchiveRelationship}
+              onAddEvidence={onAddRelationshipEvidence}
+              onRemoveEvidence={onRemoveRelationshipEvidence}
+              onOpenSource={onOpenSource}
+            />
+          </div>
+        )}
+      </section>
+
       <section className="px-6 py-5" aria-labelledby="facts-heading">
         <div className="flex items-center justify-between gap-3">
           <h3 id="facts-heading" className="eyebrow text-ink-faint">
@@ -603,6 +825,254 @@ function EntityRecord({
         )}
       </section>
     </div>
+  );
+}
+
+function RelationshipGroup({
+  title,
+  items,
+  entityId,
+  reviewing,
+  onEdit,
+  onReview,
+  onArchive,
+  onAddEvidence,
+  onRemoveEvidence,
+  onOpenSource,
+}: {
+  title: string;
+  items: EntityRelationship[];
+  entityId: string;
+  reviewing: boolean;
+  onEdit: (relationship: EntityRelationship) => void;
+  onReview: (relationshipId: string, status: RelationshipReviewStatus) => void;
+  onArchive: (relationshipId: string) => void;
+  onAddEvidence: (relationship: EntityRelationship) => void;
+  onRemoveEvidence: (relationshipId: string, evidenceId: string) => void;
+  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <div>
+      <p className="eyebrow text-ink-faint">
+        {title} · {formatNumber(items.length)}
+      </p>
+      <ul className="mt-2 space-y-3">
+        {items.map((relationship) => (
+          <RelationshipCard
+            key={relationship.id}
+            relationship={relationship}
+            entityId={entityId}
+            reviewing={reviewing}
+            onEdit={() => onEdit(relationship)}
+            onReview={(status) => onReview(relationship.id, status)}
+            onArchive={() => onArchive(relationship.id)}
+            onAddEvidence={() => onAddEvidence(relationship)}
+            onRemoveEvidence={(evidenceId) => onRemoveEvidence(relationship.id, evidenceId)}
+            onOpenSource={onOpenSource}
+          />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function RelationshipCard({
+  relationship,
+  entityId,
+  reviewing,
+  onEdit,
+  onReview,
+  onArchive,
+  onAddEvidence,
+  onRemoveEvidence,
+  onOpenSource,
+}: {
+  relationship: EntityRelationship;
+  entityId: string;
+  reviewing: boolean;
+  onEdit: () => void;
+  onReview: (status: RelationshipReviewStatus) => void;
+  onArchive: () => void;
+  onAddEvidence: () => void;
+  onRemoveEvidence: (evidenceId: string) => void;
+  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+}) {
+  const [supersedeOpen, setSupersedeOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const other = relationship.source.id === entityId ? relationship.target : relationship.source;
+  const terminal = relationship.reviewStatus === "superseded";
+  return (
+    <li className="border border-rule bg-paper/45">
+      <div className="px-4 py-3">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <p className="min-w-0 font-serif text-[1.02rem] leading-snug text-ink">
+            <span className="text-ink-soft">{relationship.label}</span>{" "}
+            <span className="text-ink">{other.name}</span>
+          </p>
+          <span
+            className={cn(
+              "shrink-0 border px-2 py-0.5 font-mono text-[0.52rem] uppercase tracking-[0.1em]",
+              relationship.reviewStatus === "confirmed" && "border-moss/40 text-moss",
+              relationship.reviewStatus === "rejected" && "border-vermilion/40 text-vermilion",
+              relationship.reviewStatus === "deferred" && "border-brass/40 text-brass",
+              relationship.reviewStatus === "superseded" && "border-rule-strong text-ink-faint",
+              relationship.reviewStatus === "unreviewed" && "border-rule-strong text-ink-soft",
+            )}
+          >
+            {RELATIONSHIP_REVIEW_LABELS[relationship.reviewStatus]}
+          </span>
+        </div>
+        <p className="mt-1 font-mono text-[0.56rem] uppercase tracking-[0.09em] text-ink-faint">
+          {KIND_LABELS[other.kind]} · {relationship.relationKind} ·{" "}
+          {RELATIONSHIP_DIRECTION_LABELS[relationship.direction]}
+          {relationship.timeline ? ` · ${relationship.timeline}` : ""}
+        </p>
+        {relationship.inverseLabel ? (
+          <p className="mt-1 text-[0.68rem] text-ink-soft">
+            Reverse label: {relationship.inverseLabel}
+          </p>
+        ) : null}
+        {relationship.reviewNote ? (
+          <p className="mt-2 border-l border-rule-strong pl-2 text-[0.7rem] leading-relaxed text-ink-soft">
+            {relationship.reviewNote}
+          </p>
+        ) : null}
+        {terminal ? (
+          <p className="mt-2 text-[0.68rem] leading-relaxed text-ink-faint">
+            This relationship is kept as history. It cannot be edited or reviewed again.
+          </p>
+        ) : null}
+        <div className="mt-3 flex flex-wrap items-center gap-1">
+          <Button size="sm" variant="ghost" onClick={onEdit} disabled={reviewing || terminal}>
+            <Pencil className="h-3 w-3" aria-hidden="true" />
+            Edit
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => onReview("confirmed")}
+            disabled={reviewing || terminal || relationship.reviewStatus === "confirmed"}
+          >
+            <Check className="h-3 w-3" aria-hidden="true" />
+            Confirm
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => onReview("rejected")}
+            disabled={reviewing || terminal || relationship.reviewStatus === "rejected"}
+          >
+            <XCircle className="h-3 w-3" aria-hidden="true" />
+            Reject
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => onReview("deferred")}
+            disabled={reviewing || terminal || relationship.reviewStatus === "deferred"}
+          >
+            <Clock3 className="h-3 w-3" aria-hidden="true" />
+            Defer
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setSupersedeOpen(true)}
+            disabled={reviewing || terminal}
+          >
+            <Ban className="h-3 w-3" aria-hidden="true" />
+            Supersede
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setArchiveOpen(true)}
+            disabled={reviewing}
+          >
+            <Archive className="h-3 w-3" aria-hidden="true" />
+            Archive
+          </Button>
+        </div>
+
+        <Dialog open={supersedeOpen} onOpenChange={setSupersedeOpen}>
+          <DialogContent aria-describedby={`supersede-relationship-description-${relationship.id}`}>
+            <DialogHeader>
+              <p className="eyebrow text-vermilion">Terminal review</p>
+              <DialogTitle>Supersede this relationship?</DialogTitle>
+              <DialogDescription id={`supersede-relationship-description-${relationship.id}`}>
+                A superseded relationship stays in the record as history. It cannot be edited or
+                reviewed again.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="mt-6">
+              <Button variant="ghost" onClick={() => setSupersedeOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={() => {
+                  setSupersedeOpen(false);
+                  onReview("superseded");
+                }}
+              >
+                Supersede relationship
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={archiveOpen} onOpenChange={setArchiveOpen}>
+          <DialogContent aria-describedby={`archive-relationship-description-${relationship.id}`}>
+            <DialogHeader>
+              <p className="eyebrow text-vermilion">Keep the history</p>
+              <DialogTitle>Archive this relationship?</DialogTitle>
+              <DialogDescription id={`archive-relationship-description-${relationship.id}`}>
+                It leaves the active view. Its evidence and review history stay in the project.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="mt-6">
+              <Button variant="ghost" onClick={() => setArchiveOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={() => {
+                  setArchiveOpen(false);
+                  onArchive();
+                }}
+              >
+                Archive relationship
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="border-t border-rule/70 px-4 py-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="eyebrow text-ink-faint">
+            Evidence · {formatNumber(relationship.evidence.length)}
+          </p>
+          <Button size="sm" variant="quiet" onClick={onAddEvidence}>
+            <Link2 className="h-3 w-3" aria-hidden="true" />
+            Attach
+          </Button>
+        </div>
+        {relationship.evidence.length === 0 ? (
+          <p className="mt-2 text-[0.7rem] text-ink-faint">No source passage attached.</p>
+        ) : (
+          <ul className="mt-2 space-y-3">
+            {relationship.evidence.map((evidence) => (
+              <EvidenceCard
+                key={evidence.id}
+                evidence={evidence}
+                onRemove={() => onRemoveEvidence(evidence.id)}
+                onOpenSource={onOpenSource}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
+    </li>
   );
 }
 
@@ -1224,17 +1694,293 @@ function FactDialog({
   );
 }
 
-function EvidenceDialog({
+function RelationshipDialog({
   open,
   onOpenChange,
-  fact,
-  documents,
+  sourceEntityId,
+  relationship,
+  entities,
   onSaved,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  fact: EntityFact | null;
+  sourceEntityId: string;
+  relationship?: EntityRelationship;
+  entities: EntitySummary[];
+  onSaved: () => Promise<void>;
+}) {
+  const candidates = entities.filter((entity) => entity.id !== sourceEntityId);
+  const [targetEntityId, setTargetEntityId] = useState(
+    relationship && relationship.target.id !== sourceEntityId
+      ? relationship.target.id
+      : (relationship?.source.id ?? candidates[0]?.id ?? ""),
+  );
+  const [direction, setDirection] = useState<RelationshipDirection>(
+    relationship?.direction ?? "directed",
+  );
+  const [relationKind, setRelationKind] = useState(relationship?.relationKind ?? "");
+  const [label, setLabel] = useState(relationship?.label ?? "");
+  const [inverseLabel, setInverseLabel] = useState(relationship?.inverseLabel ?? "");
+  const [frame, setFrame] = useState<FactFrame>(relationship?.frame ?? "objective");
+  const [timeline, setTimeline] = useState(relationship?.timeline ?? "");
+  const [validFrom, setValidFrom] = useState(relationship?.validFrom ?? "");
+  const [validTo, setValidTo] = useState(relationship?.validTo ?? "");
+  const [confidence, setConfidence] = useState(relationship?.confidence?.toString() ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const canSubmit = Boolean(targetEntityId && relationKind.trim() && label.trim());
+
+  const save = useMutation({
+    mutationFn: () => {
+      const payload = {
+        targetEntityId,
+        relationKind: relationKind.trim(),
+        label: label.trim(),
+        inverseLabel: direction === "symmetric" ? null : inverseLabel.trim() || null,
+        direction,
+        frame,
+        timeline: timeline.trim() || null,
+        validFrom: validFrom.trim() || null,
+        validTo: validTo.trim() || null,
+        confidence: confidence.trim() ? Number(confidence) : null,
+      };
+      return relationship
+        ? command("update_relationship", {
+            input: { relationshipId: relationship.id, ...payload },
+          })
+        : command("create_relationship", {
+            input: { sourceEntityId, ...payload },
+          });
+    },
+    onSuccess: async () => {
+      toast.success(relationship ? "Relationship updated." : "Relationship added.");
+      await onSaved();
+    },
+    onError: (mutationError) => setError(errorMessage(mutationError)),
+  });
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!canSubmit || save.isPending) return;
+    setError(null);
+    save.mutate();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !save.isPending && onOpenChange(next)}>
+      <DialogContent className="max-w-2xl" aria-describedby="relationship-dialog-description">
+        <DialogHeader>
+          <p className="eyebrow text-vermilion">Story connection</p>
+          <DialogTitle>{relationship ? "Edit relationship." : "Add a relationship."}</DialogTitle>
+          <DialogDescription id="relationship-dialog-description">
+            A relationship is a typed link between two entities. It can be directed or mutual, and
+            it keeps its own evidence and review state.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          <div>
+            <label htmlFor="relationship-target" className="eyebrow block text-ink-faint">
+              Other entity
+            </label>
+            <select
+              id="relationship-target"
+              value={targetEntityId}
+              onChange={(event) => setTargetEntityId(event.target.value)}
+              className="mt-2 h-10 w-full border border-rule bg-paper-raised px-2 text-sm text-ink"
+            >
+              <option value="">Choose an entity</option>
+              {candidates.map((entity) => (
+                <option key={entity.id} value={entity.id}>
+                  {entity.name} · {KIND_LABELS[entity.kind]}
+                  {entity.description ? ` · ${entity.description.slice(0, 60)}` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="relationship-direction" className="eyebrow block text-ink-faint">
+                Direction
+              </label>
+              <select
+                id="relationship-direction"
+                value={direction}
+                onChange={(event) => setDirection(event.target.value as RelationshipDirection)}
+                className="mt-2 h-10 w-full border border-rule bg-paper-raised px-2 text-sm text-ink"
+              >
+                {(Object.keys(RELATIONSHIP_DIRECTION_LABELS) as RelationshipDirection[]).map(
+                  (value) => (
+                    <option key={value} value={value}>
+                      {RELATIONSHIP_DIRECTION_LABELS[value]}
+                    </option>
+                  ),
+                )}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="relationship-kind" className="eyebrow block text-ink-faint">
+                Kind
+              </label>
+              <Input
+                id="relationship-kind"
+                autoFocus
+                value={relationKind}
+                onChange={(event) => setRelationKind(event.target.value)}
+                placeholder="parent, ally, rival, mentor…"
+                maxLength={64}
+                className="mt-1"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="relationship-label" className="eyebrow block text-ink-faint">
+                Label
+              </label>
+              <Input
+                id="relationship-label"
+                value={label}
+                onChange={(event) => setLabel(event.target.value)}
+                placeholder="parent of, allied with…"
+                maxLength={160}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <label htmlFor="relationship-inverse" className="eyebrow block text-ink-faint">
+                Reverse label (optional)
+              </label>
+              <Input
+                id="relationship-inverse"
+                value={inverseLabel}
+                onChange={(event) => setInverseLabel(event.target.value)}
+                placeholder="child of"
+                maxLength={160}
+                disabled={direction === "symmetric"}
+                className="mt-1"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="relationship-frame" className="eyebrow block text-ink-faint">
+                Narrative frame
+              </label>
+              <select
+                id="relationship-frame"
+                value={frame}
+                onChange={(event) => setFrame(event.target.value as FactFrame)}
+                className="mt-2 h-10 w-full border border-rule bg-paper-raised px-2 text-sm text-ink"
+              >
+                {FACT_FRAMES.map((value) => (
+                  <option key={value} value={value}>
+                    {FRAME_LABELS[value]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="relationship-timeline" className="eyebrow block text-ink-faint">
+                Timeline
+              </label>
+              <Input
+                id="relationship-timeline"
+                value={timeline}
+                onChange={(event) => setTimeline(event.target.value)}
+                placeholder="Main line, past, branch…"
+                maxLength={200}
+                className="mt-1"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="relationship-valid-from" className="eyebrow block text-ink-faint">
+                Valid from
+              </label>
+              <Input
+                id="relationship-valid-from"
+                value={validFrom}
+                onChange={(event) => setValidFrom(event.target.value)}
+                maxLength={200}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <label htmlFor="relationship-valid-to" className="eyebrow block text-ink-faint">
+                Valid to
+              </label>
+              <Input
+                id="relationship-valid-to"
+                value={validTo}
+                onChange={(event) => setValidTo(event.target.value)}
+                maxLength={200}
+                className="mt-1"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="relationship-confidence" className="eyebrow block text-ink-faint">
+              Confidence (optional, 0 to 1)
+            </label>
+            <Input
+              id="relationship-confidence"
+              type="number"
+              min="0"
+              max="1"
+              step="0.05"
+              value={confidence}
+              onChange={(event) => setConfidence(event.target.value)}
+              className="mt-1 max-w-40"
+            />
+          </div>
+
+          {error ? (
+            <p
+              className="border-l-2 border-vermilion bg-vermilion/[0.05] px-3 py-2 text-sm text-vermilion-deep"
+              role="alert"
+            >
+              {error}
+            </p>
+          ) : null}
+
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={save.isPending}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={!canSubmit || save.isPending}>
+              {save.isPending ? "Saving…" : relationship ? "Save relationship" : "Add relationship"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function EvidenceDialog({
+  open,
+  onOpenChange,
+  subjectLabel,
+  documents,
+  onLink,
+  onSaved,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  subjectLabel: string;
   documents: DocumentSummary[];
+  onLink: (input: {
+    documentId: string;
+    revisionId: string;
+    blockIndex: number;
+    charStart: number | null;
+    charEnd: number | null;
+  }) => Promise<unknown>;
   onSaved: () => Promise<void>;
 }) {
   const [documentId, setDocumentId] = useState(documents[0]?.id ?? "");
@@ -1252,18 +1998,15 @@ function EvidenceDialog({
 
   const save = useMutation({
     mutationFn: (data: CommittedBlocks) => {
-      if (!fact || activeBlockIndex === null) {
+      if (activeBlockIndex === null) {
         throw new Error("Choose a source block first.");
       }
-      return command("link_fact_evidence", {
-        input: {
-          factId: fact.id,
-          documentId,
-          revisionId: data.revisionId,
-          blockIndex: activeBlockIndex,
-          charStart: null,
-          charEnd: null,
-        },
+      return onLink({
+        documentId,
+        revisionId: data.revisionId,
+        blockIndex: activeBlockIndex,
+        charStart: null,
+        charEnd: null,
       });
     },
     onSuccess: async () => {
@@ -1289,7 +2032,8 @@ function EvidenceDialog({
           <p className="eyebrow text-vermilion">Source passage</p>
           <DialogTitle>Attach evidence.</DialogTitle>
           <DialogDescription id="evidence-dialog-description">
-            Evidence points at a committed revision and one top-level block. Drafts are never used.
+            Add a committed source block to this {subjectLabel}. Evidence points at a revision, not
+            a draft.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="mt-6 space-y-4">

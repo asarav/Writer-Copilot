@@ -97,6 +97,89 @@ test("the supersede confirmation has no detectable accessibility violations", as
   expect(results.violations).toEqual([]);
 });
 
+test("the relationship dialog and supersede confirmation have no detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await page.getByRole("button", { name: "Open story entities" }).click();
+  const drawer = page.getByRole("dialog", { name: "Entities" });
+
+  for (const description of ["Returns home.", "A different Mara."]) {
+    await drawer.getByRole("button", { name: "New entity" }).click();
+    const entityDialog = page.getByRole("dialog", { name: /Name a new entity/i });
+    await entityDialog.getByLabel("Name").fill("Mara");
+    await entityDialog.getByLabel("Description").fill(description);
+    await entityDialog.getByRole("button", { name: "Add entity" }).click();
+    await expect(drawer.getByRole("heading", { name: "Mara" })).toBeVisible();
+  }
+
+  await drawer.getByRole("button", { name: /^Mara/ }).first().click();
+  await drawer.getByRole("button", { name: "Add relationship" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add a relationship." });
+  await expect(dialog).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 10_000 });
+  const dialogResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(dialogResults.violations).toEqual([]);
+
+  await dialog.getByLabel("Kind").fill("rival");
+  await dialog.getByLabel("Label", { exact: true }).fill("rival of");
+  await dialog.getByRole("button", { name: "Add relationship" }).click();
+  const card = drawer.locator("li").filter({ hasText: "rival of" });
+  await expect(card).toBeVisible();
+  await card.getByRole("button", { name: "Supersede" }).click();
+  const confirmation = page.getByRole("dialog", { name: "Supersede this relationship?" });
+  await expect(confirmation).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 10_000 });
+  const confirmationResults = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa"])
+    .analyze();
+  expect(confirmationResults.violations).toEqual([]);
+});
+
+test("the narrative structure dialogs have no detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await page.getByRole("button", { name: "Project health and settings" }).click();
+  const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
+  await dialog.getByRole("tab", { name: "Narrative structure" }).click();
+  await expect(dialog.getByText("Outer frame")).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
+
+  const structureResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(structureResults.violations).toEqual([]);
+
+  await dialog.getByRole("button", { name: "Add root frame" }).click();
+  const frameDialog = page.getByRole("dialog", { name: "Add a frame." });
+  await expect(frameDialog).toBeVisible();
+  const frameResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(frameResults.violations).toEqual([]);
+  await frameDialog.getByLabel("Label").fill("Mirror world");
+  await frameDialog.getByRole("button", { name: "Add frame" }).click();
+  await expect(dialog.getByText("Mirror world")).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 10_000 });
+
+  await dialog.getByRole("button", { name: "Add story timeline" }).click();
+  const timelineDialog = page.getByRole("dialog", { name: "Add a timeline." });
+  await expect(timelineDialog).toBeVisible();
+  const timelineResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(timelineResults.violations).toEqual([]);
+  await timelineDialog.getByLabel("Label").fill("Main line");
+  await timelineDialog.getByRole("button", { name: "Add timeline" }).click();
+  await expect(dialog.getByText("Main line")).toBeVisible();
+
+  await dialog.getByRole("button", { name: "Archive Main line" }).click();
+  const confirmation = page.getByRole("dialog", { name: "Archive this timeline?" });
+  await expect(confirmation).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 10_000 });
+  const archiveResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(archiveResults.violations).toEqual([]);
+});
+
 test("the import dialog has no automatically detectable accessibility violations", async ({
   page,
 }) => {

@@ -4,12 +4,188 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-14 — Phase 2.3: narrative frames and time
+
+**Scope:** implement the approved Phase 2.3 plan: ADR 0015, schema 0005, frame and timeline
+services, legacy seeding, typed IPC and contracts, full browser-mock parity, a Narrative structure
+view, tests, and documentation. Scenes, events, graph views, extraction, and AI are not included.
+No commit, push, pull request, or merge was made. The nightly gate was not polled.
+
+**Branch state:** `main`, uncommitted working tree on top of `be046a3`. The Phase 2.2 changes are
+still uncommitted.
+
+### Completed
+
+- Added ADR 0015 and migration `0005_narrative_structure.sql`. Schema version is 5. Migration 0001–
+  0004 are unchanged.
+- Added `NarrativeFrameId`, `NarrativeTimelineId`, `TimelineKind`, and validation for labels,
+  descriptions, cycles, sibling labels, and order positions.
+- Added `narrative_frames` and `narrative_timelines` with project indexes, unique active sibling
+  labels, one active default frame, and archive timestamps.
+- Added `application/narrative_structure.rs`: project structure read, frame create/update/archive,
+  set default, timeline create/update/archive, and idempotent legacy seeding.
+- The service creates the default objective frame on project create and open. It does not rely on
+  SQL seeding because fresh projects have no `project_meta` when migrations run.
+- Seeded matching frame records for legacy fact and relationship frame kinds, and root story
+  timelines for distinct non-empty legacy timeline labels. Existing rows are not rewritten.
+- Added eight Tauri commands, command-map entries, a `narrativeStructure` query key, and 72
+  generated contract types.
+- Added full browser-mock parity for defaults, siblings, cycles, archive rules, and project scope.
+- Reworked the Project dialog into Project and Narrative structure views. Added frame and timeline
+  trees, create/edit dialogs, set-default, archive confirmations, loading, error, and empty states.
+- Added Rust tests for v4→v5, v4 backup, legacy seed, frame rules, timeline rules, project scope,
+  audit events, and independent order axes. Added mock and RTL coverage, a new Playwright spec, and
+  narrative-structure axe coverage.
+- Updated the ADR index to resolve the old ADR 0006 topic through ADR 0015.
+
+### Verification at this checkpoint
+
+- `cargo test -p writer-core`: **139 passed, 0 failed, 1 ignored** (the opt-in 130k search baseline).
+- `pnpm contracts:generate`: 72 types exported; `pnpm contracts:check`: current, 72 types.
+- Desktop Vitest: **38 passed**.
+- Typecheck: passed.
+- `pnpm test:e2e`: **22 passed, 1 skipped** (the opt-in 130k perf baseline).
+- `pnpm test:a11y`: **9 passed**.
+- Visual checks at 1440×1000 and 760×900: inspected. The dialog, tabs, frame tree, timeline
+  tree, and footer fit without clipping or horizontal overflow.
+- `pnpm --filter @writer-copilot/desktop build`: passed. The main chunk is 530.74 kB; Vite emits
+  the existing 500 kB warning.
+- `pnpm check`: passed (formatting, ESLint, clippy, typecheck, all tests, agent validation).
+- `git diff --check`: clean.
+
+### Known gate note
+
+The first accessibility run found insufficient contrast on the frame dialog labels and a visible
+success toast. Labels now use `text-ink-soft`, and the test waits for toasts to clear. The rerun
+passed all 9 checks.
+
+### Delivery
+
+- Not committed, staged, pushed, or merged. The working tree is left for review.
+- `Nightly UI` still has no runs and was not polled.
+
+### Decisions recorded
+
+- ADR 0015: project-scoped frame trees with one default objective root; timelines with story roots
+  and branch children; no default timeline; archive keeps history.
+- Existing fact and relationship frame/timeline values remain unchanged in Phase 2.3. The service
+  seeds readable structure records; foreign keys land with scenes and events.
+- Order axes are independent. Phase 2.4 adds columns and unique indexes.
+- The old ADR 0006 topic is resolved by ADR 0015; no separate ADR 0006 is written.
+
+### Known limitations
+
+- No restore for archived frames or timelines.
+- No ordering controls or drag-and-drop.
+- No graph or timeline canvas.
+- Existing facts and relationships are not linked by foreign key to the new records.
+- Scenes, events, extraction, and AI remain later work.
+
+### Next actions
+
+1. Review the uncommitted Phase 2.2 and 2.3 tree. Commit only when the user asks.
+2. Check the scheduled `Nightly UI` run and record its first real result.
+3. Write and accept ADR 0016 before Phase 2.4 scenes and events and schema 0006.
+
+## 2026-12-14 — Phase 2.2: author-entered relationships
+
+**Scope:** implement the approved Phase 2.2 plan: ADR 0014, schema 0004, Rust domain and service,
+typed IPC and contracts, full browser-mock parity, the Relationships section, relationship
+evidence, review and archive states, tests, and documentation. Phase 2.3–2.6 are not implemented.
+No commit, push, pull request, or merge was made. The nightly gate was not polled.
+
+**Branch state:** `main`, uncommitted working tree on top of `be046a3`. The earlier 11 planning
+files are still uncommitted, along with the Phase 2.2 changes.
+
+### Completed
+
+- Added ADR 0014 and the dependency-free migration `0004_relationships.sql`. Schema version is 4.
+  Migration 0003 is unchanged. `relationships` is a first-class project row with active endpoint
+  checks, a self-link `CHECK`, review and archive state, and indexes for source, target, kind,
+  review state, and evidence lookup. `relationship_evidence` is a dedicated join table; foreign
+  keys use `ON DELETE RESTRICT` for entities and `ON DELETE CASCADE` for the link.
+- Added `RelationshipId`, `RelationshipDirection`, `RelationshipReviewStatus`, relation-kind and
+  label validation, DTOs, and the relationship service: list, create, update, review, archive,
+  link evidence, and unlink evidence. Editing a reviewed link resets it to `unreviewed` and keeps
+  the prior state in audit. `superseded` is terminal. Evidence reuses committed revisions, blocks,
+  excerpts, hashes, and stale checks. Unlinking fact evidence now also checks relationship links.
+- Added seven Tauri commands, command-map entries, a `relationships(entityId)` query key, and 63
+  generated contract types.
+- Implemented full browser-mock parity, including same-name targets, project scope, self-link
+  rejection, review reset, terminal supersede, archive, evidence link, unlink, and stale status.
+- Added the Relationships section: outgoing, incoming, and mutual groups; create/edit dialog with a
+  target picker that shows kind and description; direction, kind, labels, frame, timeline,
+  validity, and confidence; evidence attach and removal with source jump; stale warning; archive
+  confirmation; and a terminal Supersede confirmation. The evidence dialog now takes a subject
+  label and an `onLink` callback, so facts keep their existing path.
+- Fixed the relationship cache: the list query uses `staleTime: 0`, so reopening the drawer after a
+  new revision shows stale evidence instead of a cached current anchor.
+- Fixed a WCAG AA contrast failure on the shared ghost button style. Dialog Cancel text now uses
+  full ink instead of ink-soft.
+- Added Rust tests for schema v3→v4, project grouping, same-name targets, review reset, terminal
+  supersede, archive, self-link rejection, and stale relationship evidence. Added mock and RTL
+  coverage, a new `relationships.spec.ts`, and relationship dialog plus supersede axe coverage.
+- Updated the component specification, narrative module, planning status, roadmap, traceability,
+  deferred register, handoff, ADR index, changelog, and this worklog.
+
+### Verification at this checkpoint
+
+- `cargo test -p writer-core`: **123 passed, 0 failed, 1 ignored** (the opt-in 130k search baseline).
+- `cargo clippy -p writer-core --all-targets -- -D warnings`: passed.
+- `pnpm contracts:generate`: 63 types exported; `pnpm contracts:check`: current, 63 types.
+- `pnpm --filter @writer-copilot/desktop test`: **34 passed**.
+- `pnpm --filter @writer-copilot/desktop typecheck`: passed.
+- `pnpm test:e2e`: **19 passed, 1 skipped** (the opt-in 130k perf baseline). The new flows link two
+  same-name entities, attach evidence, confirm, supersede, and show a stale relationship anchor
+  after a new revision.
+- `pnpm test:a11y`: **8 passed**, including the relationship dialog and its Supersede confirmation.
+- `pnpm --filter @writer-copilot/desktop build`: passed. The main chunk is 505.88 kB and Vite now
+  emits its >500 kB warning; the editor chunk stays 423.80 kB.
+- `pnpm check`: passed (format, lint, typecheck, Rust and web tests, and agent validation).
+- `git diff --check`: clean.
+- Visual check: the populated relationship drawer was viewed at 1440×1000 and 760×900. The
+  1440 layout keeps the entity list and detail pane side by side. At 760 the list and detail stack
+  and the detail pane scrolls to the relationship card without horizontal overflow. These are
+  small desktop-window checks, not mobile targets.
+
+### Delivery
+
+- Not committed, staged, pushed, or merged. The working tree is intentionally left for review.
+- `Nightly UI` still has no runs and was not polled.
+
+### Decisions recorded
+
+- ADR 0014: relationships are first-class project rows, not facts. A dedicated
+  `relationship_evidence` table is used; self-links are rejected; `relation_kind` is a validated
+  free-text slug; symmetric links are stored once; review states match facts; editing resets
+  review; archive keeps history.
+- Relationship and fact evidence share the same anchor and stale-check behavior, but keep separate
+  join tables in this slice.
+- Terminal supersede is enforced in Rust, the mock, and the UI.
+
+### Known limitations
+
+- No extraction, AI, automatic inference, merge/split, graph view, scenes, events, restore, or
+  character-range evidence selection.
+- Archived relationships cannot be restored from the UI.
+- Whole-block evidence in the UI; character ranges remain stored but not authored.
+- A new document revision marks all earlier anchors stale, even when the quoted text is unchanged.
+- The production bundle now has a Vite >500 kB warning on the main chunk.
+
+### Next actions
+
+1. Review the uncommitted Phase 2.2 tree. Commit only when the user asks.
+2. Check the scheduled `Nightly UI` run and record its first real result. Do not claim a run before
+   it exists.
+3. Write and accept ADR 0015 before Phase 2.3 narrative frames and schema 0005.
+
 ## 2026-12-14 — Phase 2.1: entity and evidence foundation
 
 **Scope:** implement the approved Phase 2.1 plan: entities, aliases, facts, evidence anchors,
 review states, project ownership, a minimal authoring and review drawer, tests, and documentation.
 No extraction, AI, automatic resolution, merge, split, relationships, events, scenes, or full
-timeline model.
+timeline model. No mobile layouts, touch/phone UI, or mobile runtime support; the product is
+desktop-only.
 
 **Branch state:** `main`, committed as `c907fef` and pushed to `origin/main`. CI run `49191510497`
 passed all four jobs. `Nightly UI` still has no runs and remains unverified.
@@ -36,15 +212,15 @@ passed all four jobs. `Nightly UI` still has no runs and remains unverified.
 - Added strict fact-object validation in the form: an entity target or a valid text, number,
   boolean, or date value is required before submit.
 - Added `entities.spec.ts` coverage for same-name entities, shared aliases, evidence, source jump,
-  and stale evidence after a new revision. Added an entity-drawer RTL test for the terminal
-  Supersede state and an accessibility case for its confirmation dialog.
+  and stale evidence after a new revision. Added entity-drawer RTL tests for terminal Supersede
+  and fact-object validation, plus an accessibility case for the Supersede confirmation dialog.
 - Fixed a cache bug found by the stale-evidence test: entity queries now refresh when the drawer
   opens. Before, a five-second cache could show a current anchor after the chapter changed.
 
 ### Verification at this checkpoint
 
 - `cargo test -p writer-core`: **107 passed, 0 failed, 1 ignored** (the 130k search baseline).
-- `pnpm --filter @writer-copilot/desktop test`: **31 passed** across editor content, find/replace,
+- `pnpm --filter @writer-copilot/desktop test`: **32 passed** across editor content, find/replace,
   mock backend, home screen, and the entity drawer.
 - `pnpm --filter @writer-copilot/desktop test:e2e`: **16 passed, 1 skipped** (the opt-in 130k perf
   baseline). The flows create two entities with the same name, share an alias, add and confirm a
@@ -53,17 +229,20 @@ passed all four jobs. `Nightly UI` still has no runs and remains unverified.
   its create dialog, and the Supersede confirmation.
 - `pnpm --filter @writer-copilot/desktop build`: passed; editor chunk 423.80 kB, no size warning.
 - `pnpm contracts:check`: current, 54 types.
-- `pnpm check`: passed (format, lint, typecheck, 107 Rust tests, 31 web tests, and agent
+- `pnpm check`: passed (format, lint, typecheck, 107 Rust tests, 32 web tests, and agent
   validation).
 - Manual browser check: the empty, populated, stale, and superseded states were viewed at
-  1440×1000 and 760×900. The stale banner replaced Open source as expected. Escape closed the
-  drawer. The drawer stayed inside the viewport with no horizontal overflow.
+  1440×1000 and 760×900. The 760×900 run is a small desktop-window check, not a mobile target;
+  phone-width layouts and mobile runtime support are out of scope. The stale banner replaced Open
+  source as expected. Escape closed the drawer. The drawer stayed inside the viewport with no
+  horizontal overflow.
 
 ### Delivery
 
 - Committed as `c907fef` (`Implement Phase 2.1 narrative entities and evidence`) and pushed.
 - CI run `49191510497` passed: Web and tooling, Rust core, Windows compile and tests, and macOS
   build-only.
+- Planned Phase 2.2 in commit `be046a3`; CI run `49192589949` passed all four jobs.
 - `Nightly UI` still has 0 runs. `gh` is not installed, so the workflow was not dispatched.
 
 ### Decisions recorded
@@ -76,6 +255,8 @@ passed all four jobs. `Nightly UI` still has no runs and remains unverified.
 - Editing a reviewed fact resets it to `unreviewed`; the audit event records the prior state.
 - The UI uses the minimum authoring path. Without extraction, a read-only panel would have no way
   to create data.
+- Writer Copilot is desktop-only. Mobile layouts, touch/phone UI, and mobile runtime support are
+  out of scope. Small desktop-window checks remain required.
 
 ### Known limitations
 
@@ -86,14 +267,19 @@ passed all four jobs. `Nightly UI` still has no runs and remains unverified.
 - A historical anchor becomes stale as soon as the document gets a newer revision, even if the
   quoted text is unchanged.
 - Archived entities cannot be restored from the UI yet.
-- `Nightly UI` has never run. No CI result is claimed for this uncommitted work.
+- No mobile layouts, touch/phone UI, or mobile runtime support. These are out of scope for the
+  desktop product and are not defects.
+- `Nightly UI` has never run. CI run `49191510497` covers Phase 2.1 and is green.
 
 ### Next actions
 
-1. Write ADR 0014 for author-entered relationships. The slice plan is
+1. Check the scheduled `Nightly UI` run and record the first real result. Do not claim a run before
+   it exists.
+2. After that run passes, commit the pending desktop-scope docs and fact-validation test.
+3. Write ADR 0014 for author-entered relationships. The slice plan is
    [`docs/planning/phase-2.2-plan.md`](docs/planning/phase-2.2-plan.md).
-2. Implement relationships only after the ADR is accepted.
-3. Trigger `Nightly UI` or wait for its schedule, and record the first real run.
+4. Implement relationships only after the ADR is accepted, then follow
+   [`docs/planning/phase-2-rest-plan.md`](docs/planning/phase-2-rest-plan.md) for Phase 2.3–2.6.
 
 ## 2026-12-13 — M2.1 and M3: tree basics, search, import/export
 

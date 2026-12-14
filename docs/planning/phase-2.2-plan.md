@@ -1,9 +1,10 @@
 # Phase 2.2 plan: author-entered relationships
 
-- **Status:** planned
+- **Status:** delivered
 - **Requirement slice:** NI-004, CH-003
 - **Depends on:** ADR 0013, schema version 3, the Entities drawer
-- **Decision gate:** ADR 0014 must be accepted before schema 0004 or UI work starts.
+- **Decision:** [ADR 0014](../adr/0014-author-entered-relationships.md) accepted; schema 0004
+  delivered.
 
 ## Goal
 
@@ -13,6 +14,24 @@ its source evidence, narrative frame, validity window, and review state.
 
 This slice stays author-entered. It does not extract relationships, infer them with a model, merge
 entities, or build a graph visualization.
+
+## Platform scope
+
+Writer Copilot is desktop-only for power-user writers. The relationship UI targets a desktop
+window. Mobile and phone-width layouts, touch-first or phone-specific UI, and mobile runtime
+support are out of scope and are not defects. A 760×900 check is a small desktop window check,
+not a mobile target.
+
+## Delivery result
+
+Phase 2.2 is implemented. The delivered surface is schema version 4, the Rust relationship
+service, typed IPC contracts, full browser-mock parity, the Relationships section and dialog, a
+dedicated evidence flow, terminal Supersede, tests, and the component specification at
+[`docs/components/entity-relationships.md`](../components/entity-relationships.md).
+
+The approved decisions are recorded in ADR 0014. Self-links are rejected, `relation_kind` is a
+validated slug, symmetric links are stored once, and review states match facts. Phase 2.3 is the
+next planned slice.
 
 ## Why relationships next
 
@@ -83,7 +102,7 @@ Add migration `0004_relationships.sql`; do not edit `0003`.
 Add project-scoped use cases:
 
 - list active relationships for one entity, with incoming and outgoing groups;
-- create, update, archive, and restore? Restore is out of scope for this slice;
+- create, update, and archive; restore is out of scope for this slice;
 - review, with the same terminal rule as facts;
 - link and unlink evidence;
 - list committed blocks for the evidence picker, reusing the Phase 2.1 command.
@@ -103,7 +122,8 @@ Add a Relationships section to the entity detail pane:
 - stale-evidence warnings that never re-anchor silently;
 - archive action with confirmation;
 - terminal Supersede action with confirmation;
-- empty, loading, error, and narrow-width states.
+- empty, loading, error, and small desktop-window states (for example 760×900; not a mobile
+  target).
 
 Do not add a graph view in this slice.
 
@@ -116,6 +136,7 @@ Do not add a graph view in this slice.
 - RTL: create a relationship, target a same-name entity, attach evidence, supersede it.
 - Playwright: full author flow and stale evidence after a new revision.
 - Axe: relationship dialog and Supersede confirmation.
+- Desktop-window checks only. Do not add phone viewports or mobile-specific tests.
 - Run `pnpm check`, `pnpm contracts:check`, `pnpm test:e2e`, `pnpm test:a11y`, and the production
   build.
 
@@ -134,6 +155,8 @@ Do not add a graph view in this slice.
 - Restore for archived relationships or entities.
 - Character knowledge and reveal boundaries.
 - Full timeline or branch model.
+- Mobile layouts, mobile runtime support, and touch-first or phone-specific UI. These are outside
+  the desktop product and are not defects.
 
 ## Acceptance criteria
 

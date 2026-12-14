@@ -4,6 +4,13 @@
 
 Provide the common evidence contract used by extraction, narrative analysis, creative critique, prose feedback, and publication generation.
 
+## Platform scope
+
+Writer Copilot is a desktop application for power-user writers. This component is designed for a
+desktop window. Mobile and phone-width layouts, touch-first or phone-specific UI, and mobile
+runtime support are out of scope and are not defects. A 760×900 check is a small desktop window
+check, not a mobile target.
+
 ## Evidence record
 
 An evidence record should identify:

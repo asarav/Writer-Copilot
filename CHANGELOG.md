@@ -8,6 +8,33 @@ versioning once public releases begin.
 
 ### Added
 
+- Narrative frames and timelines: project-scoped frame trees with one default objective outer
+  frame, story timelines with branch children, unique sibling labels, cycle checks, archive rules,
+  audit events, and a Narrative structure view in the Project dialog.
+- SQLite schema version 5 with `narrative_frames` and `narrative_timelines`, plus v1–v4 upgrade and
+  v3/v4 backup coverage. Existing fact and relationship frame/timeline values are preserved.
+- Legacy narrative seed records on project open: the default frame, used frame kinds, and distinct
+  timeline labels. The seed is idempotent per project.
+- The shared `NarrativeOrder` contract for separate `storyOrder`, `revealOrder`, and
+  `manuscriptOrder` axes.
+- Eight narrative structure IPC commands with generated contracts and full browser-mock parity.
+- ADR 0015 for narrative frames, timelines, and the order contract, plus the
+  [`narrative-structure.md`](docs/components/narrative-structure.md) component specification.
+- Author-entered entity relationships: typed links with source and target, free-text slug kind,
+  display and optional inverse labels, directed or symmetric direction, frame, timeline, validity
+  window, confidence, and review state. Symmetric links are stored once and shown as mutual.
+- Relationships section in the Entities drawer: outgoing, incoming, and mutual groups; create and
+  edit dialog; target picker that distinguishes same-name entities by kind and description;
+  evidence attach, removal, and source jump; stale-anchor warnings; archive confirmation; and
+  terminal supersede confirmation.
+- SQLite schema version 4 with `relationships` and `relationship_evidence`, project-scoped indexes,
+  self-link rejection, and v1/v2/v3 upgrade coverage. Migration 0003 is unchanged.
+- Seven relationship IPC commands with generated contracts and full browser-mock parity, including
+  the terminal supersede rule and review reset after an edit.
+- ADR 0014 for author-entered relationships and the
+  [`entity-relationships.md`](docs/components/entity-relationships.md) component specification.
+- Rust, mock, RTL, Playwright, and axe coverage for relationships, evidence staleness, and the
+  Supersede confirmation.
 - Narrative entity and evidence foundation: author-entered characters, places, organizations,
   objects, creatures, concepts, events, groups, institutions, and other entities; aliases that
   preserve ambiguity; contradictory facts with narrative-frame and valid-time fields; review
@@ -37,8 +64,8 @@ versioning once public releases begin.
   and explicit conversion warnings.
 - Deterministic Markdown and TXT export from committed revisions into the project `exports/`
   folder, with audit provenance.
-- Lazy-loaded editor and history chunks; the production build no longer warns about a >500 kB
-  chunk.
+- Lazy-loaded editor and history chunks. The Phase 2.3 main chunk is 530.74 kB, so Vite emits a
+  > 500 kB warning.
 - A repeatable 130k-word Playwright performance baseline and aggregation command.
 - Editorial writing workspace: manuscript sidebar, Tiptap editor, toolbar, save indicator,
   rename, history drawer, project health dialog.
@@ -57,8 +84,11 @@ versioning once public releases begin.
 - DOCX export, PDF, EPUB, project archive, worldbuilding, publication, and AI features are not
   implemented. See `docs/planning/deferred-work.md`.
 - Search is lexical only; it does not understand meaning or synonyms.
-- Narrative entities and facts are author-entered. There is no extraction, automatic resolution,
-  merge, split, relationship graph, scene/event model, or full timeline yet.
+- Narrative entities, facts, relationships, frames, and timelines are author-entered. There is
+  no extraction, automatic resolution, merge, split, graph, or scene/event model yet.
+- Archived relationships, frames, and timelines cannot be restored from the UI yet.
+- Existing facts and relationships keep legacy frame and timeline values. Foreign keys to the new
+  structure records arrive with scenes and events.
 - Evidence anchors cover whole top-level blocks in the UI. A new document revision marks earlier
   anchors stale, even when the quoted text did not change.
 - Import treats one file as one chapter. Chapter splitting and multi-document import are deferred.

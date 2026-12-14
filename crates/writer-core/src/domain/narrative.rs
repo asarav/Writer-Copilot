@@ -207,6 +207,73 @@ pub enum FactReviewStatus {
     Superseded,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub enum RelationshipDirection {
+    Directed,
+    Symmetric,
+}
+
+impl RelationshipDirection {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Directed => "directed",
+            Self::Symmetric => "symmetric",
+        }
+    }
+
+    pub fn parse(value: &str) -> CoreResult<Self> {
+        match value {
+            "directed" => Ok(Self::Directed),
+            "symmetric" => Ok(Self::Symmetric),
+            _ => Err(CoreError::Validation(
+                "Choose a valid relationship direction.".to_string(),
+            )),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub enum RelationshipReviewStatus {
+    Unreviewed,
+    Confirmed,
+    Rejected,
+    Deferred,
+    Superseded,
+}
+
+impl RelationshipReviewStatus {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Unreviewed => "unreviewed",
+            Self::Confirmed => "confirmed",
+            Self::Rejected => "rejected",
+            Self::Deferred => "deferred",
+            Self::Superseded => "superseded",
+        }
+    }
+
+    pub fn parse(value: &str) -> CoreResult<Self> {
+        match value {
+            "unreviewed" => Ok(Self::Unreviewed),
+            "confirmed" => Ok(Self::Confirmed),
+            "rejected" => Ok(Self::Rejected),
+            "deferred" => Ok(Self::Deferred),
+            "superseded" => Ok(Self::Superseded),
+            _ => Err(CoreError::Validation(
+                "Choose a valid review state.".to_string(),
+            )),
+        }
+    }
+
+    pub fn is_reviewed(self) -> bool {
+        !matches!(self, Self::Unreviewed)
+    }
+}
+
 impl FactReviewStatus {
     pub fn as_str(self) -> &'static str {
         match self {
@@ -305,6 +372,75 @@ pub fn validate_description(value: Option<&str>) -> CoreResult<String> {
 
 pub fn validate_predicate(value: &str) -> CoreResult<String> {
     validate_text(value, MAX_PREDICATE_CHARS, "Give this fact a predicate.")
+}
+
+pub fn validate_relation_kind(value: &str) -> CoreResult<String> {
+    let value = value
+        .trim()
+        .to_lowercase()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join("_");
+    if value.is_empty() {
+        return Err(CoreError::Validation(
+            "Give this relationship a kind.".to_string(),
+        ));
+    }
+    if value.chars().count() > 64 {
+        return Err(CoreError::Validation(
+            "Relationship kinds must be 64 characters or fewer.".to_string(),
+        ));
+    }
+    if !value
+        .chars()
+        .all(|character| character.is_ascii_alphanumeric() || character == '_' || character == '-')
+    {
+        return Err(CoreError::Validation(
+            "Use letters, numbers, hyphens, or underscores for the relationship kind.".to_string(),
+        ));
+    }
+    Ok(value)
+}
+
+pub fn validate_relationship_label(value: &str) -> CoreResult<String> {
+    let value = value.split_whitespace().collect::<Vec<_>>().join(" ");
+    if value.is_empty() {
+        return Err(CoreError::Validation(
+            "Give this relationship a label.".to_string(),
+        ));
+    }
+    if value.chars().count() > 160 {
+        return Err(CoreError::Validation(
+            "Relationship labels must be 160 characters or fewer.".to_string(),
+        ));
+    }
+    if value.chars().any(char::is_control) {
+        return Err(CoreError::Validation(
+            "Relationship labels must not contain control characters.".to_string(),
+        ));
+    }
+    Ok(value)
+}
+
+pub fn validate_optional_relationship_label(value: Option<&str>) -> CoreResult<Option<String>> {
+    let Some(value) = value else {
+        return Ok(None);
+    };
+    let value = value.split_whitespace().collect::<Vec<_>>().join(" ");
+    if value.is_empty() {
+        return Ok(None);
+    }
+    if value.chars().count() > 160 {
+        return Err(CoreError::Validation(
+            "Inverse relationship labels must be 160 characters or fewer.".to_string(),
+        ));
+    }
+    if value.chars().any(char::is_control) {
+        return Err(CoreError::Validation(
+            "Inverse relationship labels must not contain control characters.".to_string(),
+        ));
+    }
+    Ok(Some(value))
 }
 
 pub fn validate_fact_value(value: Option<&str>) -> CoreResult<Option<String>> {

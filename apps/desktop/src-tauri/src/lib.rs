@@ -70,6 +70,21 @@ pub fn run() {
             commands::link_fact_evidence,
             commands::unlink_fact_evidence,
             commands::list_committed_blocks,
+            commands::get_narrative_structure,
+            commands::create_narrative_frame,
+            commands::update_narrative_frame,
+            commands::set_default_narrative_frame,
+            commands::archive_narrative_frame,
+            commands::create_narrative_timeline,
+            commands::update_narrative_timeline,
+            commands::archive_narrative_timeline,
+            commands::list_entity_relationships,
+            commands::create_relationship,
+            commands::update_relationship,
+            commands::review_relationship,
+            commands::archive_relationship,
+            commands::link_relationship_evidence,
+            commands::unlink_relationship_evidence,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Writer Copilot");

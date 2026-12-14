@@ -7,6 +7,9 @@ import type {
   CommittedBlocks,
   CreateEntityInput,
   CreateFactInput,
+  CreateNarrativeFrameInput,
+  CreateNarrativeTimelineInput,
+  CreateRelationshipInput,
   CreateBookInput,
   CreateDocumentInput,
   CreateProjectInput,
@@ -17,6 +20,8 @@ import type {
   EntityDetail,
   EntityFact,
   EntityFilter,
+  EntityRelationship,
+  EntityRelationships,
   EntitySummary,
   ExportProjectInput,
   ExportResult,
@@ -24,11 +29,16 @@ import type {
   ImportPreview,
   ImportResult,
   LinkEvidenceInput,
+  LinkRelationshipEvidenceInput,
+  NarrativeFrame,
+  NarrativeStructure,
+  NarrativeTimeline,
   ProjectHealth,
   ProjectSummary,
   RecentProject,
   RenameDocumentInput,
   ReviewFactInput,
+  ReviewRelationshipInput,
   ReorderDocumentInput,
   RevisionContent,
   RevisionSummary,
@@ -40,6 +50,9 @@ import type {
   SnapshotSummary,
   UpdateEntityInput,
   UpdateFactInput,
+  UpdateNarrativeFrameInput,
+  UpdateNarrativeTimelineInput,
+  UpdateRelationshipInput,
   WorkspaceSnapshot,
 } from "@writer-copilot/contracts";
 import { toIpcError } from "@/lib/errors";
@@ -94,6 +107,39 @@ interface CommandMap {
     args: { documentId: string; revisionId: string | null };
     result: CommittedBlocks;
   };
+  list_entity_relationships: { args: { entityId: string }; result: EntityRelationships };
+  create_relationship: { args: { input: CreateRelationshipInput }; result: EntityRelationship };
+  update_relationship: { args: { input: UpdateRelationshipInput }; result: EntityRelationship };
+  review_relationship: { args: { input: ReviewRelationshipInput }; result: EntityRelationship };
+  archive_relationship: { args: { relationshipId: string }; result: null };
+  link_relationship_evidence: {
+    args: { input: LinkRelationshipEvidenceInput };
+    result: EntityRelationship;
+  };
+  unlink_relationship_evidence: {
+    args: { relationshipId: string; evidenceId: string };
+    result: EntityRelationship;
+  };
+  get_narrative_structure: { args: undefined; result: NarrativeStructure };
+  create_narrative_frame: {
+    args: { input: CreateNarrativeFrameInput };
+    result: NarrativeFrame;
+  };
+  update_narrative_frame: {
+    args: { input: UpdateNarrativeFrameInput };
+    result: NarrativeFrame;
+  };
+  set_default_narrative_frame: { args: { frameId: string }; result: NarrativeFrame };
+  archive_narrative_frame: { args: { frameId: string }; result: null };
+  create_narrative_timeline: {
+    args: { input: CreateNarrativeTimelineInput };
+    result: NarrativeTimeline;
+  };
+  update_narrative_timeline: {
+    args: { input: UpdateNarrativeTimelineInput };
+    result: NarrativeTimeline;
+  };
+  archive_narrative_timeline: { args: { timelineId: string }; result: null };
 }
 
 export async function command<K extends keyof CommandMap>(
@@ -122,6 +168,8 @@ export const queryKeys = {
   search: (query: string, bookId: string | null) => ["search", query, bookId] as const,
   entities: (query: string, kind: string | null) => ["entities", query, kind] as const,
   entity: (entityId: string) => ["entity", entityId] as const,
+  relationships: (entityId: string) => ["relationships", entityId] as const,
+  narrativeStructure: ["narrativeStructure"] as const,
   committedBlocks: (documentId: string, revisionId: string) =>
     ["committed-blocks", documentId, revisionId] as const,
 };

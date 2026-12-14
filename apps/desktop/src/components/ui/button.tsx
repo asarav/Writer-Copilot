@@ -11,7 +11,7 @@ const buttonVariants = cva(
         accent: "bg-vermilion text-cream hover:bg-vermilion-deep focus-visible:outline-ink",
         outline:
           "border border-rule-strong bg-transparent text-ink hover:border-ink hover:bg-paper-raised",
-        ghost: "text-ink-soft hover:bg-ink/[0.055] hover:text-ink",
+        ghost: "text-ink hover:bg-ink/[0.055]",
         quiet: "text-ink-faint hover:text-ink",
         sidebar:
           "text-cream/65 hover:bg-white/[0.06] hover:text-cream focus-visible:outline-vermilion-soft",

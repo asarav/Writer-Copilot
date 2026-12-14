@@ -122,6 +122,12 @@ Examples include kinship, allegiance, rivalry, mentorship, ownership, causation,
 
 ## 8. Narrative frame and epistemic status
 
+**Phase 2.3 implementation:** `narrative_frames` stores project-scoped frame trees with a default
+objective root. `narrative_timelines` stores story roots and branches. `storyOrder`, `revealOrder`,
+and `manuscriptOrder` are separate axes; their columns and unique indexes arrive with scenes and
+events. Existing fact and relationship frame/timeline values are not rewritten in this slice.
+See [ADR 0015](../adr/0015-narrative-frames-and-time.md).
+
 Every claim/event that may be affected by storytelling layers should be associated with a frame or have an explicit outer-frame default.
 
 Represent:

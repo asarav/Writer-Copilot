@@ -4,7 +4,9 @@ use ts_rs::TS;
 use crate::domain::error::CoreError;
 use crate::domain::narrative::{
     AnchorStatus, EntityKind, FactFrame, FactOrigin, FactReviewStatus, FactValueType,
+    RelationshipDirection, RelationshipReviewStatus,
 };
+use crate::domain::narrative_structure::TimelineKind;
 use crate::domain::project::CURRENT_SCHEMA_VERSION;
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -458,6 +460,50 @@ pub struct EntityDetail {
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct RelationshipEntityRef {
+    pub id: String,
+    pub name: String,
+    pub kind: EntityKind,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct EntityRelationship {
+    pub id: String,
+    pub source: RelationshipEntityRef,
+    pub target: RelationshipEntityRef,
+    pub relation_kind: String,
+    pub label: String,
+    pub inverse_label: Option<String>,
+    pub direction: RelationshipDirection,
+    pub frame: FactFrame,
+    pub timeline: Option<String>,
+    pub valid_from: Option<String>,
+    pub valid_to: Option<String>,
+    pub confidence: Option<f64>,
+    pub origin: FactOrigin,
+    pub review_status: RelationshipReviewStatus,
+    pub review_note: String,
+    pub created_at: String,
+    pub updated_at: String,
+    pub reviewed_at: Option<String>,
+    pub archived_at: Option<String>,
+    pub evidence: Vec<EntityEvidence>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct EntityRelationships {
+    pub outgoing: Vec<EntityRelationship>,
+    pub incoming: Vec<EntityRelationship>,
+    pub symmetric: Vec<EntityRelationship>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
 pub struct CreateEntityInput {
     pub name: String,
     pub kind: EntityKind,
@@ -535,6 +581,152 @@ pub struct LinkEvidenceInput {
     pub block_index: u32,
     pub char_start: Option<u32>,
     pub char_end: Option<u32>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct CreateRelationshipInput {
+    pub source_entity_id: String,
+    pub target_entity_id: String,
+    pub relation_kind: String,
+    pub label: String,
+    pub inverse_label: Option<String>,
+    pub direction: RelationshipDirection,
+    pub frame: FactFrame,
+    pub timeline: Option<String>,
+    pub valid_from: Option<String>,
+    pub valid_to: Option<String>,
+    pub confidence: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct UpdateRelationshipInput {
+    pub relationship_id: String,
+    pub target_entity_id: String,
+    pub relation_kind: String,
+    pub label: String,
+    pub inverse_label: Option<String>,
+    pub direction: RelationshipDirection,
+    pub frame: FactFrame,
+    pub timeline: Option<String>,
+    pub valid_from: Option<String>,
+    pub valid_to: Option<String>,
+    pub confidence: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct ReviewRelationshipInput {
+    pub relationship_id: String,
+    pub status: RelationshipReviewStatus,
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct LinkRelationshipEvidenceInput {
+    pub relationship_id: String,
+    pub document_id: String,
+    pub revision_id: String,
+    pub block_index: u32,
+    pub char_start: Option<u32>,
+    pub char_end: Option<u32>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct NarrativeFrame {
+    pub id: String,
+    pub parent_id: Option<String>,
+    pub label: String,
+    pub kind: FactFrame,
+    pub description: String,
+    pub sort_order: u32,
+    pub is_default: bool,
+    pub created_at: String,
+    pub updated_at: String,
+    pub archived_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct NarrativeTimeline {
+    pub id: String,
+    pub parent_id: Option<String>,
+    pub label: String,
+    pub kind: TimelineKind,
+    pub description: String,
+    pub sort_order: u32,
+    pub created_at: String,
+    pub updated_at: String,
+    pub archived_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct NarrativeStructure {
+    pub frames: Vec<NarrativeFrame>,
+    pub timelines: Vec<NarrativeTimeline>,
+    pub default_frame_id: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct CreateNarrativeFrameInput {
+    pub parent_id: Option<String>,
+    pub label: String,
+    pub kind: FactFrame,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct UpdateNarrativeFrameInput {
+    pub frame_id: String,
+    pub parent_id: Option<String>,
+    pub label: String,
+    pub kind: FactFrame,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct CreateNarrativeTimelineInput {
+    pub parent_id: Option<String>,
+    pub label: String,
+    pub kind: TimelineKind,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct UpdateNarrativeTimelineInput {
+    pub timeline_id: String,
+    pub parent_id: Option<String>,
+    pub label: String,
+    pub kind: TimelineKind,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct NarrativeOrder {
+    pub story_order: Option<u32>,
+    pub reveal_order: Option<u32>,
+    pub manuscript_order: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]

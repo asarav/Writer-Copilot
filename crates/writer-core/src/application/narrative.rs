@@ -2,18 +2,22 @@ use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use crate::application::project_service::ProjectSession;
 use crate::domain::error::{CoreError, CoreResult};
-use crate::domain::ids::{AliasId, EntityId, EvidenceId, FactId};
+use crate::domain::ids::{AliasId, EntityId, EvidenceId, FactId, RelationshipId};
 use crate::domain::narrative::{
-    AnchorStatus, EntityKind, FactFrame, FactOrigin, FactReviewStatus, FactValueType, block_label,
-    block_text_at, committed_blocks, excerpt_for_range, excerpt_hash, normalize_name,
-    validate_alias_name, validate_confidence, validate_description, validate_entity_name,
-    validate_fact_value, validate_optional_line, validate_predicate, validate_review_note,
+    AnchorStatus, EntityKind, FactFrame, FactOrigin, FactReviewStatus, FactValueType,
+    RelationshipDirection, RelationshipReviewStatus, block_label, block_text_at, committed_blocks,
+    excerpt_for_range, excerpt_hash, normalize_name, validate_alias_name, validate_confidence,
+    validate_description, validate_entity_name, validate_fact_value, validate_optional_line,
+    validate_optional_relationship_label, validate_predicate, validate_relation_kind,
+    validate_relationship_label, validate_review_note,
 };
 use crate::domain::project::now_rfc3339;
 use crate::dto::{
-    AddEntityAliasInput, CommittedBlocks, CreateEntityInput, CreateFactInput, DocumentBlock,
-    EntityAlias, EntityDetail, EntityEvidence, EntityFact, EntityFilter, EntityReference,
-    EntitySummary, LinkEvidenceInput, ReviewFactInput, UpdateEntityInput, UpdateFactInput,
+    AddEntityAliasInput, CommittedBlocks, CreateEntityInput, CreateFactInput,
+    CreateRelationshipInput, DocumentBlock, EntityAlias, EntityDetail, EntityEvidence, EntityFact,
+    EntityFilter, EntityReference, EntityRelationship, EntityRelationships, EntitySummary,
+    LinkEvidenceInput, LinkRelationshipEvidenceInput, RelationshipEntityRef, ReviewFactInput,
+    ReviewRelationshipInput, UpdateEntityInput, UpdateFactInput, UpdateRelationshipInput,
 };
 use crate::infrastructure::revision_store::read_revision;
 
@@ -79,6 +83,60 @@ struct EvidenceRow {
     excerpt: String,
     excerpt_hash: String,
     created_at: String,
+}
+
+struct RelationshipFields {
+    target_entity_id: String,
+    relation_kind: String,
+    label: String,
+    inverse_label: Option<String>,
+    direction: RelationshipDirection,
+    frame: FactFrame,
+    timeline: Option<String>,
+    valid_from: Option<String>,
+    valid_to: Option<String>,
+    confidence: Option<f64>,
+}
+
+struct RelationshipFieldInput<'a> {
+    project_id: &'a str,
+    source_entity_id: &'a str,
+    target_entity_id: &'a str,
+    relation_kind: &'a str,
+    label: &'a str,
+    inverse_label: Option<&'a str>,
+    direction: RelationshipDirection,
+    frame: FactFrame,
+    timeline: Option<&'a str>,
+    valid_from: Option<&'a str>,
+    valid_to: Option<&'a str>,
+    confidence: Option<f64>,
+}
+
+struct RelationshipRow {
+    id: String,
+    source_id: String,
+    source_name: String,
+    source_kind: String,
+    target_id: String,
+    target_name: String,
+    target_kind: String,
+    relation_kind: String,
+    label: String,
+    inverse_label: Option<String>,
+    direction: String,
+    frame: String,
+    timeline: Option<String>,
+    valid_from: Option<String>,
+    valid_to: Option<String>,
+    confidence: Option<f64>,
+    origin: String,
+    review_status: String,
+    review_note: String,
+    created_at: String,
+    updated_at: String,
+    reviewed_at: Option<String>,
+    archived_at: Option<String>,
 }
 
 impl ProjectSession {
@@ -679,8 +737,10 @@ impl ProjectSession {
                 params![project_id, fact_id, evidence_id],
             )?;
             let remaining: i64 = transaction.query_row(
-                "SELECT COUNT(*) FROM fact_evidence
-                 WHERE project_id = ?1 AND evidence_id = ?2;",
+                "SELECT (SELECT COUNT(*) FROM fact_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM relationship_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2);",
                 params![project_id, evidence_id],
                 |row| row.get(0),
             )?;
@@ -700,6 +760,583 @@ impl ProjectSession {
             serde_json::json!({ "evidenceId": evidence_id }),
         );
         self.load_fact(fact_id)
+    }
+
+    pub fn list_entity_relationships(&self, entity_id: &str) -> CoreResult<EntityRelationships> {
+        let project_id = self.manifest.project_id.to_string();
+        self.database.with_reader(|connection| {
+            let exists: i64 = connection.query_row(
+                "SELECT COUNT(*) FROM entities WHERE id = ?1 AND project_id = ?2;",
+                params![entity_id, project_id],
+                |row| row.get(0),
+            )?;
+            if exists == 0 {
+                return Err(CoreError::Validation(
+                    "That entity no longer exists in this project.".to_string(),
+                ));
+            }
+            Ok(())
+        })?;
+
+        let ids = self.database.with_reader(|connection| {
+            let mut statement = connection.prepare(
+                "SELECT id FROM relationships
+                 WHERE project_id = ?1 AND archived_at IS NULL
+                   AND (source_entity_id = ?2 OR target_entity_id = ?2)
+                 ORDER BY created_at ASC, id ASC;",
+            )?;
+            let rows = statement
+                .query_map(params![project_id, entity_id], |row| row.get(0))?
+                .collect::<Result<Vec<String>, _>>()?;
+            Ok(rows)
+        })?;
+
+        let mut outgoing = Vec::new();
+        let mut incoming = Vec::new();
+        let mut symmetric = Vec::new();
+        for relationship_id in ids {
+            let relationship = self.load_relationship(&relationship_id)?;
+            match relationship.direction {
+                RelationshipDirection::Symmetric => symmetric.push(relationship),
+                RelationshipDirection::Directed if relationship.source.id == entity_id => {
+                    outgoing.push(relationship)
+                }
+                RelationshipDirection::Directed => incoming.push(relationship),
+            }
+        }
+        Ok(EntityRelationships {
+            outgoing,
+            incoming,
+            symmetric,
+        })
+    }
+
+    pub fn create_relationship(
+        &self,
+        input: CreateRelationshipInput,
+    ) -> CoreResult<EntityRelationship> {
+        let project_id = self.manifest.project_id.to_string();
+        let relationship_id = RelationshipId::new().to_string();
+        let now = now_rfc3339();
+
+        self.database.with_writer(|connection| {
+            let transaction = connection.transaction()?;
+            let fields = validate_relationship_fields(
+                &transaction,
+                RelationshipFieldInput {
+                    project_id: &project_id,
+                    source_entity_id: &input.source_entity_id,
+                    target_entity_id: &input.target_entity_id,
+                    relation_kind: &input.relation_kind,
+                    label: &input.label,
+                    inverse_label: input.inverse_label.as_deref(),
+                    direction: input.direction,
+                    frame: input.frame,
+                    timeline: input.timeline.as_deref(),
+                    valid_from: input.valid_from.as_deref(),
+                    valid_to: input.valid_to.as_deref(),
+                    confidence: input.confidence,
+                },
+            )?;
+            transaction.execute(
+                "INSERT INTO relationships
+                    (id, project_id, source_entity_id, target_entity_id, relation_kind, label,
+                     inverse_label, direction, frame, timeline, valid_from, valid_to, confidence,
+                     origin, review_status, review_note, created_at, updated_at, reviewed_at,
+                     archived_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, 'author',
+                         'unreviewed', '', ?14, ?14, NULL, NULL);",
+                params![
+                    relationship_id,
+                    project_id,
+                    input.source_entity_id,
+                    fields.target_entity_id,
+                    fields.relation_kind,
+                    fields.label,
+                    fields.inverse_label,
+                    fields.direction.as_str(),
+                    fields.frame.as_str(),
+                    fields.timeline,
+                    fields.valid_from,
+                    fields.valid_to,
+                    fields.confidence,
+                    now
+                ],
+            )?;
+            transaction.commit()?;
+            Ok(())
+        })?;
+
+        let _ = self.record_audit(
+            "relationship.created",
+            Some("relationship"),
+            Some(&relationship_id),
+            serde_json::json!({ "sourceId": input.source_entity_id }),
+        );
+        self.load_relationship(&relationship_id)
+    }
+
+    pub fn update_relationship(
+        &self,
+        input: UpdateRelationshipInput,
+    ) -> CoreResult<EntityRelationship> {
+        let project_id = self.manifest.project_id.to_string();
+        let now = now_rfc3339();
+        let previous = self.database.with_writer(|connection| {
+            let transaction = connection.transaction()?;
+            let row: Option<(String, String)> = transaction
+                .query_row(
+                    "SELECT source_entity_id, review_status FROM relationships
+                     WHERE id = ?1 AND project_id = ?2 AND archived_at IS NULL;",
+                    params![input.relationship_id, project_id],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .optional()?;
+            let Some((source_id, previous_status)) = row else {
+                return Err(CoreError::Validation(
+                    "That relationship no longer exists in this project.".to_string(),
+                ));
+            };
+            if previous_status == "superseded" {
+                return Err(CoreError::Validation(
+                    "A superseded relationship cannot be edited.".to_string(),
+                ));
+            }
+            let fields = validate_relationship_fields(
+                &transaction,
+                RelationshipFieldInput {
+                    project_id: &project_id,
+                    source_entity_id: &source_id,
+                    target_entity_id: &input.target_entity_id,
+                    relation_kind: &input.relation_kind,
+                    label: &input.label,
+                    inverse_label: input.inverse_label.as_deref(),
+                    direction: input.direction,
+                    frame: input.frame,
+                    timeline: input.timeline.as_deref(),
+                    valid_from: input.valid_from.as_deref(),
+                    valid_to: input.valid_to.as_deref(),
+                    confidence: input.confidence,
+                },
+            )?;
+            transaction.execute(
+                "UPDATE relationships
+                 SET target_entity_id = ?1, relation_kind = ?2, label = ?3, inverse_label = ?4,
+                     direction = ?5, frame = ?6, timeline = ?7, valid_from = ?8, valid_to = ?9,
+                     review_status = 'unreviewed', review_note = '', confidence = ?10,
+                     updated_at = ?11, reviewed_at = NULL
+                 WHERE id = ?12 AND project_id = ?13;",
+                params![
+                    fields.target_entity_id,
+                    fields.relation_kind,
+                    fields.label,
+                    fields.inverse_label,
+                    fields.direction.as_str(),
+                    fields.frame.as_str(),
+                    fields.timeline,
+                    fields.valid_from,
+                    fields.valid_to,
+                    fields.confidence,
+                    now,
+                    input.relationship_id,
+                    project_id
+                ],
+            )?;
+            transaction.commit()?;
+            Ok(previous_status)
+        })?;
+
+        let _ = self.record_audit(
+            "relationship.updated",
+            Some("relationship"),
+            Some(&input.relationship_id),
+            serde_json::json!({ "previousReviewStatus": previous }),
+        );
+        self.load_relationship(&input.relationship_id)
+    }
+
+    pub fn review_relationship(
+        &self,
+        input: ReviewRelationshipInput,
+    ) -> CoreResult<EntityRelationship> {
+        let project_id = self.manifest.project_id.to_string();
+        let note = validate_review_note(input.note.as_deref())?;
+        let current_status: String = self.database.with_reader(|connection| {
+            connection
+                .query_row(
+                    "SELECT review_status FROM relationships
+                     WHERE id = ?1 AND project_id = ?2 AND archived_at IS NULL;",
+                    params![input.relationship_id, project_id],
+                    |row| row.get(0),
+                )
+                .optional()?
+                .ok_or_else(|| {
+                    CoreError::Validation(
+                        "That relationship no longer exists in this project.".to_string(),
+                    )
+                })
+        })?;
+        if current_status == "superseded" {
+            return Err(CoreError::Validation(
+                "A superseded relationship cannot be reviewed again.".to_string(),
+            ));
+        }
+        let now = now_rfc3339();
+        let reviewed_at = input.status.is_reviewed().then_some(now.as_str());
+        let changed = self.database.with_writer(|connection| {
+            let changed = connection.execute(
+                "UPDATE relationships
+                 SET review_status = ?1, review_note = ?2, reviewed_at = ?3, updated_at = ?4
+                 WHERE id = ?5 AND project_id = ?6 AND archived_at IS NULL;",
+                params![
+                    input.status.as_str(),
+                    note,
+                    reviewed_at,
+                    now,
+                    input.relationship_id,
+                    project_id
+                ],
+            )?;
+            Ok(changed)
+        })?;
+        if changed == 0 {
+            return Err(CoreError::Validation(
+                "That relationship no longer exists in this project.".to_string(),
+            ));
+        }
+        let _ = self.record_audit(
+            "relationship.reviewed",
+            Some("relationship"),
+            Some(&input.relationship_id),
+            serde_json::json!({ "status": input.status.as_str(), "note": note }),
+        );
+        self.load_relationship(&input.relationship_id)
+    }
+
+    pub fn archive_relationship(&self, relationship_id: &str) -> CoreResult<()> {
+        let project_id = self.manifest.project_id.to_string();
+        let now = now_rfc3339();
+        let changed = self.database.with_writer(|connection| {
+            let changed = connection.execute(
+                "UPDATE relationships
+                 SET archived_at = ?1, updated_at = ?1
+                 WHERE id = ?2 AND project_id = ?3 AND archived_at IS NULL;",
+                params![now, relationship_id, project_id],
+            )?;
+            Ok(changed)
+        })?;
+        if changed == 0 {
+            return Err(CoreError::Validation(
+                "That relationship no longer exists in this project.".to_string(),
+            ));
+        }
+        let _ = self.record_audit(
+            "relationship.archived",
+            Some("relationship"),
+            Some(relationship_id),
+            serde_json::json!({}),
+        );
+        Ok(())
+    }
+
+    pub fn link_relationship_evidence(
+        &self,
+        input: LinkRelationshipEvidenceInput,
+    ) -> CoreResult<EntityRelationship> {
+        let project_id = self.manifest.project_id.to_string();
+        let relationship_id = input.relationship_id.clone();
+        self.database.with_reader(|connection| {
+            let exists: i64 = connection.query_row(
+                "SELECT COUNT(*) FROM relationships
+                 WHERE id = ?1 AND project_id = ?2 AND archived_at IS NULL;",
+                params![relationship_id, project_id],
+                |row| row.get(0),
+            )?;
+            if exists == 0 {
+                return Err(CoreError::Validation(
+                    "That relationship no longer exists in this project.".to_string(),
+                ));
+            }
+            Ok(())
+        })?;
+
+        let (evidence_id, excerpt, hash, now) = self.prepare_evidence(
+            &project_id,
+            &input.document_id,
+            &input.revision_id,
+            input.block_index,
+            input.char_start,
+            input.char_end,
+        )?;
+
+        self.database.with_writer(|connection| {
+            let transaction = connection.transaction()?;
+            transaction.execute(
+                "INSERT INTO evidence
+                    (id, project_id, document_id, revision_id, block_index, char_start, char_end,
+                     excerpt, excerpt_hash, created_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10);",
+                params![
+                    evidence_id,
+                    project_id,
+                    input.document_id,
+                    input.revision_id,
+                    input.block_index,
+                    input.char_start,
+                    input.char_end,
+                    excerpt,
+                    hash,
+                    now
+                ],
+            )?;
+            transaction.execute(
+                "INSERT INTO relationship_evidence
+                    (project_id, relationship_id, evidence_id, created_at)
+                 VALUES (?1, ?2, ?3, ?4);",
+                params![project_id, relationship_id, evidence_id, now],
+            )?;
+            transaction.commit()?;
+            Ok(())
+        })?;
+
+        let _ = self.record_audit(
+            "relationship.evidence_linked",
+            Some("relationship"),
+            Some(&relationship_id),
+            serde_json::json!({
+                "documentId": input.document_id,
+                "revisionId": input.revision_id,
+                "blockIndex": input.block_index,
+            }),
+        );
+        self.load_relationship(&relationship_id)
+    }
+
+    pub fn unlink_relationship_evidence(
+        &self,
+        relationship_id: &str,
+        evidence_id: &str,
+    ) -> CoreResult<EntityRelationship> {
+        let project_id = self.manifest.project_id.to_string();
+        self.database.with_writer(|connection| {
+            let transaction = connection.transaction()?;
+            let linked: i64 = transaction.query_row(
+                "SELECT COUNT(*) FROM relationship_evidence
+                 WHERE project_id = ?1 AND relationship_id = ?2 AND evidence_id = ?3;",
+                params![project_id, relationship_id, evidence_id],
+                |row| row.get(0),
+            )?;
+            if linked == 0 {
+                return Err(CoreError::Validation(
+                    "That evidence is not linked to this relationship.".to_string(),
+                ));
+            }
+            transaction.execute(
+                "DELETE FROM relationship_evidence
+                 WHERE project_id = ?1 AND relationship_id = ?2 AND evidence_id = ?3;",
+                params![project_id, relationship_id, evidence_id],
+            )?;
+            let remaining: i64 = transaction.query_row(
+                "SELECT (SELECT COUNT(*) FROM fact_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM relationship_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2);",
+                params![project_id, evidence_id],
+                |row| row.get(0),
+            )?;
+            if remaining == 0 {
+                transaction.execute(
+                    "DELETE FROM evidence WHERE id = ?1 AND project_id = ?2;",
+                    params![evidence_id, project_id],
+                )?;
+            }
+            transaction.commit()?;
+            Ok(())
+        })?;
+        let _ = self.record_audit(
+            "relationship.evidence_unlinked",
+            Some("relationship"),
+            Some(relationship_id),
+            serde_json::json!({ "evidenceId": evidence_id }),
+        );
+        self.load_relationship(relationship_id)
+    }
+
+    fn load_relationship(&self, relationship_id: &str) -> CoreResult<EntityRelationship> {
+        let project_id = self.manifest.project_id.to_string();
+        let row: Option<RelationshipRow> = self.database.with_reader(|connection| {
+            let row = connection
+                .query_row(
+                    "SELECT r.id, r.source_entity_id, s.name, s.kind,
+                            r.target_entity_id, t.name, t.kind, r.relation_kind, r.label,
+                            r.inverse_label, r.direction, r.frame, r.timeline, r.valid_from,
+                            r.valid_to, r.confidence, r.origin, r.review_status, r.review_note,
+                            r.created_at, r.updated_at, r.reviewed_at, r.archived_at
+                     FROM relationships r
+                     JOIN entities s ON s.id = r.source_entity_id AND s.project_id = r.project_id
+                     JOIN entities t ON t.id = r.target_entity_id AND t.project_id = r.project_id
+                     WHERE r.id = ?1 AND r.project_id = ?2;",
+                    params![relationship_id, project_id],
+                    |row| {
+                        Ok(RelationshipRow {
+                            id: row.get(0)?,
+                            source_id: row.get(1)?,
+                            source_name: row.get(2)?,
+                            source_kind: row.get(3)?,
+                            target_id: row.get(4)?,
+                            target_name: row.get(5)?,
+                            target_kind: row.get(6)?,
+                            relation_kind: row.get(7)?,
+                            label: row.get(8)?,
+                            inverse_label: row.get(9)?,
+                            direction: row.get(10)?,
+                            frame: row.get(11)?,
+                            timeline: row.get(12)?,
+                            valid_from: row.get(13)?,
+                            valid_to: row.get(14)?,
+                            confidence: row.get(15)?,
+                            origin: row.get(16)?,
+                            review_status: row.get(17)?,
+                            review_note: row.get(18)?,
+                            created_at: row.get(19)?,
+                            updated_at: row.get(20)?,
+                            reviewed_at: row.get(21)?,
+                            archived_at: row.get(22)?,
+                        })
+                    },
+                )
+                .optional()?;
+            Ok(row)
+        })?;
+        let Some(row) = row else {
+            return Err(CoreError::Validation(
+                "That relationship no longer exists in this project.".to_string(),
+            ));
+        };
+        let evidence = self.load_relationship_evidence(relationship_id)?;
+        Ok(EntityRelationship {
+            id: row.id,
+            source: RelationshipEntityRef {
+                id: row.source_id,
+                name: row.source_name,
+                kind: EntityKind::parse(&row.source_kind)?,
+            },
+            target: RelationshipEntityRef {
+                id: row.target_id,
+                name: row.target_name,
+                kind: EntityKind::parse(&row.target_kind)?,
+            },
+            relation_kind: row.relation_kind,
+            label: row.label,
+            inverse_label: row.inverse_label,
+            direction: RelationshipDirection::parse(&row.direction)?,
+            frame: FactFrame::parse(&row.frame)?,
+            timeline: row.timeline,
+            valid_from: row.valid_from,
+            valid_to: row.valid_to,
+            confidence: row.confidence,
+            origin: FactOrigin::parse(&row.origin)?,
+            review_status: RelationshipReviewStatus::parse(&row.review_status)?,
+            review_note: row.review_note,
+            created_at: row.created_at,
+            updated_at: row.updated_at,
+            reviewed_at: row.reviewed_at,
+            archived_at: row.archived_at,
+            evidence,
+        })
+    }
+
+    fn load_relationship_evidence(&self, relationship_id: &str) -> CoreResult<Vec<EntityEvidence>> {
+        let project_id = self.manifest.project_id.to_string();
+        let rows = self.database.with_reader(|connection| {
+            let mut statement = connection.prepare(
+                "SELECT e.id, e.document_id, d.title, e.revision_id, r.revision_number,
+                        e.block_index, e.char_start, e.char_end, e.excerpt, e.excerpt_hash,
+                        e.created_at
+                 FROM evidence e
+                 JOIN relationship_evidence re ON re.evidence_id = e.id AND re.relationship_id = ?1
+                 JOIN documents d ON d.id = e.document_id
+                 JOIN revisions r ON r.id = e.revision_id
+                 WHERE e.project_id = ?2
+                 ORDER BY e.created_at ASC, e.id ASC;",
+            )?;
+            let rows = statement
+                .query_map(params![relationship_id, project_id], |row| {
+                    Ok(EvidenceRow {
+                        id: row.get(0)?,
+                        document_id: row.get(1)?,
+                        document_title: row.get(2)?,
+                        revision_id: row.get(3)?,
+                        revision_number: count_u32(row, 4)?,
+                        block_index: count_u32(row, 5)?,
+                        char_start: row.get(6)?,
+                        char_end: row.get(7)?,
+                        excerpt: row.get(8)?,
+                        excerpt_hash: row.get(9)?,
+                        created_at: row.get(10)?,
+                    })
+                })?
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok(rows)
+        })?;
+
+        rows.into_iter()
+            .map(|row| {
+                let (status, stale_reason, is_current_revision) = self.evaluate_anchor(&row);
+                Ok(EntityEvidence {
+                    id: row.id,
+                    document_id: row.document_id,
+                    document_title: row.document_title,
+                    revision_id: row.revision_id,
+                    revision_number: row.revision_number,
+                    block_index: row.block_index,
+                    block_id: block_label(row.block_index as usize),
+                    excerpt: row.excerpt,
+                    char_start: row.char_start,
+                    char_end: row.char_end,
+                    status,
+                    stale_reason,
+                    is_current_revision,
+                    created_at: row.created_at,
+                })
+            })
+            .collect()
+    }
+
+    fn prepare_evidence(
+        &self,
+        project_id: &str,
+        document_id: &str,
+        revision_id: &str,
+        block_index: u32,
+        char_start: Option<u32>,
+        char_end: Option<u32>,
+    ) -> CoreResult<(String, String, String, String)> {
+        let storage_path: String = self.database.with_reader(|connection| {
+            connection
+                .query_row(
+                    "SELECT r.storage_path
+                     FROM documents d
+                     JOIN revisions r ON r.document_id = d.id
+                     WHERE d.id = ?1 AND d.project_id = ?2 AND d.status = 'active'
+                       AND r.id = ?3 AND r.project_id = ?2;",
+                    params![document_id, project_id, revision_id],
+                    |row| row.get(0),
+                )
+                .optional()?
+                .ok_or_else(|| {
+                    CoreError::Validation(
+                        "Choose a committed revision from this project.".to_string(),
+                    )
+                })
+        })?;
+        let envelope = read_revision(&self.paths, &storage_path, document_id)?;
+        let block = block_text_at(&envelope.content, block_index as usize).ok_or_else(|| {
+            CoreError::Validation("The selected source block no longer exists.".to_string())
+        })?;
+        let excerpt = excerpt_for_range(&block, char_start, char_end)?;
+        let hash = excerpt_hash(&excerpt);
+        Ok((EvidenceId::new().to_string(), excerpt, hash, now_rfc3339()))
     }
 
     pub fn committed_blocks(
@@ -1231,6 +1868,67 @@ fn validate_fact_fields(
     })
 }
 
+fn validate_relationship_fields(
+    connection: &Connection,
+    input: RelationshipFieldInput<'_>,
+) -> CoreResult<RelationshipFields> {
+    let RelationshipFieldInput {
+        project_id,
+        source_entity_id,
+        target_entity_id,
+        relation_kind,
+        label,
+        inverse_label,
+        direction,
+        frame,
+        timeline,
+        valid_from,
+        valid_to,
+        confidence,
+    } = input;
+    if source_entity_id == target_entity_id {
+        return Err(CoreError::Validation(
+            "A relationship must connect two different entities.".to_string(),
+        ));
+    }
+    for entity_id in [source_entity_id, target_entity_id] {
+        let active: i64 = connection.query_row(
+            "SELECT COUNT(*) FROM entities
+             WHERE id = ?1 AND project_id = ?2 AND status = 'active';",
+            params![entity_id, project_id],
+            |row| row.get(0),
+        )?;
+        if active == 0 {
+            return Err(CoreError::Validation(
+                "Choose active entities from this project.".to_string(),
+            ));
+        }
+    }
+    let relation_kind = validate_relation_kind(relation_kind)?;
+    let label = validate_relationship_label(label)?;
+    let inverse_label = validate_optional_relationship_label(inverse_label)?;
+    let timeline = validate_optional_line(timeline, "The timeline label")?;
+    let valid_from = validate_optional_line(valid_from, "The valid-from value")?;
+    let valid_to = validate_optional_line(valid_to, "The valid-to value")?;
+    let confidence = validate_confidence(confidence)?;
+    Ok(RelationshipFields {
+        target_entity_id: target_entity_id.to_string(),
+        relation_kind,
+        label,
+        inverse_label: if direction == RelationshipDirection::Symmetric {
+            None
+        } else {
+            inverse_label
+        },
+        direction,
+        frame,
+        timeline,
+        valid_from,
+        valid_to,
+        confidence,
+    })
+}
+
 fn count_u32(row: &Row<'_>, index: usize) -> rusqlite::Result<u32> {
     let value: i64 = row.get(index)?;
     Ok(u32::try_from(value).unwrap_or(u32::MAX))
@@ -1247,7 +1945,9 @@ mod tests {
     use crate::application::ProjectService;
     use crate::dto::{
         AddEntityAliasInput, CommitRevisionInput, CreateBookInput, CreateDocumentInput,
-        CreateEntityInput, CreateFactInput, CreateProjectInput, ReviewFactInput, UpdateFactInput,
+        CreateEntityInput, CreateFactInput, CreateProjectInput, CreateRelationshipInput,
+        LinkRelationshipEvidenceInput, ReviewFactInput, ReviewRelationshipInput, UpdateFactInput,
+        UpdateRelationshipInput,
     };
 
     use super::*;
@@ -1584,6 +2284,223 @@ mod tests {
             .expect("detail");
         assert_eq!(detail.facts.len(), 1);
         assert_eq!(detail.entity.status, "archived");
+    }
+
+    fn relationship(
+        service: &ProjectService,
+        source_id: &str,
+        target_id: &str,
+        label: &str,
+    ) -> String {
+        service
+            .with_session(|session| {
+                session.create_relationship(CreateRelationshipInput {
+                    source_entity_id: source_id.to_string(),
+                    target_entity_id: target_id.to_string(),
+                    relation_kind: "ally".to_string(),
+                    label: label.to_string(),
+                    inverse_label: Some("allied with".to_string()),
+                    direction: RelationshipDirection::Directed,
+                    frame: FactFrame::Objective,
+                    timeline: None,
+                    valid_from: None,
+                    valid_to: None,
+                    confidence: None,
+                })
+            })
+            .expect("relationship")
+            .id
+    }
+
+    #[test]
+    fn relationships_group_by_direction_and_keep_same_name_targets() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let (service, _, _) = setup(dir.path());
+        let anna = entity(&service, "Anna", EntityKind::Character);
+        let other_anna = entity(&service, "Anna", EntityKind::Character);
+        let relationship_id = relationship(&service, &anna, &other_anna, "trusts");
+
+        let outgoing = service
+            .with_session(|session| session.list_entity_relationships(&anna))
+            .expect("outgoing");
+        assert_eq!(outgoing.outgoing.len(), 1);
+        assert_eq!(outgoing.outgoing[0].id, relationship_id);
+        assert_eq!(outgoing.outgoing[0].target.id, other_anna);
+        assert!(outgoing.incoming.is_empty());
+
+        let incoming = service
+            .with_session(|session| session.list_entity_relationships(&other_anna))
+            .expect("incoming");
+        assert_eq!(incoming.incoming.len(), 1);
+        assert_eq!(incoming.incoming[0].source.id, anna);
+    }
+
+    #[test]
+    fn editing_a_confirmed_relationship_resets_review() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let (service, _, _) = setup(dir.path());
+        let anna = entity(&service, "Anna", EntityKind::Character);
+        let place = entity(&service, "Hall", EntityKind::Location);
+        let relationship_id = relationship(&service, &anna, &place, "knows");
+        service
+            .with_session(|session| {
+                session.review_relationship(ReviewRelationshipInput {
+                    relationship_id: relationship_id.clone(),
+                    status: RelationshipReviewStatus::Confirmed,
+                    note: Some("Canon.".to_string()),
+                })
+            })
+            .expect("confirm");
+        let updated = service
+            .with_session(|session| {
+                session.update_relationship(UpdateRelationshipInput {
+                    relationship_id,
+                    target_entity_id: place,
+                    relation_kind: "visits".to_string(),
+                    label: "visits".to_string(),
+                    inverse_label: None,
+                    direction: RelationshipDirection::Directed,
+                    frame: FactFrame::Objective,
+                    timeline: None,
+                    valid_from: None,
+                    valid_to: None,
+                    confidence: None,
+                })
+            })
+            .expect("update");
+        assert_eq!(updated.review_status, RelationshipReviewStatus::Unreviewed);
+        assert!(updated.reviewed_at.is_none());
+    }
+
+    #[test]
+    fn a_superseded_relationship_is_terminal() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let (service, _, _) = setup(dir.path());
+        let anna = entity(&service, "Anna", EntityKind::Character);
+        let place = entity(&service, "Hall", EntityKind::Location);
+        let relationship_id = relationship(&service, &anna, &place, "knows");
+        service
+            .with_session(|session| {
+                session.review_relationship(ReviewRelationshipInput {
+                    relationship_id: relationship_id.clone(),
+                    status: RelationshipReviewStatus::Superseded,
+                    note: None,
+                })
+            })
+            .expect("supersede");
+
+        let review_error = service
+            .with_session(|session| {
+                session.review_relationship(ReviewRelationshipInput {
+                    relationship_id: relationship_id.clone(),
+                    status: RelationshipReviewStatus::Confirmed,
+                    note: None,
+                })
+            })
+            .expect_err("terminal review");
+        assert_eq!(review_error.code(), "validation_error");
+
+        let edit_error = service
+            .with_session(|session| {
+                session.update_relationship(UpdateRelationshipInput {
+                    relationship_id,
+                    target_entity_id: place,
+                    relation_kind: "visits".to_string(),
+                    label: "visits".to_string(),
+                    inverse_label: None,
+                    direction: RelationshipDirection::Directed,
+                    frame: FactFrame::Objective,
+                    timeline: None,
+                    valid_from: None,
+                    valid_to: None,
+                    confidence: None,
+                })
+            })
+            .expect_err("terminal edit");
+        assert_eq!(edit_error.code(), "validation_error");
+    }
+
+    #[test]
+    fn relationship_evidence_is_stale_after_a_new_revision() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let (service, document_id, revision_id) = setup(dir.path());
+        let anna = entity(&service, "Anna", EntityKind::Character);
+        let place = entity(&service, "Hall", EntityKind::Location);
+        let relationship_id = relationship(&service, &anna, &place, "walks into");
+        let linked = service
+            .with_session(|session| {
+                session.link_relationship_evidence(LinkRelationshipEvidenceInput {
+                    relationship_id: relationship_id.clone(),
+                    document_id: document_id.clone(),
+                    revision_id: revision_id.clone(),
+                    block_index: 0,
+                    char_start: None,
+                    char_end: None,
+                })
+            })
+            .expect("link evidence");
+        assert_eq!(linked.evidence[0].status, AnchorStatus::Current);
+
+        let content = serde_json::json!({
+            "type": "doc",
+            "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "Anna runs into the hall." }] }
+            ]
+        })
+        .to_string();
+        service
+            .with_session(|session| {
+                session.commit_revision(CommitRevisionInput {
+                    document_id,
+                    content_json: content,
+                    base_revision_id: Some(revision_id),
+                    reason: "manual".to_string(),
+                })
+            })
+            .expect("second revision");
+
+        let listed = service
+            .with_session(|session| session.list_entity_relationships(&anna))
+            .expect("list");
+        assert_eq!(listed.outgoing[0].evidence[0].status, AnchorStatus::Stale);
+        assert!(!listed.outgoing[0].evidence[0].is_current_revision);
+    }
+
+    #[test]
+    fn self_relationships_are_rejected_and_archive_keeps_history() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let (service, _, _) = setup(dir.path());
+        let anna = entity(&service, "Anna", EntityKind::Character);
+        let place = entity(&service, "Hall", EntityKind::Location);
+        let error = service
+            .with_session(|session| {
+                session.create_relationship(CreateRelationshipInput {
+                    source_entity_id: anna.clone(),
+                    target_entity_id: anna.clone(),
+                    relation_kind: "self".to_string(),
+                    label: "self".to_string(),
+                    inverse_label: None,
+                    direction: RelationshipDirection::Symmetric,
+                    frame: FactFrame::Objective,
+                    timeline: None,
+                    valid_from: None,
+                    valid_to: None,
+                    confidence: None,
+                })
+            })
+            .expect_err("self link");
+        assert_eq!(error.code(), "validation_error");
+
+        let relationship_id = relationship(&service, &anna, &place, "knows");
+        service
+            .with_session(|session| session.archive_relationship(&relationship_id))
+            .expect("archive");
+        let listed = service
+            .with_session(|session| session.list_entity_relationships(&anna))
+            .expect("list");
+        assert!(listed.outgoing.is_empty());
+        assert!(listed.incoming.is_empty());
+        assert!(listed.symmetric.is_empty());
     }
 
     #[test]

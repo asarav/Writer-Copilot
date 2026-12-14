@@ -7,13 +7,16 @@ use writer_core::domain::error::CoreResult;
 use writer_core::dto::{
     AddEntityAliasInput, AppInfo, BookSummary, CommandError, CommandResult, CommitRevisionInput,
     CommittedBlocks, CreateBookInput, CreateDocumentInput, CreateEntityInput, CreateFactInput,
-    CreateProjectInput, CreateSnapshotInput, DocumentContent, DocumentSummary, EntityDetail,
-    EntityFact, EntityFilter, EntitySummary, ExportProjectInput, ExportResult,
-    ImportManuscriptInput, ImportPreview, ImportResult, LinkEvidenceInput, ProjectHealth,
-    ProjectSummary, RecentProject, RenameDocumentInput, ReorderDocumentInput, ReviewFactInput,
-    RevisionContent, RevisionSummary, SaveDraftInput, SaveDraftResult, SearchIndexStatus,
-    SearchInput, SearchResult, SnapshotSummary, UpdateEntityInput, UpdateFactInput,
-    WorkspaceSnapshot,
+    CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
+    CreateRelationshipInput, CreateSnapshotInput, DocumentContent, DocumentSummary, EntityDetail,
+    EntityFact, EntityFilter, EntityRelationship, EntityRelationships, EntitySummary,
+    ExportProjectInput, ExportResult, ImportManuscriptInput, ImportPreview, ImportResult,
+    LinkEvidenceInput, LinkRelationshipEvidenceInput, NarrativeFrame, NarrativeStructure,
+    NarrativeTimeline, ProjectHealth, ProjectSummary, RecentProject, RenameDocumentInput,
+    ReorderDocumentInput, ReviewFactInput, ReviewRelationshipInput, RevisionContent,
+    RevisionSummary, SaveDraftInput, SaveDraftResult, SearchIndexStatus, SearchInput, SearchResult,
+    SnapshotSummary, UpdateEntityInput, UpdateFactInput, UpdateNarrativeFrameInput,
+    UpdateNarrativeTimelineInput, UpdateRelationshipInput, WorkspaceSnapshot,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -467,6 +470,173 @@ pub async fn list_committed_blocks(
     run(service, move |service| {
         service
             .with_session(|session| session.committed_blocks(&document_id, revision_id.as_deref()))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_narrative_structure(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<NarrativeStructure> {
+    run(service, |service| {
+        service.with_session(|session| session.get_narrative_structure())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn create_narrative_frame(
+    service: State<'_, Arc<ProjectService>>,
+    input: CreateNarrativeFrameInput,
+) -> CommandResult<NarrativeFrame> {
+    run(service, move |service| {
+        service.with_session(|session| session.create_narrative_frame(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn update_narrative_frame(
+    service: State<'_, Arc<ProjectService>>,
+    input: UpdateNarrativeFrameInput,
+) -> CommandResult<NarrativeFrame> {
+    run(service, move |service| {
+        service.with_session(|session| session.update_narrative_frame(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn set_default_narrative_frame(
+    service: State<'_, Arc<ProjectService>>,
+    frame_id: String,
+) -> CommandResult<NarrativeFrame> {
+    run(service, move |service| {
+        service.with_session(|session| session.set_default_narrative_frame(&frame_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_narrative_frame(
+    service: State<'_, Arc<ProjectService>>,
+    frame_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_narrative_frame(&frame_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn create_narrative_timeline(
+    service: State<'_, Arc<ProjectService>>,
+    input: CreateNarrativeTimelineInput,
+) -> CommandResult<NarrativeTimeline> {
+    run(service, move |service| {
+        service.with_session(|session| session.create_narrative_timeline(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn update_narrative_timeline(
+    service: State<'_, Arc<ProjectService>>,
+    input: UpdateNarrativeTimelineInput,
+) -> CommandResult<NarrativeTimeline> {
+    run(service, move |service| {
+        service.with_session(|session| session.update_narrative_timeline(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_narrative_timeline(
+    service: State<'_, Arc<ProjectService>>,
+    timeline_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_narrative_timeline(&timeline_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_entity_relationships(
+    service: State<'_, Arc<ProjectService>>,
+    entity_id: String,
+) -> CommandResult<EntityRelationships> {
+    run(service, move |service| {
+        service.with_session(|session| session.list_entity_relationships(&entity_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn create_relationship(
+    service: State<'_, Arc<ProjectService>>,
+    input: CreateRelationshipInput,
+) -> CommandResult<EntityRelationship> {
+    run(service, move |service| {
+        service.with_session(|session| session.create_relationship(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn update_relationship(
+    service: State<'_, Arc<ProjectService>>,
+    input: UpdateRelationshipInput,
+) -> CommandResult<EntityRelationship> {
+    run(service, move |service| {
+        service.with_session(|session| session.update_relationship(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn review_relationship(
+    service: State<'_, Arc<ProjectService>>,
+    input: ReviewRelationshipInput,
+) -> CommandResult<EntityRelationship> {
+    run(service, move |service| {
+        service.with_session(|session| session.review_relationship(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_relationship(
+    service: State<'_, Arc<ProjectService>>,
+    relationship_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_relationship(&relationship_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn link_relationship_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    input: LinkRelationshipEvidenceInput,
+) -> CommandResult<EntityRelationship> {
+    run(service, move |service| {
+        service.with_session(|session| session.link_relationship_evidence(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn unlink_relationship_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    relationship_id: String,
+    evidence_id: String,
+) -> CommandResult<EntityRelationship> {
+    run(service, move |service| {
+        service.with_session(|session| {
+            session.unlink_relationship_evidence(&relationship_id, &evidence_id)
+        })
     })
     .await
 }

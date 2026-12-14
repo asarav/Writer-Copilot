@@ -6,7 +6,7 @@ decisions live in [`docs/adr`](../adr/README.md).
 
 ## Current state
 
-Milestones M0–M3 and Phase 2.1 are implemented:
+Milestones M0–M3, Phase 2.1, Phase 2.2, and Phase 2.3 are implemented:
 
 - engineering foundation (Tauri 2, Rust, React, tooling, agent harness);
 - project lifecycle (manifest, lock, SQLite, create/open/close/recent, health, backup);
@@ -17,14 +17,33 @@ Milestones M0–M3 and Phase 2.1 are implemented:
 - M3 search and import/export (offline FTS5 search, TXT/Markdown/DOCX import with preserved
   originals, deterministic Markdown/TXT export);
 - Phase 2.1 narrative entities and evidence (entity kinds, aliases, ambiguous names, facts,
-  review states, revision-anchored evidence, stale warnings, and an Entities drawer).
+  review states, revision-anchored evidence, stale warnings, and an Entities drawer);
+- Phase 2.2 author-entered relationships (directed and symmetric links, dedicated relationship
+  evidence, review reset and terminal supersede, archive, and the Relationships section);
+- Phase 2.3 narrative structure (nested frames, default objective frame, story timelines and
+  branches, archive rules, legacy seed records, and the Narrative structure view).
 
-Phase 2.1 is committed as `c907fef` and pushed. CI run `49191510497` passed all four jobs. Phase 2.2
-is planned as author-entered relationships in
-[`docs/planning/phase-2.2-plan.md`](../planning/phase-2.2-plan.md). Write and accept ADR 0014
-before adding tables. DOCX/PDF/EPUB export, project archive, extraction, AI, worldbuilding,
-visualization, and publication are later. Deferred work and its triggers live in
+Writer Copilot is desktop-only for power-user writers. Phone-width layouts, touch-first or
+phone-specific UI, and mobile runtime support are out of scope and are not defects. A 760×900
+check is a small desktop-window check, not a mobile target. Small desktop windows must still keep
+dialogs and drawers usable.
+
+Phase 2.1 is committed as `c907fef` and pushed. Phases 2.2 and 2.3 are implemented in the
+working tree but are not committed or pushed; ADR 0014, ADR 0015, schema versions 4 and 5 are in
+place. The remaining Phase 2 slices are planned in
+[`docs/planning/phase-2-rest-plan.md`](../planning/phase-2-rest-plan.md). Phase 2.4 is the next
+slice and needs ADR 0016 and schema 0006. Phases 2.5–2.6 need ADR 0017–0018. DOCX/PDF/EPUB
+export, project archive, extraction, AI, dynamic world state, visualization, and publication are
+later. Deferred work and its triggers live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
+
+## Next actions
+
+1. Check the scheduled `Nightly UI` run and record its first real result. It still has no runs.
+2. Review and commit the Phase 2.2 and 2.3 working tree when the user asks. Do not commit it as
+   part of the implementation build.
+3. Use [`docs/planning/phase-2-rest-plan.md`](../planning/phase-2-rest-plan.md) for Phase 2.4–2.6.
+   Phase 2.4 needs ADR 0016 and schema 0006 before code.
 
 ## Prerequisites
 
@@ -51,8 +70,8 @@ The browser preview is a design and test harness. It uses `localStorage` and a m
 pnpm check               # format, lint, typecheck, Rust + web tests, agent config
 pnpm test:rust           # cargo test --workspace
 pnpm test:web            # Vitest
-pnpm test:e2e            # Playwright flows (16 pass, 1 opt-in perf skip)
-pnpm test:a11y           # Playwright + axe (7 checks)
+pnpm test:e2e            # Playwright flows (22 pass, 1 opt-in perf skip)
+pnpm test:a11y           # Playwright + axe (9 checks)
 pnpm contracts:check     # generated DTO freshness
 pnpm agents:check        # generated agent adapter freshness and links
 pnpm perf:aggregate      # summarize the last five 130k baseline runs
@@ -69,8 +88,9 @@ pnpm perf:aggregate
 ## CI status
 
 CI run `49191510497` passed on `main` for commit `c907fef`; all four jobs succeeded (Web and
-tooling, Rust core, Windows compile and tests, macOS build-only). `Nightly UI` still has no runs,
-so its status is unverified. Check with:
+tooling, Rust core, Windows compile and tests, macOS build-only). The Phase 2.2 planning commit
+`be046a3` also passed CI run `49192589949` with all four jobs. `Nightly UI` still has no runs, so
+its status is unverified. Check with:
 
 ```sh
 curl -sS "https://api.github.com/repos/asarav/Writer-Copilot/actions/runs?branch=main&per_page=100"
@@ -163,7 +183,8 @@ never drop unsupported content silently.
 ### Change the interface
 
 Use the `react-feature` skill. Keep the editorial visual language. Add loading/empty/error states
-and verify with axe, keyboard navigation, and narrow widths.
+and verify with axe, keyboard navigation, and small desktop windows (for example 760×900; not a
+mobile target).
 
 ### Change agent guidance
 

@@ -94,10 +94,11 @@ Each requirement links to:
 - status (proposed, accepted, in progress, implemented, verified, deferred, rejected)
 - decision record where applicable
 
-## Implementation status (2026-12-13, M0–M3)
+## Implementation status (2026-12-14, Phase 2.3)
 
 Status reflects the current build. Verification names point to repository tests or the worklog.
-Deferred items are explained in [`deferred-work.md`](deferred-work.md).
+Deferred items are explained in [`deferred-work.md`](deferred-work.md). The remaining Phase 2
+slices are planned in [`phase-2-rest-plan.md`](phase-2-rest-plan.md).
 
 | Requirement                            | Status      | Verification or note                                                                                   |
 | -------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------ |
@@ -121,18 +122,21 @@ Deferred items are explained in [`deferred-work.md`](deferred-work.md).
 | NI-001 Stable entity identity/aliases  | implemented | `narrative.rs`, migration 0003; duplicate names and shared aliases stay separate                       |
 | NI-002 Evidence-backed facts           | implemented | Facts, review states, `fact_evidence`; Rust tests and `entities.spec.ts`                               |
 | NI-003 Source references by revision   | implemented | Revision, node index, excerpt, SHA-256; stale checks never re-anchor silently                          |
-| NI-004 Events, scenes, relationships   | planned     | Relationships in Phase 2.2; see `phase-2.2-plan.md`; scenes/events after                               |
-| NI-005 Narrative frames                | deferred    | Frame fields stored on facts; frame navigation and full epistemic model deferred                       |
+| NI-004 Events, scenes, relationships   | implemented | Relationships implemented in schema 4; scenes/events remain planned in Phase 2.4                       |
+| NI-005 Narrative frames                | implemented | Nested frames, default objective frame, timelines and branches, archive rules, and audit in Phase 2.3  |
 | NI-006 Character knowledge/reveals     | deferred    | Character intelligence phase 4                                                                         |
 | NI-007 Rebuildable derived indexes     | implemented | `rebuild_search_index`; rebuild test after deleting the index                                          |
 | NI-008 Review and correction workflow  | implemented | Confirm/reject/defer/supersede; superseded is terminal; edits reset review; audit events; drawer tests |
 | SM-001, SM-002, SM-003                 | deferred    | Story meaning phase 4                                                                                  |
-| CH-001, CH-002, CH-003                 | deferred    | Character intelligence phase 4                                                                         |
-| WW-001, WW-002                         | deferred    | World state phase 4                                                                                    |
-| TP-001…TP-005                          | deferred    | Temporal and plot phase 4                                                                              |
+| CH-001, CH-002                         | deferred    | Character intelligence phase 4                                                                         |
+| CH-003 Time-varying relationships      | implemented | Relationships, validity windows, frames, review, and evidence in Phase 2.2; arcs and development later |
+| WW-001, WW-002                         | deferred    | Dynamic world state remains Phase 4; Phase 2.5 adds static location/organization profiles              |
+| TP-001, TP-002, TP-003                 | implemented | Frame/timeline trees and the separate story, reveal, and manuscript order contract in Phase 2.3        |
+| TP-004, TP-005                         | deferred    | Causality and independent plotlines remain later temporal/plot work                                    |
 | VZ-001…VZ-005                          | deferred    | Visualization phase 5                                                                                  |
 | CI-001, CI-002, CI-003                 | deferred    | Creative intelligence phase 6                                                                          |
-| PS-001…PS-005                          | deferred    | Prose and style phase 6                                                                                |
+| PS-001, PS-002                         | planned     | Project style profile and voice separation foundations in Phase 2.6; analysis later                    |
+| PS-003…PS-005                          | deferred    | Prose and style phase 6                                                                                |
 | PB-001, PB-002, PB-003                 | deferred    | Publication phase 8                                                                                    |
 | PB-004 EPUB and print preflight        | deferred    | Publication phase 8                                                                                    |
 | MS-001, MS-002                         | deferred    | Marketing and series phase 9                                                                           |
@@ -140,11 +144,12 @@ Deferred items are explained in [`deferred-work.md`](deferred-work.md).
 
 ### Verification references
 
-- Rust domain and persistence: `cargo test -p writer-core` (107 tests, plus one ignored 130k search baseline).
-- Client logic and mock: `pnpm test:web` (29 tests).
-- User flows and accessibility: `pnpm test:e2e` (14 tests and 6 axe checks; the opt-in perf baseline is skipped).
+- Rust domain and persistence: `cargo test -p writer-core` (139 tests, plus one ignored 130k search baseline).
+- Client logic and mock: `pnpm test:web` (38 tests).
+- User flows and accessibility: `pnpm test:e2e` (22 pass, 1 opt-in perf skip); `pnpm test:a11y` (9 checks).
+- Contract bindings: `pnpm contracts:check` (72 types current).
 - Performance method: `apps/desktop/e2e/perf.spec.ts`; aggregate with `pnpm perf:aggregate`.
 - Current commands, results, and limitations: `WORKLOG.md`.
-- Repository CI: run `49184243188` passed on `main` for commit
-  `a3b2123fa3f116a2726a1bb87f935f105e35cdb7`; all four jobs succeeded after the pnpm pin fix.
-  `Nightly UI` still has no runs, so its status is unverified.
+- Repository CI: run `49191510497` passed for `c907fef`; run `49192589949` passed for `be046a3`.
+  All four jobs succeeded in both runs. `Nightly UI` still has no runs, so its status is
+  unverified.

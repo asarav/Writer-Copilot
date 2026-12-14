@@ -16,6 +16,7 @@ Status values: `deferred`, `planned`, `in progress`, `implemented`, `rejected`.
 | Native Windows smoke test with WebdriverIO/tauri-driver                                                    | The M3 gate runs Playwright against the browser preview. A native runner needs a dedicated Windows automation setup and stable tauri-driver configuration.                                                        | Definition of done, platform support       | Before claiming native end-to-end coverage                                     | deferred |
 | Revision branching and automatic revision retention policy                                                 | Revisions are append-only and never pruned. Retention needs a policy that cannot destroy provenance.                                                                                                              | WS-004                                     | After usage data or explicit retention design                                  | deferred |
 | macOS and Linux runtime support                                                                            | CI builds macOS and runs Linux checks, but daily runtime testing is Windows-only.                                                                                                                                 | Platform support                           | Before a cross-platform release                                                | deferred |
+| Mobile layouts, mobile runtime support, and touch/phone-specific UI                                        | Writer Copilot targets desktop power-user writers. Phone-width layouts, touch-first UI, and mobile runtimes are not requirements and are not treated as defects. Small desktop-window checks remain required.     | Platform support                           | None; desktop-only product                                                     | rejected |
 | Multi-window and multi-project workspace                                                                   | One project per window is an accepted v0.1 constraint; a project lock enforces it.                                                                                                                                | M0/M1 boundaries                           | After the single-project workflow is stable                                    | deferred |
 | Browser mock durability and project locks                                                                  | The mock uses localStorage as a design and test aid. It does not enforce locks or durable recovery.                                                                                                               | Development tooling                        | Not planned for production use                                                 | deferred |
 | Narrative intelligence, extraction, AI, worldbuilding, visualization, publication, marketing, gamification | These are later roadmap phases and must not ride on the writing core.                                                                                                                                             | NI, SM, CH, WW, TP, VZ, CI, PS, PB, MS, GM | Phases 2–9 in the roadmap                                                      | deferred |
@@ -26,10 +27,29 @@ Status values: `deferred`, `planned`, `in progress`, `implemented`, `rejected`.
 
 ## Next milestone
 
-Phase 2.1 is implemented and committed as `c907fef`. The next slice is author-entered
-relationships, planned in [`phase-2.2-plan.md`](phase-2.2-plan.md). Write and accept ADR 0014 before
-adding tables. Scene/event records follow. Entity-resolution candidates and extraction remain
-Phase 3 work. Automatic merge and split remain deferred.
+Phase 2.1 is implemented and committed as `c907fef`. Phase 2.2 relationships and Phase 2.3 narrative structure are implemented in
+this build. The remaining Phase 2 slices are planned in
+[`phase-2-rest-plan.md`](phase-2-rest-plan.md):
+
+1. 2.4 scenes and events; ADR 0016 and schema 0006.
+2. 2.5 static world records; ADR 0017 and schema 0007.
+3. 2.6 style profile foundations; ADR 0018 and schema 0008.
+
+Write and accept each ADR before its migration or UI work. Phase 2.4 is the next implementation
+slice. Entity-resolution candidates and extraction remain Phase 3 work. Automatic merge and split
+remain deferred.
+
+Phase 2.3 deliberately leaves these out:
+
+- extraction, AI, automatic entity resolution, merge, and split;
+- graph and timeline visualization;
+- scene and event records;
+- foreign keys from existing facts and relationships to frame and timeline records;
+- restore for archived entities, relationships, frames, or timelines;
+- character-range evidence selection.
+
+Mobile layouts, mobile runtime support, and touch-first or phone-specific UI are rejected, not
+deferred. Writer Copilot is a desktop-only product for power-user writers.
 
 ## Resolved entries
 

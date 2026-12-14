@@ -9,7 +9,10 @@ import type {
   CreateDocumentInput,
   CreateEntityInput,
   CreateFactInput,
+  CreateNarrativeFrameInput,
+  CreateNarrativeTimelineInput,
   CreateProjectInput,
+  CreateRelationshipInput,
   CreateSnapshotInput,
   DocumentContent,
   DocumentSummary,
@@ -18,16 +21,23 @@ import type {
   EntityEvidence,
   EntityFact,
   EntityFilter,
+  EntityRelationship,
+  EntityRelationships,
   EntitySummary,
   ExportResult,
   ImportPreview,
   ImportResult,
   LinkEvidenceInput,
+  LinkRelationshipEvidenceInput,
+  NarrativeFrame,
+  NarrativeStructure,
+  NarrativeTimeline,
   ProjectHealth,
   ProjectSummary,
   RecentProject,
   RenameDocumentInput,
   ReviewFactInput,
+  ReviewRelationshipInput,
   ReorderDocumentInput,
   RevisionContent,
   RevisionSummary,
@@ -38,6 +48,9 @@ import type {
   SnapshotSummary,
   UpdateEntityInput,
   UpdateFactInput,
+  UpdateNarrativeFrameInput,
+  UpdateNarrativeTimelineInput,
+  UpdateRelationshipInput,
   WorkspaceSnapshot,
 } from "@writer-copilot/contracts";
 import {
@@ -113,6 +126,56 @@ interface MockEntity {
   facts: MockFact[];
 }
 
+interface MockRelationship {
+  id: string;
+  sourceEntityId: string;
+  targetEntityId: string;
+  relationKind: string;
+  label: string;
+  inverseLabel: string | null;
+  direction: EntityRelationship["direction"];
+  frame: EntityRelationship["frame"];
+  timeline: string | null;
+  validFrom: string | null;
+  validTo: string | null;
+  confidence: number | null;
+  origin: EntityRelationship["origin"];
+  reviewStatus: EntityRelationship["reviewStatus"];
+  reviewNote: string;
+  createdAt: string;
+  updatedAt: string;
+  reviewedAt: string | null;
+  archivedAt: string | null;
+  evidence: MockFactEvidence[];
+}
+
+interface MockNarrativeFrame {
+  id: string;
+  parentId: string | null;
+  label: string;
+  normalizedLabel: string;
+  kind: NarrativeFrame["kind"];
+  description: string;
+  sortOrder: number;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+  archivedAt: string | null;
+}
+
+interface MockNarrativeTimeline {
+  id: string;
+  parentId: string | null;
+  label: string;
+  normalizedLabel: string;
+  kind: NarrativeTimeline["kind"];
+  description: string;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+  archivedAt: string | null;
+}
+
 interface MockProject {
   id: string;
   name: string;
@@ -130,6 +193,9 @@ interface MockProject {
   snapshots: Record<string, SnapshotSummary[]>;
   drafts: Record<string, MockDraft>;
   entities: MockEntity[];
+  relationships: MockRelationship[];
+  narrativeFrames: MockNarrativeFrame[];
+  narrativeTimelines: MockNarrativeTimeline[];
 }
 
 interface MockState {
@@ -297,7 +363,11 @@ function seedProject(): MockProject {
       : {},
     drafts: {},
     entities: [],
+    relationships: [],
+    narrativeFrames: [],
+    narrativeTimelines: [],
   };
+  ensureMockNarrativeDefaults(project);
   return project;
 }
 
@@ -318,6 +388,10 @@ function loadState(): MockState {
     for (const project of parsed.projects) {
       project.archived ??= [];
       project.entities ??= [];
+      project.relationships ??= [];
+      project.narrativeFrames ??= [];
+      project.narrativeTimelines ??= [];
+      ensureMockNarrativeDefaults(project);
     }
     return parsed;
   } catch {
@@ -331,6 +405,271 @@ function narrativeName(value: string): string {
 
 function normalizedNarrativeName(value: string): string {
   return narrativeName(value).toLocaleLowerCase();
+}
+
+function relationshipKind(value: string): string {
+  const kind = value.trim().toLocaleLowerCase().split(/\s+/).join("_");
+  if (!kind) throw new IpcError("validation_error", "Give this relationship a kind.");
+  if (kind.length > 64) {
+    throw new IpcError("validation_error", "Relationship kinds must be 64 characters or fewer.");
+  }
+  if (!/^[a-z0-9_-]+$/.test(kind)) {
+    throw new IpcError(
+      "validation_error",
+      "Use letters, numbers, hyphens, or underscores for the relationship kind.",
+    );
+  }
+  return kind;
+}
+
+function narrativeLabel(value: string): string {
+  const label = narrativeName(value);
+  if (!label) throw new IpcError("validation_error", "Give this structure a label.");
+  if (label.length > 200) {
+    throw new IpcError("validation_error", "Labels must be 200 characters or fewer.");
+  }
+  if ([...label].some((character) => /\p{Cc}/u.test(character))) {
+    throw new IpcError("validation_error", "Labels must not contain control characters.");
+  }
+  return label;
+}
+
+function frameLabel(kind: NarrativeFrame["kind"]): string {
+  switch (kind) {
+    case "narrator":
+      return "Narrator";
+    case "character":
+      return "Character account";
+    case "legend":
+      return "Legend";
+    case "dream":
+      return "Dream";
+    case "vision":
+      return "Vision";
+    case "hypothetical":
+      return "Hypothetical";
+    case "forged":
+      return "Forged account";
+    case "embedded":
+      return "Embedded story";
+    case "readerInference":
+      return "Reader inference";
+    case "unresolved":
+      return "Unresolved";
+    default:
+      return "Outer frame";
+  }
+}
+
+function ensureMockNarrativeDefaults(project: MockProject): void {
+  project.narrativeFrames ??= [];
+  project.narrativeTimelines ??= [];
+  const activeFrames = project.narrativeFrames.filter((frame) => !frame.archivedAt);
+  let defaultFrame = activeFrames.find((frame) => frame.isDefault);
+  if (!defaultFrame) {
+    defaultFrame =
+      activeFrames.find((frame) => !frame.parentId && frame.kind === "objective") ?? undefined;
+    if (defaultFrame) {
+      defaultFrame.isDefault = true;
+      defaultFrame.updatedAt = now();
+    } else {
+      const timestamp = now();
+      defaultFrame = {
+        id: id(),
+        parentId: null,
+        label: "Outer frame",
+        normalizedLabel: "outer frame",
+        kind: "objective",
+        description: "",
+        sortOrder: 0,
+        isDefault: true,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+        archivedAt: null,
+      };
+      project.narrativeFrames.push(defaultFrame);
+    }
+  }
+
+  const legacyKinds = new Set<NarrativeFrame["kind"]>();
+  for (const entity of project.entities) {
+    for (const fact of entity.facts) legacyKinds.add(fact.frame);
+  }
+  for (const relationship of project.relationships) legacyKinds.add(relationship.frame);
+  for (const kind of legacyKinds) {
+    if (kind === "objective") continue;
+    const exists = project.narrativeFrames.some(
+      (frame) => !frame.archivedAt && frame.parentId === defaultFrame.id && frame.kind === kind,
+    );
+    if (exists) continue;
+    const timestamp = now();
+    const label = frameLabel(kind);
+    project.narrativeFrames.push({
+      id: id(),
+      parentId: defaultFrame.id,
+      label,
+      normalizedLabel: label.toLocaleLowerCase(),
+      kind,
+      description: "",
+      sortOrder: project.narrativeFrames.filter(
+        (frame) => !frame.archivedAt && frame.parentId === defaultFrame.id,
+      ).length,
+      isDefault: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      archivedAt: null,
+    });
+  }
+
+  const legacyTimelines = new Set<string>();
+  for (const entity of project.entities) {
+    for (const fact of entity.facts) {
+      if (fact.timeline?.trim()) legacyTimelines.add(narrativeName(fact.timeline));
+    }
+  }
+  for (const relationship of project.relationships) {
+    if (relationship.timeline?.trim()) legacyTimelines.add(narrativeName(relationship.timeline));
+  }
+  for (const label of legacyTimelines) {
+    const exists = project.narrativeTimelines.some(
+      (timeline) =>
+        !timeline.archivedAt &&
+        !timeline.parentId &&
+        timeline.normalizedLabel === label.toLocaleLowerCase(),
+    );
+    if (exists) continue;
+    const timestamp = now();
+    project.narrativeTimelines.push({
+      id: id(),
+      parentId: null,
+      label,
+      normalizedLabel: label.toLocaleLowerCase(),
+      kind: "story",
+      description: "",
+      sortOrder: project.narrativeTimelines.filter(
+        (timeline) => !timeline.archivedAt && !timeline.parentId,
+      ).length,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      archivedAt: null,
+    });
+  }
+}
+
+function activeMockFrame(project: MockProject, frameId: string): MockNarrativeFrame {
+  const frame = project.narrativeFrames.find((entry) => entry.id === frameId && !entry.archivedAt);
+  if (!frame) {
+    throw new IpcError(
+      "validation_error",
+      "That narrative frame no longer exists in this project.",
+    );
+  }
+  return frame;
+}
+
+function activeMockTimeline(project: MockProject, timelineId: string): MockNarrativeTimeline {
+  const timeline = project.narrativeTimelines.find(
+    (entry) => entry.id === timelineId && !entry.archivedAt,
+  );
+  if (!timeline) {
+    throw new IpcError(
+      "validation_error",
+      "That narrative timeline no longer exists in this project.",
+    );
+  }
+  return timeline;
+}
+
+function assertUniqueFrameLabel(
+  project: MockProject,
+  parentId: string | null,
+  label: string,
+  excludeId?: string,
+): void {
+  const normalized = label.toLocaleLowerCase();
+  const exists = project.narrativeFrames.some(
+    (frame) =>
+      !frame.archivedAt &&
+      frame.id !== excludeId &&
+      (frame.parentId ?? null) === parentId &&
+      frame.normalizedLabel === normalized,
+  );
+  if (exists) {
+    throw new IpcError("validation_error", "A frame with this label already exists at this level.");
+  }
+}
+
+function assertUniqueTimelineLabel(
+  project: MockProject,
+  parentId: string | null,
+  label: string,
+  excludeId?: string,
+): void {
+  const normalized = label.toLocaleLowerCase();
+  const exists = project.narrativeTimelines.some(
+    (timeline) =>
+      !timeline.archivedAt &&
+      timeline.id !== excludeId &&
+      (timeline.parentId ?? null) === parentId &&
+      timeline.normalizedLabel === normalized,
+  );
+  if (exists) {
+    throw new IpcError(
+      "validation_error",
+      "A timeline with this label already exists at this level.",
+    );
+  }
+}
+
+function assertNoFrameCycle(project: MockProject, frameId: string, parentId: string): void {
+  let cursor: string | null = parentId;
+  while (cursor) {
+    if (cursor === frameId) {
+      throw new IpcError("validation_error", "A frame cannot be its own ancestor.");
+    }
+    cursor = project.narrativeFrames.find((frame) => frame.id === cursor)?.parentId ?? null;
+  }
+}
+
+function assertNoTimelineCycle(project: MockProject, timelineId: string, parentId: string): void {
+  let cursor: string | null = parentId;
+  while (cursor) {
+    if (cursor === timelineId) {
+      throw new IpcError("validation_error", "A timeline cannot be its own ancestor.");
+    }
+    cursor =
+      project.narrativeTimelines.find((timeline) => timeline.id === cursor)?.parentId ?? null;
+  }
+}
+
+function mockNarrativeStructure(project: MockProject): NarrativeStructure {
+  ensureMockNarrativeDefaults(project);
+  const frames = project.narrativeFrames
+    .filter((frame) => !frame.archivedAt)
+    .sort(
+      (left, right) => left.sortOrder - right.sortOrder || left.label.localeCompare(right.label),
+    )
+    .map((frame) => ({ ...frame }));
+  const timelines = project.narrativeTimelines
+    .filter((timeline) => !timeline.archivedAt)
+    .sort(
+      (left, right) => left.sortOrder - right.sortOrder || left.label.localeCompare(right.label),
+    )
+    .map((timeline) => ({ ...timeline }));
+  const defaultFrame = frames.find((frame) => frame.isDefault);
+  if (!defaultFrame) {
+    throw new IpcError("validation_error", "This project has no active default frame.");
+  }
+  return { frames, timelines, defaultFrameId: defaultFrame.id };
+}
+
+function relationshipLabel(value: string): string {
+  const label = narrativeName(value);
+  if (!label) throw new IpcError("validation_error", "Give this relationship a label.");
+  if (label.length > 160) {
+    throw new IpcError("validation_error", "Relationship labels must be 160 characters or fewer.");
+  }
+  return label;
 }
 
 function blockTextAt(contentJson: string, index: number): string | null {
@@ -485,6 +824,63 @@ class MockBackend {
     };
   }
 
+  private relationshipRef(project: MockProject, entityId: string): EntityRelationship["source"] {
+    const entity = project.entities.find((entry) => entry.id === entityId);
+    if (!entity) {
+      throw new IpcError("validation_error", "That entity no longer exists in this project.");
+    }
+    return { id: entity.id, name: entity.name, kind: entity.kind };
+  }
+
+  private mockRelationship(
+    project: MockProject,
+    relationship: MockRelationship,
+  ): EntityRelationship {
+    return {
+      id: relationship.id,
+      source: this.relationshipRef(project, relationship.sourceEntityId),
+      target: this.relationshipRef(project, relationship.targetEntityId),
+      relationKind: relationship.relationKind,
+      label: relationship.label,
+      inverseLabel: relationship.inverseLabel,
+      direction: relationship.direction,
+      frame: relationship.frame,
+      timeline: relationship.timeline,
+      validFrom: relationship.validFrom,
+      validTo: relationship.validTo,
+      confidence: relationship.confidence,
+      origin: relationship.origin,
+      reviewStatus: relationship.reviewStatus,
+      reviewNote: relationship.reviewNote,
+      createdAt: relationship.createdAt,
+      updatedAt: relationship.updatedAt,
+      reviewedAt: relationship.reviewedAt,
+      archivedAt: relationship.archivedAt,
+      evidence: relationship.evidence.map((evidence) => this.mockEvidence(project, evidence)),
+    };
+  }
+
+  private entityRelationships(project: MockProject, entityId: string): EntityRelationships {
+    const result: EntityRelationships = { outgoing: [], incoming: [], symmetric: [] };
+    for (const relationship of project.relationships) {
+      if (
+        relationship.archivedAt ||
+        (relationship.sourceEntityId !== entityId && relationship.targetEntityId !== entityId)
+      ) {
+        continue;
+      }
+      const item = this.mockRelationship(project, relationship);
+      if (relationship.direction === "symmetric") {
+        result.symmetric.push(item);
+      } else if (relationship.sourceEntityId === entityId) {
+        result.outgoing.push(item);
+      } else {
+        result.incoming.push(item);
+      }
+    }
+    return result;
+  }
+
   private mockEntityDetail(project: MockProject, entity: MockEntity): EntityDetail {
     const aliases: EntityAlias[] = entity.aliases
       .slice()
@@ -574,7 +970,11 @@ class MockBackend {
           snapshots: {},
           drafts: {},
           entities: [],
+          relationships: [],
+          narrativeFrames: [],
+          narrativeTimelines: [],
         };
+        ensureMockNarrativeDefaults(project);
         this.state.projects.push(project);
         this.state.currentId = project.id;
         this.save();
@@ -1531,6 +1931,401 @@ class MockBackend {
         fact.updatedAt = now();
         this.save();
         return this.mockFact(project, fact);
+      }
+      case "get_narrative_structure": {
+        const project = this.currentProject;
+        const structure = mockNarrativeStructure(project);
+        this.save();
+        return structure;
+      }
+      case "create_narrative_frame": {
+        const { input } = args as { input: CreateNarrativeFrameInput };
+        const project = this.currentProject;
+        ensureMockNarrativeDefaults(project);
+        const parentId = input.parentId ?? null;
+        if (parentId) activeMockFrame(project, parentId);
+        const label = narrativeLabel(input.label);
+        assertUniqueFrameLabel(project, parentId, label);
+        const timestamp = now();
+        const frame: MockNarrativeFrame = {
+          id: id(),
+          parentId,
+          label,
+          normalizedLabel: label.toLocaleLowerCase(),
+          kind: input.kind,
+          description: input.description?.trim() ?? "",
+          sortOrder: project.narrativeFrames.filter(
+            (entry) => !entry.archivedAt && (entry.parentId ?? null) === parentId,
+          ).length,
+          isDefault: false,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+          archivedAt: null,
+        };
+        project.narrativeFrames.push(frame);
+        project.updatedAt = timestamp;
+        this.save();
+        return { ...frame };
+      }
+      case "update_narrative_frame": {
+        const { input } = args as { input: UpdateNarrativeFrameInput };
+        const project = this.currentProject;
+        const frame = activeMockFrame(project, input.frameId);
+        const parentId = input.parentId ?? null;
+        if (frame.isDefault && (parentId !== null || input.kind !== "objective")) {
+          throw new IpcError(
+            "validation_error",
+            "The default frame must stay an objective root frame.",
+          );
+        }
+        if (parentId) {
+          activeMockFrame(project, parentId);
+          assertNoFrameCycle(project, frame.id, parentId);
+        }
+        const label = narrativeLabel(input.label);
+        assertUniqueFrameLabel(project, parentId, label, frame.id);
+        frame.parentId = parentId;
+        frame.label = label;
+        frame.normalizedLabel = label.toLocaleLowerCase();
+        frame.kind = input.kind;
+        frame.description = input.description?.trim() ?? "";
+        frame.updatedAt = now();
+        project.updatedAt = frame.updatedAt;
+        this.save();
+        return { ...frame };
+      }
+      case "set_default_narrative_frame": {
+        const { frameId } = args as { frameId: string };
+        const project = this.currentProject;
+        const frame = activeMockFrame(project, frameId);
+        if (frame.parentId || frame.kind !== "objective") {
+          throw new IpcError(
+            "validation_error",
+            "Choose an active objective root frame as the default.",
+          );
+        }
+        for (const entry of project.narrativeFrames) entry.isDefault = false;
+        frame.isDefault = true;
+        frame.updatedAt = now();
+        project.updatedAt = frame.updatedAt;
+        this.save();
+        return { ...frame };
+      }
+      case "archive_narrative_frame": {
+        const { frameId } = args as { frameId: string };
+        const project = this.currentProject;
+        const frame = activeMockFrame(project, frameId);
+        if (frame.isDefault) {
+          throw new IpcError(
+            "validation_error",
+            "Set another default frame before archiving this one.",
+          );
+        }
+        const children = project.narrativeFrames.filter(
+          (entry) => !entry.archivedAt && entry.parentId === frame.id,
+        ).length;
+        if (children > 0) {
+          throw new IpcError("validation_error", "Archive the child frames first.");
+        }
+        frame.archivedAt = now();
+        frame.updatedAt = frame.archivedAt;
+        this.save();
+        return null;
+      }
+      case "create_narrative_timeline": {
+        const { input } = args as { input: CreateNarrativeTimelineInput };
+        const project = this.currentProject;
+        ensureMockNarrativeDefaults(project);
+        const parentId = input.parentId ?? null;
+        if (input.kind === "branch" && !parentId) {
+          throw new IpcError("validation_error", "Choose a parent timeline for this branch.");
+        }
+        if (parentId) activeMockTimeline(project, parentId);
+        const label = narrativeLabel(input.label);
+        assertUniqueTimelineLabel(project, parentId, label);
+        const timestamp = now();
+        const timeline: MockNarrativeTimeline = {
+          id: id(),
+          parentId,
+          label,
+          normalizedLabel: label.toLocaleLowerCase(),
+          kind: input.kind,
+          description: input.description?.trim() ?? "",
+          sortOrder: project.narrativeTimelines.filter(
+            (entry) => !entry.archivedAt && (entry.parentId ?? null) === parentId,
+          ).length,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+          archivedAt: null,
+        };
+        project.narrativeTimelines.push(timeline);
+        project.updatedAt = timestamp;
+        this.save();
+        return { ...timeline };
+      }
+      case "update_narrative_timeline": {
+        const { input } = args as { input: UpdateNarrativeTimelineInput };
+        const project = this.currentProject;
+        const timeline = activeMockTimeline(project, input.timelineId);
+        const parentId = input.parentId ?? null;
+        if (input.kind === "branch" && !parentId) {
+          throw new IpcError("validation_error", "Choose a parent timeline for this branch.");
+        }
+        if (parentId) {
+          activeMockTimeline(project, parentId);
+          assertNoTimelineCycle(project, timeline.id, parentId);
+        }
+        const label = narrativeLabel(input.label);
+        assertUniqueTimelineLabel(project, parentId, label, timeline.id);
+        timeline.parentId = parentId;
+        timeline.label = label;
+        timeline.normalizedLabel = label.toLocaleLowerCase();
+        timeline.kind = input.kind;
+        timeline.description = input.description?.trim() ?? "";
+        timeline.updatedAt = now();
+        project.updatedAt = timeline.updatedAt;
+        this.save();
+        return { ...timeline };
+      }
+      case "archive_narrative_timeline": {
+        const { timelineId } = args as { timelineId: string };
+        const project = this.currentProject;
+        const timeline = activeMockTimeline(project, timelineId);
+        const children = project.narrativeTimelines.filter(
+          (entry) => !entry.archivedAt && entry.parentId === timeline.id,
+        ).length;
+        if (children > 0) {
+          throw new IpcError("validation_error", "Archive the child branches first.");
+        }
+        timeline.archivedAt = now();
+        timeline.updatedAt = timeline.archivedAt;
+        this.save();
+        return null;
+      }
+      case "list_entity_relationships": {
+        const { entityId } = args as { entityId: string };
+        const project = this.currentProject;
+        if (!project.entities.some((entry) => entry.id === entityId)) {
+          throw new IpcError("validation_error", "That entity no longer exists in this project.");
+        }
+        return this.entityRelationships(project, entityId);
+      }
+      case "create_relationship": {
+        const { input } = args as { input: CreateRelationshipInput };
+        const project = this.currentProject;
+        const source = project.entities.find(
+          (entry) => entry.id === input.sourceEntityId && entry.status === "active",
+        );
+        const target = project.entities.find(
+          (entry) => entry.id === input.targetEntityId && entry.status === "active",
+        );
+        if (!source || !target) {
+          throw new IpcError("validation_error", "Choose active entities from this project.");
+        }
+        if (source.id === target.id) {
+          throw new IpcError(
+            "validation_error",
+            "A relationship must connect two different entities.",
+          );
+        }
+        const timestamp = now();
+        const relationship: MockRelationship = {
+          id: id(),
+          sourceEntityId: source.id,
+          targetEntityId: target.id,
+          relationKind: relationshipKind(input.relationKind),
+          label: relationshipLabel(input.label),
+          inverseLabel: input.direction === "symmetric" ? null : input.inverseLabel?.trim() || null,
+          direction: input.direction,
+          frame: input.frame,
+          timeline: input.timeline?.trim() || null,
+          validFrom: input.validFrom?.trim() || null,
+          validTo: input.validTo?.trim() || null,
+          confidence: input.confidence ?? null,
+          origin: "author",
+          reviewStatus: "unreviewed",
+          reviewNote: "",
+          createdAt: timestamp,
+          updatedAt: timestamp,
+          reviewedAt: null,
+          archivedAt: null,
+          evidence: [],
+        };
+        project.relationships.push(relationship);
+        project.updatedAt = timestamp;
+        this.save();
+        return this.mockRelationship(project, relationship);
+      }
+      case "update_relationship": {
+        const { input } = args as { input: UpdateRelationshipInput };
+        const project = this.currentProject;
+        const relationship = project.relationships.find(
+          (entry) => entry.id === input.relationshipId && !entry.archivedAt,
+        );
+        if (!relationship) {
+          throw new IpcError(
+            "validation_error",
+            "That relationship no longer exists in this project.",
+          );
+        }
+        if (relationship.reviewStatus === "superseded") {
+          throw new IpcError("validation_error", "A superseded relationship cannot be edited.");
+        }
+        const target = project.entities.find(
+          (entry) => entry.id === input.targetEntityId && entry.status === "active",
+        );
+        if (!target) {
+          throw new IpcError("validation_error", "Choose active entities from this project.");
+        }
+        if (target.id === relationship.sourceEntityId) {
+          throw new IpcError(
+            "validation_error",
+            "A relationship must connect two different entities.",
+          );
+        }
+        relationship.targetEntityId = target.id;
+        relationship.relationKind = relationshipKind(input.relationKind);
+        relationship.label = relationshipLabel(input.label);
+        relationship.inverseLabel =
+          input.direction === "symmetric" ? null : input.inverseLabel?.trim() || null;
+        relationship.direction = input.direction;
+        relationship.frame = input.frame;
+        relationship.timeline = input.timeline?.trim() || null;
+        relationship.validFrom = input.validFrom?.trim() || null;
+        relationship.validTo = input.validTo?.trim() || null;
+        relationship.confidence = input.confidence ?? null;
+        relationship.reviewStatus = "unreviewed";
+        relationship.reviewNote = "";
+        relationship.reviewedAt = null;
+        relationship.updatedAt = now();
+        project.updatedAt = relationship.updatedAt;
+        this.save();
+        return this.mockRelationship(project, relationship);
+      }
+      case "review_relationship": {
+        const { input } = args as { input: ReviewRelationshipInput };
+        const project = this.currentProject;
+        const relationship = project.relationships.find(
+          (entry) => entry.id === input.relationshipId && !entry.archivedAt,
+        );
+        if (!relationship) {
+          throw new IpcError(
+            "validation_error",
+            "That relationship no longer exists in this project.",
+          );
+        }
+        if (relationship.reviewStatus === "superseded") {
+          throw new IpcError(
+            "validation_error",
+            "A superseded relationship cannot be reviewed again.",
+          );
+        }
+        relationship.reviewStatus = input.status;
+        relationship.reviewNote = input.note?.trim() ?? "";
+        relationship.reviewedAt = input.status === "unreviewed" ? null : now();
+        relationship.updatedAt = now();
+        project.updatedAt = relationship.updatedAt;
+        this.save();
+        return this.mockRelationship(project, relationship);
+      }
+      case "archive_relationship": {
+        const { relationshipId } = args as { relationshipId: string };
+        const project = this.currentProject;
+        const relationship = project.relationships.find(
+          (entry) => entry.id === relationshipId && !entry.archivedAt,
+        );
+        if (!relationship) {
+          throw new IpcError(
+            "validation_error",
+            "That relationship no longer exists in this project.",
+          );
+        }
+        relationship.archivedAt = now();
+        relationship.updatedAt = relationship.archivedAt;
+        project.updatedAt = relationship.updatedAt;
+        this.save();
+        return null;
+      }
+      case "link_relationship_evidence": {
+        const { input } = args as { input: LinkRelationshipEvidenceInput };
+        const project = this.currentProject;
+        const relationship = project.relationships.find(
+          (entry) => entry.id === input.relationshipId && !entry.archivedAt,
+        );
+        if (!relationship) {
+          throw new IpcError(
+            "validation_error",
+            "That relationship no longer exists in this project.",
+          );
+        }
+        const document = project.documents.find((entry) => entry.id === input.documentId);
+        if (!document) {
+          throw new IpcError("validation_error", "Choose an active document from this project.");
+        }
+        const revision = (project.revisions[document.id] ?? []).find(
+          (entry) => entry.id === input.revisionId,
+        );
+        if (!revision) {
+          throw new IpcError("validation_error", "Choose a committed revision from this project.");
+        }
+        const block = blockTextAt(
+          project.revisionContent[revision.id] ?? EMPTY_DOCUMENT_JSON,
+          input.blockIndex,
+        );
+        if (!block) {
+          throw new IpcError("validation_error", "The selected source block no longer exists.");
+        }
+        const chars = [...block];
+        const start = input.charStart ?? 0;
+        const end = input.charEnd ?? chars.length;
+        if (start > end || end > chars.length) {
+          throw new IpcError(
+            "validation_error",
+            "The evidence range is outside the selected block.",
+          );
+        }
+        const excerpt = chars.slice(start, end).join("");
+        if (!excerpt.trim()) {
+          throw new IpcError("validation_error", "The evidence range is empty.");
+        }
+        relationship.evidence.push({
+          id: id(),
+          documentId: document.id,
+          revisionId: revision.id,
+          blockIndex: input.blockIndex,
+          charStart: input.charStart ?? null,
+          charEnd: input.charEnd ?? null,
+          excerpt,
+          excerptHash: hashContent(excerpt),
+          createdAt: now(),
+        });
+        relationship.updatedAt = now();
+        this.save();
+        return this.mockRelationship(project, relationship);
+      }
+      case "unlink_relationship_evidence": {
+        const { relationshipId, evidenceId } = args as {
+          relationshipId: string;
+          evidenceId: string;
+        };
+        const project = this.currentProject;
+        const relationship = project.relationships.find((entry) => entry.id === relationshipId);
+        if (!relationship) {
+          throw new IpcError(
+            "validation_error",
+            "That relationship no longer exists in this project.",
+          );
+        }
+        if (!relationship.evidence.some((entry) => entry.id === evidenceId)) {
+          throw new IpcError(
+            "validation_error",
+            "That evidence is not linked to this relationship.",
+          );
+        }
+        relationship.evidence = relationship.evidence.filter((entry) => entry.id !== evidenceId);
+        relationship.updatedAt = now();
+        this.save();
+        return this.mockRelationship(project, relationship);
       }
       case "list_committed_blocks": {
         const { documentId, revisionId } = args as {

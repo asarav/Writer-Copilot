@@ -71,6 +71,9 @@ id_type!(EntityId, "entity");
 id_type!(AliasId, "alias");
 id_type!(FactId, "fact");
 id_type!(EvidenceId, "evidence");
+id_type!(RelationshipId, "relationship");
+id_type!(NarrativeFrameId, "narrative frame");
+id_type!(NarrativeTimelineId, "narrative timeline");
 
 #[cfg(test)]
 mod tests {

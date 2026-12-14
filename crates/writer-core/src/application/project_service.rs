@@ -75,6 +75,7 @@ impl ProjectSession {
             database,
             _lock: lock,
         };
+        session.ensure_narrative_defaults()?;
         if let Err(error) = session.ensure_search_index() {
             tracing::warn!(?error, "could not prepare the search index");
         }

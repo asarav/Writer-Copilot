@@ -53,6 +53,95 @@ describe("EntitiesDrawer", () => {
     expect(await screen.findByText("The Cartographer's Daughter")).toBeInTheDocument();
   });
 
+  it("keeps fact submit disabled until the object is valid", async () => {
+    const user = userEvent.setup();
+    const workspace = (await mockInvoke("get_workspace")) as {
+      documents: DocumentSummary[];
+    };
+    renderDrawer(workspace.documents);
+
+    await user.click(await screen.findByRole("button", { name: "New entity" }));
+    const entityDialog = screen.getByRole("dialog", { name: /Name a new entity/i });
+    await user.type(within(entityDialog).getByLabelText("Name"), "Mara");
+    await user.click(within(entityDialog).getByRole("button", { name: "Add entity" }));
+
+    await user.click(await screen.findByRole("button", { name: "Add fact" }));
+    const factDialog = screen.getByRole("dialog", { name: "Add a fact." });
+    const addFactButton = within(factDialog).getByRole("button", { name: "Add fact" });
+    await user.type(within(factDialog).getByLabelText("Predicate"), "carries");
+
+    expect(addFactButton).toBeDisabled();
+
+    await user.selectOptions(within(factDialog).getByLabelText("Object type"), "number");
+    await user.type(within(factDialog).getByLabelText("Object value"), "not-a-number");
+    expect(addFactButton).toBeDisabled();
+
+    await user.clear(within(factDialog).getByLabelText("Object value"));
+    await user.type(within(factDialog).getByLabelText("Object value"), "42");
+    expect(addFactButton).toBeEnabled();
+
+    await user.selectOptions(within(factDialog).getByLabelText("Object type"), "boolean");
+    await user.clear(within(factDialog).getByLabelText("Object value"));
+    await user.type(within(factDialog).getByLabelText("Object value"), "yes");
+    expect(addFactButton).toBeDisabled();
+
+    await user.clear(within(factDialog).getByLabelText("Object value"));
+    await user.type(within(factDialog).getByLabelText("Object value"), "true");
+    expect(addFactButton).toBeEnabled();
+
+    await user.selectOptions(within(factDialog).getByLabelText("Object type"), "entity");
+    expect(addFactButton).toBeDisabled();
+  });
+
+  it("creates a relationship between same-name entities and locks superseded history", async () => {
+    const user = userEvent.setup();
+    const workspace = (await mockInvoke("get_workspace")) as {
+      documents: DocumentSummary[];
+    };
+    renderDrawer(workspace.documents);
+
+    for (const description of ["Returns home.", "A different Mara."]) {
+      await user.click(await screen.findByRole("button", { name: "New entity" }));
+      const entityDialog = screen.getByRole("dialog", { name: /Name a new entity/i });
+      await user.type(within(entityDialog).getByLabelText("Name"), "Mara");
+      await user.type(within(entityDialog).getByLabelText("Description"), description);
+      await user.click(within(entityDialog).getByRole("button", { name: "Add entity" }));
+      await screen.findByRole("heading", { name: "Mara" });
+    }
+
+    const list = screen.getByRole("complementary", { name: "Entity list" });
+    const entries = within(list).getAllByRole("button", { name: /^Mara/ });
+    if (!entries[0]) throw new Error("The entity list should contain both Maras.");
+    await user.click(entries[0]);
+
+    await user.click(await screen.findByRole("button", { name: "Add relationship" }));
+    const dialog = screen.getByRole("dialog", { name: "Add a relationship." });
+    await user.selectOptions(
+      within(dialog).getByLabelText("Other entity"),
+      within(dialog).getByRole("option", { name: /A different Mara/ }),
+    );
+    await user.type(within(dialog).getByLabelText("Kind"), "rival");
+    await user.type(within(dialog).getByLabelText("Label"), "rival of");
+    await user.click(within(dialog).getByRole("button", { name: "Add relationship" }));
+
+    expect(await screen.findByText("rival of", { exact: true })).toBeInTheDocument();
+    const card = screen.getByText("rival of", { exact: true }).closest("li");
+    if (!card) throw new Error("The relationship card should exist.");
+    await user.click(within(card).getByRole("button", { name: "Attach" }));
+    const evidenceDialog = screen.getByRole("dialog", { name: "Attach evidence." });
+    await user.click(within(evidenceDialog).getByRole("button", { name: "Attach evidence" }));
+    expect(await within(card).findByText(/Evidence · 1/)).toBeInTheDocument();
+
+    await user.click(within(card).getByRole("button", { name: "Supersede" }));
+    const confirmation = screen.getByRole("dialog", { name: "Supersede this relationship?" });
+    await user.click(within(confirmation).getByRole("button", { name: "Supersede relationship" }));
+
+    expect(await within(card).findByText("Superseded", { exact: true })).toBeInTheDocument();
+    expect(within(card).getByRole("button", { name: "Edit" })).toBeDisabled();
+    expect(within(card).getByRole("button", { name: "Confirm" })).toBeDisabled();
+    expect(within(card).getByRole("button", { name: "Supersede" })).toBeDisabled();
+  });
+
   it("supersedes a fact and locks it as history", async () => {
     const user = userEvent.setup();
     const workspace = (await mockInvoke("get_workspace")) as {

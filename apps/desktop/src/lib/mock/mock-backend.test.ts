@@ -450,6 +450,173 @@ describe("mock backend", () => {
     });
   });
 
+  it("creates, reviews, and locks relationships between same-name entities", async () => {
+    await openDemoProject();
+    const first = (await invoke("create_entity", {
+      input: { name: "Mara", kind: "character", description: "Returns home." },
+    })) as { id: string };
+    const second = (await invoke("create_entity", {
+      input: { name: "Mara", kind: "character", description: "A different Mara." },
+    })) as { id: string };
+
+    const relationship = (await invoke("create_relationship", {
+      input: {
+        sourceEntityId: first.id,
+        targetEntityId: second.id,
+        relationKind: "rival",
+        label: "rival of",
+        inverseLabel: "rival of",
+        direction: "symmetric",
+        frame: "objective",
+        timeline: null,
+        validFrom: null,
+        validTo: null,
+        confidence: null,
+      },
+    })) as { id: string; target: { id: string }; reviewStatus: string };
+    expect(relationship.target.id).toBe(second.id);
+    expect(relationship.reviewStatus).toBe("unreviewed");
+
+    const listed = (await invoke("list_entity_relationships", {
+      entityId: first.id,
+    })) as { symmetric: Array<{ id: string }>; outgoing: unknown[] };
+    expect(listed.symmetric.map((entry) => entry.id)).toEqual([relationship.id]);
+    expect(listed.outgoing).toHaveLength(0);
+
+    await invoke("review_relationship", {
+      input: { relationshipId: relationship.id, status: "confirmed", note: "Canon." },
+    });
+    const updated = (await invoke("update_relationship", {
+      input: {
+        relationshipId: relationship.id,
+        targetEntityId: second.id,
+        relationKind: "ally",
+        label: "allied with",
+        inverseLabel: null,
+        direction: "symmetric",
+        frame: "objective",
+        timeline: null,
+        validFrom: null,
+        validTo: null,
+        confidence: null,
+      },
+    })) as { reviewStatus: string };
+    expect(updated.reviewStatus).toBe("unreviewed");
+
+    await invoke("review_relationship", {
+      input: { relationshipId: relationship.id, status: "superseded", note: null },
+    });
+    await expect(
+      invoke("review_relationship", {
+        input: { relationshipId: relationship.id, status: "confirmed", note: null },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    await expect(
+      invoke("update_relationship", {
+        input: {
+          relationshipId: relationship.id,
+          targetEntityId: second.id,
+          relationKind: "ally",
+          label: "allied with",
+          inverseLabel: null,
+          direction: "symmetric",
+          frame: "objective",
+          timeline: null,
+          validFrom: null,
+          validTo: null,
+          confidence: null,
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+
+    await invoke("archive_relationship", { relationshipId: relationship.id });
+    const afterArchive = (await invoke("list_entity_relationships", {
+      entityId: first.id,
+    })) as { symmetric: unknown[] };
+    expect(afterArchive.symmetric).toHaveLength(0);
+  });
+
+  it("creates a default frame and enforces frame tree rules", async () => {
+    await openDemoProject();
+    const initial = (await invoke("get_narrative_structure")) as {
+      frames: Array<{ id: string; isDefault: boolean; kind: string }>;
+      defaultFrameId: string;
+    };
+    expect(initial.frames).toHaveLength(1);
+    expect(initial.frames[0]?.isDefault).toBe(true);
+    expect(initial.frames[0]?.kind).toBe("objective");
+
+    const root = (await invoke("create_narrative_frame", {
+      input: { parentId: null, label: "Mirror world", kind: "objective", description: null },
+    })) as { id: string };
+    const child = (await invoke("create_narrative_frame", {
+      input: {
+        parentId: initial.defaultFrameId,
+        label: "Anna's account",
+        kind: "character",
+        description: "Her version.",
+      },
+    })) as { id: string };
+
+    await expect(
+      invoke("create_narrative_frame", {
+        input: {
+          parentId: initial.defaultFrameId,
+          label: "anna's account",
+          kind: "narrator",
+          description: null,
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    await expect(
+      invoke("update_narrative_frame", {
+        input: {
+          frameId: initial.defaultFrameId,
+          parentId: child.id,
+          label: "Outer frame",
+          kind: "objective",
+          description: null,
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    await expect(
+      invoke("archive_narrative_frame", { frameId: initial.defaultFrameId }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+
+    await invoke("set_default_narrative_frame", { frameId: root.id });
+    await invoke("archive_narrative_frame", { frameId: child.id });
+    await invoke("archive_narrative_frame", { frameId: initial.defaultFrameId });
+    const after = (await invoke("get_narrative_structure")) as {
+      defaultFrameId: string;
+      frames: Array<{ id: string }>;
+    };
+    expect(after.defaultFrameId).toBe(root.id);
+    expect(after.frames.some((frame) => frame.id === initial.defaultFrameId)).toBe(false);
+  });
+
+  it("enforces timeline parent and archive rules", async () => {
+    await openDemoProject();
+    const story = (await invoke("create_narrative_timeline", {
+      input: { parentId: null, label: "Main line", kind: "story", description: null },
+    })) as { id: string };
+    const branch = (await invoke("create_narrative_timeline", {
+      input: { parentId: story.id, label: "What if", kind: "branch", description: null },
+    })) as { id: string };
+
+    await expect(
+      invoke("create_narrative_timeline", {
+        input: { parentId: null, label: "Orphan", kind: "branch", description: null },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    await expect(
+      invoke("archive_narrative_timeline", { timelineId: story.id }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    await invoke("archive_narrative_timeline", { timelineId: branch.id });
+    await invoke("archive_narrative_timeline", { timelineId: story.id });
+    const after = (await invoke("get_narrative_structure")) as { timelines: unknown[] };
+    expect(after.timelines).toHaveLength(0);
+  });
+
   it("reports unknown commands as IPC errors", async () => {
     await expect(invoke("unknown_command")).rejects.toMatchObject({
       code: "unknown_command",

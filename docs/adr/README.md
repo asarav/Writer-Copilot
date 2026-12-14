@@ -20,14 +20,18 @@ requirements affected, and migration implications.
 | [0011](0011-ipc-contract-strategy.md)          | IPC contract strategy: ts-rs plus a typed bridge   | accepted |
 | [0012](0012-document-archival-and-ordering.md) | Document archival and sibling ordering             | accepted |
 | [0013](0013-narrative-entity-and-evidence.md)  | Narrative entity identity and evidence anchors     | accepted |
+| [0014](0014-author-entered-relationships.md)   | Author-entered entity relationships                | accepted |
+| [0015](0015-narrative-frames-and-time.md)      | Narrative frames, timelines, and order contract    | accepted |
 
 ## Still open
 
 The initial backlog still calls for decisions on:
 
-- temporal/narrative-frame model for non-linear stories (ADR 0006);
 - model/provider capability abstraction (ADR 0007);
 - visual asset metadata and project-directory storage (ADR 0008).
+
+The temporal and narrative-frame topic once labelled ADR 0006 is resolved by ADR 0015. Do not
+write a separate ADR 0006.
 
 These are not implemented yet. Write the ADR before implementing the corresponding milestone.
 Do not treat a technology mentioned in the master specification as permanently decided until an

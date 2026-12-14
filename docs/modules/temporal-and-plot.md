@@ -17,6 +17,12 @@ These orders must never be conflated.
 
 ## 3. Temporal models
 
+**Phase 2.3 implementation:** the project stores explicit frame and timeline trees. Frames nest
+and have one default objective root. Timelines have story roots and branch children. The shared
+order contract names `storyOrder`, `revealOrder`, and `manuscriptOrder` as independent axes. This
+slice does not add events, graph views, or automatic chronology. See
+[ADR 0015](../adr/0015-narrative-frames-and-time.md).
+
 Support:
 
 - linear chronology

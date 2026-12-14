@@ -26,6 +26,23 @@ Participants, POV, location, story time, objective, conflict, stakes, informatio
 
 Directed or undirected, typed, time-varying, evidence-backed links between entities. Examples: kinship, loyalty, rivalry, mentorship, ownership, influence, alliance, hostility.
 
+**Phase 2.2 implementation:** author-entered relationships are first-class project rows in schema
+version 4. A directed link has a source, target, and optional inverse label. A symmetric link is
+stored once. Review states match facts, and `superseded` is terminal. Evidence uses the dedicated
+`relationship_evidence` join table and committed revision anchors. The Entities drawer lists
+outgoing, incoming, and mutual links. Extraction, inference, graph views, and scene/event records
+remain later work. See [ADR 0014](../adr/0014-author-entered-relationships.md) and the
+[component specification](../components/entity-relationships.md).
+
+### Narrative frames and timelines
+
+**Phase 2.3 implementation:** frames and timelines are first-class project records. Frames nest
+with a default objective outer frame. Timelines have story roots and branch children. The author
+manages both in the Project dialog. Facts and relationships keep their original frame enum and
+timeline text in this slice. See
+[ADR 0015](../adr/0015-narrative-frames-and-time.md) and the
+[component specification](../components/narrative-structure.md).
+
 ### Knowledge state
 
 What each character knows, believes, misunderstands, suspects, or conceals, when and how they learned it, and whether the information is correct.
