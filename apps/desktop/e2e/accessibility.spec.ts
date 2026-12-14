@@ -1,5 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
+
+async function waitForAnimations(locator: Locator) {
+  await locator.evaluate((node) =>
+    Promise.all(node.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+  );
+}
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -197,6 +203,7 @@ test("the scenes and events surfaces have no detectable accessibility violations
   await drawer.getByRole("button", { name: "New scene" }).click();
   const sceneDialog = page.getByRole("dialog", { name: "Mark a new scene." });
   await expect(sceneDialog).toBeVisible();
+  await waitForAnimations(sceneDialog);
   const sceneResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(sceneResults.violations).toEqual([]);
   await sceneDialog.getByLabel("Title").fill("The harbour at dusk");
@@ -208,6 +215,7 @@ test("the scenes and events surfaces have no detectable accessibility violations
   await drawer.getByRole("button", { name: "New event" }).click();
   const eventDialog = page.getByRole("dialog", { name: "Enter a new event." });
   await expect(eventDialog).toBeVisible();
+  await waitForAnimations(eventDialog);
   const eventResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(eventResults.violations).toEqual([]);
   await eventDialog.getByLabel("Title").fill("The lamp is lit");
@@ -218,6 +226,7 @@ test("the scenes and events surfaces have no detectable accessibility violations
   await drawer.getByRole("button", { name: "Attach" }).click();
   const evidenceDialog = page.getByRole("dialog", { name: "Attach evidence." });
   await expect(evidenceDialog).toBeVisible();
+  await waitForAnimations(evidenceDialog);
   const evidenceResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(evidenceResults.violations).toEqual([]);
   await evidenceDialog.getByRole("button", { name: "Cancel" }).click();
@@ -225,6 +234,7 @@ test("the scenes and events surfaces have no detectable accessibility violations
   await drawer.getByRole("button", { name: "Supersede" }).click();
   const confirmation = page.getByRole("dialog", { name: "Supersede this event?" });
   await expect(confirmation).toBeVisible();
+  await waitForAnimations(confirmation);
   const confirmationResults = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa"])
     .analyze();
@@ -236,6 +246,7 @@ test("the scenes and events surfaces have no detectable accessibility violations
   await drawer.getByRole("button", { name: "Archive" }).click();
   const archiveConfirmation = page.getByRole("dialog", { name: "Archive this record?" });
   await expect(archiveConfirmation).toBeVisible();
+  await waitForAnimations(archiveConfirmation);
   const archiveResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(archiveResults.violations).toEqual([]);
 });
