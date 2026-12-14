@@ -1,5 +1,7 @@
 //! Project-scoped static world profiles for locations and organizations.
 
+use std::collections::HashSet;
+
 use rusqlite::{OptionalExtension, Row, Transaction, params};
 
 use crate::application::project_service::ProjectSession;
@@ -648,8 +650,14 @@ fn validate_relations(
             ));
         }
 
+        let mut seen = HashSet::from([entity_id.to_string()]);
         let mut current = parent_id.to_string();
-        for _ in 0..100 {
+        loop {
+            if !seen.insert(current.clone()) {
+                return Err(CoreError::Validation(
+                    "World profile parents cannot form a cycle.".to_string(),
+                ));
+            }
             let next: Option<String> = transaction
                 .query_row(
                     "SELECT parent_entity_id FROM world_profiles
@@ -660,11 +668,6 @@ fn validate_relations(
                 .optional()?
                 .flatten();
             match next {
-                Some(next_id) if next_id == entity_id => {
-                    return Err(CoreError::Validation(
-                        "World profile parents cannot form a cycle.".to_string(),
-                    ));
-                }
                 Some(next_id) => current = next_id,
                 None => break,
             }

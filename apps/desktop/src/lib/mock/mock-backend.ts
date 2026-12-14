@@ -778,16 +778,17 @@ function validateWorldProfileRelations(
     if (parent.kind !== kind) {
       throw new IpcError("validation_error", "The parent must be the same kind as this profile.");
     }
+    const seen = new Set<string>([entityId]);
     let current: string | null = parentEntityId;
-    for (let step = 0; step < 100 && current; step += 1) {
+    while (current) {
+      if (seen.has(current)) {
+        throw new IpcError("validation_error", "World profile parents cannot form a cycle.");
+      }
+      seen.add(current);
       const profile = project.worldProfiles.find(
         (entry) => entry.entityId === current && !entry.archivedAt,
       );
-      const next = profile?.parentEntityId ?? null;
-      if (next === entityId) {
-        throw new IpcError("validation_error", "World profile parents cannot form a cycle.");
-      }
-      current = next;
+      current = profile?.parentEntityId ?? null;
     }
   }
   if (seatEntityId) {

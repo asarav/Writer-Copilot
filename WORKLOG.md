@@ -58,6 +58,9 @@ mobile layouts are not included.
 
 ### Gate note
 
+- Audit follow-up: the v6 upgrade test now asserts the `event_evidence` link, the cycle walk uses a
+  visited set instead of a 100-step cap, and the service tests cover review notes and invalid
+  world labels.
 - The Phase 2.4 axe gate failed on a dialog fade-in. The accessibility helper now waits for dialog
   animations before scanning. Fixed and pushed as `48bf254` before Phase 2.5 work began.
 

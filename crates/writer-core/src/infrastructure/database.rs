@@ -682,7 +682,8 @@ mod tests {
         }
 
         let database = Database::open(&path).expect("upgrade database");
-        let (frames, timelines, scenes, events, links, evidence, profiles): (
+        let (frames, timelines, scenes, events, scene_links, event_links, evidence, profiles): (
+            i64,
             i64,
             i64,
             i64,
@@ -698,6 +699,7 @@ mod tests {
                             (SELECT COUNT(*) FROM scenes),
                             (SELECT COUNT(*) FROM events),
                             (SELECT COUNT(*) FROM scene_events),
+                            (SELECT COUNT(*) FROM event_evidence),
                             (SELECT COUNT(*) FROM evidence),
                             (SELECT COUNT(*) FROM world_profiles);",
                     [],
@@ -710,14 +712,24 @@ mod tests {
                             row.get(4)?,
                             row.get(5)?,
                             row.get(6)?,
+                            row.get(7)?,
                         ))
                     },
                 )?)
             })
             .expect("counts");
         assert_eq!(
-            (frames, timelines, scenes, events, links, evidence, profiles),
-            (1, 1, 1, 1, 1, 1, 0)
+            (
+                frames,
+                timelines,
+                scenes,
+                events,
+                scene_links,
+                event_links,
+                evidence,
+                profiles,
+            ),
+            (1, 1, 1, 1, 1, 1, 1, 0)
         );
         assert_eq!(read_schema_version(&path).expect("version"), 7);
     }

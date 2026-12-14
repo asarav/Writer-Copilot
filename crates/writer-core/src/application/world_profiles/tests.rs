@@ -206,6 +206,7 @@ fn creates_hierarchies_reviews_evidence_and_marks_anchors_stale() {
         })
         .expect("review");
     assert_eq!(reviewed.review_status, FactReviewStatus::Confirmed);
+    assert_eq!(reviewed.review_note, "Matches the chapter.");
     assert!(reviewed.reviewed_at.is_some());
 
     let updated = fixture
@@ -282,6 +283,26 @@ fn creates_hierarchies_reviews_evidence_and_marks_anchors_stale() {
 fn enforces_relation_kind_lock_and_archive_rules() {
     let directory = tempfile::tempdir().expect("temp dir");
     let fixture = setup(directory.path(), "World Rules");
+
+    let invalid_label = fixture
+        .service
+        .with_session(|session| {
+            let mut input = location_input(&fixture.coast_id, None);
+            input.founded_label = Some("x".repeat(201));
+            session.create_world_profile(input)
+        })
+        .expect_err("invalid label");
+    assert_eq!(invalid_label.code(), "validation_error");
+
+    let invalid_details = fixture
+        .service
+        .with_session(|session| {
+            let mut input = location_input(&fixture.coast_id, None);
+            input.details = Some("bad\u{0}text".to_string());
+            session.create_world_profile(input)
+        })
+        .expect_err("invalid details");
+    assert_eq!(invalid_details.code(), "validation_error");
 
     let wrong_entity = fixture
         .service
