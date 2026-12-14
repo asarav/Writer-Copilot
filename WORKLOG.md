@@ -4,6 +4,24 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-14 — Post-2.6 verification
+
+**Scope:** rerun the full gate set on the clean Phase 2.6 and CI tree before planning Phase 3.1. No
+tracked file changed.
+
+- Tree: `6fe5a41`, equal to `origin/main`; clean working tree.
+- `cargo test -p writer-core`: **181 passed, 0 failed, 1 ignored**.
+- `cargo clippy -p writer-core --all-targets -- -D warnings`: passed.
+- `pnpm contracts:check`: current, 97 types.
+- Desktop Vitest: **46 passed** (7 files).
+- Desktop typecheck: passed.
+- `pnpm check`: passed.
+- Desktop build: passed; main chunk 576.69 kB with the existing size warning.
+- `pnpm test:e2e`: **28 passed, 1 skipped**.
+- `pnpm test:a11y`: **12 passed**.
+- Tauri check: passed.
+- `git diff --check`: clean.
+
 ## 2026-12-14 — Nightly UI check
 
 **Scope:** check the Nightly UI workflow and fix its schedule.
