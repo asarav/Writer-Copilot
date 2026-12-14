@@ -10,8 +10,8 @@ see [`docs/development/handoff.md`](docs/development/handoff.md).
 130k performance measurement, document archival/ordering, find/replace, offline search, and
 manuscript import/export.
 
-**Branch state:** `main`, uncommitted working tree on top of `4164e69`. No commit, tag, or push
-was made.
+**Branch state:** `main`, committed as `87aa948` (CI fix) and `a3b2123` (M2.1/M3), pushed to
+`origin/main`. CI run `49184243188` passed for `a3b2123`. No tag or release was made.
 
 ### Completed
 
@@ -30,7 +30,7 @@ was made.
   agent validation.
 - GitHub Actions were checked through the public REST API with `curl` on 2026-12-14. No
   `GITHUB_TOKEN` or `GH_TOKEN` is set; unauthenticated access returned HTTP 200.
-  - Latest `CI` run on `main`: run `49178159327`, conclusion `failure`, commit
+  - Baseline `CI` run on `main` before the fix: run `49178159327`, conclusion `failure`, commit
     `4164e694bb198d6c98f66e31b03711ad0e43c047` (2026-12-13T23:21:04Z),
     https://github.com/asarav/Writer-Copilot/actions/runs/49178159327.
   - Failing jobs and steps: `Web and tooling` (step 3), `Rust core` (step 6), `Windows compile and
@@ -39,16 +39,18 @@ tests` (step 5), and `macOS build-only` (step 5). Every failure is the step
   - The check-run annotation gives the cause: “Multiple versions of pnpm specified: version 10 in
     the GitHub Action config” and `pnpm@10.10.0` in `package.json`. The workflows pinned
     `version: 10` while `packageManager` already pins the version.
-  - Fix applied in the working tree: removed the duplicate `version: 10` from `ci.yml` and
-    `nightly.yml`, so the action reads `packageManager`. This fix is uncommitted and cannot
-    produce a new remote run without a push (not allowed in this task).
-  - Workflow `Nightly UI` (id `452785192`): **0 runs**, on any branch. Its schedule is 04:00 UTC;
-    it has not run yet. Its status is unverified, not green.
+  - Fix applied: removed the duplicate `version: 10` from `ci.yml` and `nightly.yml`, so the
+    action reads `packageManager`. Committed as `87aa948` and pushed.
+  - After the push, CI run `49184243188` completed `success` for commit
+    `a3b2123fa3f116a2726a1bb87f935f105e35cdb7` (2026-12-14T00:19:32Z),
+    https://github.com/asarav/Writer-Copilot/actions/runs/49184243188. All four jobs passed:
+    `Web and tooling`, `Rust core`, `Windows compile and tests`, and `macOS build-only`.
+  - Workflow `Nightly UI` (id `452785192`): still **0 runs**, on any branch. Its schedule is 04:00
+    UTC; it has not run yet. Its status is unverified, not green.
   - Reproduce with:
     `curl -sS https://api.github.com/repos/asarav/Writer-Copilot/actions/runs?branch=main&per_page=100`
     and `curl -sS https://api.github.com/repos/asarav/Writer-Copilot/actions/workflows/452785192/runs`.
-  - Current state: the latest observed CI run is **red**; the fix is local and unverified by a
-    remote run.
+  - Current state: the latest observed CI run is **green**. Nightly remains unverified.
 
 #### Step 2 — 130k-word baseline
 
@@ -163,6 +165,7 @@ switch on the dev build, not typing.
 - `pnpm agents:check`: valid; 39 generated adapter files after `pnpm agents:sync`.
 - `pnpm check`: passes end to end after the final formatting and lint fixes.
 - Native search latency: `cargo test -p writer-core searches_130k_words_within_budget -- --ignored --nocapture` passes; 8.3 ms median.
+- CI run `49184243188`: **success** for `a3b2123`; all four jobs passed. Nightly has no run.
 - Performance: final five-run baseline above, including in-flight autosave typing (1.2 ms median,
   2.5 ms worst); results in `fixtures/generated/perf-summary.json`.
 - Manual browser verification: find/replace, search result jump, archive/restore, reorder,
@@ -179,8 +182,8 @@ switch on the dev build, not typing.
 
 ### Known limitations
 
-- The latest main CI run is red at the pnpm setup step. The local workflow fix is uncommitted, so
-  no green remote run exists yet. `Nightly UI` has never run.
+- `Nightly UI` has never run. The latest CI run is green, but the scheduled nightly workflow is
+  unverified. Native smoke tests remain deferred.
 - DOCX export, PDF, EPUB, project archive export, and multi-document import are not implemented.
 - DOCX parsing is partial: tables, numbering, images, and underline are warned, not preserved.
 - Search is lexical only; no semantic or cross-mark phrase matching.
@@ -194,13 +197,32 @@ switch on the dev build, not typing.
 
 ### Next actions
 
-1. After a push outside this task, confirm that the first new CI run uses `packageManager` and
-   turns green. Trigger `Nightly UI` manually once, or wait for its 04:00 UTC schedule, and record
-   the first run. The latest observed run is still the red `49178159327`.
-2. Write the Phase 2 ADR for narrative entity identity, aliases, evidence, and source references;
-   then add the schema and review workflow.
+1. Trigger `Nightly UI` manually once, or wait for its 04:00 UTC schedule, and record the first run.
+   The workflow has no runs yet.
+2. Write ADR 0013 for narrative entity identity, aliases, evidence, and source references. Do not
+   add Phase 2 tables before it is accepted.
 3. Keep the 130k baseline as the comparison point for editor changes. Re-run it before claiming a
    performance improvement.
+
+### Phase 2.1 next steps (planned, not implemented)
+
+1. **ADR 0013:** decide entity kinds, alias validity, ambiguous identity, fact/claim fields,
+   evidence anchors, review states, and frame/time fields. No automatic merge. No extraction or AI
+   in this slice.
+2. **Migration 0003:** add `entities`, `entity_aliases`, `narrative_facts`, `evidence`, and
+   `fact_evidence`. Test a fresh database and a v2-to-v3 upgrade that keeps M3 documents,
+   revisions, and imports.
+3. **Rust service:** validate names, aliases, fact targets, and anchors; add create/edit/alias,
+   link-evidence, and confirm/reject/defer actions. Add DTOs, IPC commands, contracts, and the
+   browser mock together.
+4. **Minimal UI:** read-only entity and evidence views, review actions, stale-anchor warnings, and
+   “Open source” through the existing block-aware jump.
+5. **Verification:** test ambiguity, aliases, contradictory facts, stale anchors, and upgrade;
+   add Playwright and axe coverage; then run `pnpm check`, `pnpm test:e2e`, and `pnpm test:a11y`.
+6. **Documentation:** update the module/component specs, roadmap, traceability (NI-001 to NI-003
+   and NI-008), changelog, worklog, and deferred register.
+
+First action after approval: write ADR 0013.
 
 ## 2026-12-13 — Foundation: M0–M2
 

@@ -63,10 +63,8 @@ pnpm perf:aggregate
 
 ## CI status
 
-The latest observed `main` CI run is `49178159327` (red). All four jobs failed at
-`pnpm/action-setup` because the workflow pinned pnpm 10 while `package.json` pinned
-`pnpm@10.10.0`. The duplicate pin is removed in the working tree, but no new remote run exists
-until a push. `Nightly UI` has no runs yet. Check with:
+CI run `49184243188` passed on `main` for commit `a3b2123`; all four jobs succeeded after the
+pnpm pin fix. `Nightly UI` still has no runs, so its status is unverified. Check with:
 
 ```sh
 curl -sS "https://api.github.com/repos/asarav/Writer-Copilot/actions/runs?branch=main&per_page=100"

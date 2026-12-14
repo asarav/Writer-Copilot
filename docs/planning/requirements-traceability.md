@@ -139,6 +139,6 @@ Deferred items are explained in [`deferred-work.md`](deferred-work.md).
 - User flows and accessibility: `pnpm test:e2e` (12 tests, 5 axe checks).
 - Performance method: `apps/desktop/e2e/perf.spec.ts`; aggregate with `pnpm perf:aggregate`.
 - Current commands, results, and limitations: `WORKLOG.md`.
-- Repository CI: latest observed `main` run `49178159327` is red at `pnpm/action-setup` because the
-  workflow and `package.json` both pinned pnpm. The duplicate pin is removed in the working tree,
-  but no new remote run exists until a push. `Nightly UI` has no runs.
+- Repository CI: run `49184243188` passed on `main` for commit
+  `a3b2123fa3f116a2726a1bb87f935f105e35cdb7`; all four jobs succeeded after the pnpm pin fix.
+  `Nightly UI` still has no runs, so its status is unverified.
