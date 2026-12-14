@@ -3,6 +3,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { HardDrive } from "lucide-react";
 import { toast } from "sonner";
 import type {
+  DocumentSummary,
+  EntityMention,
   NarrativeFrame,
   NarrativeTimeline,
   ProjectSummary,
@@ -27,6 +29,7 @@ import {
   TimelineDialog,
 } from "@/features/workspace/narrative-structure-view";
 import { StyleProfileView } from "@/features/workspace/style-profile-view";
+import { MentionsView, type MentionFilters } from "@/features/workspace/mentions-view";
 
 interface ProjectDialogProps {
   open: boolean;
@@ -34,11 +37,17 @@ interface ProjectDialogProps {
   project: ProjectSummary;
   onCloseProject: () => void;
   closing: boolean;
+  documents: DocumentSummary[];
+  mentionFilters: MentionFilters;
+  onMentionFiltersChange: (filters: MentionFilters) => void;
+  onMentionSource: (mention: EntityMention) => void;
+  view: View;
+  onViewChange: (view: View) => void;
 }
 
-type View = "project" | "narrative" | "style";
+export type View = "project" | "narrative" | "style" | "mentions";
 
-const TAB_ORDER: View[] = ["project", "narrative", "style"];
+const TAB_ORDER: View[] = ["project", "narrative", "style", "mentions"];
 
 export function ProjectDialog({
   open,
@@ -46,8 +55,13 @@ export function ProjectDialog({
   project,
   onCloseProject,
   closing,
+  documents,
+  mentionFilters,
+  onMentionFiltersChange,
+  onMentionSource,
+  view,
+  onViewChange,
 }: ProjectDialogProps) {
-  const [view, setView] = useState<View>("project");
   const [frameEditor, setFrameEditor] = useState<{
     frame?: NarrativeFrame;
     parentId: string | null;
@@ -90,7 +104,7 @@ export function ProjectDialog({
     if (nextIndex === index) return;
     event.preventDefault();
     const next = TAB_ORDER[nextIndex];
-    setView(next);
+    onViewChange(next);
     document.getElementById(`project-tab-${next}`)?.focus();
   };
 
@@ -145,18 +159,21 @@ export function ProjectDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="max-w-4xl" aria-describedby="project-dialog-description">
-          <DialogHeader>
+        <DialogContent
+          className="flex max-h-[calc(100vh-2rem)] max-w-4xl flex-col overflow-hidden"
+          aria-describedby="project-dialog-description"
+        >
+          <DialogHeader className="shrink-0">
             <p className="eyebrow text-vermilion">Project desk</p>
             <DialogTitle>{project.name}</DialogTitle>
             <DialogDescription id="project-dialog-description">
-              Local project settings, health, the intended style, and the frames and timelines
-              behind the story.
+              Local project settings, health, the intended style, the frames and timelines behind
+              the story, and the entity mentions that need review.
             </DialogDescription>
           </DialogHeader>
 
           <div
-            className="mt-5 flex gap-1 border-b border-rule"
+            className="mt-5 flex shrink-0 gap-1 border-b border-rule"
             role="tablist"
             aria-label="Project views"
             onKeyDown={handleTabKeyDown}
@@ -165,7 +182,7 @@ export function ProjectDialog({
               active={view === "project"}
               tabId="project-tab-project"
               panelId="project-panel-project"
-              onClick={() => setView("project")}
+              onClick={() => onViewChange("project")}
             >
               Project
             </TabButton>
@@ -173,7 +190,7 @@ export function ProjectDialog({
               active={view === "narrative"}
               tabId="project-tab-narrative"
               panelId="project-panel-narrative"
-              onClick={() => setView("narrative")}
+              onClick={() => onViewChange("narrative")}
             >
               Narrative structure
             </TabButton>
@@ -181,43 +198,60 @@ export function ProjectDialog({
               active={view === "style"}
               tabId="project-tab-style"
               panelId="project-panel-style"
-              onClick={() => setView("style")}
+              onClick={() => onViewChange("style")}
             >
               Style profile
             </TabButton>
+            <TabButton
+              active={view === "mentions"}
+              tabId="project-tab-mentions"
+              panelId="project-panel-mentions"
+              onClick={() => onViewChange("mentions")}
+            >
+              Mentions
+            </TabButton>
           </div>
 
-          {view === "project" ? (
-            <ProjectHealthView project={project} health={health} />
-          ) : view === "style" ? (
-            <StyleProfileView />
-          ) : (
-            <NarrativeView
-              structure={structure}
-              onAddRootFrame={() => setFrameEditor({ parentId: null })}
-              onAddChildFrame={(parentId) => setFrameEditor({ parentId })}
-              onEditFrame={(frame) => setFrameEditor({ frame, parentId: frame.parentId })}
-              onSetDefaultFrame={(frameId) => setDefaultFrame.mutate(frameId)}
-              onArchiveFrame={(frame) =>
-                setArchiveTarget({ kind: "frame", id: frame.id, label: frame.label })
-              }
-              onAddStory={() => setTimelineEditor({ parentId: null, kind: "story" })}
-              onAddBranch={(parentId) => setTimelineEditor({ parentId, kind: "branch" })}
-              onEditTimeline={(timeline) =>
-                setTimelineEditor({
-                  timeline,
-                  parentId: timeline.parentId,
-                  kind: timeline.kind,
-                })
-              }
-              onArchiveTimeline={(timeline) =>
-                setArchiveTarget({ kind: "timeline", id: timeline.id, label: timeline.label })
-              }
-              settingDefault={setDefaultFrame.isPending}
-            />
-          )}
+          <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
+            {view === "project" ? (
+              <ProjectHealthView project={project} health={health} />
+            ) : view === "style" ? (
+              <StyleProfileView />
+            ) : view === "mentions" ? (
+              <MentionsView
+                filters={mentionFilters}
+                onFiltersChange={onMentionFiltersChange}
+                documents={documents}
+                onSource={onMentionSource}
+              />
+            ) : (
+              <NarrativeView
+                structure={structure}
+                onAddRootFrame={() => setFrameEditor({ parentId: null })}
+                onAddChildFrame={(parentId) => setFrameEditor({ parentId })}
+                onEditFrame={(frame) => setFrameEditor({ frame, parentId: frame.parentId })}
+                onSetDefaultFrame={(frameId) => setDefaultFrame.mutate(frameId)}
+                onArchiveFrame={(frame) =>
+                  setArchiveTarget({ kind: "frame", id: frame.id, label: frame.label })
+                }
+                onAddStory={() => setTimelineEditor({ parentId: null, kind: "story" })}
+                onAddBranch={(parentId) => setTimelineEditor({ parentId, kind: "branch" })}
+                onEditTimeline={(timeline) =>
+                  setTimelineEditor({
+                    timeline,
+                    parentId: timeline.parentId,
+                    kind: timeline.kind,
+                  })
+                }
+                onArchiveTimeline={(timeline) =>
+                  setArchiveTarget({ kind: "timeline", id: timeline.id, label: timeline.label })
+                }
+                settingDefault={setDefaultFrame.isPending}
+              />
+            )}
+          </div>
 
-          <p className="mt-5 flex items-start gap-2 text-[0.72rem] leading-relaxed text-ink-soft">
+          <p className="mt-5 flex shrink-0 items-start gap-2 text-[0.72rem] leading-relaxed text-ink-soft">
             <HardDrive className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Closing commits the open chapter first. Recovery drafts remain available if the app is
             interrupted.

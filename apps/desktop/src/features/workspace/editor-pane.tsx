@@ -48,6 +48,16 @@ export interface EditorActions {
   getContent: () => string;
 }
 
+export interface EditorSelectionRequest {
+  documentId: string;
+  revisionId: string;
+  blockIndex: number;
+  charStart: number;
+  charEnd: number;
+  surface: string;
+  token: number;
+}
+
 type EditorInstance = NonNullable<ReturnType<typeof useEditor>>;
 
 interface EditorPaneProps {
@@ -57,6 +67,8 @@ interface EditorPaneProps {
   onRequestReload: () => Promise<void>;
   findRequest?: { query: string; token: number; blockId?: string } | null;
   onFindConsumed?: () => void;
+  selectionRequest?: EditorSelectionRequest | null;
+  onSelectionConsumed?: () => void;
 }
 
 interface SaveState {
@@ -72,6 +84,8 @@ export function EditorPane({
   onRequestReload,
   findRequest = null,
   onFindConsumed,
+  selectionRequest = null,
+  onSelectionConsumed,
 }: EditorPaneProps) {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState(document.title);
@@ -257,6 +271,43 @@ export function EditorPane({
     setFindOpen(false);
     onFindConsumed?.();
   }, [onFindConsumed]);
+
+  useEffect(() => {
+    if (!selectionRequest || !editor) return;
+    if (selectionRequest.revisionId !== document.revisionId) return;
+    const block = editor.state.doc.child(selectionRequest.blockIndex);
+    if (!block) {
+      toast.error("The source block no longer exists.", {
+        description: "Scan the project again before opening this mention.",
+      });
+      onSelectionConsumed?.();
+      return;
+    }
+    const text = block.textContent;
+    const scalarStart = Math.min(Math.max(0, selectionRequest.charStart), [...text].length);
+    const utf16Start = [...text].slice(0, scalarStart).join("").length;
+    let offset = text.indexOf(selectionRequest.surface, utf16Start);
+    if (offset < 0) offset = text.indexOf(selectionRequest.surface);
+    if (offset < 0) {
+      toast.error("The source text no longer matches this mention.", {
+        description: "Scan the project again to refresh the mention.",
+      });
+      onSelectionConsumed?.();
+      return;
+    }
+    let blockPosition = 0;
+    for (let index = 0; index < selectionRequest.blockIndex; index += 1) {
+      blockPosition += editor.state.doc.child(index).nodeSize;
+    }
+    const from = blockPosition + 1 + offset;
+    editor
+      .chain()
+      .focus()
+      .setTextSelection({ from, to: from + selectionRequest.surface.length })
+      .scrollIntoView()
+      .run();
+    onSelectionConsumed?.();
+  }, [editor, document.revisionId, selectionRequest, onSelectionConsumed]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

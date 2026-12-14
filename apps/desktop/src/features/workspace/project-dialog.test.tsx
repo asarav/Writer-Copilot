@@ -1,24 +1,49 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { useState } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ProjectSummary, WorkspaceSnapshot } from "@writer-copilot/contracts";
+import type { DocumentSummary, ProjectSummary, WorkspaceSnapshot } from "@writer-copilot/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
-import { ProjectDialog } from "@/features/workspace/project-dialog";
+import { ProjectDialog, type View } from "@/features/workspace/project-dialog";
+import type { MentionFilters } from "@/features/workspace/mentions-view";
 
-function renderDialog(project: ProjectSummary) {
+function renderDialog(
+  project: ProjectSummary,
+  documents: DocumentSummary[] = [],
+  onMentionSource: (mention: unknown) => void = () => undefined,
+) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
+  function Harness() {
+    const [open, setOpen] = useState(true);
+    const [filters, setFilters] = useState<MentionFilters>({ status: null, documentId: null });
+    const [view, setView] = useState<View>("project");
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>
+          Reopen project
+        </button>
+        <ProjectDialog
+          open={open}
+          onOpenChange={setOpen}
+          project={project}
+          onCloseProject={() => undefined}
+          closing={false}
+          documents={documents}
+          mentionFilters={filters}
+          onMentionFiltersChange={setFilters}
+          onMentionSource={onMentionSource}
+          view={view}
+          onViewChange={setView}
+        />
+      </>
+    );
+  }
   return render(
     <QueryClientProvider client={queryClient}>
-      <ProjectDialog
-        open
-        onOpenChange={() => undefined}
-        project={project}
-        onCloseProject={() => undefined}
-        closing={false}
-      />
+      <Harness />
     </QueryClientProvider>,
   );
 }
@@ -54,7 +79,7 @@ describe("ProjectDialog tabs", () => {
     );
 
     await user.keyboard("{End}");
-    expect(screen.getByRole("tab", { name: "Style profile" })).toHaveFocus();
+    expect(screen.getByRole("tab", { name: "Mentions" })).toHaveFocus();
 
     await user.keyboard("{Home}");
     expect(projectTab).toHaveFocus();
@@ -93,6 +118,87 @@ describe("ProjectDialog style profile", () => {
     expect(screen.getByLabelText("Tense")).toHaveValue("present");
     expect(screen.getByLabelText("Narrative distance")).toHaveValue("intimate");
     expect(screen.getByDisplayValue("No on-page torture.")).toBeInTheDocument();
+  });
+});
+
+describe("ProjectDialog mentions", () => {
+  it("scans, reviews, filters, survives close, and requests the source", async () => {
+    const user = userEvent.setup();
+    const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;
+    await mockInvoke("create_entity", {
+      input: { name: "Mara", kind: "character", description: null },
+    });
+    const onSource = vi.fn();
+    renderDialog(workspace.project, workspace.documents, onSource);
+
+    await user.click(screen.getByRole("tab", { name: "Mentions" }));
+    await user.click(screen.getByRole("button", { name: "Scan project" }));
+    expect(await screen.findByText(/2 mentions/)).toBeInTheDocument();
+    expect(await screen.findAllByText("One possible entity")).not.toHaveLength(0);
+
+    await user.click(screen.getAllByRole("button", { name: "Review" })[0]);
+    const review = screen.getByRole("dialog", { name: /Review “Mara”/ });
+    await user.click(within(review).getByRole("button", { name: "Confirm entity" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: /Review “Mara”/ })).not.toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: /^Confirmed/ }));
+    expect(await screen.findByText(/1 mention/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Open source for Mara" }));
+    expect(onSource).toHaveBeenCalledTimes(1);
+    expect(onSource.mock.calls[0][0]).toMatchObject({
+      surface: "Mara",
+      documentId: workspace.documents[0].id,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Keep writing" }));
+    await user.click(screen.getByRole("button", { name: "Reopen project" }));
+    const confirmedChip = await screen.findByRole("button", { name: /^Confirmed/ });
+    expect(confirmedChip).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(screen.getByRole("button", { name: /^All/ }));
+    await user.click(screen.getAllByRole("button", { name: "Review" })[0]);
+    const secondReview = screen.getByRole("dialog", { name: /Review “Mara”/ });
+    await user.click(within(secondReview).getByRole("button", { name: "Reject mention" }));
+    expect((await screen.findAllByText("Rejected")).length).toBeGreaterThan(0);
+  });
+
+  it("loads the next page of mentions", { timeout: 15_000 }, async () => {
+    const user = userEvent.setup();
+    const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;
+    await mockInvoke("create_entity", {
+      input: { name: "Zephyr", kind: "character", description: null },
+    });
+    const documentId = workspace.documents[0].id;
+    const revisions = (await mockInvoke("list_revisions", { documentId })) as Array<{
+      id: string;
+    }>;
+    const content = JSON.stringify({
+      type: "doc",
+      content: Array.from({ length: 51 }, () => ({
+        type: "paragraph",
+        content: [{ type: "text", text: "Zephyr." }],
+      })),
+    });
+    await mockInvoke("commit_revision", {
+      input: {
+        documentId,
+        contentJson: content,
+        baseRevisionId: revisions[0].id,
+        reason: "manual",
+      },
+    });
+    renderDialog(workspace.project, workspace.documents);
+
+    await user.click(screen.getByRole("tab", { name: "Mentions" }));
+    await user.click(screen.getByRole("button", { name: "Scan project" }));
+    expect(await screen.findByText("52 mentions", {}, { timeout: 5_000 })).toBeInTheDocument();
+    expect(screen.getAllByText("One possible entity")).toHaveLength(50);
+    await user.click(screen.getByRole("button", { name: "Load more" }));
+    await waitFor(() => {
+      expect(screen.getAllByText("One possible entity")).toHaveLength(52);
+    });
   });
 });
 

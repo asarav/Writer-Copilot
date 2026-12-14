@@ -16,13 +16,16 @@ import { toast } from "sonner";
 import type {
   DocumentContent,
   DocumentSummary,
+  EntityMention,
   WorkspaceSnapshot,
 } from "@writer-copilot/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import type { EditorActions } from "@/features/workspace/editor-pane";
+import type { EditorActions, EditorSelectionRequest } from "@/features/workspace/editor-pane";
+import type { MentionFilters } from "@/features/workspace/mentions-view";
+import type { View as ProjectView } from "@/features/workspace/project-dialog";
 import { ManuscriptSidebar } from "@/features/workspace/manuscript-sidebar";
 import { SearchPanel } from "@/features/workspace/search-panel";
 import { ImportDialog } from "@/features/workspace/import-dialog";
@@ -90,6 +93,12 @@ export function WorkspaceScreen() {
   const [exportOpen, setExportOpen] = useState(false);
   const [archiveTarget, setArchiveTarget] = useState<DocumentSummary | null>(null);
   const [findRequest, setFindRequest] = useState<FindRequest | null>(null);
+  const [selectionRequest, setSelectionRequest] = useState<EditorSelectionRequest | null>(null);
+  const [mentionFilters, setMentionFilters] = useState<MentionFilters>({
+    status: null,
+    documentId: null,
+  });
+  const [projectView, setProjectView] = useState<ProjectView>("project");
   const [switching, setSwitching] = useState(false);
   const editorActions = useRef<EditorActions | null>(null);
 
@@ -245,6 +254,7 @@ export function WorkspaceScreen() {
     try {
       await editorActions.current?.commit("switch");
       setFindRequest(null);
+      setSelectionRequest(null);
       setSelectedId(documentId);
     } catch {
       // commit() already surfaced the failure; stay in the current chapter.
@@ -281,6 +291,48 @@ export function WorkspaceScreen() {
         setEntitiesOpen(false);
       } catch {
         // commit() has already shown the failure.
+      }
+    })();
+  };
+
+  const handleMentionSource = (mention: EntityMention) => {
+    void (async () => {
+      try {
+        await editorActions.current?.commit("switch");
+        const content = await command("load_document", { documentId: mention.documentId });
+        if (content.revisionId !== mention.revisionId) {
+          toast.error("The chapter changed since this mention was found.", {
+            description: "Scan the project again to refresh its mentions.",
+          });
+          return;
+        }
+        queryClient.setQueryData(queryKeys.document(content.documentId), content);
+        setSelectedId(content.documentId);
+        setFindRequest(null);
+        setProjectOpen(false);
+        setSelectionRequest({
+          documentId: mention.documentId,
+          revisionId: mention.revisionId,
+          blockIndex: mention.blockIndex,
+          charStart: mention.charStart,
+          charEnd: mention.charEnd,
+          surface: mention.surface,
+          token: Date.now(),
+        });
+        toast("Source opened.", {
+          description: `${mention.documentTitle}, block ${mention.blockIndex + 1}.`,
+          action: {
+            label: "Back to mentions",
+            onClick: () => {
+              setProjectOpen(true);
+              setProjectView("mentions");
+            },
+          },
+        });
+      } catch (error) {
+        toast.error("Could not open the mention source.", {
+          description: errorMessage(error),
+        });
       }
     })();
   };
@@ -470,6 +522,8 @@ export function WorkspaceScreen() {
                 onRequestReload={reloadDocument}
                 findRequest={findRequest}
                 onFindConsumed={clearFindRequest}
+                selectionRequest={selectionRequest}
+                onSelectionConsumed={() => setSelectionRequest(null)}
               />
             </Suspense>
           )
@@ -552,6 +606,12 @@ export function WorkspaceScreen() {
           project={workspace.data.project}
           onCloseProject={() => closeProject.mutate()}
           closing={closeProject.isPending}
+          documents={documents}
+          mentionFilters={mentionFilters}
+          onMentionFiltersChange={setMentionFilters}
+          onMentionSource={handleMentionSource}
+          view={projectView}
+          onViewChange={setProjectView}
         />
       </Suspense>
     </div>
