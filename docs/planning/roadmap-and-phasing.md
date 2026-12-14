@@ -32,19 +32,22 @@ browser preview.
 
 ## Phase 2 — Shared narrative data foundation
 
-This is the next milestone after M3 closes. Start with an ADR for the narrative entity and
-evidence schema, then add entities, aliases, and source references on top of the existing
-revision identity.
+Status at 2026-12-14: Phase 2.1 delivered; the rest is planned.
 
-- entities and aliases
-- source references and provenance
-- facts and verification
-- characters and relationships
-- scenes and events
-- locations and organizations
-- narrative frames
-- time and plot structures designed for non-linear stories
-- project style profile foundations
+Phase 2.1 added the first shared narrative records. ADR 0013 records the identity, fact, review,
+and evidence decisions. Entities, aliases, contradictory facts, revision-anchored evidence, and
+review states are implemented with a minimal authoring drawer. There is no extraction or
+automatic merge.
+
+- entities and aliases (delivered in Phase 2.1)
+- source references and provenance (delivered in Phase 2.1; whole-block anchors)
+- facts and verification (delivered in Phase 2.1; confirm, reject, defer, supersede)
+- characters and relationships (characters delivered; relationship edges planned)
+- scenes and events (entity kind exists; scene/event records planned)
+- locations and organizations (entity kinds delivered; world records planned)
+- narrative frames (stored on facts; frame navigation and queries planned)
+- time and plot structures designed for non-linear stories (planned)
+- project style profile foundations (planned)
 
 ## Phase 3 — Narrative extraction and retrieval
 

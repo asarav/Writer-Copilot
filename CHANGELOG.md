@@ -8,6 +8,17 @@ versioning once public releases begin.
 
 ### Added
 
+- Narrative entity and evidence foundation: author-entered characters, places, organizations,
+  objects, creatures, concepts, events, groups, institutions, and other entities; aliases that
+  preserve ambiguity; contradictory facts with narrative-frame and valid-time fields; review
+  states; and source anchors tied to committed revisions and exact excerpt hashes.
+- Entities drawer with create/edit, alias management, fact creation, confirm/reject/defer/
+  supersede review, evidence attachment from a committed block, stale-anchor warnings, and
+  jump-to-source. Superseded facts are terminal and stay as history.
+- SQLite schema version 3 with `entities`, `entity_aliases`, `narrative_facts`, `evidence`, and
+  `fact_evidence`, including backup and v1/v2 upgrade coverage. The project manifest format stays
+  version 1.
+- ADR 0013 for narrative entity identity, fact provenance, and evidence anchors.
 - Tauri 2 desktop shell with a Rust core and a React 19 / TypeScript strict renderer.
 - Local-first project lifecycle: create, open, close, recent projects, project lock, manifest,
   health checks, pre-migration backup, and unsupported-schema diagnostics.
@@ -46,5 +57,9 @@ versioning once public releases begin.
 - DOCX export, PDF, EPUB, project archive, worldbuilding, publication, and AI features are not
   implemented. See `docs/planning/deferred-work.md`.
 - Search is lexical only; it does not understand meaning or synonyms.
+- Narrative entities and facts are author-entered. There is no extraction, automatic resolution,
+  merge, split, relationship graph, scene/event model, or full timeline yet.
+- Evidence anchors cover whole top-level blocks in the UI. A new document revision marks earlier
+  anchors stale, even when the quoted text did not change.
 - Import treats one file as one chapter. Chapter splitting and multi-document import are deferred.
 - Native desktop smoke tests are not yet automated; Playwright runs against the browser preview.

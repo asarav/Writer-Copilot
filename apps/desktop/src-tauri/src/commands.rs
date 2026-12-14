@@ -5,12 +5,15 @@ use tauri::State;
 use writer_core::application::ProjectService;
 use writer_core::domain::error::CoreResult;
 use writer_core::dto::{
-    AppInfo, BookSummary, CommandError, CommandResult, CommitRevisionInput, CreateBookInput,
-    CreateDocumentInput, CreateProjectInput, CreateSnapshotInput, DocumentContent, DocumentSummary,
-    ExportProjectInput, ExportResult, ImportManuscriptInput, ImportPreview, ImportResult,
-    ProjectHealth, ProjectSummary, RecentProject, RenameDocumentInput, ReorderDocumentInput,
+    AddEntityAliasInput, AppInfo, BookSummary, CommandError, CommandResult, CommitRevisionInput,
+    CommittedBlocks, CreateBookInput, CreateDocumentInput, CreateEntityInput, CreateFactInput,
+    CreateProjectInput, CreateSnapshotInput, DocumentContent, DocumentSummary, EntityDetail,
+    EntityFact, EntityFilter, EntitySummary, ExportProjectInput, ExportResult,
+    ImportManuscriptInput, ImportPreview, ImportResult, LinkEvidenceInput, ProjectHealth,
+    ProjectSummary, RecentProject, RenameDocumentInput, ReorderDocumentInput, ReviewFactInput,
     RevisionContent, RevisionSummary, SaveDraftInput, SaveDraftResult, SearchIndexStatus,
-    SearchInput, SearchResult, SnapshotSummary, WorkspaceSnapshot,
+    SearchInput, SearchResult, SnapshotSummary, UpdateEntityInput, UpdateFactInput,
+    WorkspaceSnapshot,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -318,6 +321,152 @@ pub async fn restore_snapshot(
 ) -> CommandResult<DocumentContent> {
     run(service, move |service| {
         service.with_session(|session| session.restore_snapshot(&snapshot_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_entities(
+    service: State<'_, Arc<ProjectService>>,
+    filter: EntityFilter,
+) -> CommandResult<Vec<EntitySummary>> {
+    run(service, move |service| {
+        service.with_session(|session| session.list_entities(filter))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_entity(
+    service: State<'_, Arc<ProjectService>>,
+    entity_id: String,
+) -> CommandResult<EntityDetail> {
+    run(service, move |service| {
+        service.with_session(|session| session.get_entity(&entity_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn create_entity(
+    service: State<'_, Arc<ProjectService>>,
+    input: CreateEntityInput,
+) -> CommandResult<EntitySummary> {
+    run(service, move |service| {
+        service.with_session(|session| session.create_entity(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn update_entity(
+    service: State<'_, Arc<ProjectService>>,
+    input: UpdateEntityInput,
+) -> CommandResult<EntitySummary> {
+    run(service, move |service| {
+        service.with_session(|session| session.update_entity(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_entity(
+    service: State<'_, Arc<ProjectService>>,
+    entity_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_entity(&entity_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn add_entity_alias(
+    service: State<'_, Arc<ProjectService>>,
+    input: AddEntityAliasInput,
+) -> CommandResult<writer_core::dto::EntityAlias> {
+    run(service, move |service| {
+        service.with_session(|session| session.add_entity_alias(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn remove_entity_alias(
+    service: State<'_, Arc<ProjectService>>,
+    alias_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.remove_entity_alias(&alias_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn create_fact(
+    service: State<'_, Arc<ProjectService>>,
+    input: CreateFactInput,
+) -> CommandResult<EntityFact> {
+    run(service, move |service| {
+        service.with_session(|session| session.create_fact(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn update_fact(
+    service: State<'_, Arc<ProjectService>>,
+    input: UpdateFactInput,
+) -> CommandResult<EntityFact> {
+    run(service, move |service| {
+        service.with_session(|session| session.update_fact(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn review_fact(
+    service: State<'_, Arc<ProjectService>>,
+    input: ReviewFactInput,
+) -> CommandResult<EntityFact> {
+    run(service, move |service| {
+        service.with_session(|session| session.review_fact(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn link_fact_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    input: LinkEvidenceInput,
+) -> CommandResult<EntityFact> {
+    run(service, move |service| {
+        service.with_session(|session| session.link_evidence(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn unlink_fact_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    fact_id: String,
+    evidence_id: String,
+) -> CommandResult<EntityFact> {
+    run(service, move |service| {
+        service.with_session(|session| session.unlink_evidence(&fact_id, &evidence_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_committed_blocks(
+    service: State<'_, Arc<ProjectService>>,
+    document_id: String,
+    revision_id: Option<String>,
+) -> CommandResult<CommittedBlocks> {
+    run(service, move |service| {
+        service
+            .with_session(|session| session.committed_blocks(&document_id, revision_id.as_deref()))
     })
     .await
 }

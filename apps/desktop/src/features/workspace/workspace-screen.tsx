@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   TriangleAlert,
   Upload,
+  Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import type {
@@ -27,6 +28,7 @@ import { SearchPanel } from "@/features/workspace/search-panel";
 import { ImportDialog } from "@/features/workspace/import-dialog";
 import { ExportDialog } from "@/features/workspace/export-dialog";
 import { ArchiveDocumentDialog } from "@/features/workspace/archive-document-dialog";
+import { EntitiesDrawer } from "@/features/workspace/entities-drawer";
 
 const EditorPane = lazy(() =>
   import("@/features/workspace/editor-pane").then((module) => ({ default: module.EditorPane })),
@@ -68,6 +70,7 @@ export function WorkspaceScreen() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [projectOpen, setProjectOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [entitiesOpen, setEntitiesOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [archiveTarget, setArchiveTarget] = useState<DocumentSummary | null>(null);
@@ -251,6 +254,22 @@ export function WorkspaceScreen() {
     })();
   };
 
+  const handleEntitySource = (documentId: string, blockIndex: number, excerpt: string) => {
+    void (async () => {
+      try {
+        if (documentId !== activeId) {
+          await editorActions.current?.commit("switch");
+        }
+        setSelectedId(documentId);
+        const query = excerpt.split("\n")[0]?.slice(0, 60) || excerpt.slice(0, 60);
+        setFindRequest({ query, token: Date.now(), blockId: `block-${blockIndex}` });
+        setEntitiesOpen(false);
+      } catch {
+        // commit() has already shown the failure.
+      }
+    })();
+  };
+
   const handleRestored = (content: DocumentContent) => {
     queryClient.setQueryData(queryKeys.document(content.documentId), content);
     setReloadToken((value) => value + 1);
@@ -336,6 +355,15 @@ export function WorkspaceScreen() {
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Search</span>
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setEntitiesOpen(true)}
+              aria-label="Open story entities"
+            >
+              <Users className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden lg:inline">Entities</span>
             </Button>
             <Button
               variant="ghost"
@@ -441,6 +469,12 @@ export function WorkspaceScreen() {
       ) : null}
 
       <SearchPanel open={searchOpen} onOpenChange={setSearchOpen} onSelect={handleSearchSelect} />
+      <EntitiesDrawer
+        open={entitiesOpen}
+        onOpenChange={setEntitiesOpen}
+        documents={documents}
+        onOpenSource={handleEntitySource}
+      />
       <ImportDialog
         key={importOpen ? "import-open" : "import-closed"}
         open={importOpen}

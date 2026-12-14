@@ -26,8 +26,9 @@ Status values: `deferred`, `planned`, `in progress`, `implemented`, `rejected`.
 
 ## Next milestone
 
-Phase 2, the shared narrative data foundation. First action: write the ADR for narrative entity
-identity, aliases, evidence, and source references before adding tables.
+Phase 2.1 is implemented in the current working tree. The next Phase 2 slice is a choice between
+relationships, scene/event records, or an entity-resolution candidate queue. Write the ADR for the
+chosen slice before adding tables. Extraction, AI, automatic merge, and split remain deferred.
 
 ## Resolved entries
 

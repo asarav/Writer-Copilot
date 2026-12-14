@@ -1,23 +1,34 @@
 import { invoke } from "@tauri-apps/api/core";
 import type {
+  AddEntityAliasInput,
   AppInfo,
   BookSummary,
   CommitRevisionInput,
+  CommittedBlocks,
+  CreateEntityInput,
+  CreateFactInput,
   CreateBookInput,
   CreateDocumentInput,
   CreateProjectInput,
   CreateSnapshotInput,
   DocumentContent,
   DocumentSummary,
+  EntityAlias,
+  EntityDetail,
+  EntityFact,
+  EntityFilter,
+  EntitySummary,
   ExportProjectInput,
   ExportResult,
   ImportManuscriptInput,
   ImportPreview,
   ImportResult,
+  LinkEvidenceInput,
   ProjectHealth,
   ProjectSummary,
   RecentProject,
   RenameDocumentInput,
+  ReviewFactInput,
   ReorderDocumentInput,
   RevisionContent,
   RevisionSummary,
@@ -27,6 +38,8 @@ import type {
   SearchInput,
   SearchResult,
   SnapshotSummary,
+  UpdateEntityInput,
+  UpdateFactInput,
   WorkspaceSnapshot,
 } from "@writer-copilot/contracts";
 import { toIpcError } from "@/lib/errors";
@@ -65,6 +78,22 @@ interface CommandMap {
   create_snapshot: { args: { input: CreateSnapshotInput }; result: SnapshotSummary };
   list_snapshots: { args: { documentId: string }; result: SnapshotSummary[] };
   restore_snapshot: { args: { snapshotId: string }; result: DocumentContent };
+  list_entities: { args: { filter: EntityFilter }; result: EntitySummary[] };
+  get_entity: { args: { entityId: string }; result: EntityDetail };
+  create_entity: { args: { input: CreateEntityInput }; result: EntitySummary };
+  update_entity: { args: { input: UpdateEntityInput }; result: EntitySummary };
+  archive_entity: { args: { entityId: string }; result: null };
+  add_entity_alias: { args: { input: AddEntityAliasInput }; result: EntityAlias };
+  remove_entity_alias: { args: { aliasId: string }; result: null };
+  create_fact: { args: { input: CreateFactInput }; result: EntityFact };
+  update_fact: { args: { input: UpdateFactInput }; result: EntityFact };
+  review_fact: { args: { input: ReviewFactInput }; result: EntityFact };
+  link_fact_evidence: { args: { input: LinkEvidenceInput }; result: EntityFact };
+  unlink_fact_evidence: { args: { factId: string; evidenceId: string }; result: EntityFact };
+  list_committed_blocks: {
+    args: { documentId: string; revisionId: string | null };
+    result: CommittedBlocks;
+  };
 }
 
 export async function command<K extends keyof CommandMap>(
@@ -91,4 +120,8 @@ export const queryKeys = {
   snapshots: (documentId: string) => ["snapshots", documentId] as const,
   projectHealth: ["project-health"] as const,
   search: (query: string, bookId: string | null) => ["search", query, bookId] as const,
+  entities: (query: string, kind: string | null) => ["entities", query, kind] as const,
+  entity: (entityId: string) => ["entity", entityId] as const,
+  committedBlocks: (documentId: string, revisionId: string) =>
+    ["committed-blocks", documentId, revisionId] as const,
 };

@@ -11,7 +11,7 @@ use crate::domain::error::{CoreError, CoreResult};
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 const READ_POOL_SIZE: u32 = 4;
-pub const LATEST_SCHEMA_VERSION: u32 = 2;
+pub const LATEST_SCHEMA_VERSION: u32 = 3;
 
 pub fn read_schema_version(path: &Path) -> CoreResult<u32> {
     let connection = Connection::open(path)?;
@@ -33,6 +33,9 @@ fn migrations() -> Migrations<'static> {
         M::up(include_str!("../../migrations/0001_initial.sql")),
         M::up(include_str!(
             "../../migrations/0002_archive_and_imports.sql"
+        )),
+        M::up(include_str!(
+            "../../migrations/0003_entities_and_evidence.sql"
         )),
     ])
 }
@@ -200,7 +203,64 @@ mod tests {
             })
             .expect("document count");
         assert_eq!(documents, 1);
-        assert_eq!(read_schema_version(&path).expect("version"), 2);
+        assert_eq!(read_schema_version(&path).expect("version"), 3);
+    }
+
+    #[test]
+    fn upgrades_a_version_two_database_and_keeps_imports() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("database.sqlite");
+        {
+            let connection = Connection::open(&path).expect("open v2");
+            connection
+                .execute_batch(include_str!("../../migrations/0001_initial.sql"))
+                .expect("apply v1");
+            connection
+                .execute_batch(include_str!(
+                    "../../migrations/0002_archive_and_imports.sql"
+                ))
+                .expect("apply v2");
+            connection
+                .execute_batch(
+                    "INSERT INTO books (id, project_id, title, position, created_at, updated_at)
+                     VALUES ('book-1', 'project-1', 'Book One', 0, 'now', 'now');
+                     INSERT INTO documents
+                        (id, project_id, book_id, kind, title, position, created_at, updated_at)
+                     VALUES ('doc-1', 'project-1', 'book-1', 'chapter', 'One', 0, 'now', 'now');
+                     INSERT INTO revisions
+                        (id, project_id, document_id, revision_number, storage_path,
+                         content_hash, word_count, reason, created_at)
+                     VALUES ('rev-1', 'project-1', 'doc-1', 1, 'documents/doc-1/revisions/000001-rev-1.json',
+                             'hash', 1, 'manual', 'now');
+                     UPDATE documents SET current_revision_id = 'rev-1' WHERE id = 'doc-1';
+                     INSERT INTO imports
+                        (id, project_id, document_id, source_path, source_format, source_hash,
+                         converter_version, warnings_json, created_at)
+                     VALUES ('import-1', 'project-1', 'doc-1', 'source.md', 'markdown', 'hash',
+                             '1', '[]', 'now');",
+                )
+                .expect("seed v2 data");
+            connection
+                .pragma_update(None, "user_version", 2)
+                .expect("set version");
+        }
+
+        let database = Database::open(&path).expect("upgrade database");
+        let (documents, revisions, imports, entities): (i64, i64, i64, i64) = database
+            .with_reader(|connection| {
+                Ok(connection.query_row(
+                    "SELECT
+                        (SELECT COUNT(*) FROM documents),
+                        (SELECT COUNT(*) FROM revisions),
+                        (SELECT COUNT(*) FROM imports),
+                        (SELECT COUNT(*) FROM entities);",
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+                )?)
+            })
+            .expect("counts");
+        assert_eq!((documents, revisions, imports, entities), (1, 1, 1, 0));
+        assert_eq!(read_schema_version(&path).expect("version"), 3);
     }
 
     #[test]

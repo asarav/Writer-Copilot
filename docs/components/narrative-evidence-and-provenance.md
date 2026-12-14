@@ -29,9 +29,21 @@ A claim is an interpretation or assertion. Evidence is the source material suppo
 - unreviewed
 - confirmed by author
 - rejected by author
+- deferred
 - superseded
-- disputed
-- unresolved
+
+`disputed` and `unresolved` remain narrative-frame values (`unresolved`) or later review states;
+Phase 2.1 stores the states above.
+
+## Phase 2.1 stored shape
+
+`evidence` stores project, document, committed revision, top-level node index, optional character
+range, excerpt, SHA-256 of the excerpt, and creation time. `fact_evidence` links evidence to one or
+more facts. The node label is `block-<index>`.
+
+An anchor is current only when its revision is the document's current revision, the node exists,
+and the excerpt hash matches. A newer revision, missing revision or node, or changed text makes it
+stale. The app keeps the quoted excerpt and revision metadata; it never re-anchors silently.
 
 ## Provenance rules
 
@@ -44,7 +56,10 @@ A claim is an interpretation or assertion. Evidence is the source material suppo
 
 ## User actions
 
-Confirm, reject, edit, split, merge, dispute, defer, and inspect source. All changes preserve an audit trail.
+Phase 2.1 provides confirm, reject, defer, supersede, edit, and inspect source. A supersede
+action asks for confirmation because the state is terminal. A superseded fact cannot be edited or
+reviewed again. Split, merge, and dispute are not implemented. Every edit resets a reviewed fact
+to `unreviewed`, and all changes preserve an audit trail.
 
 ## Acceptance criteria
 

@@ -1,21 +1,33 @@
 import type {
+  AddEntityAliasInput,
   AppInfo,
   ArchivedDocumentSummary,
   BookSummary,
   CommitRevisionInput,
+  CommittedBlocks,
   CreateBookInput,
   CreateDocumentInput,
+  CreateEntityInput,
+  CreateFactInput,
   CreateProjectInput,
   CreateSnapshotInput,
   DocumentContent,
   DocumentSummary,
+  EntityAlias,
+  EntityDetail,
+  EntityEvidence,
+  EntityFact,
+  EntityFilter,
+  EntitySummary,
   ExportResult,
   ImportPreview,
   ImportResult,
+  LinkEvidenceInput,
   ProjectHealth,
   ProjectSummary,
   RecentProject,
   RenameDocumentInput,
+  ReviewFactInput,
   ReorderDocumentInput,
   RevisionContent,
   RevisionSummary,
@@ -24,11 +36,14 @@ import type {
   SearchInput,
   SearchResult,
   SnapshotSummary,
+  UpdateEntityInput,
+  UpdateFactInput,
   WorkspaceSnapshot,
 } from "@writer-copilot/contracts";
 import {
   EMPTY_DOCUMENT_JSON,
   countWordsInDocument,
+  nodeText,
   parseEditorDocument,
   textBlocks,
 } from "@/lib/editor-content";
@@ -41,6 +56,61 @@ interface MockDraft {
   contentJson: string;
   baseRevisionId: string | null;
   savedAt: string;
+}
+
+interface MockEntityAlias {
+  id: string;
+  entityId: string;
+  name: string;
+  isPrimary: boolean;
+  createdAt: string;
+}
+
+interface MockFactEvidence {
+  id: string;
+  documentId: string;
+  revisionId: string;
+  blockIndex: number;
+  charStart: number | null;
+  charEnd: number | null;
+  excerpt: string;
+  excerptHash: string;
+  createdAt: string;
+}
+
+interface MockFact {
+  id: string;
+  subjectEntityId: string;
+  predicate: string;
+  objectEntityId: string | null;
+  objectValue: string | null;
+  valueType: EntityFact["valueType"];
+  frame: EntityFact["frame"];
+  timeline: string | null;
+  validFrom: string | null;
+  validTo: string | null;
+  temporalNote: string | null;
+  origin: EntityFact["origin"];
+  reviewStatus: EntityFact["reviewStatus"];
+  reviewNote: string;
+  confidence: number | null;
+  createdAt: string;
+  updatedAt: string;
+  reviewedAt: string | null;
+  evidence: MockFactEvidence[];
+}
+
+interface MockEntity {
+  id: string;
+  kind: EntitySummary["kind"];
+  name: string;
+  description: string;
+  status: "active" | "archived";
+  createdAt: string;
+  updatedAt: string;
+  archivedAt: string | null;
+  aliases: MockEntityAlias[];
+  facts: MockFact[];
 }
 
 interface MockProject {
@@ -59,6 +129,7 @@ interface MockProject {
   revisionContent: Record<string, string>;
   snapshots: Record<string, SnapshotSummary[]>;
   drafts: Record<string, MockDraft>;
+  entities: MockEntity[];
 }
 
 interface MockState {
@@ -225,6 +296,7 @@ function seedProject(): MockProject {
         }
       : {},
     drafts: {},
+    entities: [],
   };
   return project;
 }
@@ -243,11 +315,29 @@ function loadState(): MockState {
     if (!stored) return initialState();
     const parsed = JSON.parse(stored) as MockState;
     if (parsed.version !== 1 || !Array.isArray(parsed.projects)) return initialState();
-    for (const project of parsed.projects) project.archived ??= [];
+    for (const project of parsed.projects) {
+      project.archived ??= [];
+      project.entities ??= [];
+    }
     return parsed;
   } catch {
     return initialState();
   }
+}
+
+function narrativeName(value: string): string {
+  return value.trim().split(/\s+/).join(" ");
+}
+
+function normalizedNarrativeName(value: string): string {
+  return narrativeName(value).toLocaleLowerCase();
+}
+
+function blockTextAt(contentJson: string, index: number): string | null {
+  const block = parseEditorDocument(contentJson).content?.[index];
+  if (!block) return null;
+  const text = nodeText(block).trim();
+  return text || null;
 }
 
 class MockBackend {
@@ -289,6 +379,139 @@ class MockBackend {
 
   private revisionBackedProject(project: MockProject): MockProject {
     return project;
+  }
+
+  private entitySummary(entity: MockEntity): EntitySummary {
+    return {
+      id: entity.id,
+      kind: entity.kind,
+      name: entity.name,
+      description: entity.description,
+      status: entity.status,
+      aliasCount: entity.aliases.length,
+      factCount: entity.facts.length,
+      createdAt: entity.createdAt,
+      updatedAt: entity.updatedAt,
+    };
+  }
+
+  private aliasOwners(project: MockProject, name: string, entityId: string): EntitySummary[] {
+    const normalized = normalizedNarrativeName(name);
+    return project.entities
+      .filter(
+        (entity) =>
+          entity.id !== entityId &&
+          entity.status === "active" &&
+          entity.aliases.some((alias) => normalizedNarrativeName(alias.name) === normalized),
+      )
+      .map((entity) => this.entitySummary(entity));
+  }
+
+  private mockEvidence(project: MockProject, evidence: MockFactEvidence): EntityEvidence {
+    const document = project.documents.find((entry) => entry.id === evidence.documentId);
+    if (!document) {
+      throw new IpcError("validation_error", "That evidence document no longer exists.");
+    }
+    const revisions = project.revisions[document.id] ?? [];
+    const revision = revisions.find((entry) => entry.id === evidence.revisionId);
+    if (!revision) {
+      throw new IpcError("validation_error", "That evidence revision no longer exists.");
+    }
+    const current = revisions[0];
+    const isCurrentRevision = current?.id === revision.id;
+    const content = project.revisionContent[revision.id] ?? EMPTY_DOCUMENT_JSON;
+    const block = blockTextAt(content, evidence.blockIndex);
+    let status: EntityEvidence["status"] = "current";
+    let staleReason: string | null = null;
+    if (!isCurrentRevision) {
+      status = "stale";
+      staleReason = "The document has a newer revision.";
+    } else if (!block) {
+      status = "stale";
+      staleReason = "The anchored block no longer exists.";
+    } else {
+      const chars = [...block];
+      const start = evidence.charStart ?? 0;
+      const end = evidence.charEnd ?? chars.length;
+      const excerpt = chars.slice(start, end).join("");
+      if (excerpt !== evidence.excerpt || hashContent(excerpt) !== evidence.excerptHash) {
+        status = "stale";
+        staleReason = "The source text changed.";
+      }
+    }
+    return {
+      id: evidence.id,
+      documentId: evidence.documentId,
+      documentTitle: document.title,
+      revisionId: evidence.revisionId,
+      revisionNumber: revision.revisionNumber,
+      blockIndex: evidence.blockIndex,
+      blockId: `block-${evidence.blockIndex}`,
+      excerpt: evidence.excerpt,
+      charStart: evidence.charStart,
+      charEnd: evidence.charEnd,
+      status,
+      staleReason,
+      isCurrentRevision,
+      createdAt: evidence.createdAt,
+    };
+  }
+
+  private mockFact(project: MockProject, fact: MockFact): EntityFact {
+    const objectEntity = fact.objectEntityId
+      ? project.entities.find((entity) => entity.id === fact.objectEntityId)
+      : null;
+    return {
+      id: fact.id,
+      subjectEntityId: fact.subjectEntityId,
+      predicate: fact.predicate,
+      objectEntityId: fact.objectEntityId,
+      objectEntityName: objectEntity?.name ?? null,
+      objectValue: fact.objectValue,
+      valueType: fact.valueType,
+      frame: fact.frame,
+      timeline: fact.timeline,
+      validFrom: fact.validFrom,
+      validTo: fact.validTo,
+      temporalNote: fact.temporalNote,
+      origin: fact.origin,
+      reviewStatus: fact.reviewStatus,
+      reviewNote: fact.reviewNote,
+      confidence: fact.confidence,
+      createdAt: fact.createdAt,
+      updatedAt: fact.updatedAt,
+      reviewedAt: fact.reviewedAt,
+      evidence: fact.evidence.map((evidence) => this.mockEvidence(project, evidence)),
+    };
+  }
+
+  private mockEntityDetail(project: MockProject, entity: MockEntity): EntityDetail {
+    const aliases: EntityAlias[] = entity.aliases
+      .slice()
+      .sort((left, right) =>
+        left.isPrimary === right.isPrimary
+          ? left.name.localeCompare(right.name)
+          : left.isPrimary
+            ? -1
+            : 1,
+      )
+      .map((alias) => ({
+        id: alias.id,
+        entityId: alias.entityId,
+        name: alias.name,
+        isPrimary: alias.isPrimary,
+        otherEntities: this.aliasOwners(project, alias.name, entity.id).map((other) => ({
+          id: other.id,
+          name: other.name,
+          kind: other.kind,
+        })),
+        createdAt: alias.createdAt,
+      }));
+    return {
+      entity: this.entitySummary(entity),
+      aliases,
+      facts: entity.facts.map((fact) => this.mockFact(project, fact)),
+    };
   }
 
   invoke(command: string, args?: unknown): unknown {
@@ -350,6 +573,7 @@ class MockBackend {
           revisionContent: {},
           snapshots: {},
           drafts: {},
+          entities: [],
         };
         this.state.projects.push(project);
         this.state.currentId = project.id;
@@ -903,6 +1127,447 @@ class MockBackend {
           }
         }
         throw new IpcError("validation_error", "That snapshot no longer exists.");
+      }
+      case "list_entities": {
+        const { filter } = args as { filter: EntityFilter };
+        const project = this.currentProject;
+        const query = filter.query?.trim().toLocaleLowerCase() ?? "";
+        return project.entities
+          .filter(
+            (entity) =>
+              entity.status === "active" &&
+              (!filter.kind || entity.kind === filter.kind) &&
+              (!query ||
+                entity.name.toLocaleLowerCase().includes(query) ||
+                entity.aliases.some((alias) => alias.name.toLocaleLowerCase().includes(query))),
+          )
+          .sort((left, right) => left.name.localeCompare(right.name))
+          .map((entity) => this.entitySummary(entity));
+      }
+      case "get_entity": {
+        const { entityId } = args as { entityId: string };
+        const project = this.currentProject;
+        const entity = project.entities.find((entry) => entry.id === entityId);
+        if (!entity) {
+          throw new IpcError("validation_error", "That entity no longer exists in this project.");
+        }
+        return this.mockEntityDetail(project, entity);
+      }
+      case "create_entity": {
+        const { input } = args as { input: CreateEntityInput };
+        const project = this.currentProject;
+        const name = narrativeName(input.name);
+        if (!name) throw new IpcError("validation_error", "Give this entity a name.");
+        if (name.length > 200) {
+          throw new IpcError("validation_error", "This name must be 200 characters or fewer.");
+        }
+        const timestamp = now();
+        const entityId = id();
+        const entity: MockEntity = {
+          id: entityId,
+          kind: input.kind,
+          name,
+          description: input.description?.trim() ?? "",
+          status: "active",
+          createdAt: timestamp,
+          updatedAt: timestamp,
+          archivedAt: null,
+          aliases: [
+            {
+              id: id(),
+              entityId,
+              name,
+              isPrimary: true,
+              createdAt: timestamp,
+            },
+          ],
+          facts: [],
+        };
+        project.entities.push(entity);
+        project.updatedAt = timestamp;
+        this.save();
+        return this.entitySummary(entity);
+      }
+      case "update_entity": {
+        const { input } = args as { input: UpdateEntityInput };
+        const project = this.currentProject;
+        const entity = project.entities.find((entry) => entry.id === input.entityId);
+        if (!entity || entity.status !== "active") {
+          throw new IpcError("validation_error", "That entity no longer exists in this project.");
+        }
+        const name = narrativeName(input.name);
+        if (!name) throw new IpcError("validation_error", "Give this entity a name.");
+        const normalized = normalizedNarrativeName(name);
+        if (
+          entity.aliases.some(
+            (alias) => !alias.isPrimary && normalizedNarrativeName(alias.name) === normalized,
+          )
+        ) {
+          throw new IpcError(
+            "validation_error",
+            "An alias with this name already exists on this entity.",
+          );
+        }
+        entity.name = name;
+        entity.kind = input.kind;
+        entity.description = input.description?.trim() ?? "";
+        entity.updatedAt = now();
+        const primary = entity.aliases.find((alias) => alias.isPrimary);
+        if (primary) primary.name = name;
+        project.updatedAt = entity.updatedAt;
+        this.save();
+        return this.entitySummary(entity);
+      }
+      case "archive_entity": {
+        const { entityId } = args as { entityId: string };
+        const project = this.currentProject;
+        const entity = project.entities.find((entry) => entry.id === entityId);
+        if (!entity || entity.status !== "active") {
+          throw new IpcError("validation_error", "That entity no longer exists in this project.");
+        }
+        entity.status = "archived";
+        entity.archivedAt = now();
+        entity.updatedAt = entity.archivedAt;
+        this.save();
+        return null;
+      }
+      case "add_entity_alias": {
+        const { input } = args as { input: AddEntityAliasInput };
+        const project = this.currentProject;
+        const entity = project.entities.find((entry) => entry.id === input.entityId);
+        if (!entity || entity.status !== "active") {
+          throw new IpcError("validation_error", "That entity no longer exists in this project.");
+        }
+        const name = narrativeName(input.name);
+        if (!name) throw new IpcError("validation_error", "Give this alias a name.");
+        const normalized = normalizedNarrativeName(name);
+        if (entity.aliases.some((alias) => normalizedNarrativeName(alias.name) === normalized)) {
+          throw new IpcError("validation_error", "This entity already uses that name or alias.");
+        }
+        const alias: MockEntityAlias = {
+          id: id(),
+          entityId: entity.id,
+          name,
+          isPrimary: false,
+          createdAt: now(),
+        };
+        entity.aliases.push(alias);
+        entity.updatedAt = now();
+        this.save();
+        return {
+          id: alias.id,
+          entityId: alias.entityId,
+          name: alias.name,
+          isPrimary: false,
+          otherEntities: this.aliasOwners(project, alias.name, entity.id).map((other) => ({
+            id: other.id,
+            name: other.name,
+            kind: other.kind,
+          })),
+          createdAt: alias.createdAt,
+        } satisfies EntityAlias;
+      }
+      case "remove_entity_alias": {
+        const { aliasId } = args as { aliasId: string };
+        const project = this.currentProject;
+        const entity = project.entities.find((entry) =>
+          entry.aliases.some((alias) => alias.id === aliasId),
+        );
+        const alias = entity?.aliases.find((entry) => entry.id === aliasId);
+        if (!entity || !alias) {
+          throw new IpcError("validation_error", "That alias no longer exists.");
+        }
+        if (alias.isPrimary) {
+          throw new IpcError(
+            "validation_error",
+            "Rename the entity instead of removing its primary name.",
+          );
+        }
+        entity.aliases = entity.aliases.filter((entry) => entry.id !== aliasId);
+        entity.updatedAt = now();
+        this.save();
+        return null;
+      }
+      case "create_fact": {
+        const { input } = args as { input: CreateFactInput };
+        const project = this.currentProject;
+        const entity = project.entities.find(
+          (entry) => entry.id === input.subjectEntityId && entry.status === "active",
+        );
+        if (!entity) {
+          throw new IpcError("validation_error", "That entity no longer exists in this project.");
+        }
+        const predicate = input.predicate.trim();
+        if (!predicate) throw new IpcError("validation_error", "Give this fact a predicate.");
+        const objectEntityId = input.objectEntityId ?? null;
+        let objectValue = input.objectValue?.trim() || null;
+        if (input.valueType === "entity") {
+          if (!objectEntityId) {
+            throw new IpcError(
+              "validation_error",
+              "Choose the entity that is the object of this fact.",
+            );
+          }
+          const target = project.entities.find(
+            (entry) => entry.id === objectEntityId && entry.status === "active",
+          );
+          if (!target) {
+            throw new IpcError(
+              "validation_error",
+              "The object entity no longer exists in this project.",
+            );
+          }
+          objectValue = null;
+        } else {
+          if (objectEntityId) {
+            throw new IpcError(
+              "validation_error",
+              "Choose one object: an entity or a value, not both.",
+            );
+          }
+          if (!objectValue) {
+            throw new IpcError("validation_error", "Enter the value for this fact.");
+          }
+          if (input.valueType === "number" && Number.isNaN(Number(objectValue))) {
+            throw new IpcError("validation_error", "Enter a number for this fact.");
+          }
+          if (input.valueType === "boolean" && objectValue !== "true" && objectValue !== "false") {
+            throw new IpcError("validation_error", "Enter true or false for this fact.");
+          }
+        }
+        const timestamp = now();
+        entity.facts.push({
+          id: id(),
+          subjectEntityId: entity.id,
+          predicate,
+          objectEntityId,
+          objectValue,
+          valueType: input.valueType,
+          frame: input.frame,
+          timeline: input.timeline?.trim() || null,
+          validFrom: input.validFrom?.trim() || null,
+          validTo: input.validTo?.trim() || null,
+          temporalNote: input.temporalNote?.trim() || null,
+          origin: "author",
+          reviewStatus: "unreviewed",
+          reviewNote: "",
+          confidence: input.confidence ?? null,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+          reviewedAt: null,
+          evidence: [],
+        });
+        entity.updatedAt = timestamp;
+        this.save();
+        return this.mockFact(project, entity.facts[entity.facts.length - 1]!);
+      }
+      case "update_fact": {
+        const { input } = args as { input: UpdateFactInput };
+        const project = this.currentProject;
+        let subject: MockEntity | undefined;
+        let fact: MockFact | undefined;
+        for (const entity of project.entities) {
+          const found = entity.facts.find((entry) => entry.id === input.factId);
+          if (found) {
+            subject = entity;
+            fact = found;
+            break;
+          }
+        }
+        if (!subject || !fact) {
+          throw new IpcError("validation_error", "That fact no longer exists in this project.");
+        }
+        if (fact.reviewStatus === "superseded") {
+          throw new IpcError("validation_error", "A superseded fact cannot be edited.");
+        }
+        const predicate = input.predicate.trim();
+        if (!predicate) throw new IpcError("validation_error", "Give this fact a predicate.");
+        const objectEntityId = input.objectEntityId ?? null;
+        let objectValue = input.objectValue?.trim() || null;
+        if (input.valueType === "entity") {
+          if (!objectEntityId) {
+            throw new IpcError(
+              "validation_error",
+              "Choose the entity that is the object of this fact.",
+            );
+          }
+          const target = project.entities.find(
+            (entry) => entry.id === objectEntityId && entry.status === "active",
+          );
+          if (!target) {
+            throw new IpcError(
+              "validation_error",
+              "The object entity no longer exists in this project.",
+            );
+          }
+          objectValue = null;
+        } else {
+          if (objectEntityId) {
+            throw new IpcError(
+              "validation_error",
+              "Choose one object: an entity or a value, not both.",
+            );
+          }
+          if (!objectValue) {
+            throw new IpcError("validation_error", "Enter the value for this fact.");
+          }
+          if (input.valueType === "number" && Number.isNaN(Number(objectValue))) {
+            throw new IpcError("validation_error", "Enter a number for this fact.");
+          }
+          if (input.valueType === "boolean" && objectValue !== "true" && objectValue !== "false") {
+            throw new IpcError("validation_error", "Enter true or false for this fact.");
+          }
+        }
+        fact.predicate = predicate;
+        fact.objectEntityId = objectEntityId;
+        fact.objectValue = objectValue;
+        fact.valueType = input.valueType;
+        fact.frame = input.frame;
+        fact.timeline = input.timeline?.trim() || null;
+        fact.validFrom = input.validFrom?.trim() || null;
+        fact.validTo = input.validTo?.trim() || null;
+        fact.temporalNote = input.temporalNote?.trim() || null;
+        fact.confidence = input.confidence ?? null;
+        fact.reviewStatus = "unreviewed";
+        fact.reviewNote = "";
+        fact.reviewedAt = null;
+        fact.updatedAt = now();
+        subject.updatedAt = fact.updatedAt;
+        this.save();
+        return this.mockFact(project, fact);
+      }
+      case "review_fact": {
+        const { input } = args as { input: ReviewFactInput };
+        const project = this.currentProject;
+        let fact: MockFact | undefined;
+        for (const entity of project.entities) {
+          fact = entity.facts.find((entry) => entry.id === input.factId);
+          if (fact) break;
+        }
+        if (!fact) {
+          throw new IpcError("validation_error", "That fact no longer exists in this project.");
+        }
+        if (fact.reviewStatus === "superseded") {
+          throw new IpcError("validation_error", "A superseded fact cannot be reviewed again.");
+        }
+        fact.reviewStatus = input.status;
+        fact.reviewNote = input.note?.trim() ?? "";
+        fact.reviewedAt = input.status === "unreviewed" ? null : now();
+        fact.updatedAt = now();
+        this.save();
+        return this.mockFact(project, fact);
+      }
+      case "link_fact_evidence": {
+        const { input } = args as { input: LinkEvidenceInput };
+        const project = this.currentProject;
+        let fact: MockFact | undefined;
+        for (const entity of project.entities) {
+          fact = entity.facts.find((entry) => entry.id === input.factId);
+          if (fact) break;
+        }
+        if (!fact) {
+          throw new IpcError("validation_error", "That fact no longer exists in this project.");
+        }
+        const document = project.documents.find((entry) => entry.id === input.documentId);
+        if (!document) {
+          throw new IpcError("validation_error", "Choose an active document from this project.");
+        }
+        const revision = (project.revisions[document.id] ?? []).find(
+          (entry) => entry.id === input.revisionId,
+        );
+        if (!revision) {
+          throw new IpcError("validation_error", "Choose a committed revision from this project.");
+        }
+        const block = blockTextAt(
+          project.revisionContent[revision.id] ?? EMPTY_DOCUMENT_JSON,
+          input.blockIndex,
+        );
+        if (!block) {
+          throw new IpcError("validation_error", "The selected source block no longer exists.");
+        }
+        const chars = [...block];
+        const start = input.charStart ?? 0;
+        const end = input.charEnd ?? chars.length;
+        if (start > end || end > chars.length) {
+          throw new IpcError(
+            "validation_error",
+            "The evidence range is outside the selected block.",
+          );
+        }
+        const excerpt = chars.slice(start, end).join("");
+        if (!excerpt.trim()) {
+          throw new IpcError("validation_error", "The evidence range is empty.");
+        }
+        fact.evidence.push({
+          id: id(),
+          documentId: document.id,
+          revisionId: revision.id,
+          blockIndex: input.blockIndex,
+          charStart: input.charStart ?? null,
+          charEnd: input.charEnd ?? null,
+          excerpt,
+          excerptHash: hashContent(excerpt),
+          createdAt: now(),
+        });
+        fact.updatedAt = now();
+        this.save();
+        return this.mockFact(project, fact);
+      }
+      case "unlink_fact_evidence": {
+        const { factId, evidenceId } = args as { factId: string; evidenceId: string };
+        const project = this.currentProject;
+        let fact: MockFact | undefined;
+        for (const entity of project.entities) {
+          fact = entity.facts.find((entry) => entry.id === factId);
+          if (fact) break;
+        }
+        if (!fact) {
+          throw new IpcError("validation_error", "That fact no longer exists in this project.");
+        }
+        if (!fact.evidence.some((entry) => entry.id === evidenceId)) {
+          throw new IpcError("validation_error", "That evidence is not linked to this fact.");
+        }
+        fact.evidence = fact.evidence.filter((entry) => entry.id !== evidenceId);
+        fact.updatedAt = now();
+        this.save();
+        return this.mockFact(project, fact);
+      }
+      case "list_committed_blocks": {
+        const { documentId, revisionId } = args as {
+          documentId: string;
+          revisionId: string | null;
+        };
+        const project = this.currentProject;
+        const document = project.documents.find((entry) => entry.id === documentId);
+        if (!document) {
+          throw new IpcError("validation_error", "That document is not active in this project.");
+        }
+        const revisions = project.revisions[document.id] ?? [];
+        const revision = revisionId
+          ? revisions.find((entry) => entry.id === revisionId)
+          : revisions[0];
+        if (!revision) {
+          throw new IpcError(
+            "validation_error",
+            revisionId
+              ? "Choose a committed revision from this project."
+              : "This document has no committed revision yet.",
+          );
+        }
+        const content = project.revisionContent[revision.id] ?? EMPTY_DOCUMENT_JSON;
+        const blocks = (parseEditorDocument(content).content ?? [])
+          .map((node, index) => ({ index, text: nodeText(node).trim() }))
+          .filter((block) => block.text.length > 0)
+          .map((block) => ({
+            blockId: `block-${block.index}`,
+            blockIndex: block.index,
+            text: block.text,
+          }));
+        return {
+          documentId: document.id,
+          revisionId: revision.id,
+          blocks,
+        } satisfies CommittedBlocks;
       }
       default:
         throw new IpcError("unknown_command", `The preview bridge does not implement ${command}.`);

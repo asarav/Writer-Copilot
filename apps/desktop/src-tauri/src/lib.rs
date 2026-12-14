@@ -57,6 +57,19 @@ pub fn run() {
             commands::create_snapshot,
             commands::list_snapshots,
             commands::restore_snapshot,
+            commands::list_entities,
+            commands::get_entity,
+            commands::create_entity,
+            commands::update_entity,
+            commands::archive_entity,
+            commands::add_entity_alias,
+            commands::remove_entity_alias,
+            commands::create_fact,
+            commands::update_fact,
+            commands::review_fact,
+            commands::link_fact_evidence,
+            commands::unlink_fact_evidence,
+            commands::list_committed_blocks,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Writer Copilot");

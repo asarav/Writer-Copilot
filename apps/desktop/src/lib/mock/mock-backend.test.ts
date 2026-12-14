@@ -262,6 +262,194 @@ describe("mock backend", () => {
     expect(exported.documentCount).toBe(4);
   });
 
+  it("keeps duplicate entity names and shared aliases separate", async () => {
+    await openDemoProject();
+    const first = (await invoke("create_entity", {
+      input: { name: "Mara", kind: "character", description: "Returns home." },
+    })) as { id: string };
+    const second = (await invoke("create_entity", {
+      input: { name: "Mara", kind: "character", description: "A different Mara." },
+    })) as { id: string };
+
+    for (const entityId of [first.id, second.id]) {
+      await invoke("add_entity_alias", {
+        input: { entityId, name: "The Cartographer's Daughter" },
+      });
+    }
+
+    const detail = (await invoke("get_entity", { entityId: first.id })) as {
+      aliases: Array<{ name: string; otherEntities: Array<{ id: string }> }>;
+    };
+    const alias = detail.aliases.find((entry) => entry.name === "The Cartographer's Daughter");
+    expect(alias?.otherEntities.map((entry) => entry.id)).toEqual([second.id]);
+
+    const listed = (await invoke("list_entities", {
+      filter: { query: "Mara", kind: null },
+    })) as unknown[];
+    expect(listed).toHaveLength(2);
+  });
+
+  it("creates facts, reviews them, and resets review after an edit", async () => {
+    await openDemoProject();
+    const entity = (await invoke("create_entity", {
+      input: { name: "Mara", kind: "character", description: null },
+    })) as { id: string };
+    const fact = (await invoke("create_fact", {
+      input: {
+        subjectEntityId: entity.id,
+        predicate: "carries",
+        objectEntityId: null,
+        objectValue: "a knife",
+        valueType: "text",
+        frame: "objective",
+        timeline: null,
+        validFrom: null,
+        validTo: null,
+        temporalNote: null,
+        confidence: null,
+      },
+    })) as { id: string; reviewStatus: string };
+    expect(fact.reviewStatus).toBe("unreviewed");
+
+    const confirmed = (await invoke("review_fact", {
+      input: { factId: fact.id, status: "confirmed", note: "Canon." },
+    })) as { reviewStatus: string; reviewedAt: string | null };
+    expect(confirmed.reviewStatus).toBe("confirmed");
+    expect(confirmed.reviewedAt).toBeTruthy();
+
+    const updated = (await invoke("update_fact", {
+      input: {
+        factId: fact.id,
+        predicate: "carries a blade",
+        objectEntityId: null,
+        objectValue: "a knife",
+        valueType: "text",
+        frame: "objective",
+        timeline: null,
+        validFrom: null,
+        validTo: null,
+        temporalNote: null,
+        confidence: null,
+      },
+    })) as { reviewStatus: string; reviewNote: string; reviewedAt: string | null };
+    expect(updated.reviewStatus).toBe("unreviewed");
+    expect(updated.reviewNote).toBe("");
+    expect(updated.reviewedAt).toBeNull();
+  });
+
+  it("keeps a superseded fact terminal", async () => {
+    await openDemoProject();
+    const entity = (await invoke("create_entity", {
+      input: { name: "Mara", kind: "character", description: null },
+    })) as { id: string };
+    const fact = (await invoke("create_fact", {
+      input: {
+        subjectEntityId: entity.id,
+        predicate: "carries",
+        objectEntityId: null,
+        objectValue: "a knife",
+        valueType: "text",
+        frame: "objective",
+        timeline: null,
+        validFrom: null,
+        validTo: null,
+        temporalNote: null,
+        confidence: null,
+      },
+    })) as { id: string };
+    await invoke("review_fact", {
+      input: { factId: fact.id, status: "superseded", note: "Replaced." },
+    });
+
+    await expect(
+      invoke("review_fact", {
+        input: { factId: fact.id, status: "confirmed", note: null },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    await expect(
+      invoke("update_fact", {
+        input: {
+          factId: fact.id,
+          predicate: "carries a blade",
+          objectEntityId: null,
+          objectValue: "a knife",
+          valueType: "text",
+          frame: "objective",
+          timeline: null,
+          validFrom: null,
+          validTo: null,
+          temporalNote: null,
+          confidence: null,
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+  });
+
+  it("marks evidence stale after the source gets a new revision", async () => {
+    const chapter = await openDemoProject();
+    const loaded = (await invoke("load_document", { documentId: chapter.id })) as {
+      revisionId: string;
+    };
+    const blocks = (await invoke("list_committed_blocks", {
+      documentId: chapter.id,
+      revisionId: null,
+    })) as { revisionId: string; blocks: Array<{ blockIndex: number; blockId: string }> };
+    expect(blocks.blocks[0]?.blockId).toBe("block-0");
+
+    const entity = (await invoke("create_entity", {
+      input: { name: "Mara", kind: "character", description: null },
+    })) as { id: string };
+    const fact = (await invoke("create_fact", {
+      input: {
+        subjectEntityId: entity.id,
+        predicate: "walks into",
+        objectEntityId: null,
+        objectValue: "the hall",
+        valueType: "text",
+        frame: "objective",
+        timeline: null,
+        validFrom: null,
+        validTo: null,
+        temporalNote: null,
+        confidence: null,
+      },
+    })) as { id: string };
+    await invoke("link_fact_evidence", {
+      input: {
+        factId: fact.id,
+        documentId: chapter.id,
+        revisionId: blocks.revisionId,
+        blockIndex: blocks.blocks[0]?.blockIndex ?? 0,
+        charStart: null,
+        charEnd: null,
+      },
+    });
+
+    const current = (await invoke("get_entity", { entityId: entity.id })) as {
+      facts: Array<{ evidence: Array<{ status: string; isCurrentRevision: boolean }> }>;
+    };
+    expect(current.facts[0]?.evidence[0]).toMatchObject({
+      status: "current",
+      isCurrentRevision: true,
+    });
+
+    await invoke("commit_revision", {
+      input: {
+        documentId: chapter.id,
+        contentJson: JSON.stringify({ type: "doc", content: [paragraph("A changed opening.")] }),
+        baseRevisionId: loaded.revisionId,
+        reason: "manual",
+      },
+    });
+    const stale = (await invoke("get_entity", { entityId: entity.id })) as {
+      facts: Array<{ evidence: Array<{ status: string; staleReason: string | null }> }>;
+    };
+    expect(stale.facts[0]?.evidence[0]).toMatchObject({
+      status: "stale",
+      staleReason: "The document has a newer revision.",
+    });
+  });
+
   it("reports unknown commands as IPC errors", async () => {
     await expect(invoke("unknown_command")).rejects.toMatchObject({
       code: "unknown_command",

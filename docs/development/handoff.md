@@ -6,7 +6,7 @@ decisions live in [`docs/adr`](../adr/README.md).
 
 ## Current state
 
-Milestones M0–M3 are implemented:
+Milestones M0–M3 and Phase 2.1 are implemented:
 
 - engineering foundation (Tauri 2, Rust, React, tooling, agent harness);
 - project lifecycle (manifest, lock, SQLite, create/open/close/recent, health, backup);
@@ -15,11 +15,15 @@ Milestones M0–M3 are implemented:
 - M2.1 tree and editor basics (document archival/restore, keyboard-accessible ordering,
   find/replace);
 - M3 search and import/export (offline FTS5 search, TXT/Markdown/DOCX import with preserved
-  originals, deterministic Markdown/TXT export).
+  originals, deterministic Markdown/TXT export);
+- Phase 2.1 narrative entities and evidence (entity kinds, aliases, ambiguous names, facts,
+  review states, revision-anchored evidence, stale warnings, and an Entities drawer).
 
-Phase 2 (shared narrative data foundation) is next. DOCX/PDF/EPUB export, project archive, AI,
-worldbuilding, visualization, and publication features are later milestones. Deferred work and
-its triggers live in [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
+Phase 2.1 is uncommitted in the current working tree. The last CI run covers M3. Phase 2.2 is next:
+relationships, scenes/events, or an entity-resolution candidate queue. Write the ADR before adding
+tables. DOCX/PDF/EPUB export, project archive, extraction, AI, worldbuilding, visualization, and
+publication are later. Deferred work and its triggers live in
+[`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Prerequisites
 
@@ -46,8 +50,8 @@ The browser preview is a design and test harness. It uses `localStorage` and a m
 pnpm check               # format, lint, typecheck, Rust + web tests, agent config
 pnpm test:rust           # cargo test --workspace
 pnpm test:web            # Vitest
-pnpm test:e2e            # Playwright flows (install browser first)
-pnpm test:a11y           # Playwright + axe
+pnpm test:e2e            # Playwright flows (16 pass, 1 opt-in perf skip)
+pnpm test:a11y           # Playwright + axe (7 checks)
 pnpm contracts:check     # generated DTO freshness
 pnpm agents:check        # generated agent adapter freshness and links
 pnpm perf:aggregate      # summarize the last five 130k baseline runs
@@ -64,7 +68,8 @@ pnpm perf:aggregate
 ## CI status
 
 CI run `49184243188` passed on `main` for commit `a3b2123`; all four jobs succeeded after the
-pnpm pin fix. `Nightly UI` still has no runs, so its status is unverified. Check with:
+pnpm pin fix. Phase 2.1 is uncommitted, so it has no CI result. `Nightly UI` still has no runs, so
+its status is unverified. Check with:
 
 ```sh
 curl -sS "https://api.github.com/repos/asarav/Writer-Copilot/actions/runs?branch=main&per_page=100"

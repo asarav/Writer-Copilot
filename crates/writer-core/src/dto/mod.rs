@@ -2,6 +2,9 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::domain::error::CoreError;
+use crate::domain::narrative::{
+    AnchorStatus, EntityKind, FactFrame, FactOrigin, FactReviewStatus, FactValueType,
+};
 use crate::domain::project::CURRENT_SCHEMA_VERSION;
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -349,6 +352,207 @@ pub struct ExportResult {
     pub document_count: u32,
     pub word_count: u32,
     pub warnings: Vec<String>,
+}
+
+// --- Narrative entity and evidence contracts -------------------------------
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct EntityFilter {
+    pub query: Option<String>,
+    pub kind: Option<EntityKind>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct EntitySummary {
+    pub id: String,
+    pub kind: EntityKind,
+    pub name: String,
+    pub description: String,
+    pub status: String,
+    pub alias_count: u32,
+    pub fact_count: u32,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct EntityReference {
+    pub id: String,
+    pub name: String,
+    pub kind: EntityKind,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct EntityAlias {
+    pub id: String,
+    pub entity_id: String,
+    pub name: String,
+    pub is_primary: bool,
+    pub other_entities: Vec<EntityReference>,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct EntityEvidence {
+    pub id: String,
+    pub document_id: String,
+    pub document_title: String,
+    pub revision_id: String,
+    pub revision_number: u32,
+    pub block_index: u32,
+    pub block_id: String,
+    pub excerpt: String,
+    pub char_start: Option<u32>,
+    pub char_end: Option<u32>,
+    pub status: AnchorStatus,
+    pub stale_reason: Option<String>,
+    pub is_current_revision: bool,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct EntityFact {
+    pub id: String,
+    pub subject_entity_id: String,
+    pub predicate: String,
+    pub object_entity_id: Option<String>,
+    pub object_entity_name: Option<String>,
+    pub object_value: Option<String>,
+    pub value_type: FactValueType,
+    pub frame: FactFrame,
+    pub timeline: Option<String>,
+    pub valid_from: Option<String>,
+    pub valid_to: Option<String>,
+    pub temporal_note: Option<String>,
+    pub origin: FactOrigin,
+    pub review_status: FactReviewStatus,
+    pub review_note: String,
+    pub confidence: Option<f64>,
+    pub created_at: String,
+    pub updated_at: String,
+    pub reviewed_at: Option<String>,
+    pub evidence: Vec<EntityEvidence>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct EntityDetail {
+    pub entity: EntitySummary,
+    pub aliases: Vec<EntityAlias>,
+    pub facts: Vec<EntityFact>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct CreateEntityInput {
+    pub name: String,
+    pub kind: EntityKind,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct UpdateEntityInput {
+    pub entity_id: String,
+    pub name: String,
+    pub kind: EntityKind,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct AddEntityAliasInput {
+    pub entity_id: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct CreateFactInput {
+    pub subject_entity_id: String,
+    pub predicate: String,
+    pub object_entity_id: Option<String>,
+    pub object_value: Option<String>,
+    pub value_type: FactValueType,
+    pub frame: FactFrame,
+    pub timeline: Option<String>,
+    pub valid_from: Option<String>,
+    pub valid_to: Option<String>,
+    pub temporal_note: Option<String>,
+    pub confidence: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct UpdateFactInput {
+    pub fact_id: String,
+    pub predicate: String,
+    pub object_entity_id: Option<String>,
+    pub object_value: Option<String>,
+    pub value_type: FactValueType,
+    pub frame: FactFrame,
+    pub timeline: Option<String>,
+    pub valid_from: Option<String>,
+    pub valid_to: Option<String>,
+    pub temporal_note: Option<String>,
+    pub confidence: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct ReviewFactInput {
+    pub fact_id: String,
+    pub status: FactReviewStatus,
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct LinkEvidenceInput {
+    pub fact_id: String,
+    pub document_id: String,
+    pub revision_id: String,
+    pub block_index: u32,
+    pub char_start: Option<u32>,
+    pub char_end: Option<u32>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct DocumentBlock {
+    pub block_id: String,
+    pub block_index: u32,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct CommittedBlocks {
+    pub document_id: String,
+    pub revision_id: String,
+    pub blocks: Vec<DocumentBlock>,
 }
 
 #[derive(Debug, Clone, Serialize, TS)]

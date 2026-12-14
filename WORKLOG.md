@@ -4,6 +4,89 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-14 — Phase 2.1: entity and evidence foundation
+
+**Scope:** implement the approved Phase 2.1 plan: entities, aliases, facts, evidence anchors,
+review states, project ownership, a minimal authoring and review drawer, tests, and documentation.
+No extraction, AI, automatic resolution, merge, split, relationships, events, scenes, or full
+timeline model.
+
+**Branch state:** `main`, working tree changes are not committed. No CI run was made. `Nightly UI`
+still has no runs and remains unverified.
+
+### Completed
+
+- Added ADR 0013 and updated the ADR index. The decision records ten entity kinds, UUIDv7 IDs,
+  project ownership, non-unique names, alias ambiguity, fact fields, review transitions, and
+  revision-plus-block evidence anchors.
+- Added database migration `0003_entities_and_evidence.sql` and raised the SQLite user version to 3. The project manifest format stays version 1.
+- Added `entities`, `entity_aliases`, `narrative_facts`, `evidence`, and `fact_evidence`, with
+  project-scoped indexes and foreign keys. Archiving keeps facts and aliases instead of deleting
+  history.
+- Added `EntityId`, `AliasId`, `FactId`, and `EvidenceId`, plus `domain/narrative.rs` validation,
+  enums, name normalization, block lookup, character-range excerpts, and SHA-256 hashes.
+- Added `application/narrative.rs`: list, detail, create, update, archive, aliases, facts, review,
+  evidence linking, stale checks, committed block lookup, project checks, and audit events.
+- Added typed DTOs, Tauri commands, generated contracts, the typed bridge, and full browser-mock
+  behavior. No command path accepts SQL or writes project files from React.
+- Added the Entities drawer: filtering, create/edit, aliases with ambiguity warnings, facts,
+  review actions, evidence attachment from a committed block, stale warnings, and source jump.
+- Added a confirmed Supersede action. A superseded fact is terminal: Rust and the mock reject
+  edits and further review, and the drawer disables Edit and all review buttons.
+- Added strict fact-object validation in the form: an entity target or a valid text, number,
+  boolean, or date value is required before submit.
+- Added `entities.spec.ts` coverage for same-name entities, shared aliases, evidence, source jump,
+  and stale evidence after a new revision. Added an entity-drawer RTL test for the terminal
+  Supersede state and an accessibility case for its confirmation dialog.
+- Fixed a cache bug found by the stale-evidence test: entity queries now refresh when the drawer
+  opens. Before, a five-second cache could show a current anchor after the chapter changed.
+
+### Verification at this checkpoint
+
+- `cargo test -p writer-core`: **107 passed, 0 failed, 1 ignored** (the 130k search baseline).
+- `pnpm --filter @writer-copilot/desktop test`: **31 passed** across editor content, find/replace,
+  mock backend, home screen, and the entity drawer.
+- `pnpm --filter @writer-copilot/desktop test:e2e`: **16 passed, 1 skipped** (the opt-in 130k perf
+  baseline). The flows create two entities with the same name, share an alias, add and confirm a
+  fact, attach evidence, open the source, and show a stale anchor after a new revision.
+- `pnpm --filter @writer-copilot/desktop test:a11y`: **7 passed**. This includes the entity drawer,
+  its create dialog, and the Supersede confirmation.
+- `pnpm --filter @writer-copilot/desktop build`: passed; editor chunk 423.80 kB, no size warning.
+- `pnpm contracts:check`: current, 54 types.
+- `pnpm check`: passed (format, lint, typecheck, 107 Rust tests, 31 web tests, and agent
+  validation).
+- Manual browser check: the empty, populated, stale, and superseded states were viewed at
+  1440×1000 and 760×900. The stale banner replaced Open source as expected. Escape closed the
+  drawer. The drawer stayed inside the viewport with no horizontal overflow.
+
+### Decisions recorded
+
+- ADR 0013: author-entered narrative entities, facts, and revision-anchored evidence.
+- A stale anchor means the document has a newer revision, the revision or block is missing, or the
+  excerpt hash no longer matches. It is never re-anchored silently.
+- Evidence is attached to whole top-level blocks in Phase 2.1. The schema keeps optional character
+  offsets for a later range-selection workflow.
+- Editing a reviewed fact resets it to `unreviewed`; the audit event records the prior state.
+- The UI uses the minimum authoring path. Without extraction, a read-only panel would have no way
+  to create data.
+
+### Known limitations
+
+- No extraction, automatic entity resolution, merge, split, relationships, scenes, events, or full
+  timeline model.
+- No bulk entity import or export.
+- Evidence offsets are stored but the UI attaches whole blocks.
+- A historical anchor becomes stale as soon as the document gets a newer revision, even if the
+  quoted text is unchanged.
+- Archived entities cannot be restored from the UI yet.
+- `Nightly UI` has never run. No CI result is claimed for this uncommitted work.
+
+### Next actions
+
+1. Commit and push Phase 2.1, then record the commit and CI result here.
+2. Plan Phase 2.2: author-entered relationships. Write ADR 0014 before adding tables.
+3. Trigger `Nightly UI` or wait for its schedule, and record the first real run.
+
 ## 2026-12-13 — M2.1 and M3: tree basics, search, import/export
 
 **Scope:** execute the approved next-steps plan: deferred-work register, baseline verification,

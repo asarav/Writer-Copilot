@@ -67,6 +67,10 @@ id_type!(RevisionId, "revision");
 id_type!(SnapshotId, "snapshot");
 id_type!(EventId, "event");
 id_type!(ImportId, "import");
+id_type!(EntityId, "entity");
+id_type!(AliasId, "alias");
+id_type!(FactId, "fact");
+id_type!(EvidenceId, "evidence");
 
 #[cfg(test)]
 mod tests {

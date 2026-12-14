@@ -19,6 +19,7 @@ requirements affected, and migration implications.
 | [0010](0010-import-export-conversion.md)       | Local import/export conversion and preservation    | accepted |
 | [0011](0011-ipc-contract-strategy.md)          | IPC contract strategy: ts-rs plus a typed bridge   | accepted |
 | [0012](0012-document-archival-and-ordering.md) | Document archival and sibling ordering             | accepted |
+| [0013](0013-narrative-entity-and-evidence.md)  | Narrative entity identity and evidence anchors     | accepted |
 
 ## Still open
 

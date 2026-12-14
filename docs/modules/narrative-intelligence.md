@@ -105,3 +105,23 @@ Allow confirm, reject, edit, merge, split, and defer actions with audit history.
 - Contradictory accounts can coexist with distinct provenance.
 - Queries can return evidence and uncertainty, not only a generated answer.
 - Derived indexes can be rebuilt from authoritative project data.
+
+## 10. Phase 2.1 implementation status
+
+Phase 2.1 implements the author-entered foundation in `domain/narrative.rs` and
+`application/narrative.rs`.
+
+Delivered:
+
+- ten entity kinds, UUIDv7 identity, non-unique display names, and aliases that may be shared;
+- facts with subject, predicate, entity or scalar object, origin, frame, timeline, valid-time
+  fields, confidence, and review state;
+- confirm, reject, defer, and supersede actions with audit events; `superseded` is terminal;
+- evidence tied to a committed revision, top-level node index, optional character range, excerpt,
+  and SHA-256 hash;
+- stale detection and a visible stale warning that never moves the anchor;
+- project ownership checks on every read and write.
+
+Not delivered: extraction, automatic resolution, merge, split, relationships, scenes, events,
+character knowledge, reader reveal boundaries, plotlines, and the full temporal model. These remain
+later phases and need their own ADRs.
