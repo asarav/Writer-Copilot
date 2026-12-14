@@ -55,13 +55,12 @@ export function HomeScreen() {
 
   const openProject = useMutation({
     mutationFn: (path: string) => command("open_project", { path }),
-    onSuccess: async (project) => {
+    onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.currentProject }),
         queryClient.invalidateQueries({ queryKey: queryKeys.recentProjects }),
         queryClient.invalidateQueries({ queryKey: queryKeys.workspace }),
       ]);
-      toast.success(`Opened “${project.name}”.`);
     },
     onError: (error) => {
       toast.error("Could not open that project.", { description: errorMessage(error) });
@@ -99,11 +98,9 @@ export function HomeScreen() {
         <header className="flex items-center justify-between gap-6">
           <BrandMark />
           <div className="hidden items-center gap-3 sm:flex">
-            <span className="eyebrow text-[0.58rem] text-ink-faint">
-              Local-first fiction studio
-            </span>
+            <span className="eyebrow text-micro text-ink-faint">Local-first fiction studio</span>
             <span className="h-px w-10 bg-rule-strong" aria-hidden="true" />
-            <span className="eyebrow text-[0.58rem] text-ink-faint">
+            <span className="eyebrow text-micro text-ink-faint">
               v{appInfo.data?.version ?? "0.1"}
             </span>
           </div>
@@ -204,7 +201,7 @@ export function HomeScreen() {
                     On your desk
                   </h2>
                 </div>
-                <span className="font-mono text-[0.68rem] text-ink-faint">
+                <span className="font-mono text-meta text-ink-faint">
                   {String(recents.length).padStart(2, "0")}
                 </span>
               </div>
@@ -232,7 +229,7 @@ export function HomeScreen() {
                         disabled={openProject.isPending}
                         aria-label={`Open ${project.name}`}
                       >
-                        <span className="mt-1 font-mono text-[0.62rem] tracking-wider text-ink-faint">
+                        <span className="mt-1 font-mono text-meta tracking-wider text-ink-faint">
                           {String(index + 1).padStart(2, "0")}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -241,12 +238,12 @@ export function HomeScreen() {
                               {project.name}
                             </span>
                             {!project.available ? (
-                              <span className="eyebrow shrink-0 text-[0.5rem] text-vermilion">
+                              <span className="eyebrow shrink-0 text-micro text-vermilion">
                                 Missing
                               </span>
                             ) : null}
                           </span>
-                          <span className="mt-1.5 block truncate font-mono text-[0.66rem] text-ink-faint">
+                          <span className="mt-1.5 block truncate font-mono text-meta text-ink-faint">
                             {truncateMiddle(project.path, 52)}
                           </span>
                           <span className="mt-2 flex items-center gap-3 text-[0.72rem] text-ink-soft">
@@ -297,11 +294,11 @@ export function HomeScreen() {
           </div>
         </main>
 
-        <footer className="mt-10 flex flex-col gap-3 border-t border-rule pt-5 text-[0.68rem] text-ink-faint sm:flex-row sm:items-center sm:justify-between">
+        <footer className="mt-10 flex flex-col gap-3 border-t border-rule pt-5 text-meta text-ink-faint sm:flex-row sm:items-center sm:justify-between">
           <p className="font-mono tracking-wide">
             WRITER COPILOT {appInfo.data?.version ?? "0.1.0"} · {appInfo.data?.platform ?? "local"}
           </p>
-          <p className="eyebrow text-[0.55rem]">Made for the long work</p>
+          <p className="eyebrow text-micro">Made for the long work</p>
         </footer>
       </div>
 

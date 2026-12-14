@@ -100,12 +100,12 @@ export function ImportDialog({ open, onOpenChange, onImported }: ImportDialogPro
               )}
               {isDesktop ? "Choose file" : "Use sample file"}
             </Button>
-            <span className="min-w-0 flex-1 truncate font-mono text-[0.68rem] text-ink-faint">
+            <span className="min-w-0 flex-1 truncate font-mono text-meta text-ink-faint">
               {path || "No file chosen"}
             </span>
           </div>
           {!isDesktop ? (
-            <p className="mt-2 text-[0.68rem] leading-relaxed text-ink-faint">
+            <p className="mt-2 text-meta leading-relaxed text-ink-faint">
               Browser preview uses a sample Markdown file. The desktop app reads the file you
               choose.
             </p>

@@ -66,7 +66,7 @@ export function ManuscriptSidebar({
       </div>
 
       <div className="border-b border-white/[0.07] px-5 py-5">
-        <p className="eyebrow text-[0.55rem] text-cream/60">Project</p>
+        <p className="eyebrow text-micro text-cream/60">Project</p>
         <h1
           className="mt-2 truncate font-serif text-[1.35rem] leading-tight text-cream"
           title={projectName}
@@ -76,7 +76,7 @@ export function ManuscriptSidebar({
       </div>
 
       <div className="flex items-center justify-between px-5 pb-2 pt-5">
-        <p className="eyebrow text-[0.55rem] text-cream/60">Manuscript</p>
+        <p className="eyebrow text-micro text-cream/60">Manuscript</p>
         <button
           type="button"
           onClick={onCreateChapter}
@@ -113,7 +113,7 @@ export function ManuscriptSidebar({
               <div key={book.id} className="mb-5">
                 <div className="flex items-center gap-2 px-3 py-2">
                   <BookOpen className="h-3 w-3 text-cream/30" aria-hidden="true" />
-                  <span className="truncate text-[0.62rem] font-medium uppercase tracking-[0.16em] text-cream/60">
+                  <span className="truncate text-meta font-medium uppercase tracking-[0.16em] text-cream/60">
                     {book.title}
                   </span>
                 </div>
@@ -171,7 +171,7 @@ export function ManuscriptSidebar({
               type="button"
               onClick={() => setArchivedOpen((value) => !value)}
               aria-expanded={archivedOpen}
-              className="flex w-full items-center justify-between px-3 py-2 text-left text-[0.62rem] font-medium uppercase tracking-[0.16em] text-cream/60 transition-colors hover:text-cream/85"
+              className="flex w-full items-center justify-between px-3 py-2 text-left text-meta font-medium uppercase tracking-[0.16em] text-cream/60 transition-colors hover:text-cream/85"
             >
               <span className="flex items-center gap-2">
                 <Archive className="h-3 w-3" aria-hidden="true" />
@@ -187,14 +187,14 @@ export function ManuscriptSidebar({
                 {archivedDocuments.map((entry) => (
                   <li key={entry.document.id} className="border border-white/10 px-3 py-2">
                     <p className="truncate text-[0.78rem] text-cream/80">{entry.document.title}</p>
-                    <p className="mt-0.5 truncate font-mono text-[0.55rem] uppercase tracking-[0.1em] text-cream/50">
+                    <p className="mt-0.5 truncate font-mono text-micro uppercase tracking-[0.1em] text-cream/50">
                       {entry.bookTitle}
                     </p>
                     <button
                       type="button"
                       onClick={() => onRestore(entry.document.id)}
                       disabled={restoringId === entry.document.id}
-                      className="mt-2 flex items-center gap-1.5 text-[0.65rem] uppercase tracking-[0.1em] text-vermilion-soft transition-colors hover:text-cream disabled:opacity-50"
+                      className="mt-2 flex items-center gap-1.5 text-meta uppercase tracking-[0.1em] text-vermilion-soft transition-colors hover:text-cream disabled:opacity-50"
                       aria-label={`Restore ${entry.document.title}`}
                     >
                       <ArchiveRestore className="h-3 w-3" aria-hidden="true" />
@@ -227,7 +227,7 @@ export function ManuscriptSidebar({
           <History className="h-3.5 w-3.5" aria-hidden="true" />
           History & snapshots
         </Button>
-        <p className="flex items-center gap-2 px-1 pt-1 text-[0.6rem] uppercase tracking-[0.16em] text-cream/60">
+        <p className="flex items-center gap-2 px-1 pt-1 text-meta uppercase tracking-[0.16em] text-cream/60">
           <HardDrive className="h-3 w-3" aria-hidden="true" />
           Local project
         </p>
@@ -280,7 +280,7 @@ function SidebarDocument({
         ) : null}
         <span className="min-w-0 flex-1 truncate">{document.title}</span>
         {document.wordCount > 0 ? (
-          <span className="shrink-0 font-mono text-[0.55rem] text-cream/60">
+          <span className="shrink-0 font-mono text-micro text-cream/60">
             {formatNumber(document.wordCount)}
           </span>
         ) : null}

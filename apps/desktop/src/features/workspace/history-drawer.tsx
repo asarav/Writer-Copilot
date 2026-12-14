@@ -189,7 +189,7 @@ export function HistoryDrawer({
               <h2 id="snapshots-heading" className="eyebrow text-ink-faint">
                 Named snapshots
               </h2>
-              <span className="font-mono text-[0.6rem] text-ink-faint">
+              <span className="font-mono text-meta text-ink-faint">
                 {String(snapshots.data?.length ?? 0).padStart(2, "0")}
               </span>
             </div>
@@ -202,7 +202,7 @@ export function HistoryDrawer({
                         <p className="truncate font-serif text-[1.02rem] text-ink">
                           {snapshot.name}
                         </p>
-                        <p className="mt-1 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-ink-faint">
+                        <p className="mt-1 font-mono text-meta uppercase tracking-[0.1em] text-ink-faint">
                           Rev {snapshot.revisionNumber} · {formatNumber(snapshot.wordCount)} words ·{" "}
                           {formatRelative(snapshot.createdAt)}
                         </p>
@@ -235,7 +235,7 @@ export function HistoryDrawer({
               <h2 id="revisions-heading" className="eyebrow text-ink-faint">
                 Revisions
               </h2>
-              <span className="font-mono text-[0.6rem] text-ink-faint">
+              <span className="font-mono text-meta text-ink-faint">
                 {String(revisions.data?.length ?? 0).padStart(2, "0")}
               </span>
             </div>
@@ -253,7 +253,7 @@ export function HistoryDrawer({
                   return (
                     <li key={revision.id}>
                       <div className="flex items-center gap-3 py-3">
-                        <span className="w-11 shrink-0 font-mono text-[0.6rem] uppercase tracking-wide text-ink-faint">
+                        <span className="w-11 shrink-0 font-mono text-meta uppercase tracking-wide text-ink-faint">
                           Rev {revision.revisionNumber}
                         </span>
                         <button
@@ -275,23 +275,23 @@ export function HistoryDrawer({
                               {reasonLabel(revision.reason)}
                             </span>
                             {revision.isCurrent ? (
-                              <span className="border border-vermilion/30 px-1.5 py-0.5 font-mono text-[0.5rem] uppercase tracking-wider text-vermilion">
+                              <span className="border border-vermilion/30 px-1.5 py-0.5 font-mono text-micro uppercase tracking-wider text-vermilion">
                                 Current
                               </span>
                             ) : null}
                           </span>
-                          <span className="mt-0.5 block font-mono text-[0.58rem] text-ink-faint">
+                          <span className="mt-0.5 block font-mono text-micro text-ink-faint">
                             {formatRelative(revision.createdAt)} ·{" "}
                             {pluralize(revision.wordCount, "word")}
                           </span>
                         </button>
-                        <span className="shrink-0 text-[0.6rem] uppercase tracking-wider text-ink-faint">
+                        <span className="shrink-0 text-meta uppercase tracking-wider text-ink-faint">
                           {active ? "Hide" : "Compare"}
                         </span>
                       </div>
                       {active && diff ? (
                         <div className="mb-3 border-l-2 border-vermilion/30 pl-3">
-                          <p className="text-[0.68rem] text-ink-soft">
+                          <p className="text-meta text-ink-soft">
                             Against the open editor:{" "}
                             <span className="text-moss">+{diff.added}</span> /{" "}
                             <span className="text-vermilion">−{diff.removed}</span> paragraphs
@@ -319,7 +319,7 @@ export function HistoryDrawer({
                             ) : null}
                           </div>
                           {diff.truncated ? (
-                            <p className="mt-1.5 text-[0.6rem] text-ink-faint">
+                            <p className="mt-1.5 text-meta text-ink-faint">
                               Large document: comparison truncated.
                             </p>
                           ) : null}
@@ -341,7 +341,7 @@ export function HistoryDrawer({
         {pendingRestore ? (
           <div className="shrink-0 border-t border-vermilion/20 bg-vermilion/[0.055] px-6 py-4">
             <p className="text-[0.78rem] text-ink">Restore “{pendingRestore.name}”?</p>
-            <p className="mt-1 text-[0.68rem] leading-relaxed text-ink-soft">
+            <p className="mt-1 text-meta leading-relaxed text-ink-soft">
               This creates a new revision from Rev {pendingRestore.revisionNumber}. Nothing is
               deleted.
             </p>

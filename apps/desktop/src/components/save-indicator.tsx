@@ -21,7 +21,7 @@ export function SaveIndicator({ tone, label, detail, className }: SaveIndicatorP
       <span className="flex flex-col leading-none">
         <span className="text-[0.73rem] font-medium text-ink-soft">{label}</span>
         {detail ? (
-          <span className="mt-1 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-ink-faint">
+          <span className="mt-1 font-mono text-micro uppercase tracking-[0.12em] text-ink-faint">
             {detail}
           </span>
         ) : null}

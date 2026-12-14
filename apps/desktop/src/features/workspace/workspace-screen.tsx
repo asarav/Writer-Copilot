@@ -347,7 +347,7 @@ export function WorkspaceScreen() {
         <header className="flex h-13 shrink-0 items-center justify-between gap-4 border-b border-rule bg-paper-raised/80 px-5">
           <div className="flex min-w-0 items-center gap-3">
             <span
-              className="hidden max-w-[12rem] truncate whitespace-nowrap font-mono text-[0.6rem] uppercase tracking-[0.16em] text-ink-faint lg:inline"
+              className="hidden max-w-[12rem] truncate whitespace-nowrap font-mono text-meta uppercase tracking-[0.16em] text-ink-faint lg:inline"
               title={workspace.data.project.name}
             >
               {workspace.data.project.name}
@@ -357,7 +357,7 @@ export function WorkspaceScreen() {
               {selectedSummary?.title ?? "No chapter open"}
             </span>
             {switching ? (
-              <span className="flex items-center gap-1.5 text-[0.62rem] uppercase tracking-wider text-ink-faint">
+              <span className="flex items-center gap-1.5 text-meta uppercase tracking-wider text-ink-faint">
                 <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
                 Committing
               </span>
@@ -370,6 +370,7 @@ export function WorkspaceScreen() {
               size="sm"
               onClick={() => setSearchOpen(true)}
               aria-label="Search manuscript"
+              title="Search manuscript"
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Search</span>
@@ -379,6 +380,7 @@ export function WorkspaceScreen() {
               size="sm"
               onClick={() => setScenesOpen(true)}
               aria-label="Open scenes and events"
+              title="Open scenes and events"
             >
               <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden xl:inline">Scenes</span>
@@ -388,6 +390,7 @@ export function WorkspaceScreen() {
               size="sm"
               onClick={() => setEntitiesOpen(true)}
               aria-label="Open story entities"
+              title="Open story entities"
             >
               <Users className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Entities</span>
@@ -397,6 +400,7 @@ export function WorkspaceScreen() {
               size="sm"
               onClick={() => setImportOpen(true)}
               aria-label="Import manuscript file"
+              title="Import manuscript file"
             >
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Import</span>
@@ -406,6 +410,7 @@ export function WorkspaceScreen() {
               size="sm"
               onClick={() => setExportOpen(true)}
               aria-label="Export project"
+              title="Export project"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Export</span>
@@ -416,6 +421,7 @@ export function WorkspaceScreen() {
               onClick={() => setHistoryOpen(true)}
               disabled={!activeId}
               aria-label="Open history and snapshots"
+              title="Open history and snapshots"
             >
               <History className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden md:inline">History</span>
@@ -425,6 +431,7 @@ export function WorkspaceScreen() {
               size="sm"
               onClick={() => setProjectOpen(true)}
               aria-label="Project health and settings"
+              title="Project health and settings"
             >
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden md:inline">Project</span>
@@ -611,7 +618,7 @@ function WorkspaceEmptyState({
           <BookOpen className="h-4 w-4" aria-hidden="true" />
           {creating ? "Preparing the page…" : "Begin Chapter One"}
         </Button>
-        <p className="mt-6 font-mono text-[0.6rem] uppercase tracking-[0.16em] text-ink-faint">
+        <p className="mt-6 font-mono text-meta uppercase tracking-[0.16em] text-ink-faint">
           {formatNumber(0)} words · local recovery on
         </p>
       </div>

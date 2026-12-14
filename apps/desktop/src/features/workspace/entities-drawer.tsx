@@ -370,7 +370,7 @@ export function EntitiesDrawer({
                           <span className="block font-serif text-[1.02rem] leading-tight text-ink">
                             {entity.name}
                           </span>
-                          <span className="mt-1 flex items-center justify-between gap-2 font-mono text-[0.56rem] uppercase tracking-[0.1em] text-ink-faint">
+                          <span className="mt-1 flex items-center justify-between gap-2 font-mono text-micro uppercase tracking-[0.1em] text-ink-faint">
                             <span>{KIND_LABELS[entity.kind]}</span>
                             <span>
                               {formatNumber(entity.factCount)} fact
@@ -694,7 +694,7 @@ function EntityRecord({
           <h3 id="aliases-heading" className="eyebrow text-ink-faint">
             Names and aliases
           </h3>
-          <span className="font-mono text-[0.58rem] uppercase tracking-[0.1em] text-ink-faint">
+          <span className="font-mono text-micro uppercase tracking-[0.1em] text-ink-faint">
             {formatNumber(detail.aliases.length)}
           </span>
         </div>
@@ -708,13 +708,13 @@ function EntityRecord({
                 <p className="text-sm text-ink">
                   {alias.name}
                   {alias.isPrimary ? (
-                    <span className="ml-2 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink-faint">
+                    <span className="ml-2 font-mono text-micro uppercase tracking-[0.1em] text-ink-faint">
                       Primary
                     </span>
                   ) : null}
                 </p>
                 {alias.otherEntities.length > 0 ? (
-                  <p className="mt-1 flex items-start gap-1.5 text-[0.68rem] leading-relaxed text-brass">
+                  <p className="mt-1 flex items-start gap-1.5 text-meta leading-relaxed text-brass">
                     <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
                     Also used by {alias.otherEntities.map((other) => other.name).join(", ")}. These
                     remain separate.
@@ -955,7 +955,7 @@ function RelationshipCard({
           </p>
           <span
             className={cn(
-              "shrink-0 border px-2 py-0.5 font-mono text-[0.52rem] uppercase tracking-[0.1em]",
+              "shrink-0 border px-2 py-0.5 font-mono text-micro uppercase tracking-[0.1em]",
               relationship.reviewStatus === "confirmed" && "border-moss/40 text-moss",
               relationship.reviewStatus === "rejected" && "border-vermilion/40 text-vermilion",
               relationship.reviewStatus === "deferred" && "border-brass/40 text-brass",
@@ -966,15 +966,13 @@ function RelationshipCard({
             {RELATIONSHIP_REVIEW_LABELS[relationship.reviewStatus]}
           </span>
         </div>
-        <p className="mt-1 font-mono text-[0.56rem] uppercase tracking-[0.09em] text-ink-faint">
+        <p className="mt-1 font-mono text-micro uppercase tracking-[0.09em] text-ink-faint">
           {KIND_LABELS[other.kind]} · {relationship.relationKind} ·{" "}
           {RELATIONSHIP_DIRECTION_LABELS[relationship.direction]}
           {relationship.timeline ? ` · ${relationship.timeline}` : ""}
         </p>
         {relationship.inverseLabel ? (
-          <p className="mt-1 text-[0.68rem] text-ink-soft">
-            Reverse label: {relationship.inverseLabel}
-          </p>
+          <p className="mt-1 text-meta text-ink-soft">Reverse label: {relationship.inverseLabel}</p>
         ) : null}
         {relationship.reviewNote ? (
           <p className="mt-2 border-l border-rule-strong pl-2 text-[0.7rem] leading-relaxed text-ink-soft">
@@ -982,7 +980,7 @@ function RelationshipCard({
           </p>
         ) : null}
         {terminal ? (
-          <p className="mt-2 text-[0.68rem] leading-relaxed text-ink-faint">
+          <p className="mt-2 text-meta leading-relaxed text-ink-faint">
             This relationship is kept as history. It cannot be edited or reviewed again.
           </p>
         ) : null}
@@ -1217,14 +1215,14 @@ function WorldProfileSection({
       ) : (
         <div className="mt-4 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <p className="font-mono text-[0.56rem] uppercase tracking-[0.1em] text-ink-faint">
+            <p className="font-mono text-micro uppercase tracking-[0.1em] text-ink-faint">
               {PROFILE_KIND_LABELS[record.kind]}
               {record.parent ? ` · within ${record.parent.name}` : ""}
               {record.seat ? ` · seat ${record.seat.name}` : ""}
             </p>
             <span
               className={cn(
-                "shrink-0 border px-2 py-0.5 font-mono text-[0.52rem] uppercase tracking-[0.1em]",
+                "shrink-0 border px-2 py-0.5 font-mono text-micro uppercase tracking-[0.1em]",
                 record.reviewStatus === "confirmed" && "border-moss/40 text-moss",
                 record.reviewStatus === "rejected" && "border-vermilion/40 text-vermilion",
                 record.reviewStatus === "deferred" && "border-brass/40 text-brass",
@@ -1252,7 +1250,7 @@ function WorldProfileSection({
             </p>
           ) : null}
           {terminal ? (
-            <p className="text-[0.68rem] leading-relaxed text-ink-faint">
+            <p className="text-meta leading-relaxed text-ink-faint">
               This profile is kept as history. It cannot be edited or reviewed again.
             </p>
           ) : null}
@@ -1629,7 +1627,7 @@ function FactCard({
           </p>
           <span
             className={cn(
-              "shrink-0 border px-2 py-0.5 font-mono text-[0.52rem] uppercase tracking-[0.1em]",
+              "shrink-0 border px-2 py-0.5 font-mono text-micro uppercase tracking-[0.1em]",
               fact.reviewStatus === "confirmed" && "border-moss/40 text-moss",
               fact.reviewStatus === "rejected" && "border-vermilion/40 text-vermilion",
               fact.reviewStatus === "deferred" && "border-brass/40 text-brass",
@@ -1640,7 +1638,7 @@ function FactCard({
             {REVIEW_LABELS[fact.reviewStatus]}
           </span>
         </div>
-        <p className="mt-1 font-mono text-[0.56rem] uppercase tracking-[0.09em] text-ink-faint">
+        <p className="mt-1 font-mono text-micro uppercase tracking-[0.09em] text-ink-faint">
           {FRAME_LABELS[fact.frame]}
           {fact.timeline ? ` · ${fact.timeline}` : ""}
           {fact.valueType ? ` · ${VALUE_LABELS[fact.valueType]}` : ""}
@@ -1651,7 +1649,7 @@ function FactCard({
           </p>
         ) : null}
         {fact.reviewStatus === "superseded" ? (
-          <p className="mt-2 text-[0.68rem] leading-relaxed text-ink-faint">
+          <p className="mt-2 text-meta leading-relaxed text-ink-faint">
             This fact is kept as history. It cannot be edited or reviewed again.
           </p>
         ) : null}
@@ -1777,11 +1775,11 @@ function EvidenceCard({
       <blockquote className="font-serif text-[0.86rem] leading-relaxed text-ink-soft">
         “{evidence.excerpt}”
       </blockquote>
-      <p className="mt-1 font-mono text-[0.54rem] uppercase tracking-[0.09em] text-ink-faint">
+      <p className="mt-1 font-mono text-micro uppercase tracking-[0.09em] text-ink-faint">
         {evidence.documentTitle} · revision {evidence.revisionNumber} · {evidence.blockId}
       </p>
       {!current ? (
-        <p className="mt-1 flex items-start gap-1.5 text-[0.68rem] leading-relaxed text-brass">
+        <p className="mt-1 flex items-start gap-1.5 text-meta leading-relaxed text-brass">
           <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
           Stale anchor. {evidence.staleReason ?? "The source changed."}
         </p>
@@ -1798,9 +1796,7 @@ function EvidenceCard({
             Open source
           </Button>
         ) : (
-          <span className="px-2 py-1 text-[0.62rem] text-ink-faint">
-            The quoted passage stays here.
-          </span>
+          <span className="px-2 py-1 text-meta text-ink-faint">The quoted passage stays here.</span>
         )}
         <Button
           size="icon-sm"
@@ -2093,7 +2089,7 @@ function FactDialog({
             </div>
           )}
           {!objectIsValid && (predicate.trim() || objectValue.trim() || objectEntityId) ? (
-            <p className="text-[0.68rem] leading-relaxed text-ink-soft">
+            <p className="text-meta leading-relaxed text-ink-soft">
               {valueType === "entity"
                 ? "Choose an entity for the object."
                 : valueType === "number"
@@ -2620,7 +2616,7 @@ function EvidenceDialog({
                 <p className="font-serif text-sm leading-relaxed text-ink-soft">
                   “{selectedBlock?.text ?? "Choose a block."}”
                 </p>
-                <p className="mt-1 font-mono text-[0.55rem] uppercase tracking-[0.09em] text-ink-faint">
+                <p className="mt-1 font-mono text-micro uppercase tracking-[0.09em] text-ink-faint">
                   Revision {blocks.data.revisionId.slice(0, 8)} · {selectedBlock?.blockId ?? "—"}
                 </p>
               </div>

@@ -402,7 +402,7 @@ export function EditorPane({
             <p className="eyebrow text-vermilion">
               {bookTitle} <span className="mx-2 text-rule-strong">/</span> Chapter
             </p>
-            <p className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-ink-faint">
+            <p className="font-mono text-meta uppercase tracking-[0.12em] text-ink-faint">
               Rev {revisionNumber}
             </p>
           </div>
@@ -445,7 +445,7 @@ export function EditorPane({
 
       <footer className="flex h-11 shrink-0 items-center justify-between gap-4 border-t border-rule bg-paper-raised px-4 sm:px-6">
         <SaveIndicator tone={save.tone} label={save.label} detail={save.detail} />
-        <div className="flex items-center gap-4 text-[0.66rem] text-ink-faint sm:gap-6">
+        <div className="flex items-center gap-4 text-meta text-ink-faint sm:gap-6">
           <span className="font-mono uppercase tracking-[0.12em]">{formatNumber(words)} words</span>
           <span className="hidden font-mono uppercase tracking-[0.12em] sm:inline">
             Ctrl+S commit · Ctrl+F find

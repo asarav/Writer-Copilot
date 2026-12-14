@@ -120,7 +120,7 @@ export function FindReplaceBar({
         />
 
         <span
-          className="min-w-[4.5rem] font-mono text-[0.62rem] uppercase tracking-wide text-ink-faint"
+          className="min-w-[4.5rem] font-mono text-meta uppercase tracking-wide text-ink-faint"
           aria-live="polite"
         >
           {matches.length === 0 ? "No matches" : `${index + 1} of ${matches.length}`}
@@ -144,7 +144,7 @@ export function FindReplaceBar({
           <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
         </Button>
 
-        <label className="flex items-center gap-1.5 text-[0.68rem] text-ink-soft">
+        <label className="flex items-center gap-1.5 text-meta text-ink-soft">
           <input
             type="checkbox"
             checked={caseSensitive}

@@ -128,7 +128,7 @@ export function SearchPanel({ open, onOpenChange, onSelect }: SearchPanelProps) 
                       <span className="font-serif text-[1.05rem] text-ink">
                         {result.documentTitle}
                       </span>
-                      <span className="font-mono text-[0.58rem] uppercase tracking-[0.1em] text-ink-faint">
+                      <span className="font-mono text-micro uppercase tracking-[0.1em] text-ink-faint">
                         {result.bookTitle}
                       </span>
                     </span>
@@ -150,7 +150,7 @@ export function SearchPanel({ open, onOpenChange, onSelect }: SearchPanelProps) 
         </div>
 
         <div className="flex items-center justify-between gap-3 border-t border-rule px-6 py-3">
-          <p className="text-[0.68rem] text-ink-faint">
+          <p className="text-meta text-ink-faint">
             Offline lexical search. No text leaves the app.
           </p>
           <Button

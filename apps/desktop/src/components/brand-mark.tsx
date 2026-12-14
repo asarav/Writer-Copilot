@@ -38,7 +38,7 @@ export function BrandMark({ compact = false, tone = "ink", className }: BrandMar
         {compact ? null : (
           <span
             className={cn(
-              "eyebrow mt-1.5 text-[0.55rem] tracking-[0.3em]",
+              "eyebrow mt-1.5 text-micro tracking-[0.3em]",
               tone === "cream" ? "text-cream/60" : "text-ink-faint",
             )}
           >

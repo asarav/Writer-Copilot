@@ -134,9 +134,6 @@ export function StyleProfileView() {
     onSuccess: (saved) => {
       queryClient.setQueryData(queryKeys.projectStyleProfile, saved);
       setDraft(toForm(saved));
-      toast.success("Style profile saved.", {
-        description: "It stays in this project and does not change your manuscript.",
-      });
     },
     onError: (error) => {
       toast.error("Could not save the style profile.", { description: errorMessage(error) });
@@ -240,9 +237,7 @@ export function StyleProfileView() {
               placeholder="Fantasy, mystery, literary"
               maxLength={1_000}
             />
-            <p className="mt-1 text-[0.65rem] text-ink-faint">
-              Separate genres with commas. Up to 12.
-            </p>
+            <p className="mt-1 text-meta text-ink-faint">Separate genres with commas. Up to 12.</p>
           </div>
 
           <div>
@@ -353,7 +348,7 @@ export function StyleProfileView() {
         <FieldError>{save.isError ? errorMessage(save.error) : null}</FieldError>
 
         <div className="mt-3 flex items-center justify-between gap-3">
-          <p className="flex items-center gap-1.5 text-[0.68rem] text-ink-faint" aria-live="polite">
+          <p className="flex items-center gap-1.5 text-meta text-ink-faint" aria-live="polite">
             {save.isPending ? (
               <>
                 <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />

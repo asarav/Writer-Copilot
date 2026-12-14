@@ -89,7 +89,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
         {result ? (
           <div className="mt-5 border border-rule bg-paper/55 p-4">
             <p className="eyebrow text-ink-faint">Export ready</p>
-            <p className="mt-1.5 break-all font-mono text-[0.68rem] text-ink-soft">{result.path}</p>
+            <p className="mt-1.5 break-all font-mono text-meta text-ink-soft">{result.path}</p>
             <p className="mt-2 text-[0.72rem] text-ink-faint">
               {formatNumber(result.documentCount)} chapter(s) · {formatNumber(result.wordCount)}{" "}
               words

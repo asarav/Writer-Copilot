@@ -264,7 +264,7 @@ export function ScenesAndEventsDrawer({
             >
               Events
             </button>
-            <span className="ml-auto font-mono text-[0.56rem] uppercase tracking-[0.12em] text-ink">
+            <span className="ml-auto font-mono text-micro uppercase tracking-[0.12em] text-ink">
               {view === "scenes"
                 ? `${scenes.data?.length ?? 0} scene${scenes.data?.length === 1 ? "" : "s"}`
                 : `${events.data?.length ?? 0} event${events.data?.length === 1 ? "" : "s"}`}
@@ -344,7 +344,7 @@ export function ScenesAndEventsDrawer({
                                 />
                               ) : null}
                             </span>
-                            <span className="mt-1 flex items-center justify-between gap-2 font-mono text-[0.56rem] uppercase tracking-[0.1em] text-ink">
+                            <span className="mt-1 flex items-center justify-between gap-2 font-mono text-micro uppercase tracking-[0.1em] text-ink">
                               <span>
                                 Blocks {scene.startBlock}–{scene.endBlock}
                               </span>
@@ -427,7 +427,7 @@ export function ScenesAndEventsDrawer({
                             <span className="block font-serif text-[1.02rem] leading-tight text-ink">
                               {event.title}
                             </span>
-                            <span className="mt-1 flex items-center justify-between gap-2 font-mono text-[0.56rem] uppercase tracking-[0.1em] text-ink">
+                            <span className="mt-1 flex items-center justify-between gap-2 font-mono text-micro uppercase tracking-[0.1em] text-ink">
                               <span>{event.timeLabel ?? "No time given"}</span>
                               <span>{REVIEW_LABELS[event.reviewStatus]}</span>
                             </span>
@@ -613,7 +613,7 @@ function SceneRecord({
         <div className="min-w-0">
           <p className="eyebrow text-vermilion">Scene</p>
           <h3 className="mt-1 font-serif text-[1.8rem] leading-tight text-ink">{scene.title}</h3>
-          <p className="mt-1 font-mono text-[0.56rem] uppercase tracking-[0.11em] text-ink">
+          <p className="mt-1 font-mono text-micro uppercase tracking-[0.11em] text-ink">
             {documentsById.get(scene.documentId)?.title ?? scene.documentTitle} · revision{" "}
             {scene.revisionNumber} · blocks {scene.startBlock}–{scene.endBlock}
           </p>
@@ -654,7 +654,7 @@ function SceneRecord({
       <SectionHeading
         label={`Participants · ${scene.participants.length}`}
         action={
-          <span className="font-mono text-[0.54rem] uppercase tracking-[0.09em] text-ink">
+          <span className="font-mono text-micro uppercase tracking-[0.09em] text-ink">
             Edit to change
           </span>
         }
@@ -724,7 +724,7 @@ function SceneRecord({
             />
           </>
         ) : (
-          <p className="px-2 py-1 text-[0.68rem] text-ink">Superseded scenes are read-only.</p>
+          <p className="px-2 py-1 text-meta text-ink">Superseded scenes are read-only.</p>
         )}
         <Button
           size="sm"
@@ -821,7 +821,7 @@ function EventRecord({
         <div className="min-w-0">
           <p className="eyebrow text-vermilion">Event</p>
           <h3 className="mt-1 font-serif text-[1.8rem] leading-tight text-ink">{event.title}</h3>
-          <p className="mt-1 font-mono text-[0.56rem] uppercase tracking-[0.11em] text-ink">
+          <p className="mt-1 font-mono text-micro uppercase tracking-[0.11em] text-ink">
             {event.timeLabel ?? "No time label"}
             {event.validFrom || event.validTo
               ? ` · ${event.validFrom ?? "…"} to ${event.validTo ?? "…"}`
@@ -1015,7 +1015,7 @@ function EventRecord({
             />
           </>
         ) : (
-          <p className="px-2 py-1 text-[0.68rem] text-ink">Superseded events are read-only.</p>
+          <p className="px-2 py-1 text-meta text-ink">Superseded events are read-only.</p>
         )}
         <Button size="sm" variant="quiet" className="ml-auto text-vermilion" onClick={onArchive}>
           <Archive className="h-3 w-3" aria-hidden="true" />
@@ -1056,11 +1056,11 @@ function EventEvidenceCard({
       <blockquote className="font-serif text-[0.86rem] leading-relaxed text-ink">
         “{evidence.excerpt}”
       </blockquote>
-      <p className="mt-1 font-mono text-[0.54rem] uppercase tracking-[0.09em] text-ink">
+      <p className="mt-1 font-mono text-micro uppercase tracking-[0.09em] text-ink">
         {evidence.documentTitle} · revision {evidence.revisionNumber} · {evidence.blockId}
       </p>
       {!current ? (
-        <p className="mt-1 flex items-start gap-1.5 text-[0.68rem] leading-relaxed text-brass">
+        <p className="mt-1 flex items-start gap-1.5 text-meta leading-relaxed text-brass">
           <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
           Stale anchor. {evidence.staleReason ?? "The source changed."}
         </p>
@@ -1077,7 +1077,7 @@ function EventEvidenceCard({
             Open source
           </Button>
         ) : (
-          <span className="px-2 py-1 text-[0.62rem] text-ink">The quoted passage stays here.</span>
+          <span className="px-2 py-1 text-meta text-ink">The quoted passage stays here.</span>
         )}
         {!locked ? (
           <Button
@@ -1350,7 +1350,7 @@ function SceneDialog({
                     </select>
                   </div>
                 </div>
-                <p className="mt-2 font-mono text-[0.54rem] uppercase tracking-[0.09em] text-ink">
+                <p className="mt-2 font-mono text-micro uppercase tracking-[0.09em] text-ink">
                   Pinned to revision {blocks.data.revisionId.slice(0, 8)}
                   {scene && anchorRevisionId === scene.revisionId ? " · saved revision" : ""}
                 </p>
@@ -1809,7 +1809,7 @@ function OrderFields({
           ] as const
         ).map(([field, label]) => (
           <div key={field}>
-            <label htmlFor={`${prefix}-${field}`} className="block text-[0.68rem] text-ink">
+            <label htmlFor={`${prefix}-${field}`} className="block text-meta text-ink">
               {label}
             </label>
             <Input
@@ -1824,7 +1824,7 @@ function OrderFields({
           </div>
         ))}
       </div>
-      <p className="mt-1 text-[0.66rem] leading-relaxed text-ink">
+      <p className="mt-1 text-meta leading-relaxed text-ink">
         Order is unique per timeline and axis. A scene and an event may share a position.
       </p>
     </fieldset>
@@ -1956,7 +1956,7 @@ function EvidenceDialog({
                 <p className="font-serif text-sm leading-relaxed text-ink">
                   “{selectedBlock?.text ?? "Choose a block."}”
                 </p>
-                <p className="mt-1 font-mono text-[0.55rem] uppercase tracking-[0.09em] text-ink">
+                <p className="mt-1 font-mono text-micro uppercase tracking-[0.09em] text-ink">
                   Revision {blocks.data.revisionId.slice(0, 8)} · {selectedBlock?.blockId ?? "—"}
                 </p>
               </div>
@@ -2021,7 +2021,7 @@ function StatusBadge({ status }: { status: FactReviewStatus }) {
   return (
     <span
       className={cn(
-        "shrink-0 border px-2 py-1 font-mono text-[0.56rem] uppercase tracking-[0.1em]",
+        "shrink-0 border px-2 py-1 font-mono text-micro uppercase tracking-[0.1em]",
         status === "confirmed" && "border-moss/40 bg-moss/[0.06] text-moss",
         status === "rejected" && "border-vermilion/40 bg-vermilion/[0.05] text-vermilion-deep",
         status === "superseded" && "border-rule text-ink",
@@ -2037,7 +2037,7 @@ function StatusBadge({ status }: { status: FactReviewStatus }) {
 function Meta({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="font-mono text-[0.52rem] uppercase tracking-[0.11em] text-ink">{label}</dt>
+      <dt className="font-mono text-micro uppercase tracking-[0.11em] text-ink">{label}</dt>
       <dd className="mt-0.5 leading-snug text-ink">{value}</dd>
     </div>
   );
