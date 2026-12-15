@@ -1,6 +1,6 @@
 # Phase 4.3 Plan: World State Transitions and Consequences
 
-- **Status:** in progress
+- **Status:** delivered; schema version 16, ADR 0027, six commands, World state history, World consequences, tests, accessibility, and delivery docs
 - **Date:** 2026-12-15
 - **Requirements:** WW-001, WW-002
 - **Decision:** [ADR 0027](../adr/0027-world-state-transitions-and-consequences.md)

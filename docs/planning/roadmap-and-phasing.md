@@ -86,8 +86,10 @@ confirmed facts, scenes, and events, ADR 0024, and schema 13. See
 and time-varying states, ADR 0025, and schema 14 in
 [`phase-4.1-plan.md`](phase-4.1-plan.md). Phase 4.2 adds author-entered character knowledge,
 deterministic conflict warnings, and reader reveal boundaries, ADR 0026, and schema 15 in
-[`phase-4.2-plan.md`](phase-4.2-plan.md). The next step is Phase 4.3 world state transitions and
-consequences.
+[`phase-4.2-plan.md`](phase-4.2-plan.md). Phase 4.3 adds author-entered world state transitions
+and event consequences, ADR 0027, and schema 16 in
+[`phase-4.3-plan.md`](phase-4.3-plan.md). The next step is Phase 4.4 scoped world rules and social
+response.
 
 - entity recognition and resolution candidates — 3.1 delivered: exact name and alias mentions,
   candidate review, and no automatic merge
@@ -107,7 +109,7 @@ consequences.
 
 ## Phase 4 — Meaning and world understanding
 
-Phases 4.1 and 4.2 are delivered. The remaining slices are outlined in
+Phases 4.1–4.3 are delivered. The remaining slices are outlined in
 [`phase-4-rest-plan.md`](phase-4-rest-plan.md).
 
 - character profiles and time-varying states — 4.1 delivered: one enduring profile per character,
@@ -117,7 +119,11 @@ Phases 4.1 and 4.2 are delivered. The remaining slices are outlined in
   stance, accuracy, frame/timeline/event/time labels, review, archive, shared evidence, visible
   conflicts, and reader reveals anchored to committed blocks with fail-closed staleness; ADR 0026,
   schema 15
-- world state transitions and consequences — 4.3
+- world state transitions and consequences — 4.3 delivered: author-entered prior and new state
+  changes for active locations and organizations triggered by story events, with immediate and
+  delayed timing, category, directness, basis, certainty, validity labels, review, archive, shared
+  evidence, deterministic history ordering, and World state history and World consequences
+  surfaces; ADR 0027, schema 16
 - scoped world rules and social response — 4.4
 - author-entered themes, messages, tone, emotional architecture, and canon workflows — 4.5
 - plot and temporal visualization

@@ -27,6 +27,17 @@ change. Dynamic state, consequences, politics, economy, and social response rema
 
 ## 3. Dynamic world state
 
+**Phase 4.3 implementation:** `world_transitions` records author-entered prior and new states for
+active location and organization entities at active story events, with required active frame,
+optional active timeline, immediate or delayed timing, consequence category, directness, explicit
+or rule-based or hypothesis basis, certainty, optional validity labels, review reset and terminal
+supersede, archive, shared evidence with fail-closed staleness, and deterministic history order.
+The Entities drawer shows **World state history** and each Event record shows **World
+consequences**. Static world profiles stay unchanged; nothing simulates, cascades, or calls a
+model. See [ADR 0027](../adr/0027-world-state-transitions-and-consequences.md) and the
+[world-state transition component](../components/world-state-transition.md). Rules, exceptions,
+factions, and social response remain Phase 4.4.
+
 Events may change one or more world entities. Model:
 
 - pre-event state

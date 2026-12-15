@@ -59,6 +59,11 @@ Milestones M0–M3 and Phases 2.1–3.6, 4.1, and 4.2 are implemented:
   deterministic conflict warnings, and exact normalized-claim matching; reader reveals anchored
   to committed blocks with snapshot excerpts, fail-closed staleness, explicit re-anchoring, and the
   Knowledge and beliefs section and Reveals tab);
+- Phase 4.3 world state transitions and consequences (author-entered prior and new state changes
+  for active locations and organizations triggered by active events, immediate and delayed
+  timing, category, directness, basis, certainty, validity labels, review reset, terminal
+  supersede, archive, shared evidence, deterministic history ordering, and the World state
+  history and World consequences surfaces, schema version 16);
 
 Writer Copilot is desktop-only for power-user writers. Phone-width layouts, touch-first or
 phone-specific UI, and mobile runtime support are out of scope and are not defects. A 760×900
@@ -81,17 +86,20 @@ and events, with reviewed survival and stale sources. Phase 3 is complete. Phase
 with ADR 0025 and schema version 14: author-entered character profiles and time-varying states
 in the Entities drawer. Phase 4.2 is delivered with ADR 0026 and schema version 15: author-entered
 character knowledge, deterministic conflict warnings, and reader reveals anchored to committed
-blocks in the Entities drawer and Project dialog. Phase 4 is in progress; next is Phase 4.3 world
-state transitions and consequences. DOCX/PDF/EPUB export, project archive, AI, character arcs, dynamic world
-state, visualization, and publication are later. Deferred work and its triggers
-live in
+blocks in the Entities drawer and Project dialog. Phase 4.3 is delivered with ADR 0027 and schema
+version 16: author-entered world state transitions and event consequences with explicit review,
+evidence, and the World state history and World consequences surfaces. Phase 4 is in progress;
+next is Phase 4.4 scoped world rules, exceptions, factions, and social response. DOCX/PDF/EPUB
+export, project archive, AI, character arcs, automatic world rules and simulations, visualization,
+and publication are later. Deferred work and its triggers live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Next actions
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
-2. Plan and implement Phase 4.3 world state transitions and consequences. Reuse the character
-   knowledge/profile patterns, anchors, review states, audit conventions, and continuity findings.
+2. Plan and implement Phase 4.4 scoped world rules, exceptions, factions, and social response.
+   Reuse Phase 4.3 transition records, anchors, review states, audit conventions, and continuity
+   findings.
 3. Keep mention, extraction, dialogue, and continuity scans explicit. They never run on open,
    typing, autosave, or commit.
 

@@ -207,6 +207,10 @@ searches_130k_words_within_budget -- --ignored --nocapture`.
   shortcut hint, and restore focus after save, archive, or cancel. The seven Project tabs use
   Left/Right/Home/End roving focus. Workspace `Ctrl/Cmd+Shift+F` and `Ctrl/Cmd+Shift+E` shortcuts
   continue to work outside modals.
+- Phase 4.3 adds **World state history** after World profile for location and organization
+  entities and **World consequences** to the Event record. Both use the shared world change dialog
+  with explicit timing, category, basis, certainty, review, and evidence; nothing cascades
+  automatically and the seven Project tabs are unchanged.
 
 ## 11. Acceptance criteria
 

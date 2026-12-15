@@ -3,6 +3,7 @@
 - **Requirements:** WW-001, WW-002
 - **Decision:** [ADR 0027](../adr/0027-world-state-transitions-and-consequences.md)
 - **Plan:** [Phase 4.3](../planning/phase-4.3-plan.md)
+- **Status:** delivered; schema version 16
 
 ## Responsibility
 

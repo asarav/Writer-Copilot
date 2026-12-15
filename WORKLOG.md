@@ -4,6 +4,72 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-15 — Phase 4.3 world state transitions and consequences delivered
+
+**Scope:** deliver authored world state transitions and event consequences for active locations and
+organizations end to end, with mock parity, tests, accessibility, and docs. The plan was already
+approved and committed in `67c0f6e`; this entry records implementation and verification.
+
+### Delivery
+
+- Added schema version 16 with migration `0016_world_transitions.sql` and tables
+  `world_transitions` and `world_transition_evidence`, with checked timing, category, directness,
+  basis, certainty, and review values, required and ownership checks, foreign keys with
+  restriction, unique evidence joins, cascading cleanup, indexes, and a v15→v16 upgrade with
+  backup and constraint tests.
+- Added `domain/world_transitions.rs`, `dto/world_transitions.rs`, and
+  `application/world_transitions.rs` with tests. Rules validate active location/organization,
+  event, frame, optional timeline, and evidence; trim bounded prior and new state text; reject
+  control characters; reset review on edit; make `superseded` terminal; lock archived rows;
+  reject duplicate evidence; fail closed on stale anchors; clean shared evidence on unlink;
+  order history by dated `valid_from`, immediate before delayed, creation time, and id; write
+  audit events; and isolate projects. Static profiles stay unchanged and nothing cascades,
+  simulates, or changes manuscript or other records.
+- Added six Tauri commands (`list_world_transitions`, `save_world_transition`,
+  `review_world_transition`, `archive_world_transition`, `link_world_transition_evidence`,
+  `unlink_world_transition_evidence`), regenerated contracts (180 exports), added `CommandMap`
+  entries and query keys, and added browser-mock parity in `lib/mock/world-transitions.ts`.
+- Added `world-transition-model.ts`, `world-transition-dialog.tsx`, and
+  `world-transitions-section.tsx`. Location and organization records show **World state history**
+  after World profile with **Record a world change**, prior and new state cards, timing, category,
+  directness, distinct basis badges, certainty, review, frame/timeline/valid labels, **Triggered
+  by event**, author provenance, evidence with stale warnings and source jumps, and Edit, Confirm,
+  Reject, Defer, Supersede confirmation, and Archive confirmation. Event records show **World
+  consequences** grouped and labelled immediate and delayed, with **Add consequence** preselecting
+  the event. The shared dialog defaults frame and timeline, focuses the first field after data
+  loads, shows inline errors, supports `Ctrl/Cmd+Enter`, and restores focus. The seven Project tabs
+  stay unchanged.
+- Added mock parity tests, RTL coverage in `world-transitions.test.tsx`, Playwright coverage in
+  `e2e/world-transitions.spec.ts` for entity history, evidence staleness and source jumps, review,
+  supersede, archive, event consequences, keyboard focus, three desktop sizes, errors, and
+  external requests, and axe coverage for entity and event surfaces and dialogs at 1440×1000,
+  1280×800, and 760×900.
+- Updated ADR index and data model, world-state and writing-studio modules, world-state transition
+  component status, roadmap, requirements traceability (WW-001/WW-002 still in progress for
+  automatic Phase 4.4 rules and social response), deferred work, handoff, README, `AGENTS.md`
+  with `pnpm agents:sync`, phase plans, CHANGELOG, and WORKLOG. Removed the temporary Phase 4.2
+  audit script and screenshots from the system temp folder.
+
+### Verification
+
+- `cargo test --workspace`: 386 passed, 1 ignored (130k search baseline).
+- `pnpm test:web`: 109 Vitest tests passed (21 files).
+- `pnpm test:e2e`: 64 passed, 1 opt-in perf skip; `pnpm test:a11y`: 21 Playwright + axe checks
+  passed at three desktop sizes.
+- `pnpm contracts:check`: 180 contract exports current.
+- `pnpm build`: passed; main chunk 445.94 kB, editor chunk 424.66 kB, browser mock chunk
+  149.12 kB, world-transitions section chunk 47.46 kB, no Vite >500 kB warning.
+- `pnpm check`: passed (Prettier, ESLint, rustfmt, workspace clippy with `-D warnings`,
+  TypeScript, Rust and web tests, agent adapter validation).
+- `git diff --check`: clean.
+
+**Working tree:** Phase 4.3 is committed on `main` in slices `5101b2d` (backend, schema, contracts,
+mock), `9015d03` (UI), `e907e1b` (tests), and this delivery docs commit. No pull request or merge
+was made.
+
+**Next action:** plan and implement Phase 4.4 scoped world rules, exceptions, factions, and social
+response, reusing Phase 4.3 transition records, anchors, review states, and audit conventions.
+
 ## 2026-12-15 — Phase 4.2 author audit and polish
 
 **Scope:** run an author-style Chromium audit of Phase 4.2 at 1440×1000, 1280×800, and 760×900,

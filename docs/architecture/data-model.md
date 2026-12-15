@@ -137,6 +137,13 @@ normalized-claim equality links reader reveals to knowledge as a visible aid. No
 propagated, or scored. See
 [ADR 0026](../adr/0026-character-knowledge-and-reveal-boundaries.md).
 
+**Phase 4.3 implementation:** `world_transitions` stores author-entered changes to active location
+and organization entities with a required active event and frame, optional active timeline,
+trimmed prior and new states, timing, category, directness, basis, certainty, optional validity
+labels, review state and note, and archive time. `world_transition_evidence` links shared evidence.
+Transitions stay separate from static world profiles and never simulate, cascade, or change other
+records. See [ADR 0027](../adr/0027-world-state-transitions-and-consequences.md).
+
 Phase 3.4 replaces the derived search index with `search_blocks` and
 `search_indexed_revisions`. `search_blocks` stores raw top-level block text for every committed
 revision of every active document, with document, revision, node ID, and the real top-level block

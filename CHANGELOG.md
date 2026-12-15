@@ -8,6 +8,45 @@ versioning once public releases begin.
 
 ### Added
 
+- Author-entered world state transitions and event consequences with schema version 16. Migration
+  `0016_world_transitions.sql` adds `world_transitions` and `world_transition_evidence` with
+  checked timings, categories, directness, basis, certainty, and review values, required-field and
+  ownership checks, foreign keys with restriction, unique evidence joins, cascading cleanup,
+  indexes, and a v15→v16 upgrade with backup and constraint coverage. Transitions record an active
+  location or organization, a required active event and frame, optional active timeline, trimmed
+  prior and new states up to 4,000 characters, optional valid-time labels, review and archive
+  state, and timestamps; static world profiles stay unchanged.
+- World transition rules in `domain/world_transitions.rs` and `application/world_transitions.rs`:
+  bounded text and control-character checks, active-target validation, review reset on edit,
+  terminal `superseded`, archive locks, duplicate evidence rejection, shared-evidence cleanup,
+  fail-closed stale anchors, deterministic history ordering (dated `valid_from` first, then
+  immediate before delayed, creation time, id), audit events, and project isolation. An event can
+  cite multiple immediate and delayed consequences; writes never change manuscript text or other
+  records, nothing cascades automatically, and no model is used.
+- Six world transition IPC commands (`list_world_transitions`, `save_world_transition`,
+  `review_world_transition`, `archive_world_transition`, `link_world_transition_evidence`, and
+  `unlink_world_transition_evidence`) with generated contracts, query keys, cross-query
+  invalidation, and browser-mock parity in `src/lib/mock/world-transitions.ts`.
+- World transition UI in `world-transition-model.ts`, `world-transition-dialog.tsx`, and
+  `world-transitions-section.tsx`. The Entities drawer adds **World state history** after World
+  profile for location and organization entities only, with **Record a world change**, prior and
+  new state cards, timing, category, directness, distinct Explicitly stated / Rule-based /
+  Hypothesis basis badges, certainty, review badge, frame/timeline/valid labels, **Triggered by
+  event**, author provenance, evidence with stale warnings and source jumps, and Edit, Confirm,
+  Reject, Defer, Supersede confirmation, and Archive confirmation. The Event record adds **World
+  consequences**, grouped and labelled immediate and delayed, with **Add consequence** preselecting
+  the event. The shared dialog defaults frame and timeline from the event, focuses the first
+  field, shows inline errors, supports `Ctrl/Cmd+Enter`, and restores focus; the seven Project tabs
+  stay unchanged.
+- Rust migration, backup, constraint, domain, and service tests; mock parity tests in
+  `world-transitions.test.ts`; RTL coverage in `world-transitions.test.tsx`; Playwright coverage in
+  `world-transitions.spec.ts` for entity history, evidence staleness and source jumps, review,
+  supersede, archive, event consequences, keyboard focus, three desktop sizes, errors, and
+  external requests; and axe coverage for entity and event sections and dialogs at 1440×1000,
+  1280×800, and 760×900.
+- [ADR 0027](docs/adr/0027-world-state-transitions-and-consequences.md),
+  [`phase-4.3-plan.md`](docs/planning/phase-4.3-plan.md), and the
+  [`world-state-transition.md`](docs/components/world-state-transition.md) component specification.
 - Author-entered character knowledge and reader reveal boundaries with schema version 15.
   Migration `0015_character_knowledge_and_reveals.sql` adds `character_knowledge`,
   `character_knowledge_evidence`, and `reader_reveals` with checked stance, accuracy, and review

@@ -4,7 +4,7 @@ A local-first, open-source creative environment for fiction writers. The product
 
 ## Implementation status
 
-The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6, 4.1, and 4.2**:
+The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6 and 4.1–4.3**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -48,8 +48,14 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–3.
   reveals; reveals anchored to committed manuscript blocks with snapshot excerpts, fail-closed
   staleness, explicit re-anchoring, and a Project dialog **Reveals** tab. Knowledge lives in the
   Entities drawer **Knowledge and beliefs** section for character entities only.
+- **World state transitions and consequences:** author-entered prior and new state changes for
+  active locations and organizations triggered by story events, with immediate or delayed timing,
+  category, directness, basis, certainty, validity labels, review, archive, shared evidence,
+  deterministic history order, **World state history** in the Entities drawer, and **World
+  consequences** on each Event record. Static world profiles stay unchanged and nothing cascades
+  automatically.
 
-Dynamic world state, publication, and AI capabilities are **not implemented yet**.
+Automatic world rules and simulations, publication, and AI capabilities are **not implemented yet**.
 DOCX/PDF export and other deferred work are tracked in
 [`docs/planning/deferred-work.md`](docs/planning/deferred-work.md). See
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md) and
@@ -130,6 +136,7 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/planning/phase-4-rest-plan.md`](docs/planning/phase-4-rest-plan.md): Phase 4 outline for character, knowledge, and world state slices.
 - [`docs/planning/phase-4.1-plan.md`](docs/planning/phase-4.1-plan.md): delivered character profiles and time-varying states.
 - [`docs/planning/phase-4.2-plan.md`](docs/planning/phase-4.2-plan.md): delivered character knowledge and reader reveal boundaries.
+- [`docs/planning/phase-4.3-plan.md`](docs/planning/phase-4.3-plan.md): delivered world state transitions and event consequences.
 - [`docs/components/character-profiles.md`](docs/components/character-profiles.md): character profile and state model, evidence, and API.
 - [`docs/components/character-knowledge-and-reveals.md`](docs/components/character-knowledge-and-reveals.md): character knowledge, conflict rules, reader reveal anchors, and API.
 - [`docs/components/entity-relationships.md`](docs/components/entity-relationships.md): relationship model, review rules, evidence, and API.
@@ -139,6 +146,7 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/components/source-grounded-search.md`](docs/components/source-grounded-search.md): literal match rules, revision scopes, linked-record filters, source jump, and result contract.
 - [`docs/components/continuity-analysis.md`](docs/components/continuity-analysis.md): deterministic conflict rules, review survival, stale sources, and continuity contracts.
 - [`docs/components/world-records.md`](docs/components/world-records.md): static location and organization profiles, hierarchy, evidence, review, and API.
+- [`docs/components/world-state-transition.md`](docs/components/world-state-transition.md): author-entered world state transitions, event consequences, review, evidence, and API.
 - [`docs/planning/requirements-traceability.md`](docs/planning/requirements-traceability.md): requirement IDs and verification expectations.
 - [`docs/adr/README.md`](docs/adr/README.md): architecture decision record process and initial decisions to formalize.
 
