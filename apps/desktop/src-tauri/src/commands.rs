@@ -22,7 +22,7 @@ use writer_core::dto::{
     ReviewEventInput, ReviewFactInput, ReviewRelationshipInput, ReviewSceneInput,
     ReviewWorldProfileInput, RevisionContent, RevisionSummary, SaveDraftInput, SaveDraftResult,
     ScanDialogueAttributionsResult, ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene,
-    SceneEventProposal, SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResult,
+    SceneEventProposal, SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResponse,
     SnapshotSummary, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
     UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput,
     UpdateRelationshipInput, UpdateSceneInput, UpdateWorldProfileInput, WorkspaceSnapshot,
@@ -189,7 +189,7 @@ pub async fn reorder_document(
 pub async fn search_project(
     service: State<'_, Arc<ProjectService>>,
     input: SearchInput,
-) -> CommandResult<Vec<SearchResult>> {
+) -> CommandResult<SearchResponse> {
     run(service, move |service| {
         service.with_session(|session| session.search(input))
     })

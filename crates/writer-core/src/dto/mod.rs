@@ -20,6 +20,9 @@ pub use entity_mentions::*;
 mod scene_extraction;
 pub use scene_extraction::*;
 
+mod search;
+pub use search::*;
+
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../packages/contracts/src/generated/")]
@@ -276,41 +279,6 @@ pub struct CreateSnapshotInput {
     pub document_id: String,
     pub name: String,
     pub revision_id: Option<String>,
-}
-
-// --- Search contracts -------------------------------------------------------
-
-#[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
-pub struct SearchInput {
-    pub query: String,
-    pub book_id: Option<String>,
-    pub document_id: Option<String>,
-    pub limit: Option<u32>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
-pub struct SearchResult {
-    pub document_id: String,
-    pub document_title: String,
-    pub book_id: String,
-    pub book_title: String,
-    pub revision_id: String,
-    pub block_id: String,
-    pub snippet: String,
-    pub score: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
-pub struct SearchIndexStatus {
-    pub indexed_documents: u32,
-    pub indexed_blocks: u32,
-    pub rebuilt_at: String,
 }
 
 // --- Import and export contracts -------------------------------------------

@@ -113,9 +113,15 @@ export type { SceneEventProposalKind } from "./generated/SceneEventProposalKind"
 export type { SceneEventProposalList } from "./generated/SceneEventProposalList";
 export type { SceneEventProposalStatus } from "./generated/SceneEventProposalStatus";
 export type { SceneReference } from "./generated/SceneReference";
+export type { SearchGroup } from "./generated/SearchGroup";
+export type { SearchHighlight } from "./generated/SearchHighlight";
 export type { SearchIndexStatus } from "./generated/SearchIndexStatus";
 export type { SearchInput } from "./generated/SearchInput";
-export type { SearchResult } from "./generated/SearchResult";
+export type { SearchLinkedRecord } from "./generated/SearchLinkedRecord";
+export type { SearchResponse } from "./generated/SearchResponse";
+export type { SearchResultItem } from "./generated/SearchResultItem";
+export type { SearchResultKind } from "./generated/SearchResultKind";
+export type { SearchRevisionScope } from "./generated/SearchRevisionScope";
 export type { SnapshotSummary } from "./generated/SnapshotSummary";
 export type { TimelineKind } from "./generated/TimelineKind";
 export type { UpdateEntityInput } from "./generated/UpdateEntityInput";

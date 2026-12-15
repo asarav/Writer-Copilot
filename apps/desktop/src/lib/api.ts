@@ -76,7 +76,7 @@ import type {
   SceneEventProposalList,
   SearchIndexStatus,
   SearchInput,
-  SearchResult,
+  SearchResponse,
   SnapshotSummary,
   UpdateEntityInput,
   UpdateEventInput,
@@ -153,7 +153,7 @@ interface CommandMap {
   archive_document: { args: { documentId: string }; result: null };
   restore_document: { args: { documentId: string }; result: null };
   reorder_document: { args: { input: ReorderDocumentInput }; result: null };
-  search_project: { args: { input: SearchInput }; result: SearchResult[] };
+  search_project: { args: { input: SearchInput }; result: SearchResponse };
   rebuild_search_index: { args: undefined; result: SearchIndexStatus };
   preview_import: { args: { path: string }; result: ImportPreview };
   import_manuscript: { args: { input: ImportManuscriptInput }; result: ImportResult };
@@ -283,6 +283,7 @@ export const queryKeys = {
   workspace: ["workspace"] as const,
   document: (documentId: string) => ["document", documentId] as const,
   revisions: (documentId: string) => ["revisions", documentId] as const,
+  revisionContent: (revisionId: string) => ["revision-content", revisionId] as const,
   snapshots: (documentId: string) => ["snapshots", documentId] as const,
   projectHealth: ["project-health"] as const,
   projectStyleProfile: ["project-style-profile"] as const,
@@ -292,7 +293,7 @@ export const queryKeys = {
     ["scene-event-proposals", kind, status, documentId] as const,
   dialogueAttributions: (status: string | null, documentId: string | null) =>
     ["dialogue-attributions", status, documentId] as const,
-  search: (query: string, bookId: string | null) => ["search", query, bookId] as const,
+  search: (input: SearchInput) => ["search", input] as const,
   entities: (query: string, kind: string | null) => ["entities", query, kind] as const,
   entity: (entityId: string) => ["entity", entityId] as const,
   relationships: (entityId: string) => ["relationships", entityId] as const,
