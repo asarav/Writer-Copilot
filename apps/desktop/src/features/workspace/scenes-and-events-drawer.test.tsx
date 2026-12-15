@@ -1,12 +1,12 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { DocumentSummary } from "@writer-copilot/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { ScenesAndEventsDrawer } from "@/features/workspace/scenes-and-events-drawer";
 
-function renderDrawer(documents: DocumentSummary[]) {
+function renderDrawer(documents: DocumentSummary[], onOpenSource = () => undefined) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -16,7 +16,7 @@ function renderDrawer(documents: DocumentSummary[]) {
         open
         onOpenChange={() => undefined}
         documents={documents}
-        onOpenSource={() => undefined}
+        onOpenSource={onOpenSource}
       />
     </QueryClientProvider>,
   );
@@ -72,5 +72,46 @@ describe("ScenesAndEventsDrawer", () => {
     await user.click(within(confirmation).getByRole("button", { name: "Supersede" }));
 
     expect(await screen.findByText("Superseded scenes are read-only.")).toBeInTheDocument();
+  });
+
+  it("scans, reviews, confirms, and rejects scene proposals", async () => {
+    const user = userEvent.setup();
+    const onOpenSource = vi.fn();
+    const workspace = (await mockInvoke("get_workspace")) as {
+      documents: DocumentSummary[];
+    };
+    renderDrawer(workspace.documents, onOpenSource);
+
+    await user.click(screen.getByRole("tab", { name: "Proposals" }));
+    expect(await screen.findByText("No proposals in this view.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Scan chapters" }));
+
+    expect((await screen.findAllByText("Scene proposal")).length).toBeGreaterThan(0);
+    await user.click(screen.getAllByRole("button", { name: "Open source" })[0]!);
+    expect(onOpenSource).toHaveBeenCalledWith(expect.any(String), 0, expect.any(String));
+
+    await user.click(screen.getAllByRole("button", { name: "Review" })[0]!);
+    const review = screen.getByRole("dialog", { name: "Review this scene." });
+    expect(within(review).getByText(/Whole chapter; no section marker/)).toBeInTheDocument();
+    const title = within(review).getByLabelText("Title");
+    await user.clear(title);
+    await user.type(title, "A reviewed opening");
+    await user.click(within(review).getByRole("button", { name: "Confirm and create" }));
+
+    expect(await screen.findByRole("heading", { name: "A reviewed opening" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "Proposals" }));
+    await user.click(screen.getAllByRole("button", { name: "Review" })[0]!);
+    const rejectReview = screen.getByRole("dialog", { name: "Review this scene." });
+    await user.click(within(rejectReview).getByRole("button", { name: "Reject" }));
+    expect(within(rejectReview).getByText("Reject permanently?")).toBeInTheDocument();
+    await user.click(within(rejectReview).getByRole("button", { name: "Keep proposal" }));
+    expect(within(rejectReview).queryByText("Reject permanently?")).not.toBeInTheDocument();
+    await user.click(within(rejectReview).getByRole("button", { name: "Reject" }));
+    await user.click(within(rejectReview).getByRole("button", { name: "Reject permanently" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Review this scene." })).not.toBeInTheDocument(),
+    );
   });
 });
