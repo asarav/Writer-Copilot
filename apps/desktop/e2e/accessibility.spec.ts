@@ -340,6 +340,30 @@ test("the world profile dialogs have no detectable accessibility violations", as
   expect(archiveResults.violations).toEqual([]);
 });
 
+test("the extraction proposals queue has no detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
+  await drawer.getByRole("tab", { name: "Proposals" }).click();
+  await drawer.getByRole("button", { name: "Scan chapters" }).click();
+  await expect(drawer.getByText("Scene proposal").first()).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 10_000 });
+
+  const queueResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(queueResults.violations).toEqual([]);
+
+  await drawer.getByRole("button", { name: "Review", exact: true }).first().click();
+  const review = page.getByRole("dialog", { name: "Review this scene." });
+  await expect(review).toBeVisible();
+  await waitForAnimations(review);
+  const reviewResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(reviewResults.violations).toEqual([]);
+});
+
 test("the import dialog has no automatically detectable accessibility violations", async ({
   page,
 }) => {
