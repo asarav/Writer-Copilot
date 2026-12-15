@@ -14,11 +14,13 @@ use writer_core::dto::{
     ExportResult, ImportManuscriptInput, ImportPreview, ImportResult, LinkEventEvidenceInput,
     LinkEventParticipantInput, LinkEventSceneInput, LinkEvidenceInput,
     LinkRelationshipEvidenceInput, LinkSceneParticipantInput, LinkWorldProfileEvidenceInput,
-    ListEntityMentionsInput, NarrativeEvent, NarrativeFrame, NarrativeStructure, NarrativeTimeline,
-    ProjectHealth, ProjectStyleProfile, ProjectSummary, RecentProject, RenameDocumentInput,
-    ReorderDocumentInput, ResolveEntityMentionInput, ReviewEventInput, ReviewFactInput,
+    ListEntityMentionsInput, ListSceneEventProposalsInput, NarrativeEvent, NarrativeFrame,
+    NarrativeStructure, NarrativeTimeline, ProjectHealth, ProjectStyleProfile, ProjectSummary,
+    RecentProject, RenameDocumentInput, ReorderDocumentInput, ResolveEntityMentionInput,
+    ResolveEventProposalInput, ResolveSceneProposalInput, ReviewEventInput, ReviewFactInput,
     ReviewRelationshipInput, ReviewSceneInput, ReviewWorldProfileInput, RevisionContent,
-    RevisionSummary, SaveDraftInput, SaveDraftResult, ScanEntityMentionsResult, Scene,
+    RevisionSummary, SaveDraftInput, SaveDraftResult, ScanEntityMentionsResult,
+    ScanSceneEventProposalsResult, Scene, SceneEventProposal, SceneEventProposalList,
     SearchIndexStatus, SearchInput, SearchResult, SnapshotSummary, UpdateEntityInput,
     UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput,
     UpdateProjectStyleProfileInput, UpdateRelationshipInput, UpdateSceneInput,
@@ -696,6 +698,49 @@ pub async fn resolve_entity_mention(
 ) -> CommandResult<EntityMention> {
     run(service, move |service| {
         service.with_session(|session| session.resolve_entity_mention(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn scan_scene_event_proposals(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<ScanSceneEventProposalsResult> {
+    run(service, |service| {
+        service.with_session(|session| session.scan_scene_event_proposals())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_scene_event_proposals(
+    service: State<'_, Arc<ProjectService>>,
+    input: ListSceneEventProposalsInput,
+) -> CommandResult<SceneEventProposalList> {
+    run(service, move |service| {
+        service.with_session(|session| session.list_scene_event_proposals(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn resolve_scene_proposal(
+    service: State<'_, Arc<ProjectService>>,
+    input: ResolveSceneProposalInput,
+) -> CommandResult<SceneEventProposal> {
+    run(service, move |service| {
+        service.with_session(|session| session.resolve_scene_proposal(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn resolve_event_proposal(
+    service: State<'_, Arc<ProjectService>>,
+    input: ResolveEventProposalInput,
+) -> CommandResult<SceneEventProposal> {
+    run(service, move |service| {
+        service.with_session(|session| session.resolve_event_proposal(input))
     })
     .await
 }

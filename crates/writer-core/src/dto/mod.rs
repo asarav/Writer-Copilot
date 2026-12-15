@@ -14,6 +14,9 @@ use crate::domain::world_profiles::WorldProfileKind;
 mod entity_mentions;
 pub use entity_mentions::*;
 
+mod scene_extraction;
+pub use scene_extraction::*;
+
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../packages/contracts/src/generated/")]

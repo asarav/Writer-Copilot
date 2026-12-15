@@ -78,6 +78,8 @@ id_type!(SceneId, "scene");
 id_type!(EventRecordId, "event record");
 id_type!(WorldProfileId, "world profile");
 id_type!(MentionId, "entity mention");
+id_type!(SceneProposalId, "scene proposal");
+id_type!(EventProposalId, "event proposal");
 
 #[cfg(test)]
 mod tests {

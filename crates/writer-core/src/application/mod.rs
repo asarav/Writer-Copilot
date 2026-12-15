@@ -6,6 +6,7 @@ mod manuscript_service;
 mod narrative;
 mod narrative_structure;
 mod project_service;
+mod scene_extraction;
 mod scenes_and_events;
 mod search;
 mod style_profile;

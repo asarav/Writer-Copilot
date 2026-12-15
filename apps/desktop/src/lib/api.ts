@@ -41,6 +41,7 @@ import type {
   LinkSceneParticipantInput,
   LinkWorldProfileEvidenceInput,
   ListEntityMentionsInput,
+  ListSceneEventProposalsInput,
   NarrativeEvent,
   NarrativeFrame,
   NarrativeStructure,
@@ -55,6 +56,8 @@ import type {
   ReviewRelationshipInput,
   ReviewSceneInput,
   ResolveEntityMentionInput,
+  ResolveEventProposalInput,
+  ResolveSceneProposalInput,
   ReviewWorldProfileInput,
   ReorderDocumentInput,
   RevisionContent,
@@ -62,7 +65,10 @@ import type {
   SaveDraftInput,
   SaveDraftResult,
   ScanEntityMentionsResult,
+  ScanSceneEventProposalsResult,
   Scene,
+  SceneEventProposal,
+  SceneEventProposalList,
   SearchIndexStatus,
   SearchInput,
   SearchResult,
@@ -102,6 +108,22 @@ interface CommandMap {
   resolve_entity_mention: {
     args: { input: ResolveEntityMentionInput };
     result: EntityMention;
+  };
+  scan_scene_event_proposals: {
+    args: undefined;
+    result: ScanSceneEventProposalsResult;
+  };
+  list_scene_event_proposals: {
+    args: { input: ListSceneEventProposalsInput };
+    result: SceneEventProposalList;
+  };
+  resolve_scene_proposal: {
+    args: { input: ResolveSceneProposalInput };
+    result: SceneEventProposal;
+  };
+  resolve_event_proposal: {
+    args: { input: ResolveEventProposalInput };
+    result: SceneEventProposal;
   };
   get_project_style_profile: { args: undefined; result: ProjectStyleProfile | null };
   update_project_style_profile: {
@@ -249,6 +271,8 @@ export const queryKeys = {
   projectStyleProfile: ["project-style-profile"] as const,
   entityMentions: (status: string | null, documentId: string | null) =>
     ["entity-mentions", status, documentId] as const,
+  sceneEventProposals: (kind: string | null, status: string | null, documentId: string | null) =>
+    ["scene-event-proposals", kind, status, documentId] as const,
   search: (query: string, bookId: string | null) => ["search", query, bookId] as const,
   entities: (query: string, kind: string | null) => ["entities", query, kind] as const,
   entity: (entityId: string) => ["entity", entityId] as const,

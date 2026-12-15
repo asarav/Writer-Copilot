@@ -41,6 +41,7 @@ import type {
   LinkSceneParticipantInput,
   LinkWorldProfileEvidenceInput,
   ListEntityMentionsInput,
+  ListSceneEventProposalsInput,
   NarrativeDistance,
   NarrativeEvent,
   NarrativeFrame,
@@ -58,6 +59,8 @@ import type {
   ReviewRelationshipInput,
   ReviewSceneInput,
   ResolveEntityMentionInput,
+  ResolveEventProposalInput,
+  ResolveSceneProposalInput,
   ReviewWorldProfileInput,
   ReorderDocumentInput,
   RevisionContent,
@@ -66,6 +69,7 @@ import type {
   SaveDraftResult,
   ScanEntityMentionsResult,
   Scene,
+  SceneEventProposal,
   SearchInput,
   SearchResult,
   SnapshotSummary,
@@ -82,6 +86,11 @@ import type {
   WorldProfile,
   WorldProfileKind,
 } from "@writer-copilot/contracts";
+import {
+  listMockProposals,
+  resolveMockProposal,
+  scanMockProposals,
+} from "@/lib/mock/scene-extraction";
 import {
   EMPTY_DOCUMENT_JSON,
   countWordsInDocument,
@@ -319,6 +328,8 @@ interface MockProject {
   worldProfiles: MockWorldProfile[];
   styleProfile: ProjectStyleProfile | null;
   mentions: MockMention[];
+  sceneProposals: SceneEventProposal[];
+  eventProposals: SceneEventProposal[];
 }
 
 interface MockState {
@@ -494,6 +505,8 @@ function seedProject(): MockProject {
     worldProfiles: [],
     styleProfile: null,
     mentions: [],
+    sceneProposals: [],
+    eventProposals: [],
   };
   ensureMockNarrativeDefaults(project);
   const frame = project.narrativeFrames.find((entry) => entry.isDefault);
@@ -574,6 +587,8 @@ function loadState(): MockState {
       project.worldProfiles ??= [];
       project.styleProfile ??= null;
       project.mentions ??= [];
+      project.sceneProposals ??= [];
+      project.eventProposals ??= [];
       ensureMockNarrativeDefaults(project);
     }
     return parsed;
@@ -1949,6 +1964,8 @@ class MockBackend {
           worldProfiles: [],
           styleProfile: null,
           mentions: [],
+          sceneProposals: [],
+          eventProposals: [],
         };
         ensureMockNarrativeDefaults(project);
         this.state.projects.push(project);
@@ -3319,6 +3336,27 @@ class MockBackend {
         const result = scanMockMentions(project);
         this.save();
         return result;
+      }
+      case "scan_scene_event_proposals": {
+        const result = scanMockProposals(this.currentProject);
+        this.save();
+        return result;
+      }
+      case "list_scene_event_proposals": {
+        const { input } = args as { input: ListSceneEventProposalsInput };
+        return listMockProposals(this.currentProject, input);
+      }
+      case "resolve_scene_proposal": {
+        const { input } = args as { input: ResolveSceneProposalInput };
+        const proposal = resolveMockProposal(this.currentProject, "scene", input);
+        this.save();
+        return proposal;
+      }
+      case "resolve_event_proposal": {
+        const { input } = args as { input: ResolveEventProposalInput };
+        const proposal = resolveMockProposal(this.currentProject, "event", input);
+        this.save();
+        return proposal;
       }
       case "list_entity_mentions": {
         const { input } = args as { input: ListEntityMentionsInput };
