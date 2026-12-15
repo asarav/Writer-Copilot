@@ -38,6 +38,36 @@ test("scans, reviews, confirms, rejects, and opens proposal sources", async ({ p
   await expect(rejectReview).not.toBeVisible();
 });
 
+test("opens an event proposal at the exact sentence", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  const editor = page.locator(".tiptap");
+  await editor.click();
+  await editor.press("End");
+  await page.keyboard.type(" On the third day, Mara returned to the harbour.");
+  await expect(page.getByRole("status")).toContainText(/Draft saved/, { timeout: 10_000 });
+  await page.keyboard.press("Control+s");
+  await expect(page.getByRole("status")).toContainText(/Revision 2 committed/, {
+    timeout: 10_000,
+  });
+
+  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
+  await drawer.getByRole("tab", { name: "Proposals" }).click();
+  await drawer.getByRole("button", { name: "Scan chapters" }).click();
+  const eventCard = drawer.locator("li").filter({ hasText: "Event proposal" }).first();
+  await expect(eventCard).toBeVisible();
+  await eventCard.getByRole("button", { name: "Open source" }).click();
+  await expect(drawer).not.toBeVisible();
+  await expect
+    .poll(async () => page.evaluate(() => window.getSelection()?.toString() ?? ""))
+    .toBe("On the third day, Mara returned to the harbour.");
+  await page.getByRole("button", { name: "Back to proposals" }).click();
+  await expect(
+    page.getByRole("dialog", { name: /Scenes & events/i }).getByRole("tab", { name: "Proposals" }),
+  ).toHaveAttribute("aria-selected", "true");
+});
+
 test("the proposals queue fits every reviewed window size", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
@@ -80,5 +110,10 @@ test("the proposals queue fits every reviewed window size", async ({ page }) => 
   expect(reviewBox).not.toBeNull();
   expect(reviewBox!.y).toBeGreaterThanOrEqual(0);
   expect(reviewBox!.y + reviewBox!.height).toBeLessThanOrEqual(900);
-  await expect(review.getByRole("button", { name: "Confirm and create" })).toBeVisible();
+  await review.getByLabel("Summary").fill("Long summary ".repeat(300));
+  const confirm = review.getByRole("button", { name: "Confirm and create" });
+  await expect(confirm).toBeVisible();
+  const confirmBox = await confirm.boundingBox();
+  expect(confirmBox).not.toBeNull();
+  expect(confirmBox!.y + confirmBox!.height).toBeLessThanOrEqual(900);
 });

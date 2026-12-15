@@ -42,7 +42,15 @@ export function SceneEventProposals({
   onConfirmed,
 }: {
   documents: DocumentSummary[];
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  onOpenSource: (
+    documentId: string,
+    blockIndex: number,
+    excerpt: string,
+    revisionId?: string,
+    charStart?: number | null,
+    charEnd?: number | null,
+    surface?: string | null,
+  ) => void;
   onConfirmed: (kind: SceneEventProposalKind, recordId: string, documentId: string) => void;
 }) {
   const queryClient = useQueryClient();
@@ -236,7 +244,15 @@ export function SceneEventProposals({
                   size="sm"
                   variant="quiet"
                   onClick={() =>
-                    onOpenSource(proposal.documentId, proposal.startBlock, proposal.excerpt)
+                    onOpenSource(
+                      proposal.documentId,
+                      proposal.startBlock,
+                      proposal.excerpt,
+                      proposal.revisionId,
+                      proposal.charStart,
+                      proposal.charEnd,
+                      proposal.kind === "event" ? proposal.summary : null,
+                    )
                   }
                 >
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -299,7 +315,15 @@ function ProposalReviewDialog({
 }: {
   proposal: SceneEventProposal;
   documents: DocumentSummary[];
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  onOpenSource: (
+    documentId: string,
+    blockIndex: number,
+    excerpt: string,
+    revisionId?: string,
+    charStart?: number | null,
+    charEnd?: number | null,
+    surface?: string | null,
+  ) => void;
   onClose: () => void;
   onConfirmed: (kind: SceneEventProposalKind, recordId: string, documentId: string) => void;
   onChanged: () => Promise<void>;
@@ -344,93 +368,103 @@ function ProposalReviewDialog({
   return (
     <Dialog open onOpenChange={(next) => !next && !resolve.isPending && onClose()}>
       <DialogContent
-        className="scroll-thin max-h-[calc(100vh-2rem)] overflow-y-auto"
+        className="flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden"
         aria-describedby="proposal-review-description"
       >
-        <DialogHeader>
-          <p className="eyebrow text-vermilion">
-            {proposal.kind === "scene" ? "Scene proposal" : "Event proposal"}
-          </p>
-          <DialogTitle>Review this {proposal.kind}.</DialogTitle>
-          <DialogDescription id="proposal-review-description">
-            Confirm to create the record and select it, or reject to keep the source unchanged.
-            Rejection is final.
-          </DialogDescription>
-        </DialogHeader>
+        <div className="scroll-thin min-h-0 flex-1 overflow-y-auto pr-1">
+          <DialogHeader>
+            <p className="eyebrow text-vermilion">
+              {proposal.kind === "scene" ? "Scene proposal" : "Event proposal"}
+            </p>
+            <DialogTitle>Review this {proposal.kind}.</DialogTitle>
+            <DialogDescription id="proposal-review-description">
+              Confirm to create the record and select it, or reject to keep the source unchanged.
+              Rejection is final.
+            </DialogDescription>
+          </DialogHeader>
 
-        <div className="mt-4 border-l-2 border-rule-strong pl-3">
-          <blockquote className="font-serif text-[0.95rem] leading-relaxed text-ink">
-            “{proposal.excerpt}”
-          </blockquote>
-          <p className="mt-1 font-mono text-micro uppercase tracking-[0.1em] text-ink">
-            {document?.title ?? proposal.documentTitle} · revision {proposal.revisionNumber} · block{" "}
-            {proposal.startBlock}
+          <div className="mt-4 border-l-2 border-rule-strong pl-3">
+            <blockquote className="font-serif text-[0.95rem] leading-relaxed text-ink">
+              “{proposal.excerpt}”
+            </blockquote>
+            <p className="mt-1 font-mono text-micro uppercase tracking-[0.1em] text-ink">
+              {document?.title ?? proposal.documentTitle} · revision {proposal.revisionNumber} ·
+              block {proposal.startBlock}
+            </p>
+          </div>
+          <p className="mt-3 border-l-2 border-brass bg-brass/[0.05] px-3 py-2 text-xs leading-relaxed text-ink">
+            {proposal.explanation}
           </p>
+          <p className="mt-1 text-meta text-ink">{BASIS_LABELS[proposal.titleBasis]}</p>
+
+          <div className="mt-4 space-y-3">
+            <div>
+              <label htmlFor="proposal-title" className="eyebrow block text-ink">
+                Title
+              </label>
+              <Input
+                id="proposal-title"
+                value={title}
+                onChange={(input) => setTitle(input.target.value)}
+                disabled={!unreviewed || resolve.isPending}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <label htmlFor="proposal-summary" className="eyebrow block text-ink">
+                Summary
+              </label>
+              <textarea
+                id="proposal-summary"
+                value={summary}
+                onChange={(input) => setSummary(input.target.value)}
+                disabled={!unreviewed || resolve.isPending}
+                rows={4}
+                className="mt-1 w-full resize-y border border-rule bg-paper-raised px-3 py-2 text-sm leading-relaxed text-ink disabled:opacity-60 focus-visible:outline-vermilion"
+              />
+            </div>
+            <div>
+              <label htmlFor="proposal-note" className="eyebrow block text-ink">
+                Review note <span className="normal-case">(optional)</span>
+              </label>
+              <Input
+                id="proposal-note"
+                value={note}
+                onChange={(input) => setNote(input.target.value)}
+                maxLength={1000}
+                disabled={!unreviewed || resolve.isPending}
+                className="mt-1"
+              />
+            </div>
+          </div>
+
+          {!unreviewed ? (
+            <p className="mt-3 text-meta text-ink">
+              Reviewed {REVIEW_LABELS[proposal.status].toLowerCase()}. This proposal is read-only.
+            </p>
+          ) : null}
+          {error ? (
+            <div className="mt-3">
+              <DialogError>{error}</DialogError>
+            </div>
+          ) : null}
         </div>
-        <p className="mt-3 border-l-2 border-brass bg-brass/[0.05] px-3 py-2 text-xs leading-relaxed text-ink">
-          {proposal.explanation}
-        </p>
-        <p className="mt-1 text-meta text-ink">{BASIS_LABELS[proposal.titleBasis]}</p>
 
-        <div className="mt-4 space-y-3">
-          <div>
-            <label htmlFor="proposal-title" className="eyebrow block text-ink">
-              Title
-            </label>
-            <Input
-              id="proposal-title"
-              value={title}
-              onChange={(input) => setTitle(input.target.value)}
-              disabled={!unreviewed || resolve.isPending}
-              className="mt-1"
-            />
-          </div>
-          <div>
-            <label htmlFor="proposal-summary" className="eyebrow block text-ink">
-              Summary
-            </label>
-            <textarea
-              id="proposal-summary"
-              value={summary}
-              onChange={(input) => setSummary(input.target.value)}
-              disabled={!unreviewed || resolve.isPending}
-              rows={4}
-              className="mt-1 w-full resize-y border border-rule bg-paper-raised px-3 py-2 text-sm leading-relaxed text-ink disabled:opacity-60 focus-visible:outline-vermilion"
-            />
-          </div>
-          <div>
-            <label htmlFor="proposal-note" className="eyebrow block text-ink">
-              Review note <span className="normal-case">(optional)</span>
-            </label>
-            <Input
-              id="proposal-note"
-              value={note}
-              onChange={(input) => setNote(input.target.value)}
-              maxLength={1000}
-              disabled={!unreviewed || resolve.isPending}
-              className="mt-1"
-            />
-          </div>
-        </div>
-
-        {!unreviewed ? (
-          <p className="mt-3 text-meta text-ink">
-            Reviewed {REVIEW_LABELS[proposal.status].toLowerCase()}. This proposal is read-only.
-          </p>
-        ) : null}
-        {error ? (
-          <div className="mt-3">
-            <DialogError>{error}</DialogError>
-          </div>
-        ) : null}
-
-        <DialogFooter className="mt-5">
+        <DialogFooter className="mt-4 shrink-0 border-t border-rule pt-4">
           {unreviewed ? (
             <>
               <Button
                 variant="ghost"
                 onClick={() =>
-                  onOpenSource(proposal.documentId, proposal.startBlock, proposal.excerpt)
+                  onOpenSource(
+                    proposal.documentId,
+                    proposal.startBlock,
+                    proposal.excerpt,
+                    proposal.revisionId,
+                    proposal.charStart,
+                    proposal.charEnd,
+                    proposal.kind === "event" ? proposal.summary : null,
+                  )
                 }
                 disabled={resolve.isPending}
               >
