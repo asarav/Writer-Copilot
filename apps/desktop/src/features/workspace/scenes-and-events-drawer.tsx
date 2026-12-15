@@ -75,6 +75,7 @@ export function ScenesAndEventsDrawer({
     void queryClient.invalidateQueries({ queryKey: ["events"] });
     void queryClient.invalidateQueries({ queryKey: queryKeys.narrativeStructure });
     void queryClient.invalidateQueries({ queryKey: ["entities"] });
+    void queryClient.invalidateQueries({ queryKey: ["world-transitions"] });
   }, [open, queryClient]);
 
   const activeDocumentFilter = documents.some((document) => document.id === documentFilter)
@@ -543,6 +544,7 @@ export function ScenesAndEventsDrawer({
                     timelines={structure.data?.timelines ?? []}
                     sceneOptions={scenes.data ?? []}
                     entities={entities.data ?? []}
+                    documents={documents}
                     onEdit={() => setEventDialog({ event: activeEvent })}
                     onReview={(status) => reviewEvent.mutate({ eventId: activeEvent.id, status })}
                     reviewing={reviewEvent.isPending}

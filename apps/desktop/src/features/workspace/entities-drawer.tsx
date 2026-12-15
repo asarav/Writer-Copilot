@@ -92,6 +92,7 @@ export function EntitiesDrawer({
     void queryClient.invalidateQueries({ queryKey: ["world-profile"] });
     void queryClient.invalidateQueries({ queryKey: ["character-profile"] });
     void queryClient.invalidateQueries({ queryKey: ["character-states"] });
+    void queryClient.invalidateQueries({ queryKey: ["world-transitions"] });
   }, [open, queryClient]);
 
   const entities = useQuery({

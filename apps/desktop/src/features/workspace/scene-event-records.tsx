@@ -23,6 +23,7 @@ import {
 } from "@/features/workspace/scene-event-shared";
 import { orderText } from "@/features/workspace/scene-event-model";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
+import { EventWorldConsequencesSection } from "@/features/workspace/world-transitions-section";
 
 export function SceneRecord({
   scene,
@@ -210,6 +211,7 @@ export function EventRecord({
   timelines,
   sceneOptions,
   entities,
+  documents,
   onEdit,
   onReview,
   reviewing,
@@ -226,6 +228,7 @@ export function EventRecord({
   timelines: NarrativeTimeline[];
   sceneOptions: Scene[];
   entities: EntitySummary[];
+  documents: DocumentSummary[];
   onEdit: () => void;
   onReview: (status: FactReviewStatus) => void;
   reviewing: boolean;
@@ -449,6 +452,12 @@ export function EventRecord({
           </ul>
         )}
       </div>
+
+      <EventWorldConsequencesSection
+        event={event}
+        documents={documents}
+        onOpenSource={onOpenSource}
+      />
 
       <div className="mt-5 flex flex-wrap items-center gap-1 border-t border-rule/70 pt-4">
         {!locked ? (
