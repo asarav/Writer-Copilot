@@ -4,6 +4,65 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-15 — Phase 3.5 shared review queue delivered
+
+**Scope:** add one read-model review queue over mentions, scene and event proposals, and dialogue;
+verify it in the browser at three desktop sizes; and update contracts, mock, tests, and docs.
+
+### Delivery
+
+- Added ADR 0023 and `phase-3.5-plan.md` before implementation. No schema change: the queue is a
+  read model over the existing Phase 3.1–3.3 tables.
+- Added `dto/review_queue.rs` with kind, shared status, input, item, counts, and response. Each
+  item carries the full mention, proposal, or dialogue record.
+- Added `application/review_queue.rs`: one `UNION ALL` query normalizes the four source tables,
+  requires current revisions of active documents, applies kind/chapter/age filters, computes counts
+  without the status filter, applies status/order/limit/offset, and loads each full record through
+  new read-only getters on the existing services.
+- Shared statuses: pending mentions and dialogue map to `needs_review`; ambiguous mentions and
+  dialogue map to `ambiguous` and stay in the needs-review count; proposals map `unreviewed` to
+  `needs_review`; confirmed and rejected keep their words.
+- Added `list_review_queue` to Rust, Tauri, generated contracts (141 types), `CommandMap`, query
+  keys, and the browser mock (`src/lib/mock/review-queue.ts`). Added `createdAt` to mention and
+  dialogue contracts so the age filter works for every kind.
+- Added a **Review** tab to the Project dialog with kind, status, chapter, and age filters;
+  independent counts; rows with source and review actions; and the existing mention, proposal,
+  and dialogue dialogs. Source jumps close the project dialog and the toast returns to the Review
+  tab. Batch actions remain deferred.
+- Added Rust service tests (status mapping, filters, counts, ambiguity, archived chapters, older
+  revisions, project isolation, pagination), mock parity tests, RTL coverage for the tab, filters,
+  and review dialog, Playwright coverage with source return and three window sizes, and axe
+  coverage for the Review tab and a reused review dialog.
+
+### Browser check
+
+- Chromium against `http://localhost:1420` at 1440×1000, 1280×800, and 760×900. Covered the Review
+  tab, kind/status/chapter/age filters, scene rows, source return, and the reused proposal review
+  dialog.
+- No horizontal overflow, console errors, page errors, or external requests. The project dialog
+  and review dialog stayed inside every viewport with visible footer actions. The smallest
+  visible text was 10 px.
+- Screenshot review found one layout friction: the age select wrapped alone under the kind and
+  chapter controls. Kind chips now take their own row, with chapter and age selects together on
+  the next row.
+- Screenshots are in the system temp folder under `writer-review-audit`: `review-1440.png`,
+  `review-1280.png`, `review-760.png`, and `review-dialog-760.png`.
+
+### Verification
+
+- `pnpm check` passed: Prettier, ESLint, rustfmt, workspace clippy with `-D warnings`, TypeScript,
+  303 Rust tests passed with 1 ignored, 75 Vitest tests passed, and 39 agent adapters validated.
+- `pnpm contracts:check`: 141 types current.
+- `pnpm build`: passed; main 443.27 kB, editor 424.62 kB, mock 102.21 kB, no >500 kB warning.
+- `pnpm test:e2e`: 48 passed, 1 opt-in perf skip. `pnpm test:a11y`: 17 passed.
+- `git diff --check` passed before the commit slices.
+
+### Next action
+
+Start Phase 3.6 continuity analysis from `phase-3-rest-plan.md`. Reuse confirmed facts, event
+anchors, frame/timeline context, and the shared review vocabulary. Batch review actions remain
+deferred.
+
 ## 2026-12-15 — Phase 3.4 source-grounded search delivered
 
 **Scope:** deliver source-grounded lexical search (schema 12, domain, service, contracts, mock,

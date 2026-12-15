@@ -8,6 +8,25 @@ versioning once public releases begin.
 
 ### Added
 
+- Shared review queue with ADR 0023 and no schema change. One read model normalizes mentions,
+  scene proposals, event proposals, and dialogue into shared `needsReview`, `ambiguous`,
+  `confirmed`, and `rejected` statuses. Counts ignore the active status filter but respect kind,
+  chapter, and age filters. Pending `ambiguous` records stay in the needs-review count.
+- `list_review_queue` command with generated contracts, query key, and full browser-mock parity.
+  It returns the full type-specific record for each page item so existing review dialogs open
+  without a second lookup. It reads current revisions of active documents only and adds no write
+  path.
+- **Review** tab in the Project dialog with kind, status, chapter, and age filters; independent
+  counts; grouped rows; Open source; and Review/View actions. Confirm, correct, reject, notes, and
+  source jumps reuse the existing mention, proposal, and dialogue dialogs and commands. The toast
+  action returns to the Review tab. Batch review actions remain deferred.
+- `createdAt` on entity mentions and dialogue attributions in the contract so the queue can apply
+  the age filter to every derived kind.
+- Rust service tests, mock parity tests, RTL coverage for the Review tab and tab keys, Playwright
+  flow with source return and three window sizes, and axe coverage for the Review tab and a reused
+  review dialog.
+- [ADR 0023](docs/adr/0023-shared-review-queue.md) and the
+  [`phase-3.5-plan.md`](docs/planning/phase-3.5-plan.md) plan.
 - Source-grounded lexical search with schema version 12. `search_blocks` indexes raw top-level
   blocks for every committed revision of active documents, and `search_indexed_revisions` tracks
   each indexed revision and block count, including empty revisions. Both tables are derived and

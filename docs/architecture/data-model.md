@@ -97,6 +97,13 @@ Scans skip archived documents, preserve reviewed decisions, replace only unrevie
 change manuscript text. Confirmed attributions may be corrected; rejection is terminal. See
 [ADR 0021](../adr/0021-dialogue-attribution.md).
 
+Phase 3.5 adds no table. The shared review queue is a read model over the existing mention,
+proposal, and dialogue tables. It maps each source status to `needs_review`, `ambiguous`,
+`confirmed`, or `rejected`, keeps counts independent of the active status filter, and returns the
+full type-specific record so the existing review dialogs can open without a second lookup. The
+queue reads current revisions of active documents only and never writes review state. Batch
+actions remain deferred. See [ADR 0023](../adr/0023-shared-review-queue.md).
+
 Phase 3.4 replaces the derived search index with `search_blocks` and
 `search_indexed_revisions`. `search_blocks` stores raw top-level block text for every committed
 revision of every active document, with document, revision, node ID, and the real top-level block

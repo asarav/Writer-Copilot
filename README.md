@@ -4,7 +4,7 @@ A local-first, open-source creative environment for fiction writers. The product
 
 ## Implementation status
 
-The repository currently implements the **M0–M3 foundation and Phases 2.1–3.4**:
+The repository currently implements the **M0–M3 foundation and Phases 2.1–3.5**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -31,6 +31,9 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–3.
   terminal reject. Dialogue review supports a speaker, optional addressee, correction, and
   ambiguity-preserving candidates. Extraction never overwrites author-entered records, and no
   model call is used.
+- **Shared review queue:** one read-model queue over mentions, scene and event proposals, and
+  dialogue, with shared status words, kind/status/chapter/age filters, independent counts, the
+  existing review dialogs, and source return. Batch review actions are deferred.
 
 Dynamic world state, publication, and AI capabilities are **not implemented yet**.
 DOCX/PDF export and other deferred work are tracked in
@@ -107,7 +110,8 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/planning/phase-3.2-plan.md`](docs/planning/phase-3.2-plan.md): delivered scene and event extraction proposals.
 - [`docs/planning/phase-3.3-plan.md`](docs/planning/phase-3.3-plan.md): delivered dialogue attribution and review.
 - [`docs/planning/phase-3.4-plan.md`](docs/planning/phase-3.4-plan.md): delivered source-grounded lexical search, revision scopes, and source history.
-- [`docs/planning/phase-3-rest-plan.md`](docs/planning/phase-3-rest-plan.md): outline for review queues and continuity.
+- [`docs/planning/phase-3.5-plan.md`](docs/planning/phase-3.5-plan.md): delivered shared review queue over derived records.
+- [`docs/planning/phase-3-rest-plan.md`](docs/planning/phase-3-rest-plan.md): outline for continuity analysis.
 - [`docs/components/entity-relationships.md`](docs/components/entity-relationships.md): relationship model, review rules, evidence, and API.
 - [`docs/components/narrative-structure.md`](docs/components/narrative-structure.md): frame and timeline trees, default rules, and archive rules.
 - [`docs/components/scenes-and-events.md`](docs/components/scenes-and-events.md): scene and event records, source anchors, order, review, and API.

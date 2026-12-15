@@ -24,6 +24,7 @@ Status values: `deferred`, `planned`, `in progress`, `implemented`, `rejected`.
 | Native large-file import responsiveness test                                                               | Import and export run through `spawn_blocking`, but the browser preview does not exercise native DOCX conversion or typing during a real large import. A native runner is needed to prove input stays responsive.                                                                                                                        | WS-005                                     | With the native smoke-test runner                                              | deferred |
 | Chapter splitting and multi-document import                                                                | One imported file becomes one chapter. Splitting by heading needs a mapping preview and conflict rules.                                                                                                                                                                                                                                  | WS-005                                     | After import preview design extends to a document tree                         | deferred |
 | Full project archive export                                                                                | Manuscript export covers reading content. A project archive must include the database, documents, assets, and integrity checksums.                                                                                                                                                                                                       | WS-007, project lifecycle spec             | After asset storage lands                                                      | deferred |
+| Batch review actions                                                                                       | The shared review queue reviews one record at a time. Batch confirm or reject needs per-type confirmation rules, a clear partial-failure result, and one audit shape that does not hide which records changed.                                                                                                                           | NI-008                                     | After the single-record queue is stable and its audit vocabulary is reviewed   | deferred |
 | Split the entity drawer                                                                                    | `entities-drawer.tsx` remains large after the Project dialog split. It needs behavior-preserving extraction, not a rewrite during UI review. The scenes and events drawer was split into orchestrator, records, dialogs, shared primitives, and proposals before Phase 3.2 UI work; dialogue attribution did not edit the entity drawer. | Maintainability, test focus                | Before the next extraction work that edits the entity drawer heavily           | deferred |
 
 ## Next milestone
@@ -37,7 +38,9 @@ ADR 0019, and schema 0009. Phase 3.2 is delivered in
 schema 0010. Phase 3.3 is delivered in
 [`phase-3.3-plan.md`](phase-3.3-plan.md): deterministic dialogue attribution, ADR 0021, and schema 0011. Phase 3.4 is delivered in [`phase-3.4-plan.md`](phase-3.4-plan.md): source-grounded lexical
 search with revision scopes, linked-record filters, exact source jump, read-only historical
-viewer, ADR 0022, and schema 0012. The later Phase 3 slices are outlined in
+viewer, ADR 0022, and schema 0012. Phase 3.5 is delivered in
+[`phase-3.5-plan.md`](phase-3.5-plan.md): a shared read-model review queue over mentions,
+proposals, and dialogue, ADR 0023, with no schema change. The later Phase 3 slice is outlined in
 [`phase-3-rest-plan.md`](phase-3-rest-plan.md). The closed Phase 2 record is in
 [`phase-2-rest-plan.md`](phase-2-rest-plan.md).
 
@@ -45,8 +48,9 @@ Phase 2.6 delivered one local project style profile with ADR 0018 and schema 000
 analyze prose. Phase 3.1 delivers mention discovery. Phase 3.2 delivers deterministic scene and
 event proposals. Phase 3.3 delivers deterministic dialogue attribution only. Phase 3.4 delivers
 literal source-grounded search only; semantic search, embeddings, saved searches, and search over
-notes or assets remain later work. Model-assisted extraction, pronoun resolution, voice
-generation, new entity creation from text, and automatic merge and split remain later work.
+notes or assets remain later work. Phase 3.5 delivers a read-model review queue only; batch
+review actions remain deferred. Model-assisted extraction, pronoun resolution, voice generation,
+new entity creation from text, and automatic merge and split remain later work.
 
 Phases 2.4–2.6 deliberately leave these out:
 

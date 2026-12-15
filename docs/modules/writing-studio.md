@@ -152,6 +152,26 @@ Do not load all chapter content into one giant editor document.
   66.3 ms, worst 72.0 ms. Repeat with `cargo test -p writer-core
 searches_130k_words_within_budget -- --ignored --nocapture`.
 
+### Review queue
+
+- Phase 3.5 adds a **Review** tab to the Project dialog. It is a read model over the existing
+  mention, scene proposal, event proposal, and dialogue tables; it adds no schema and no write
+  path. See [ADR 0023](../adr/0023-shared-review-queue.md).
+- Shared statuses are `needs_review`, `ambiguous`, `confirmed`, and `rejected`. Pending mentions
+  and dialogue map to `needs_review`; ambiguous mentions and dialogue map to `ambiguous` and stay
+  in the needs-review count. Proposals map `unreviewed` to `needs_review`.
+- Filters cover kind, status, chapter, and age (older than 7 or 30 days). Counts ignore the active
+  status filter but respect kind, chapter, and age. Records sort by document, block, character
+  start, kind, and ID.
+- Each row carries the full type-specific record, so Review opens the same mention, proposal, or
+  dialogue dialog as its own queue. Confirm, correct, reject, notes, and source jumps keep their
+  existing rules. The queue never accepts a record automatically.
+- Source jump selects the exact block and character range when the record has one, or opens the
+  block with the find bar otherwise. The toast action returns to the Review tab with filters
+  intact.
+- Batch review actions are deferred until their per-type confirmation and audit rules are
+  designed.
+
 ### Import
 
 - TXT, Markdown, and DOCX are read locally. DOCX uses the ZIP container and `word/document.xml`;
