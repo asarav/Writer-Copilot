@@ -61,6 +61,11 @@ async function addReveal(page: Page, dialog: Locator, claim: string): Promise<vo
   await expect(revealDialog.getByText("Ctrl/Cmd+Enter to save")).toBeVisible();
   await revealDialog.getByLabel("Claim").fill(claim);
   const submit = revealDialog.getByRole("button", { name: "Add reveal" });
+  await expect(submit).toBeDisabled();
+  const blockSelect = revealDialog.getByLabel("Committed block");
+  await expect(blockSelect).toHaveValue("");
+  await blockSelect.selectOption({ index: 1 });
+  await expect(revealDialog.getByText(/Revision \d+ · block-\d+/)).toBeVisible();
   await expect(submit).toBeEnabled();
   await page.keyboard.press("Control+Enter");
   await expect(revealDialog).toHaveCount(0);
@@ -134,15 +139,23 @@ test("writes knowledge, shows conflicts, annotates stale evidence, adds a matchi
   await expect(section.locator("ul.mt-4 > li")).toHaveCount(2);
   await expect(section.getByText("Conflict", { exact: true })).toHaveCount(2);
   await expect(section.getByText(/Both stay visible/).first()).toBeVisible();
+  await expect(firstCard.getByText("Knows · Accurate · Unreviewed")).toBeVisible();
+  const secondCard = section
+    .locator("ul.mt-4 > li")
+    .filter({ has: page.getByText("Knows", { exact: true }) })
+    .first();
+  await firstCard.getByRole("button", { name: /Go to conflicting record/ }).click();
+  await expect(secondCard).toBeFocused();
 
   await firstCard.getByRole("button", { name: "Confirm" }).click();
   await expect(firstCard.getByText("Confirmed", { exact: true })).toBeVisible();
   await expect(firstCard.getByText("Conflict", { exact: true })).toBeVisible();
+  await expect(firstCard).toBeFocused();
 
-  const secondCard = section.locator("ul.mt-4 > li").filter({ hasText: "Knows" }).first();
   await secondCard.getByRole("button", { name: "Reject" }).click();
   await expect(secondCard.getByText("Rejected", { exact: true })).toBeVisible();
   await expect(firstCard.getByText("Conflict", { exact: true })).toHaveCount(0);
+  await expect(secondCard).toBeFocused();
 
   await firstCard.getByRole("button", { name: "Edit" }).click();
   const editKnowledge = page.getByRole("dialog", { name: "Edit knowledge record." });
@@ -205,6 +218,16 @@ test("writes knowledge, shows conflicts, annotates stale evidence, adds a matchi
   await expect(chips.getByText(/Knows/).first()).toBeVisible();
   await expect(projectDialog.getByRole("button", { name: "Add reveal" })).toBeFocused();
 
+  const statusFilters = projectDialog.getByRole("group", { name: "Filter reveals by status" });
+  await expect(statusFilters.getByRole("button", { name: "All · 1" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await statusFilters.getByRole("button", { name: "No match · 0" }).click();
+  await expect(projectDialog.getByText("No reveals match this filter.")).toBeVisible();
+  await projectDialog.getByRole("button", { name: "Show all statuses" }).click();
+  await expect(reveal).toBeVisible();
+
   await reveal.getByRole("button", { name: /Open source for The Salt Road/i }).click();
   await expect(projectDialog).toHaveCount(0);
   await expect(page.getByLabel("Find in manuscript")).toHaveValue(
@@ -221,6 +244,11 @@ test("writes knowledge, shows conflicts, annotates stale evidence, adds a matchi
   await expect(page.getByLabel("Find in manuscript")).toHaveValue(
     "The tide went out at dawn and did not come back.",
   );
+  await page.getByRole("button", { name: "Back to entities" }).click();
+  const returnedDrawer = page.getByRole("dialog", { name: "Entities" });
+  await expect(returnedDrawer).toBeVisible();
+  await returnedDrawer.getByRole("button", { name: "Close dialog" }).click();
+  await expect(returnedDrawer).toHaveCount(0);
 
   await appendParagraphAndCommit(page, "By morning the gate stood open.", 3);
   await page.getByRole("button", { name: "Project health and settings" }).click();
@@ -229,6 +257,11 @@ test("writes knowledge, shows conflicts, annotates stale evidence, adds a matchi
     "aria-selected",
     "true",
   );
+  const staleFilters = projectDialog.getByRole("group", { name: "Filter reveals by status" });
+  await expect(staleFilters.getByRole("button", { name: "Stale · 1" })).toBeVisible();
+  await staleFilters.getByRole("button", { name: "Current · 0" }).click();
+  await expect(projectDialog.getByText("No reveals match this filter.")).toBeVisible();
+  await projectDialog.getByRole("button", { name: "Show all statuses" }).click();
   const staleReveal = revealCard(projectDialog, CLAIM);
   await expect(staleReveal.getByText("Stale anchor", { exact: true })).toBeVisible();
   await expect(

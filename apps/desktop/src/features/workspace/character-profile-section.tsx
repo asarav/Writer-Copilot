@@ -24,6 +24,7 @@ import {
   CharacterProfileDialog,
   CharacterStateDialog,
 } from "@/features/workspace/character-dialogs";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
 import { EvidenceCard } from "@/features/workspace/evidence-card";
 import { EvidenceDialog } from "@/features/workspace/entity-dialogs";
 import { CharacterKnowledgeSection } from "@/features/workspace/character-knowledge-section";
@@ -60,7 +61,7 @@ export function CharacterProfileSection({
 }: {
   entity: EntitySummary;
   documents: DocumentSummary[];
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  onOpenSource: SourceOpenHandler;
 }) {
   const queryClient = useQueryClient();
   const supported = entity.kind === "character";

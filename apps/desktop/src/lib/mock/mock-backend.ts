@@ -4398,6 +4398,7 @@ class MockBackend {
         return {
           documentId: document.id,
           revisionId: revision.id,
+          revisionNumber: revision.revisionNumber,
           blocks,
         } satisfies CommittedBlocks;
       }

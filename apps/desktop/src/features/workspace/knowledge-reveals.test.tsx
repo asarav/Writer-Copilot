@@ -11,6 +11,7 @@ import type {
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { EntitiesDrawer } from "@/features/workspace/entities-drawer";
 import { ReaderRevealsView } from "@/features/workspace/reader-reveals-view";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
 const CLAIM = "The harbour gate is watched at night.";
@@ -21,7 +22,10 @@ function makeClient() {
   });
 }
 
-function renderDrawer(documents: DocumentSummary[]) {
+function renderDrawer(
+  documents: DocumentSummary[],
+  onOpenSource: SourceOpenHandler = () => undefined,
+) {
   const queryClient = makeClient();
   return render(
     <QueryClientProvider client={queryClient}>
@@ -29,7 +33,7 @@ function renderDrawer(documents: DocumentSummary[]) {
         open
         onOpenChange={() => undefined}
         documents={documents}
-        onOpenSource={() => undefined}
+        onOpenSource={onOpenSource}
       />
     </QueryClientProvider>,
   );
@@ -126,11 +130,20 @@ describe("Character knowledge section", () => {
     const firstCard = cards[0]!;
     const secondCard = cards[1]!;
 
+    expect(within(firstCard).getByText("Knows · Inaccurate · Unreviewed")).toBeInTheDocument();
+    await user.click(
+      within(firstCard).getByRole("button", {
+        name: "Go to conflicting record: Knows · Inaccurate · Unreviewed",
+      }),
+    );
+    await waitFor(() => expect(secondCard).toHaveFocus());
+
     await user.click(within(firstCard).getByRole("button", { name: "Confirm" }));
     await waitFor(() =>
       expect(within(firstCard).getByText("Confirmed", { exact: true })).toBeInTheDocument(),
     );
     expect(within(firstCard).getByText("Conflict", { exact: true })).toBeInTheDocument();
+    await waitFor(() => expect(firstCard).toHaveFocus());
 
     await user.click(within(secondCard).getByRole("button", { name: "Reject" }));
     await waitFor(() =>
@@ -139,6 +152,7 @@ describe("Character knowledge section", () => {
     await waitFor(() =>
       expect(within(firstCard).queryByText("Conflict", { exact: true })).not.toBeInTheDocument(),
     );
+    await waitFor(() => expect(secondCard).toHaveFocus());
 
     await user.click(within(firstCard).getByRole("button", { name: "Edit" }));
     dialog = screen.getByRole("dialog", { name: "Edit knowledge record." });
@@ -149,6 +163,12 @@ describe("Character knowledge section", () => {
     expect(await screen.findByText(`${CLAIM} The watch changes at dawn.`)).toBeInTheDocument();
     expect(await within(firstCard).findByText("Unreviewed", { exact: true })).toBeInTheDocument();
     expect(within(firstCard).getByRole("button", { name: "Edit" })).toHaveFocus();
+
+    await user.click(within(firstCard).getByRole("button", { name: "Defer" }));
+    await waitFor(() =>
+      expect(within(firstCard).getByText("Deferred", { exact: true })).toBeInTheDocument(),
+    );
+    await waitFor(() => expect(firstCard).toHaveFocus());
 
     const updatedFirstCard = screen
       .getByText(`${CLAIM} The watch changes at dawn.`)
@@ -166,6 +186,7 @@ describe("Character knowledge section", () => {
     expect(
       await within(updatedSecondCard).findByText("Superseded", { exact: true }),
     ).toBeInTheDocument();
+    await waitFor(() => expect(updatedSecondCard).toHaveFocus());
     expect(within(updatedSecondCard).getByRole("button", { name: "Edit" })).toBeDisabled();
     expect(
       within(updatedSecondCard).queryByRole("button", { name: "Attach" }),
@@ -174,6 +195,13 @@ describe("Character knowledge section", () => {
 
     await user.click(within(updatedFirstCard).getByRole("button", { name: "Archive" }));
     let archiveDialog = screen.getByRole("dialog", { name: "Archive this knowledge record?" });
+    await user.click(within(archiveDialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(archiveDialog).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(within(updatedFirstCard).getByRole("button", { name: "Edit" })).toHaveFocus(),
+    );
+    await user.click(within(updatedFirstCard).getByRole("button", { name: "Archive" }));
+    archiveDialog = screen.getByRole("dialog", { name: "Archive this knowledge record?" });
     await user.click(within(archiveDialog).getByRole("button", { name: "Archive record" }));
     await waitFor(() => expect(archiveDialog).not.toBeInTheDocument());
     await waitFor(() =>
@@ -188,6 +216,45 @@ describe("Character knowledge section", () => {
     await waitFor(() => expect(archiveDialog).not.toBeInTheDocument());
     expect(await screen.findByText(/No knowledge records yet/)).toBeInTheDocument();
     await waitFor(() => expect(addKnowledge).toHaveFocus());
+  });
+
+  it("passes the full revision and character range when jumping to evidence", async () => {
+    const user = userEvent.setup();
+    const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;
+    const entity = await createCharacter("Nell");
+    const bellClaim = "The bell rings at dusk.";
+    await seedKnowledge(entity.id, bellClaim);
+    const sourceDocument = workspace.documents[0]!;
+    const content = (await mockInvoke("load_document", {
+      documentId: sourceDocument.id,
+    })) as DocumentContent;
+    const onOpenSource = vi.fn();
+    renderDrawer(workspace.documents, onOpenSource);
+
+    await user.click(await screen.findByRole("button", { name: /^Nell/ }));
+    const card = (await screen.findByText(bellClaim, { exact: true })).closest(
+      "li",
+    ) as HTMLLIElement;
+    await user.click(within(card).getByRole("button", { name: "Attach" }));
+    const evidenceDialog = screen.getByRole("dialog", { name: "Attach evidence." });
+    await waitFor(() =>
+      expect(within(evidenceDialog).getByLabelText("Committed block")).toHaveValue("0"),
+    );
+    expect(within(evidenceDialog).getByText("Revision 1 · block-0")).toBeInTheDocument();
+    await user.click(within(evidenceDialog).getByRole("button", { name: "Attach evidence" }));
+    await waitFor(() => expect(evidenceDialog).not.toBeInTheDocument());
+
+    await user.click(
+      await within(card).findByRole("button", { name: /Open source for The Salt Road/i }),
+    );
+    expect(onOpenSource).toHaveBeenCalledWith({
+      documentId: sourceDocument.id,
+      blockIndex: 0,
+      excerpt: "The tide went out at dawn and did not come back.",
+      revisionId: content.revisionId,
+      charStart: null,
+      charEnd: null,
+    });
   });
 });
 
@@ -217,9 +284,18 @@ describe("ReaderRevealsView", () => {
     expect(claimField).toHaveFocus();
     expect(within(dialog).getByText("Ctrl/Cmd+Enter to save")).toBeInTheDocument();
     await user.type(claimField, CLAIM);
-    await waitFor(() =>
-      expect(within(dialog).getByRole("button", { name: "Add reveal" })).toBeEnabled(),
-    );
+    const addButton = within(dialog).getByRole("button", { name: "Add reveal" });
+    expect(addButton).toBeDisabled();
+    expect(within(dialog).getByText("No committed block selected")).toBeInTheDocument();
+    const addBlockSelect = await waitFor(() => {
+      const select = within(dialog).getByLabelText("Committed block");
+      expect(within(select).getAllByRole("option").length).toBeGreaterThan(1);
+      return select;
+    });
+    expect(addBlockSelect).toHaveValue("");
+    await user.selectOptions(addBlockSelect, "0");
+    expect(within(dialog).getByText(/Revision 1 · block-0/)).toBeInTheDocument();
+    expect(addButton).toBeEnabled();
     await user.keyboard("{Control>}{Enter}{/Control}");
 
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
@@ -229,8 +305,9 @@ describe("ReaderRevealsView", () => {
     expect(
       screen.getByText(/The tide went out at dawn and did not come back\./),
     ).toBeInTheDocument();
-    expect(screen.getByText("Mara")).toBeInTheDocument();
-    expect(screen.getByText(/Knows/)).toBeInTheDocument();
+    const matching = screen.getByRole("list", { name: "Matching knowledge" });
+    expect(within(matching).getByText("Mara")).toBeInTheDocument();
+    expect(within(matching).getByText(/Knows/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /Open source for The Salt Road/i }));
     expect(onOpenSource).toHaveBeenCalledWith(
@@ -238,6 +315,9 @@ describe("ReaderRevealsView", () => {
         documentId: workspace.documents[0]!.id,
         blockIndex: 0,
         excerpt: "The tide went out at dawn and did not come back.",
+        revisionId: expect.any(String),
+        charStart: null,
+        charEnd: null,
       }),
     );
 
@@ -245,6 +325,18 @@ describe("ReaderRevealsView", () => {
     await user.selectOptions(filter, secondDocument.id);
     expect(await screen.findByText("No reveals in this document.")).toBeInTheDocument();
     await user.selectOptions(filter, "all");
+    expect(await screen.findByText(CLAIM, { exact: true })).toBeInTheDocument();
+
+    const statusFilters = screen.getByRole("group", { name: "Filter reveals by status" });
+    expect(within(statusFilters).getByRole("button", { name: "All · 1" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(statusFilters).getByRole("button", { name: "Current · 1" })).toBeEnabled();
+    expect(within(statusFilters).getByRole("button", { name: "Stale · 0" })).toBeEnabled();
+    await user.click(within(statusFilters).getByRole("button", { name: "No match · 0" }));
+    expect(await screen.findByText("No reveals match this filter.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show all statuses" }));
     expect(await screen.findByText(CLAIM, { exact: true })).toBeInTheDocument();
 
     const sourceDocument = workspace.documents[0]!;
@@ -277,6 +369,25 @@ describe("ReaderRevealsView", () => {
     expect(
       screen.queryByRole("button", { name: /Open source for The Salt Road/i }),
     ).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole("group", { name: "Filter reveals by status" })).getByRole("button", {
+        name: "Stale · 1",
+      }),
+    ).toBeInTheDocument();
+    await user.click(
+      within(screen.getByRole("group", { name: "Filter reveals by status" })).getByRole("button", {
+        name: "Stale · 1",
+      }),
+    );
+    expect(screen.getByText("Stale anchor")).toBeInTheDocument();
+    await user.click(
+      within(screen.getByRole("group", { name: "Filter reveals by status" })).getByRole("button", {
+        name: "Current · 0",
+      }),
+    );
+    expect(await screen.findByText("No reveals match this filter.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show all statuses" }));
+    expect(await screen.findByText("Stale anchor")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Edit" }));
     dialog = screen.getByRole("dialog", { name: "Edit reader reveal." });

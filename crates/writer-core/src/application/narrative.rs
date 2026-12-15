@@ -1454,7 +1454,7 @@ impl ProjectSession {
         revision_id: Option<&str>,
     ) -> CoreResult<CommittedBlocks> {
         let project_id = self.manifest.project_id.to_string();
-        let (storage_path, chosen_revision): (String, String) =
+        let (storage_path, chosen_revision, revision_number): (String, String, i64) =
             self.database.with_reader(|connection| {
                 let current: Option<String> = connection
                     .query_row(
@@ -1477,12 +1477,12 @@ impl ProjectSession {
                             "This document has no committed revision yet.".to_string(),
                         )
                     })?;
-                let storage_path: String = connection
+                let (storage_path, revision_number): (String, i64) = connection
                     .query_row(
-                        "SELECT storage_path FROM revisions
+                        "SELECT storage_path, revision_number FROM revisions
                      WHERE id = ?1 AND document_id = ?2 AND project_id = ?3;",
                         params![chosen, document_id, project_id],
-                        |row| row.get(0),
+                        |row| Ok((row.get(0)?, row.get(1)?)),
                     )
                     .optional()?
                     .ok_or_else(|| {
@@ -1490,7 +1490,7 @@ impl ProjectSession {
                             "Choose a committed revision from this project.".to_string(),
                         )
                     })?;
-                Ok((storage_path, chosen))
+                Ok((storage_path, chosen, revision_number))
             })?;
 
         let envelope = read_revision(&self.paths, &storage_path, document_id)?;
@@ -1505,6 +1505,7 @@ impl ProjectSession {
         Ok(CommittedBlocks {
             document_id: document_id.to_string(),
             revision_id: chosen_revision,
+            revision_number: u32::try_from(revision_number).unwrap_or(u32::MAX),
             blocks,
         })
     }

@@ -1008,7 +1008,7 @@ export function EvidenceDialog({
           ) : (
             <div>
               <label htmlFor="evidence-block" className="eyebrow block text-ink-faint">
-                Block
+                Committed block
               </label>
               <select
                 id="evidence-block"
@@ -1028,7 +1028,7 @@ export function EvidenceDialog({
                   “{selectedBlock?.text ?? "Choose a block."}”
                 </p>
                 <p className="mt-1 font-mono text-micro uppercase tracking-[0.09em] text-ink-faint">
-                  Revision {blocks.data.revisionId.slice(0, 8)} · {selectedBlock?.blockId ?? "—"}
+                  Revision {blocks.data.revisionNumber} · {selectedBlock?.blockId ?? "—"}
                 </p>
               </div>
             </div>

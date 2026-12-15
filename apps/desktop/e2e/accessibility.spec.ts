@@ -677,6 +677,7 @@ test("the knowledge section, dialogs, and reveals surfaces have no detectable ac
   await projectDialog.getByRole("button", { name: "Add reveal" }).click();
   let revealDialog = page.getByRole("dialog", { name: "Add a reader reveal." });
   await revealDialog.getByLabel("Claim").fill(claim);
+  await revealDialog.getByLabel("Committed block").selectOption({ index: 1 });
   await revealDialog.getByRole("button", { name: "Add reveal" }).click();
   await expect(revealDialog).toHaveCount(0);
   await expect(projectDialog.getByText(claim).first()).toBeVisible();

@@ -35,6 +35,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { CharacterKnowledgeDialog } from "@/features/workspace/knowledge-dialogs";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
 import { EvidenceCard } from "@/features/workspace/evidence-card";
 import { EvidenceDialog } from "@/features/workspace/entity-dialogs";
 import { REVIEW_LABELS } from "@/features/workspace/entity-model";
@@ -75,14 +76,7 @@ function MatchingRevealRow({
   onOpenSource,
 }: {
   reveal: ReaderRevealReference;
-  onOpenSource: (target: {
-    documentId: string;
-    blockIndex: number;
-    excerpt: string;
-    revisionId: string;
-    charStart: number | null;
-    charEnd: number | null;
-  }) => void;
+  onOpenSource: SourceOpenHandler;
 }) {
   const current = reveal.status === "current" && reveal.isCurrentRevision;
   return (
@@ -131,7 +125,7 @@ export function CharacterKnowledgeSection({
 }: {
   entity: EntitySummary;
   documents: DocumentSummary[];
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  onOpenSource: SourceOpenHandler;
 }) {
   const queryClient = useQueryClient();
   const supported = entity.kind === "character";
@@ -141,6 +135,7 @@ export function CharacterKnowledgeSection({
   const [evidenceTarget, setEvidenceTarget] = useState<CharacterKnowledge | null>(null);
   const addRef = useRef<HTMLButtonElement>(null);
   const editRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const cardRefs = useRef<Record<string, HTMLLIElement | null>>({});
 
   const knowledgeList = useQuery({
     queryKey: queryKeys.characterKnowledge(entity.id),
@@ -159,13 +154,24 @@ export function CharacterKnowledgeSection({
     ]);
   };
 
+  const focusCard = (knowledgeId: string) => {
+    window.setTimeout(() => {
+      const node = cardRefs.current[knowledgeId];
+      if (typeof node?.scrollIntoView === "function") {
+        node.scrollIntoView({ block: "center" });
+      }
+      node?.focus({ preventScroll: true });
+    }, 0);
+  };
+
   const review = useMutation({
     mutationFn: ({ knowledgeId, status }: { knowledgeId: string; status: FactReviewStatus }) =>
       command("review_character_knowledge", {
         input: { knowledgeId, status, note: null },
       }),
-    onSuccess: async () => {
+    onSuccess: async (_data, variables) => {
       await refresh();
+      focusCard(variables.knowledgeId);
     },
     onError: (error) =>
       toast.error("Could not change the knowledge review.", { description: errorMessage(error) }),
@@ -222,7 +228,8 @@ export function CharacterKnowledgeSection({
           </h3>
           <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-faint">
             What {entity.name} knows, believes, suspects, misunderstands, or conceals at a story
-            point. Author-entered; nothing is inferred or propagated.
+            point. Author-entered; nothing is inferred or propagated. Reader reveals match only by
+            exact wording after lowercase and collapsed spaces; punctuation matters.
           </p>
         </div>
         <Button ref={addRef} size="sm" variant="outline" onClick={() => setDialogTarget({})}>
@@ -249,8 +256,19 @@ export function CharacterKnowledgeSection({
         <ul className="mt-4 space-y-4">
           {items.map((knowledge) => {
             const terminal = knowledge.reviewStatus === "superseded";
+            const conflictRecords = knowledge.conflictIds
+              .map((id) => items.find((item) => item.id === id))
+              .filter((item): item is CharacterKnowledge => Boolean(item));
             return (
-              <li key={knowledge.id} className="border border-rule bg-paper-raised/40 p-4">
+              <li
+                key={knowledge.id}
+                ref={(node) => {
+                  cardRefs.current[knowledge.id] = node;
+                }}
+                tabIndex={-1}
+                aria-label={`Knowledge record: ${knowledge.claim}`}
+                className="border border-rule bg-paper-raised/40 p-4 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+              >
                 <div className="flex flex-wrap gap-1.5">
                   <span className="border border-rule-strong px-2 py-0.5 font-mono text-micro uppercase tracking-[0.1em] text-ink">
                     {KNOWLEDGE_STANCE_LABELS[knowledge.stance]}
@@ -299,12 +317,41 @@ export function CharacterKnowledgeSection({
                 <KnowledgeMeta knowledge={knowledge} />
 
                 {knowledge.conflictIds.length > 0 ? (
-                  <p className="mt-3 flex items-start gap-2 border-l-2 border-vermilion bg-vermilion/[0.05] px-3 py-2 text-meta leading-relaxed text-vermilion-deep">
-                    <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-                    Conflicts with {formatNumber(knowledge.conflictIds.length)} other active record
-                    {knowledge.conflictIds.length === 1 ? "" : "s"} for this character, claim,
-                    frame, and timeline. Both stay visible; review each record yourself.
-                  </p>
+                  <div className="mt-3 border-l-2 border-vermilion bg-vermilion/[0.05] px-3 py-2 text-meta leading-relaxed text-vermilion-deep">
+                    <p className="flex items-start gap-2">
+                      <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>
+                        Conflicts with {formatNumber(knowledge.conflictIds.length)} other active
+                        record{knowledge.conflictIds.length === 1 ? "" : "s"} for this character,
+                        claim, frame, and timeline. Both stay visible; review each record yourself.
+                      </span>
+                    </p>
+                    {conflictRecords.length > 0 ? (
+                      <ul className="mt-2 space-y-1" aria-label="Conflicting records">
+                        {conflictRecords.map((record) => {
+                          const summary = `${KNOWLEDGE_STANCE_LABELS[record.stance]} · ${
+                            KNOWLEDGE_ACCURACY_LABELS[record.accuracy]
+                          } · ${REVIEW_LABELS[record.reviewStatus]}`;
+                          return (
+                            <li
+                              key={record.id}
+                              className="flex flex-wrap items-center justify-between gap-2 border-t border-vermilion/15 pt-1"
+                            >
+                              <span>{summary}</span>
+                              <Button
+                                size="sm"
+                                variant="quiet"
+                                onClick={() => focusCard(record.id)}
+                                aria-label={`Go to conflicting record: ${summary}`}
+                              >
+                                Go to record
+                              </Button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : null}
+                  </div>
                 ) : null}
 
                 <div className="mt-3 flex flex-wrap items-center gap-1">
@@ -384,10 +431,6 @@ export function CharacterKnowledgeSection({
                       <p className="eyebrow text-ink-faint">
                         Matching reader reveals · {formatNumber(knowledge.matchingReveals.length)}
                       </p>
-                      <p className="mt-1 text-[0.7rem] leading-relaxed text-ink-faint">
-                        Exact wording match after lowercase and collapsed spaces; punctuation
-                        matters.
-                      </p>
                     </div>
                   </div>
                   {knowledge.matchingReveals.length === 0 ? (
@@ -398,9 +441,7 @@ export function CharacterKnowledgeSection({
                         <MatchingRevealRow
                           key={reveal.id}
                           reveal={reveal}
-                          onOpenSource={(target) =>
-                            onOpenSource(target.documentId, target.blockIndex, target.excerpt)
-                          }
+                          onOpenSource={onOpenSource}
                         />
                       ))}
                     </ul>
@@ -425,7 +466,7 @@ export function CharacterKnowledgeSection({
                   </div>
                   {knowledge.evidence.length === 0 ? (
                     <p className="mt-2 text-meta text-ink-faint">
-                      No source passage attached. The author-entered claim stands without evidence.
+                      No source passage attached. The claim stands without evidence.
                     </p>
                   ) : (
                     <ul className="mt-2 space-y-3">
@@ -445,14 +486,15 @@ export function CharacterKnowledgeSection({
                 <Dialog
                   open={supersedeTarget?.id === knowledge.id}
                   onOpenChange={(next) => {
-                    if (!next) {
-                      setSupersedeTarget(null);
-                      window.setTimeout(() => editRefs.current[knowledge.id]?.focus(), 0);
-                    }
+                    if (!next) setSupersedeTarget(null);
                   }}
                 >
                   <DialogContent
                     aria-describedby={`supersede-knowledge-description-${knowledge.id}`}
+                    onCloseAutoFocus={(event) => {
+                      event.preventDefault();
+                      editRefs.current[knowledge.id]?.focus();
+                    }}
                   >
                     <DialogHeader>
                       <p className="eyebrow text-vermilion">Terminal review</p>
@@ -492,7 +534,13 @@ export function CharacterKnowledgeSection({
                     if (!next) setArchiveTarget(null);
                   }}
                 >
-                  <DialogContent aria-describedby={`archive-knowledge-description-${knowledge.id}`}>
+                  <DialogContent
+                    aria-describedby={`archive-knowledge-description-${knowledge.id}`}
+                    onCloseAutoFocus={(event) => {
+                      event.preventDefault();
+                      editRefs.current[knowledge.id]?.focus();
+                    }}
+                  >
                     <DialogHeader>
                       <p className="eyebrow text-vermilion">Keep the history</p>
                       <DialogTitle>Archive this knowledge record?</DialogTitle>

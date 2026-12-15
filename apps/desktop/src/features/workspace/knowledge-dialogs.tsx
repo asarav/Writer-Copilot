@@ -62,28 +62,37 @@ export function CharacterKnowledgeDialog({
     queryKey: queryKeys.narrativeStructure,
     queryFn: () => command("get_narrative_structure"),
     enabled: open,
+    staleTime: 0,
   });
   const events = useQuery({
     queryKey: queryKeys.events,
     queryFn: () => command("list_events"),
     enabled: open,
+    staleTime: 0,
   });
 
+  const loadingStructure = structure.isPending || structure.isFetching;
+  const loadingEvents = events.isPending || events.isFetching;
+  const structureReady = Boolean(structure.data) && !loadingStructure && !structure.isError;
+  const eventsReady = Boolean(events.data) && !loadingEvents && !events.isError;
   const frames = (structure.data?.frames ?? []).filter((frame) => !frame.archivedAt);
   const timelines = (structure.data?.timelines ?? []).filter((timeline) => !timeline.archivedAt);
   const availableEvents = (events.data ?? []).filter((event) => !event.archivedAt);
   const activeFrameId = frameId || structure.data?.defaultFrameId || "";
   const missingCurrentFrame = Boolean(
+    structureReady &&
     knowledge &&
     knowledge.frameId === activeFrameId &&
     !frames.some((f) => f.id === knowledge.frameId),
   );
   const missingCurrentTimeline = Boolean(
+    structureReady &&
     knowledge?.timelineId &&
     timelineId === knowledge.timelineId &&
     !timelines.some((timeline) => timeline.id === knowledge.timelineId),
   );
   const missingCurrentEvent = Boolean(
+    eventsReady &&
     knowledge?.eventId &&
     eventId === knowledge.eventId &&
     !availableEvents.some((event) => event.id === knowledge.eventId),
@@ -115,8 +124,11 @@ export function CharacterKnowledgeDialog({
   const canSubmit =
     Boolean(claim.trim()) &&
     Boolean(activeFrameId) &&
-    !structure.isPending &&
-    !structure.isError &&
+    structureReady &&
+    !missingCurrentFrame &&
+    !missingCurrentTimeline &&
+    !missingCurrentEvent &&
+    (eventId === "" || eventsReady) &&
     !save.isPending;
 
   const submit = (event: FormEvent) => {
@@ -149,7 +161,7 @@ export function CharacterKnowledgeDialog({
         >
           <div className="scroll-thin min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
             <fieldset className="space-y-3">
-              <legend className="eyebrow text-ink-faint">Claim and stance</legend>
+              <legend className="eyebrow text-ink-faint">Claim, stance, and accuracy</legend>
               <div>
                 <label htmlFor="knowledge-claim" className="eyebrow block text-ink-faint">
                   Claim
@@ -202,6 +214,10 @@ export function CharacterKnowledgeDialog({
                   </select>
                 </div>
               </div>
+              <p className="text-meta leading-relaxed text-ink-faint">
+                Accuracy means whether the claim is true in the story, not whether {entity.name} is
+                right to believe it.
+              </p>
             </fieldset>
 
             <fieldset className="space-y-3">
@@ -215,7 +231,7 @@ export function CharacterKnowledgeDialog({
                     id="knowledge-frame"
                     value={activeFrameId}
                     onChange={(event) => setFrameId(event.target.value)}
-                    disabled={structure.isPending || !frames.length}
+                    disabled={!structureReady || !frames.length}
                     className="mt-2 h-10 w-full border border-rule bg-paper-raised px-2 text-sm text-ink disabled:opacity-60"
                   >
                     {missingCurrentFrame && knowledge ? (
@@ -236,12 +252,16 @@ export function CharacterKnowledgeDialog({
                     id="knowledge-timeline"
                     value={timelineId}
                     onChange={(event) => setTimelineId(event.target.value)}
-                    className="mt-2 h-10 w-full border border-rule bg-paper-raised px-2 text-sm text-ink"
+                    disabled={!structureReady}
+                    className="mt-2 h-10 w-full border border-rule bg-paper-raised px-2 text-sm text-ink disabled:opacity-60"
                   >
                     <option value="">No timeline</option>
-                    {missingCurrentTimeline && knowledge?.timelineId ? (
+                    {knowledge?.timelineId &&
+                    timelineId === knowledge.timelineId &&
+                    !timelines.some((timeline) => timeline.id === knowledge.timelineId) ? (
                       <option value={knowledge.timelineId}>
-                        {knowledge.timelineLabel ?? "Current timeline"} (archived)
+                        {knowledge.timelineLabel ?? "Current timeline"}
+                        {structureReady ? " (archived)" : ""}
                       </option>
                     ) : null}
                     {timelines.map((timeline) => (
@@ -254,18 +274,22 @@ export function CharacterKnowledgeDialog({
               </div>
               <div>
                 <label htmlFor="knowledge-event" className="eyebrow block text-ink-faint">
-                  Linked event
+                  Related event
                 </label>
                 <select
                   id="knowledge-event"
                   value={eventId}
                   onChange={(event) => setEventId(event.target.value)}
-                  className="mt-2 h-10 w-full border border-rule bg-paper-raised px-2 text-sm text-ink"
+                  disabled={loadingEvents || events.isError}
+                  className="mt-2 h-10 w-full border border-rule bg-paper-raised px-2 text-sm text-ink disabled:opacity-60"
                 >
                   <option value="">No event</option>
-                  {missingCurrentEvent && knowledge?.eventId ? (
+                  {knowledge?.eventId &&
+                  eventId === knowledge.eventId &&
+                  !availableEvents.some((event) => event.id === knowledge.eventId) ? (
                     <option value={knowledge.eventId}>
-                      {knowledge.eventTitle ?? "Current event"} (archived)
+                      {knowledge.eventTitle ?? "Current event"}
+                      {eventsReady ? " (archived)" : ""}
                     </option>
                   ) : null}
                   {availableEvents.map((event) => (
@@ -318,17 +342,16 @@ export function CharacterKnowledgeDialog({
               </div>
             </fieldset>
 
-            {structure.isPending ? (
+            {loadingStructure || loadingEvents ? (
               <p className="flex items-center gap-2 text-sm text-ink-soft">
                 <Loader2 className="h-4 w-4 animate-spin text-vermilion" aria-hidden="true" />
-                Reading story structure…
+                Reading story context…
               </p>
             ) : structure.isError ? (
               <p className="text-sm text-vermilion" role="alert">
                 {errorMessage(structure.error)}
               </p>
-            ) : null}
-            {events.isError ? (
+            ) : events.isError ? (
               <p className="text-sm text-vermilion" role="alert">
                 {errorMessage(events.error)}
               </p>
@@ -386,9 +409,7 @@ export function ReaderRevealDialog({
     staleTime: 0,
   });
 
-  const editing = Boolean(reveal);
-  const activeBlockIndex =
-    blockIndex ?? (!editing ? (blocks.data?.blocks[0]?.blockIndex ?? null) : null);
+  const activeBlockIndex = blockIndex;
   const selectedBlock = blocks.data?.blocks.find((block) => block.blockIndex === activeBlockIndex);
   const documentOptions = [...documents];
   if (reveal && !documentOptions.some((document) => document.id === reveal.documentId)) {
@@ -539,10 +560,14 @@ export function ReaderRevealDialog({
                 </select>
                 <div className="mt-3 border-l-2 border-rule-strong pl-3">
                   <p className="font-serif text-sm leading-relaxed text-ink-soft">
-                    “{selectedBlock?.text ?? "Choose a block."}”
+                    {selectedBlock
+                      ? `“${selectedBlock.text}”`
+                      : "Choose a committed block to preview the exact excerpt."}
                   </p>
                   <p className="mt-1 font-mono text-micro uppercase tracking-[0.09em] text-ink-faint">
-                    Revision {blocks.data.revisionId.slice(0, 8)} · {selectedBlock?.blockId ?? "—"}
+                    {selectedBlock
+                      ? `Revision ${blocks.data.revisionNumber} · ${selectedBlock.blockId}`
+                      : "No committed block selected"}
                   </p>
                 </div>
                 {reveal && !revealIsCurrentReveal(reveal) ? (

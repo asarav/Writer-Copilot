@@ -1026,6 +1026,7 @@ pub struct DocumentBlock {
 pub struct CommittedBlocks {
     pub document_id: String,
     pub revision_id: String,
+    pub revision_number: u32,
     pub blocks: Vec<DocumentBlock>,
 }
 

@@ -23,6 +23,7 @@ import { formatNumber } from "@/lib/format";
 import { isEditableTarget } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
 import {
   Dialog,
   DialogContent,
@@ -44,7 +45,7 @@ interface EntitiesDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   documents: DocumentSummary[];
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  onOpenSource: SourceOpenHandler;
 }
 
 export function EntitiesDrawer({

@@ -1,6 +1,7 @@
 import { AlertTriangle, ExternalLink, X } from "lucide-react";
 import type { EntityEvidence } from "@writer-copilot/contracts";
 import { Button } from "@/components/ui/button";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 export function EvidenceCard({
   evidence,
@@ -10,7 +11,7 @@ export function EvidenceCard({
 }: {
   evidence: EntityEvidence;
   onRemove: () => void;
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  onOpenSource: SourceOpenHandler;
   removable?: boolean;
 }) {
   const current = evidence.status === "current" && evidence.isCurrentRevision;
@@ -33,7 +34,16 @@ export function EvidenceCard({
           <Button
             size="sm"
             variant="quiet"
-            onClick={() => onOpenSource(evidence.documentId, evidence.blockIndex, evidence.excerpt)}
+            onClick={() =>
+              onOpenSource({
+                documentId: evidence.documentId,
+                blockIndex: evidence.blockIndex,
+                excerpt: evidence.excerpt,
+                revisionId: evidence.revisionId,
+                charStart: evidence.charStart,
+                charEnd: evidence.charEnd,
+              })
+            }
             aria-label={`Open source for ${evidence.documentTitle}`}
           >
             <ExternalLink className="h-3 w-3" aria-hidden="true" />

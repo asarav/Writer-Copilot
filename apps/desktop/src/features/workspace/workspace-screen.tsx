@@ -40,6 +40,7 @@ import { ExportDialog } from "@/features/workspace/export-dialog";
 import { ArchiveDocumentDialog } from "@/features/workspace/archive-document-dialog";
 import {
   findQueryForExcerpt,
+  resolveSourceRevision,
   type SourceOpenHandler,
   type SourceTarget,
 } from "@/features/workspace/source-target";
@@ -404,23 +405,16 @@ export function WorkspaceScreen() {
     };
   };
 
-  const handleEntitySource = (documentId: string, blockIndex: number, excerpt: string) => {
-    void (async () => {
-      try {
-        if (documentId !== activeId) {
-          await editorActions.current?.commit("switch");
-        }
-        setSelectedId(documentId);
-        setFindRequest({
-          query: findQueryForExcerpt(excerpt),
-          token: Date.now(),
-          blockId: `block-${blockIndex}`,
-        });
-        setEntitiesOpen(false);
-      } catch {
-        // commit() has already shown the failure.
-      }
-    })();
+  const handleEntitySource: SourceOpenHandler = (target) => {
+    void openSource({
+      target,
+      close: () => setEntitiesOpen(false),
+      backLabel: "Back to entities",
+      onBack: () => setEntitiesOpen(true),
+      description: sourceDescription(target),
+      staleMessage: "The chapter changed since this evidence was saved.",
+      staleHelp: "Edit the record to choose a current committed source.",
+    });
   };
 
   const openSource = async ({
@@ -438,20 +432,23 @@ export function WorkspaceScreen() {
       if (commitAlways || target.documentId !== activeId) {
         await editorActions.current?.commit("switch");
       }
-      const { documentId, blockIndex, excerpt, revisionId, charStart, charEnd, surface } = target;
-      if (revisionId) {
-        const content = await command("load_document", { documentId });
-        if (content.revisionId !== revisionId) {
-          toast.error(staleMessage, { description: staleHelp });
-          return;
-        }
+      const { documentId, blockIndex, excerpt, charStart, charEnd, surface } = target;
+      const resolved = await resolveSourceRevision(target, () =>
+        command("load_document", { documentId }),
+      );
+      if (resolved.stale) {
+        toast.error(staleMessage, { description: staleHelp });
+        return;
+      }
+      if (resolved.content) {
+        const content = resolved.content;
         queryClient.setQueryData(queryKeys.document(content.documentId), content);
         setSelectedId(content.documentId);
         if (charStart != null && charEnd != null && surface) {
           setFindRequest(null);
           setSelectionRequest({
             documentId,
-            revisionId: content.revisionId,
+            revisionId: content.revisionId ?? "",
             blockIndex,
             charStart,
             charEnd,

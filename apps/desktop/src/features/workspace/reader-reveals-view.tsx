@@ -21,6 +21,16 @@ import { REVIEW_LABELS } from "@/features/workspace/entity-model";
 import { KNOWLEDGE_STANCE_LABELS, revealIsCurrent } from "@/features/workspace/knowledge-model";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
+type RevealStatusFilter = "all" | "current" | "stale" | "unmatched";
+
+const STATUS_FILTER_LABELS: Record<RevealStatusFilter, string> = {
+  all: "All",
+  current: "Current",
+  stale: "Stale",
+  unmatched: "No match",
+};
+const STATUS_FILTERS: RevealStatusFilter[] = ["all", "current", "stale", "unmatched"];
+
 export function ReaderRevealsView({
   documents,
   onOpenSource,
@@ -30,6 +40,7 @@ export function ReaderRevealsView({
 }) {
   const queryClient = useQueryClient();
   const [documentId, setDocumentId] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<RevealStatusFilter>("all");
   const [dialogTarget, setDialogTarget] = useState<{ reveal?: ReaderReveal } | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<ReaderReveal | null>(null);
   const addRef = useRef<HTMLButtonElement>(null);
@@ -81,15 +92,30 @@ export function ReaderRevealsView({
     return options;
   }, [documents, items]);
 
-  const filtered =
+  const documentFiltered =
     documentId === "all" ? items : items.filter((reveal) => reveal.documentId === documentId);
+  const statusCounts: Record<RevealStatusFilter, number> = {
+    all: documentFiltered.length,
+    current: documentFiltered.filter((reveal) => revealIsCurrent(reveal)).length,
+    stale: documentFiltered.filter((reveal) => !revealIsCurrent(reveal)).length,
+    unmatched: documentFiltered.filter((reveal) => reveal.matchingKnowledge.length === 0).length,
+  };
+  const filtered = documentFiltered.filter((reveal) => {
+    if (statusFilter === "all") return true;
+    if (statusFilter === "current") return revealIsCurrent(reveal);
+    if (statusFilter === "stale") return !revealIsCurrent(reveal);
+    return reveal.matchingKnowledge.length === 0;
+  });
 
   const closeDialog = () => {
     const target = dialogTarget;
     setDialogTarget(null);
     window.setTimeout(() => {
-      if (target?.reveal) editRefs.current[target.reveal.id]?.focus();
-      else addRef.current?.focus();
+      if (target?.reveal && editRefs.current[target.reveal.id]) {
+        editRefs.current[target.reveal.id]?.focus();
+      } else {
+        addRef.current?.focus();
+      }
     }, 0);
   };
 
@@ -137,7 +163,10 @@ export function ReaderRevealsView({
               <select
                 id="reveals-document-filter"
                 value={documentId}
-                onChange={(event) => setDocumentId(event.target.value)}
+                onChange={(event) => {
+                  setDocumentId(event.target.value);
+                  setStatusFilter("all");
+                }}
                 className="mt-2 h-9 min-w-52 border border-rule bg-paper-raised px-2 text-sm text-ink"
               >
                 <option value="all">All documents</option>
@@ -151,8 +180,34 @@ export function ReaderRevealsView({
             <p className="text-[0.72rem] text-ink-soft" role="status">
               {filtered.length === 1 ? "1 reveal" : `${formatNumber(filtered.length)} reveals`}
               {documentId !== "all" ? " in this document" : ""}
+              {statusFilter !== "all" ? ` · ${STATUS_FILTER_LABELS[statusFilter]}` : ""}
             </p>
           </div>
+
+          {items.length > 0 ? (
+            <div
+              className="mt-3 flex flex-wrap items-center gap-1.5"
+              role="group"
+              aria-label="Filter reveals by status"
+            >
+              {STATUS_FILTERS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={statusFilter === value}
+                  onClick={() => setStatusFilter(value)}
+                  className={cn(
+                    "border px-2 py-1 font-mono text-micro uppercase tracking-[0.1em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion",
+                    statusFilter === value
+                      ? "border-ink bg-ink text-paper"
+                      : "border-rule text-ink-soft hover:border-rule-strong hover:text-ink",
+                  )}
+                >
+                  {STATUS_FILTER_LABELS[value]} · {formatNumber(statusCounts[value])}
+                </button>
+              ))}
+            </div>
+          ) : null}
 
           {items.length === 0 ? (
             <div className="mt-4 border border-dashed border-rule bg-paper px-4 py-10 text-center">
@@ -161,12 +216,25 @@ export function ReaderRevealsView({
                 Add a reveal when a chapter shows the reader a claim for the first time.
               </p>
             </div>
-          ) : filtered.length === 0 ? (
+          ) : documentFiltered.length === 0 ? (
             <div className="mt-4 border border-dashed border-rule bg-paper px-4 py-10 text-center">
               <p className="font-serif text-lg text-ink">No reveals in this document.</p>
               <p className="mt-1 text-sm text-ink-soft">
                 Choose another document or add a reveal anchored here.
               </p>
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="mt-4 border border-dashed border-rule bg-paper px-4 py-10 text-center">
+              <p className="font-serif text-lg text-ink">No reveals match this filter.</p>
+              <p className="mt-1 text-sm text-ink-soft">No saved reveal matches this filter.</p>
+              <Button
+                size="sm"
+                variant="outline"
+                className="mt-3"
+                onClick={() => setStatusFilter("all")}
+              >
+                Show all statuses
+              </Button>
             </div>
           ) : (
             <ul className="mt-4 space-y-4">
@@ -300,8 +368,11 @@ export function ReaderRevealsView({
             await refresh();
             setDialogTarget(null);
             window.setTimeout(() => {
-              if (reveal) editRefs.current[reveal.id]?.focus();
-              else addRef.current?.focus();
+              if (reveal && editRefs.current[reveal.id]) {
+                editRefs.current[reveal.id]?.focus();
+              } else {
+                addRef.current?.focus();
+              }
             }, 0);
           }}
         />

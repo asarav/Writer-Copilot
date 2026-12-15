@@ -50,6 +50,7 @@ import {
   PROFILE_KIND_LABELS,
 } from "@/features/workspace/entity-model";
 import { CharacterProfileSection } from "@/features/workspace/character-profile-section";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
 import { EvidenceCard } from "@/features/workspace/evidence-card";
 import { WorldProfileDialog } from "@/features/workspace/entity-dialogs";
 
@@ -95,7 +96,7 @@ export function EntityRecord({
   reviewing: boolean;
   onAddEvidence: (fact: EntityFact) => void;
   onRemoveEvidence: (factId: string, evidenceId: string) => void;
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  onOpenSource: SourceOpenHandler;
   documents: DocumentSummary[];
   allEntities: EntitySummary[];
   onAttachWorldEvidence: (profile: WorldProfile) => void;
@@ -357,7 +358,7 @@ export function RelationshipGroup({
   onArchive: (relationshipId: string) => void;
   onAddEvidence: (relationship: EntityRelationship) => void;
   onRemoveEvidence: (relationshipId: string, evidenceId: string) => void;
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  onOpenSource: SourceOpenHandler;
 }) {
   if (items.length === 0) return null;
   return (
@@ -404,7 +405,7 @@ export function RelationshipCard({
   onArchive: () => void;
   onAddEvidence: () => void;
   onRemoveEvidence: (evidenceId: string) => void;
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  onOpenSource: SourceOpenHandler;
 }) {
   const [supersedeOpen, setSupersedeOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
@@ -591,7 +592,7 @@ export function WorldProfileSection({
   entity: EntitySummary;
   entities: EntitySummary[];
   onAttachEvidence: (profile: WorldProfile) => void;
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  onOpenSource: SourceOpenHandler;
 }) {
   const queryClient = useQueryClient();
   const supported = entity.kind === "location" || entity.kind === "organization";
@@ -887,7 +888,7 @@ export function FactCard({
   reviewing: boolean;
   onAddEvidence: () => void;
   onRemoveEvidence: (evidenceId: string) => void;
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  onOpenSource: SourceOpenHandler;
 }) {
   const [supersedeOpen, setSupersedeOpen] = useState(false);
   const object =

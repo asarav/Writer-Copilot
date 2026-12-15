@@ -40,7 +40,7 @@ export async function seedContinuityFixtures(
     await expect(card.getByText("Confirmed", { exact: true })).toBeVisible();
     await card.getByRole("button", { name: "Attach", exact: true }).click();
     const evidence = page.getByRole("dialog", { name: "Attach evidence." });
-    await evidence.getByLabel("Block").selectOption({ index: fact.blockIndex });
+    await evidence.getByLabel("Committed block").selectOption({ index: fact.blockIndex });
     await evidence.getByRole("button", { name: "Attach evidence" }).click();
     await expect(evidence).toHaveCount(0);
     await expect(card.getByText(/Evidence · 1/)).toBeVisible();
