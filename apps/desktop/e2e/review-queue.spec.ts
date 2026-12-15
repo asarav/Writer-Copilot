@@ -51,8 +51,9 @@ test("reviews derived records from one queue and returns to it", async ({ page }
   await project.getByRole("button", { name: "Review", exact: true }).first().click();
   const review = page.getByRole("dialog", { name: "Review this scene." });
   await expect(review).toBeVisible();
-  await review.getByRole("button", { name: "Close dialog" }).click();
+  await page.keyboard.press("Escape");
   await expect(review).not.toBeVisible();
+  await expect(project).toBeVisible();
 
   await project.getByRole("button", { name: "Open source" }).first().click();
   await expect(project).not.toBeVisible();

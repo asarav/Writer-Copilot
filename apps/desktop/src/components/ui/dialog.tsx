@@ -1,6 +1,11 @@
 import {
+  createContext,
   forwardRef,
+  useCallback,
+  useContext,
+  useEffect,
   useRef,
+  useState,
   type ComponentProps,
   type ComponentPropsWithoutRef,
   type ElementRef,
@@ -10,7 +15,80 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export const Dialog = DialogPrimitive.Root;
+interface DialogEscapeContextValue {
+  isOpen: boolean;
+  requestClose: () => void;
+}
+
+const DialogEscapeContext = createContext<DialogEscapeContextValue | null>(null);
+
+interface DialogEscapeEntry {
+  requestClose: () => void;
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
+}
+
+// One module-level stack owns Escape dismissal. Radix registers the next layer's
+// Escape listener while the top layer unmounts, inside the same keydown event, so
+// its per-layer listeners can dismiss two nested dialogs from one keypress.
+const dialogStack: DialogEscapeEntry[] = [];
+let escapeListenerInstalled = false;
+
+function handleDialogEscape(event: KeyboardEvent) {
+  if (event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;
+  const top = dialogStack[dialogStack.length - 1];
+  if (!top) return;
+  event.stopImmediatePropagation();
+  top.onEscapeKeyDown?.(event);
+  if (event.defaultPrevented) return;
+  event.preventDefault();
+  top.requestClose();
+}
+
+function ensureDialogEscapeListener() {
+  if (escapeListenerInstalled || typeof window === "undefined") return;
+  escapeListenerInstalled = true;
+  window.addEventListener("keydown", handleDialogEscape, { capture: true });
+}
+
+const noop = () => undefined;
+
+export function Dialog({
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  children,
+  ...props
+}: ComponentProps<typeof DialogPrimitive.Root>) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const isControlled = open !== undefined;
+  const isOpen = isControlled ? open : uncontrolledOpen;
+  const onOpenChangeRef = useRef(onOpenChange);
+  useEffect(() => {
+    onOpenChangeRef.current = onOpenChange;
+  }, [onOpenChange]);
+
+  const requestClose = useCallback(() => {
+    if (!isControlled) setUncontrolledOpen(false);
+    onOpenChangeRef.current?.(false);
+  }, [isControlled]);
+
+  const handleOpenChange = useCallback(
+    (next: boolean) => {
+      if (!isControlled) setUncontrolledOpen(next);
+      onOpenChangeRef.current?.(next);
+    },
+    [isControlled],
+  );
+
+  return (
+    <DialogEscapeContext.Provider value={{ isOpen, requestClose }}>
+      <DialogPrimitive.Root {...props} open={isOpen} onOpenChange={handleOpenChange}>
+        {children}
+      </DialogPrimitive.Root>
+    </DialogEscapeContext.Provider>
+  );
+}
+
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
@@ -38,10 +116,42 @@ export const DialogContent = forwardRef<
   DialogContentProps
 >(
   (
-    { className, children, hideClose = false, onOpenAutoFocus, onCloseAutoFocus, ...props },
+    {
+      className,
+      children,
+      hideClose = false,
+      onOpenAutoFocus,
+      onCloseAutoFocus,
+      onEscapeKeyDown,
+      ...props
+    },
     ref,
   ) => {
     const openerRef = useRef<HTMLElement | null>(null);
+    const escapeContext = useContext(DialogEscapeContext);
+    const entryRef = useRef<DialogEscapeEntry | null>(null);
+    const onEscapeKeyDownRef = useRef(onEscapeKeyDown);
+    const isOpen = escapeContext?.isOpen ?? false;
+
+    useEffect(() => {
+      onEscapeKeyDownRef.current = onEscapeKeyDown;
+    }, [onEscapeKeyDown]);
+
+    useEffect(() => {
+      if (!isOpen) return;
+      const entry: DialogEscapeEntry = {
+        requestClose: escapeContext?.requestClose ?? noop,
+        onEscapeKeyDown: (event) => onEscapeKeyDownRef.current?.(event),
+      };
+      entryRef.current = entry;
+      ensureDialogEscapeListener();
+      dialogStack.push(entry);
+      return () => {
+        if (entryRef.current === entry) entryRef.current = null;
+        const index = dialogStack.indexOf(entry);
+        if (index >= 0) dialogStack.splice(index, 1);
+      };
+    }, [isOpen, escapeContext?.requestClose]);
 
     return (
       <DialogPrimitive.Portal>
@@ -66,6 +176,7 @@ export const DialogContent = forwardRef<
             }
             onCloseAutoFocus?.(event);
           }}
+          onEscapeKeyDown={onEscapeKeyDown}
           {...props}
         >
           {children}

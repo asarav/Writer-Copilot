@@ -259,6 +259,12 @@ versioning once public releases begin.
 
 ### Fixed
 
+- Escape now closes only the topmost open dialog in the desktop client. A module-level dialog
+  stack in the shared dialog primitive claims each Escape keydown before Radix's per-layer
+  listeners, calls only the top dialog's close path, and lets Radix restore focus to that dialog's
+  opener. Nested dialogs therefore leave their parent open with focus inside it. This covers
+  review dialogs, entity and scene dialogs, narrative frame dialogs, and every other dialog built
+  on `DialogContent`.
 - Event proposal source jumps now pass the exact Unicode scalar range and selected surface to the
   editor, so excerpts with leading or trailing ellipsis select the event sentence rather than a
   matching excerpt fragment.

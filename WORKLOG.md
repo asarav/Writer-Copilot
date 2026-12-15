@@ -4,6 +4,46 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-15 — Nested dialog Escape fix
+
+**Scope:** make Escape dismiss only the topmost dialog in the desktop client and keep focus
+inside the parent dialog. Fixes the nested-dialog defect found during Phase 3.5 review checks.
+
+### Change
+
+- Added a module-level dialog stack and one window-capture Escape listener in
+  `apps/desktop/src/components/ui/dialog.tsx`. The shared `Dialog` wrapper owns controlled and
+  uncontrolled open state and gives each `DialogContent` a `requestClose` callback. Open content
+  registers on mount and unregisters on close.
+- Escape is handled at the window capture phase, before Radix's per-layer document listeners. It
+  stops immediate propagation, calls the top dialog's optional `onEscapeKeyDown`, then requests
+  close only for that dialog. A single keypress cannot dismiss two layers, including when Radix
+  re-registers the parent layer while the child unmounts.
+- Radix still owns focus trapping, close buttons, outside clicks, and focus restoration to each
+  dialog's opener. Closing a nested dialog returns focus to the control that opened it, inside the
+  parent dialog. Closing a top-level dialog returns focus to its page trigger.
+- Added `apps/desktop/e2e/nested-dialogs.spec.ts`. The first regression test opens the Project
+  dialog, opens a nested scene review dialog, presses Escape once, and asserts the review dialog
+  closes while the Project dialog and Review tab stay open with focus on the Review button. A
+  second Escape then closes the Project dialog and returns focus to its main trigger. The second
+  test covers reusable nested dialogs: entity creation in the Entities drawer, scene creation in
+  the Scenes & events drawer, and the narrative frame dialog in the Project dialog.
+- Restored Escape close in the review queue source-return flow instead of using the close button.
+
+### Verification
+
+- `pnpm check` passed: Prettier, ESLint, rustfmt, workspace clippy with `-D warnings`, TypeScript,
+  303 Rust tests passed with 1 ignored, 75 Vitest tests passed, and 39 agent adapters validated.
+- `pnpm contracts:check`: 141 types current.
+- `pnpm build`: passed; main 444.45 kB, editor 424.62 kB, mock 102.21 kB, no >500 kB warning.
+- `pnpm test:e2e`: 50 passed, 1 opt-in perf skip, including both new nested-dialog tests.
+- `pnpm test:a11y`: 17 passed.
+- `git diff --check` passed before the commit.
+
+### Next action
+
+Phase 3.6 continuity analysis remains the next milestone slice in `phase-3-rest-plan.md`.
+
 ## 2026-12-15 — Phase 3.5 shared review queue delivered
 
 **Scope:** add one read-model review queue over mentions, scene and event proposals, and dialogue;

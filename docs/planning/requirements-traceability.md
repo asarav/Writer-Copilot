@@ -148,9 +148,9 @@ delivered; the later Phase 3 slice is outlined in
 
 - Rust domain and persistence: `cargo test --workspace` (303 passed, 1 ignored 130k search baseline).
 - Client logic and mock: `pnpm test:web` (75 tests).
-- User flows and accessibility: `pnpm test:e2e` (48 pass, 1 opt-in perf skip); `pnpm test:a11y` (17 checks).
+- User flows and accessibility: `pnpm test:e2e` (50 pass, 1 opt-in perf skip); `pnpm test:a11y` (17 checks).
 - Contract bindings: `pnpm contracts:check` (141 types current).
-- Production build: main chunk 443.27 kB, editor chunk 424.62 kB, browser mock chunk 102.21 kB, no
+- Production build: main chunk 444.45 kB, editor chunk 424.62 kB, browser mock chunk 102.21 kB, no
   Vite >500 kB warning.
 - Performance method: `apps/desktop/e2e/perf.spec.ts`; aggregate with `pnpm perf:aggregate`.
 - Current commands, results, and limitations: `WORKLOG.md`.
