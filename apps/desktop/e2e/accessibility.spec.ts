@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator } from "./support/fixtures";
+import { createEntity, expect, test, type Locator } from "./support/fixtures";
 import { openContinuity, seedContinuityFixtures } from "./support/continuity";
 
 test.use({ reducedMotion: "reduce" });
@@ -733,5 +733,90 @@ test("the knowledge section, dialogs, and reveals surfaces have no detectable ac
     await revealDialog.getByRole("button", { name: "Cancel" }).click();
     await expect(revealDialog).toHaveCount(0);
     await projectDialog.getByRole("button", { name: "Close dialog" }).click();
+  }
+});
+
+test("the world state history and event consequences surfaces have no detectable accessibility violations at three desktop sizes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+
+  await page.getByRole("button", { name: "Open story entities" }).click();
+  const drawer = page.getByRole("dialog", { name: "Entities" });
+  await createEntity(page, drawer, "Harbour", { kind: "location" });
+  const section = drawer.locator("section[aria-labelledby='world-history-heading']");
+  await expect(section).toBeVisible();
+  await section.getByRole("button", { name: "Record a world change" }).click();
+  const transitionDialog = page.getByRole("dialog", { name: "Record a world change." });
+  await transitionDialog
+    .getByLabel("Triggered by event")
+    .selectOption({ label: "The boat returns" });
+  await transitionDialog.getByLabel("Prior state").fill("The harbour is open to trade");
+  await transitionDialog.getByLabel("New state").fill("The harbour is closed");
+  await transitionDialog.getByLabel("Basis").selectOption("hypothesis");
+  await transitionDialog.getByRole("button", { name: "Record world change" }).click();
+  await expect(transitionDialog).toHaveCount(0);
+  await expect(section.getByText("The harbour is closed")).toBeVisible();
+  await drawer.getByRole("button", { name: "Close dialog" }).click();
+  await expect(drawer).toHaveCount(0);
+
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 1280, height: 800 },
+    { width: 760, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+
+    await page.getByRole("button", { name: "Open story entities" }).click();
+    const openDrawer = page.getByRole("dialog", { name: "Entities" });
+    await openDrawer
+      .getByRole("button", { name: /^Harbour/ })
+      .first()
+      .click();
+    const openSection = openDrawer.locator("section[aria-labelledby='world-history-heading']");
+    await expect(openSection.getByText("The harbour is closed")).toBeVisible();
+    await waitForAnimations(openDrawer);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+
+    await openSection.getByRole("button", { name: "Record a world change" }).click();
+    const openTransitionDialog = page.getByRole("dialog", { name: "Record a world change." });
+    await expect(openTransitionDialog).toBeVisible();
+    await waitForAnimations(openTransitionDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await openTransitionDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(openTransitionDialog).toHaveCount(0);
+    await openDrawer.getByRole("button", { name: "Close dialog" }).click();
+    await expect(openDrawer).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Open scenes and events" }).click();
+    const eventDrawer = page.getByRole("dialog", { name: /Scenes & events/i });
+    await eventDrawer.getByRole("tab", { name: "Events" }).click();
+    const eventSection = eventDrawer.locator(
+      "section[aria-labelledby='world-consequences-heading']",
+    );
+    await expect(eventSection.getByText("The harbour is closed")).toBeVisible();
+    await waitForAnimations(eventDrawer);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+
+    await eventSection.getByRole("button", { name: "Add consequence" }).click();
+    const consequenceDialog = page.getByRole("dialog", { name: "Record a world change." });
+    await expect(consequenceDialog).toBeVisible();
+    await waitForAnimations(consequenceDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await consequenceDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(consequenceDialog).toHaveCount(0);
+    await eventDrawer.getByRole("button", { name: "Close dialog" }).click();
+    await expect(eventDrawer).toHaveCount(0);
   }
 });

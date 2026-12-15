@@ -1,0 +1,269 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type {
+  DocumentSummary,
+  EntitySummary,
+  NarrativeEvent,
+  WorkspaceSnapshot,
+} from "@writer-copilot/contracts";
+import { mockInvoke } from "@/lib/mock/mock-backend";
+import { EntitiesDrawer } from "@/features/workspace/entities-drawer";
+import { ScenesAndEventsDrawer } from "@/features/workspace/scenes-and-events-drawer";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
+
+const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
+
+function makeClient() {
+  return new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+}
+
+function renderEntities(
+  documents: DocumentSummary[],
+  onOpenSource: SourceOpenHandler = () => undefined,
+) {
+  const queryClient = makeClient();
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <EntitiesDrawer
+        open
+        onOpenChange={() => undefined}
+        documents={documents}
+        onOpenSource={onOpenSource}
+      />
+    </QueryClientProvider>,
+  );
+}
+
+function renderEvents(documents: DocumentSummary[]) {
+  const queryClient = makeClient();
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <ScenesAndEventsDrawer
+        open
+        onOpenChange={() => undefined}
+        documents={documents}
+        view="events"
+        onViewChange={() => undefined}
+        onOpenSource={() => undefined}
+      />
+    </QueryClientProvider>,
+  );
+}
+
+async function createLocation(name = "Harbour"): Promise<EntitySummary> {
+  return (await mockInvoke("create_entity", {
+    input: { name, kind: "location", description: null },
+  })) as EntitySummary;
+}
+
+async function seedContext() {
+  const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;
+  const eventList = (await mockInvoke("list_events")) as NarrativeEvent[];
+  const event = eventList.find((entry) => !entry.archivedAt);
+  if (!event) throw new Error("Seeded project needs an event.");
+  return { workspace, event };
+}
+
+beforeEach(async () => {
+  localStorage.clear();
+  await mockInvoke("open_project", { path: DEMO_PATH });
+});
+
+describe("World state transitions", () => {
+  it("records, reviews, edits, supersedes, archives, and attaches evidence from an entity history", async () => {
+    const user = userEvent.setup();
+    const { workspace, event } = await seedContext();
+    await createLocation();
+    const onOpenSource = vi.fn();
+    renderEntities(workspace.documents, onOpenSource);
+
+    await user.click(await screen.findByRole("button", { name: /^Harbour/ }));
+    expect(await screen.findByText(/No world state changes recorded yet/)).toBeInTheDocument();
+    const addButton = screen.getByRole("button", { name: "Record a world change" });
+
+    await user.click(addButton);
+    let dialog = screen.getByRole("dialog", { name: "Record a world change." });
+    await waitFor(() => expect(within(dialog).getByLabelText("Triggered by event")).toHaveFocus());
+    expect(within(dialog).getByText("Ctrl/Cmd+Enter to save")).toBeInTheDocument();
+    const submit = within(dialog).getByRole("button", { name: "Record world change" });
+    expect(submit).toBeDisabled();
+    await user.selectOptions(within(dialog).getByLabelText("Triggered by event"), event.id);
+    await user.type(within(dialog).getByLabelText("Prior state"), "The harbour is open.");
+    await user.type(within(dialog).getByLabelText("New state"), "The harbour is closed.");
+    await user.selectOptions(within(dialog).getByLabelText("Basis"), "hypothesis");
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+
+    const card = await screen.findByRole("listitem", {
+      name: /World change for Harbour: The harbour is open\. to The harbour is closed\./,
+    });
+    expect(within(card).getByText("Hypothesis")).toBeInTheDocument();
+    expect(within(card).getByText("Prior state → new state")).toBeInTheDocument();
+    await waitFor(() => expect(addButton).toHaveFocus());
+
+    await user.click(within(card).getByRole("button", { name: "Confirm" }));
+    await waitFor(() => expect(within(card).getByText("Confirmed")).toBeInTheDocument());
+    await waitFor(() => expect(card).toHaveFocus());
+    await user.click(within(card).getByRole("button", { name: "Defer" }));
+    await waitFor(() => expect(within(card).getByText("Deferred")).toBeInTheDocument());
+    await waitFor(() => expect(card).toHaveFocus());
+
+    await user.click(within(card).getByRole("button", { name: "Supersede" }));
+    let supersedeDialog = screen.getByRole("dialog", { name: "Supersede this world change?" });
+    await user.click(within(supersedeDialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(within(card).getByRole("button", { name: "Edit" })).toHaveFocus());
+    await user.click(within(card).getByRole("button", { name: "Supersede" }));
+    supersedeDialog = screen.getByRole("dialog", { name: "Supersede this world change?" });
+    await user.click(within(supersedeDialog).getByRole("button", { name: "Supersede change" }));
+    await waitFor(() => expect(within(card).getByText("Superseded")).toBeInTheDocument());
+    await waitFor(() => expect(card).toHaveFocus());
+    expect(within(card).getByRole("button", { name: "Edit" })).toBeDisabled();
+
+    await user.click(addButton);
+    dialog = screen.getByRole("dialog", { name: "Record a world change." });
+    await user.selectOptions(within(dialog).getByLabelText("Triggered by event"), event.id);
+    await user.type(within(dialog).getByLabelText("Prior state"), "The guild meets.");
+    await user.type(within(dialog).getByLabelText("New state"), "The guild waits.");
+    await user.click(within(dialog).getByRole("button", { name: "Record world change" }));
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+
+    const secondCard = await screen.findByRole("listitem", {
+      name: /World change for Harbour: The guild meets\. to The guild waits\./,
+    });
+    await waitFor(() => expect(addButton).toHaveFocus());
+
+    await user.click(within(secondCard).getByRole("button", { name: "Attach" }));
+    const evidenceDialog = screen.getByRole("dialog", { name: "Attach evidence." });
+    await user.click(
+      await within(evidenceDialog).findByRole("button", { name: "Attach evidence" }),
+    );
+    await waitFor(() => expect(evidenceDialog).not.toBeInTheDocument());
+    expect(await within(secondCard).findByText(/The tide went out at dawn/)).toBeInTheDocument();
+    await user.click(
+      within(secondCard).getByRole("button", { name: "Open source for The Salt Road" }),
+    );
+    expect(onOpenSource).toHaveBeenCalledWith(
+      expect.objectContaining({
+        blockIndex: 0,
+        charStart: null,
+        charEnd: null,
+      }),
+    );
+    const sourceTarget = onOpenSource.mock.calls[0]?.[0] as {
+      documentId: string;
+      revisionId: string;
+    };
+    expect(sourceTarget.documentId).toBeTruthy();
+    expect(sourceTarget.revisionId).toBeTruthy();
+
+    await user.click(
+      within(secondCard).getByRole("button", { name: "Remove evidence from The Salt Road" }),
+    );
+    await waitFor(() =>
+      expect(within(secondCard).queryByText(/The tide went out at dawn/)).not.toBeInTheDocument(),
+    );
+
+    await user.click(within(secondCard).getByRole("button", { name: "Confirm" }));
+    await waitFor(() => expect(within(secondCard).getByText("Confirmed")).toBeInTheDocument());
+    await waitFor(() => expect(secondCard).toHaveFocus());
+    await user.click(within(secondCard).getByRole("button", { name: "Edit" }));
+    dialog = screen.getByRole("dialog", { name: "Edit world change." });
+    await user.clear(within(dialog).getByLabelText("New state"));
+    await user.type(within(dialog).getByLabelText("New state"), "The guild waits until dawn.");
+    await user.click(within(dialog).getByRole("button", { name: "Save world change" }));
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await within(secondCard).findByText("The guild waits until dawn.");
+    expect(within(secondCard).getByText("Unreviewed")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(within(secondCard).getByRole("button", { name: "Edit" })).toHaveFocus(),
+    );
+
+    await user.click(within(secondCard).getByRole("button", { name: "Archive" }));
+    let archiveDialog = screen.getByRole("dialog", { name: "Archive this world change?" });
+    await user.click(within(archiveDialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() =>
+      expect(within(secondCard).getByRole("button", { name: "Edit" })).toHaveFocus(),
+    );
+    await user.click(within(secondCard).getByRole("button", { name: "Archive" }));
+    archiveDialog = screen.getByRole("dialog", { name: "Archive this world change?" });
+    await user.click(within(archiveDialog).getByRole("button", { name: "Archive change" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("listitem", { name: /The guild waits/ })).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(addButton).toHaveFocus());
+  });
+
+  it("adds immediate and delayed consequences from the event record with the event preselected", async () => {
+    const user = userEvent.setup();
+    const { workspace } = await seedContext();
+    const structure = (await mockInvoke("get_narrative_structure")) as {
+      defaultFrameId: string;
+    };
+    const event = (await mockInvoke("create_event", {
+      input: {
+        title: "The storm at noon",
+        summary: null,
+        frameId: structure.defaultFrameId,
+        timelineId: null,
+        locationEntityId: null,
+        timeLabel: null,
+        validFrom: null,
+        validTo: null,
+        order: { storyOrder: 2, revealOrder: null, manuscriptOrder: null },
+      },
+    })) as NarrativeEvent;
+    await createLocation("Quay");
+    renderEvents(workspace.documents);
+    await user.click(await screen.findByRole("button", { name: /The storm at noon/ }));
+
+    const heading = await screen.findByRole("heading", { name: "World consequences" });
+    const section = heading.closest("section");
+    if (!section) throw new Error("World consequences section is missing.");
+    expect(
+      await within(section).findByText(/No world consequences recorded for this event yet/),
+    ).toBeInTheDocument();
+
+    await user.click(within(section).getByRole("button", { name: "Add consequence" }));
+    let dialog = screen.getByRole("dialog", { name: "Record a world change." });
+    await waitFor(() =>
+      expect(within(dialog).getByLabelText("Affected place or organization")).toHaveFocus(),
+    );
+    expect(within(dialog).getByLabelText("Triggered by event")).toHaveValue(event.id);
+    const entitySelect = within(dialog).getByLabelText("Affected place or organization");
+    await user.selectOptions(
+      entitySelect,
+      within(entitySelect).getByRole("option", { name: "Quay" }),
+    );
+    await user.type(within(dialog).getByLabelText("Prior state"), "The quay is open.");
+    await user.type(within(dialog).getByLabelText("New state"), "The quay is closed.");
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+
+    await user.click(within(section).getByRole("button", { name: "Add consequence" }));
+    dialog = screen.getByRole("dialog", { name: "Record a world change." });
+    expect(within(dialog).getByLabelText("Triggered by event")).toHaveValue(event.id);
+    const entitySelectSecond = within(dialog).getByLabelText("Affected place or organization");
+    await user.selectOptions(
+      entitySelectSecond,
+      within(entitySelectSecond).getByRole("option", { name: "Quay" }),
+    );
+    await user.type(within(dialog).getByLabelText("Prior state"), "The quay is closed.");
+    await user.type(within(dialog).getByLabelText("New state"), "Trade resumes after a week.");
+    await user.selectOptions(within(dialog).getByLabelText("Timing"), "delayed");
+    await user.click(within(dialog).getByRole("button", { name: "Record world change" }));
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+
+    expect(
+      await within(section).findByRole("heading", { name: "Immediate · 1" }),
+    ).toBeInTheDocument();
+    expect(within(section).getByRole("heading", { name: "Delayed · 1" })).toBeInTheDocument();
+    const immediateList = within(section).getByRole("list", { name: "Immediate consequences" });
+    const delayedList = within(section).getByRole("list", { name: "Delayed consequences" });
+    expect(within(immediateList).getByText("The quay is closed.")).toBeInTheDocument();
+    expect(within(delayedList).getByText("Trade resumes after a week.")).toBeInTheDocument();
+  });
+});
