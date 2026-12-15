@@ -27,6 +27,7 @@ requirements affected, and migration implications.
 | [0018](0018-project-style-profile.md)          | Local project style profile foundations               | accepted |
 | [0019](0019-entity-mentions.md)                | Deterministic entity mentions and review queue        | accepted |
 | [0020](0020-scene-and-event-extraction.md)     | Deterministic scene and event extraction proposals    | accepted |
+| [0021](0021-dialogue-attribution.md)           | Deterministic dialogue attribution and review         | accepted |
 
 ## Still open
 
