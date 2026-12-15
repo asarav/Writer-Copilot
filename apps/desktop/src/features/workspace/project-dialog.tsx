@@ -30,6 +30,7 @@ import {
 } from "@/features/workspace/narrative-structure-view";
 import { StyleProfileView } from "@/features/workspace/style-profile-view";
 import { MentionsView, type MentionFilters } from "@/features/workspace/mentions-view";
+import { ReviewQueueView } from "@/features/workspace/review-queue-view";
 
 interface ProjectDialogProps {
   open: boolean;
@@ -39,13 +40,22 @@ interface ProjectDialogProps {
   closing: boolean;
   documents: DocumentSummary[];
   onMentionSource: (mention: EntityMention) => void;
+  onReviewSource: (
+    documentId: string,
+    blockIndex: number,
+    excerpt: string,
+    revisionId?: string,
+    charStart?: number | null,
+    charEnd?: number | null,
+    surface?: string | null,
+  ) => void;
   view: View;
   onViewChange: (view: View) => void;
 }
 
-export type View = "project" | "narrative" | "style" | "mentions";
+export type View = "project" | "narrative" | "style" | "mentions" | "review";
 
-const TAB_ORDER: View[] = ["project", "narrative", "style", "mentions"];
+const TAB_ORDER: View[] = ["project", "narrative", "style", "mentions", "review"];
 
 export function ProjectDialog({
   open,
@@ -55,6 +65,7 @@ export function ProjectDialog({
   closing,
   documents,
   onMentionSource,
+  onReviewSource,
   view,
   onViewChange,
 }: ProjectDialogProps) {
@@ -168,7 +179,7 @@ export function ProjectDialog({
             <DialogTitle>{project.name}</DialogTitle>
             <DialogDescription id="project-dialog-description">
               Local project settings, health, the intended style, the frames and timelines behind
-              the story, and the entity mentions that need review.
+              the story, and the derived records that need review.
             </DialogDescription>
           </DialogHeader>
 
@@ -210,6 +221,14 @@ export function ProjectDialog({
             >
               Mentions
             </TabButton>
+            <TabButton
+              active={view === "review"}
+              tabId="project-tab-review"
+              panelId="project-panel-review"
+              onClick={() => onViewChange("review")}
+            >
+              Review
+            </TabButton>
           </div>
 
           <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
@@ -224,6 +243,8 @@ export function ProjectDialog({
                 documents={documents}
                 onSource={onMentionSource}
               />
+            ) : view === "review" ? (
+              <ReviewQueueView documents={documents} onOpenSource={onReviewSource} />
             ) : (
               <NarrativeView
                 structure={structure}

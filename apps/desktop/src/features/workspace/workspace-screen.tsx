@@ -444,6 +444,64 @@ export function WorkspaceScreen() {
     })();
   };
 
+  const handleReviewSource = (
+    documentId: string,
+    blockIndex: number,
+    excerpt: string,
+    revisionId?: string,
+    charStart?: number | null,
+    charEnd?: number | null,
+    surface?: string | null,
+  ) => {
+    void (async () => {
+      try {
+        if (documentId !== activeId) {
+          await editorActions.current?.commit("switch");
+        }
+        if (revisionId && charStart != null && charEnd != null && surface) {
+          const content = await command("load_document", { documentId });
+          if (content.revisionId !== revisionId) {
+            toast.error("The chapter changed since this record was found.", {
+              description: "Scan the project again to refresh its records.",
+            });
+            return;
+          }
+          queryClient.setQueryData(queryKeys.document(content.documentId), content);
+          setSelectedId(content.documentId);
+          setFindRequest(null);
+          setProjectOpen(false);
+          setSelectionRequest({
+            documentId,
+            revisionId: content.revisionId,
+            blockIndex,
+            charStart,
+            charEnd,
+            surface,
+            token: Date.now(),
+          });
+        } else {
+          setSelectedId(documentId);
+          const query = excerpt.split("\n")[0]?.slice(0, 60) || excerpt.slice(0, 60);
+          setFindRequest({ query, token: Date.now(), blockId: `block-${blockIndex}` });
+          setProjectOpen(false);
+        }
+        const title = documents.find((document) => document.id === documentId)?.title;
+        toast("Source opened.", {
+          description: title ? `${title}, block ${blockIndex}.` : undefined,
+          action: {
+            label: "Back to review",
+            onClick: () => {
+              setProjectOpen(true);
+              setProjectView("review");
+            },
+          },
+        });
+      } catch (error) {
+        toast.error("Could not open the source.", { description: errorMessage(error) });
+      }
+    })();
+  };
+
   const handleMentionSource = (mention: EntityMention) => {
     void (async () => {
       try {
@@ -764,6 +822,7 @@ export function WorkspaceScreen() {
           closing={closeProject.isPending}
           documents={documents}
           onMentionSource={handleMentionSource}
+          onReviewSource={handleReviewSource}
           view={projectView}
           onViewChange={setProjectView}
         />

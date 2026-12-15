@@ -305,7 +305,7 @@ export function SceneEventProposals({
   );
 }
 
-function ProposalReviewDialog({
+export function ProposalReviewDialog({
   proposal,
   documents,
   onOpenSource,

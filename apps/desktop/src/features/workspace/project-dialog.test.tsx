@@ -11,6 +11,7 @@ function renderDialog(
   project: ProjectSummary,
   documents: DocumentSummary[] = [],
   onMentionSource: (mention: unknown) => void = () => undefined,
+  onReviewSource: (...args: unknown[]) => void = () => undefined,
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -31,6 +32,7 @@ function renderDialog(
           closing={false}
           documents={documents}
           onMentionSource={onMentionSource}
+          onReviewSource={onReviewSource}
           view={view}
           onViewChange={setView}
         />
@@ -75,10 +77,61 @@ describe("ProjectDialog tabs", () => {
     );
 
     await user.keyboard("{End}");
-    expect(screen.getByRole("tab", { name: "Mentions" })).toHaveFocus();
+    expect(screen.getByRole("tab", { name: "Review" })).toHaveFocus();
+    expect(screen.getByRole("tabpanel", { name: "Review" })).toHaveAttribute(
+      "id",
+      "project-panel-review",
+    );
 
     await user.keyboard("{Home}");
     expect(projectTab).toHaveFocus();
+  });
+});
+
+describe("ProjectDialog review queue", () => {
+  it("lists derived records, filters them, and opens a review dialog", async () => {
+    const user = userEvent.setup();
+    await mockInvoke("open_project", {
+      path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+    });
+    await mockInvoke("scan_entity_mentions");
+    await mockInvoke("scan_scene_event_proposals");
+    await mockInvoke("scan_dialogue_attributions");
+    const direct = (await mockInvoke("list_review_queue", {
+      input: {
+        kinds: [],
+        status: "needsReview",
+        documentId: null,
+        olderThanDays: null,
+        limit: 50,
+        offset: 0,
+      },
+    })) as { total: number };
+    expect(direct.total).toBeGreaterThan(0);
+    const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;
+    const onReviewSource = vi.fn();
+    renderDialog(workspace.project, workspace.documents, () => undefined, onReviewSource);
+
+    await user.click(screen.getByRole("tab", { name: "Review" }));
+    expect(await screen.findByRole("heading", { name: "Review queue" })).toBeInTheDocument();
+    expect((await screen.findAllByRole("button", { name: "Open source" })).length).toBeGreaterThan(
+      0,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Scene proposal" }));
+    expect(
+      (await screen.findAllByText("Scene proposal", { selector: ".eyebrow" })).length,
+    ).toBeGreaterThan(0);
+
+    const source = screen.getAllByRole("button", { name: "Open source" })[0];
+    expect(source).toBeDefined();
+    await user.click(source!);
+    expect(onReviewSource).toHaveBeenCalled();
+
+    const review = screen.getAllByRole("button", { name: "Review" })[0];
+    expect(review).toBeDefined();
+    await user.click(review!);
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
   });
 });
 
