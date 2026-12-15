@@ -26,23 +26,32 @@ test("returns focus to the search trigger after Escape", async ({ page }) => {
   await expect(trigger).toBeFocused();
 });
 
-test("searches committed text and opens the matching chapter", async ({ page }) => {
+test("searches committed text and opens the exact matching passage", async ({ page }) => {
   await openDemo(page);
 
   await page.getByRole("button", { name: "Search manuscript" }).first().click();
   const search = page.getByRole("dialog");
   await expect(search.getByRole("heading", { name: /search the manuscript/i })).toBeVisible();
   await search.getByLabel("Search manuscript").fill("harbour");
+  await expect(search.getByText(/1 result/)).toBeVisible();
 
   const result = search.getByRole("button", { name: /open a map of small lies/i });
   await expect(result).toBeVisible();
   await result.click();
 
+  await expect(search).toBeHidden();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue(
     "A Map of Small Lies",
   );
-  await expect(page.getByRole("search")).toBeVisible();
-  await expect(page.getByLabel("Find in manuscript")).toHaveValue("harbour");
+  await expect
+    .poll(() => page.evaluate(() => window.getSelection()?.toString() ?? ""))
+    .toBe("harbour");
+
+  const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Source opened." });
+  await expect(toast).toBeVisible();
+  await toast.getByRole("button", { name: "Back to search" }).click();
+  await expect(search).toBeVisible();
+  await expect(search.getByLabel("Search manuscript")).toHaveValue("harbour");
 });
 
 test("archives a chapter and restores it from the archived list", async ({ page }) => {

@@ -228,16 +228,38 @@ describe("mock backend", () => {
       },
     });
 
+    const baseInput = {
+      bookId: null,
+      documentId: null,
+      limit: null,
+      caseSensitive: false,
+      wholeWord: false,
+      phrase: false,
+      revisionScope: "current",
+      linkedTo: [],
+    };
     const draftResults = (await invoke("search_project", {
-      input: { query: "ferryman", bookId: null, documentId: null, limit: null },
-    })) as unknown[];
-    expect(draftResults).toHaveLength(0);
+      input: { ...baseInput, query: "ferryman" },
+    })) as { total: number; groups: unknown[] };
+    expect(draftResults.total).toBe(0);
+    expect(draftResults.groups).toHaveLength(0);
 
     const results = (await invoke("search_project", {
-      input: { query: "harbour", bookId: null, documentId: null, limit: null },
-    })) as Array<{ documentId: string; snippet: string }>;
-    expect(results.length).toBeGreaterThan(0);
-    expect(results[0]?.snippet).toContain("harbour");
+      input: { ...baseInput, query: "harbour" },
+    })) as {
+      total: number;
+      groups: Array<{
+        items: Array<{
+          excerpt: string;
+          surface: string;
+          highlights: Array<{ start: number; end: number }>;
+        }>;
+      }>;
+    };
+    expect(results.total).toBeGreaterThan(0);
+    const item = results.groups[0]?.items[0];
+    expect(item?.surface).toBe("harbour");
+    expect(item?.excerpt.slice(item.highlights[0]?.start, item.highlights[0]?.end)).toBe("harbour");
   });
 
   it("imports a sample chapter and exports committed content", async () => {

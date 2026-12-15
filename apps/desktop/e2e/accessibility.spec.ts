@@ -33,14 +33,61 @@ test("the writing workspace has no automatically detectable accessibility violat
   expect(results.violations).toEqual([]);
 });
 
-test("the search dialog has no automatically detectable accessibility violations", async ({
+test("the search dialog options and results have no detectable accessibility violations", async ({
   page,
 }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
   await page.getByRole("button", { name: "Search manuscript" }).first().click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  const dialog = page.getByRole("dialog", { name: /search the manuscript/i });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel("Search manuscript").fill("harbour");
+  await dialog.getByRole("button", { name: "Whole word" }).click();
+  await dialog.getByLabel("Revision scope").selectOption("all");
+  await expect(dialog.getByRole("button", { name: /open a map of small lies/i })).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
+  await waitForAnimations(dialog);
+
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+
+  expect(results.violations).toEqual([]);
+});
+
+test("the historical source dialog has no detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  const editor = page.locator(".tiptap");
+  await editor.click();
+  await editor.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("The harbour held its breath.");
+  await page.keyboard.press("Control+s");
+  await expect(page.getByRole("status")).toContainText(/Revision 2 committed/, {
+    timeout: 10_000,
+  });
+  await editor.click();
+  await editor.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("The road went inland.");
+  await page.keyboard.press("Control+s");
+  await expect(page.getByRole("status")).toContainText(/Revision 3 committed/, {
+    timeout: 10_000,
+  });
+
+  await page.getByRole("button", { name: "Search manuscript" }).first().click();
+  const search = page.getByRole("dialog", { name: /search the manuscript/i });
+  await search.getByLabel("Search manuscript").fill("harbour");
+  await search.getByLabel("Revision scope").selectOption("historical");
+  await search.getByRole("button", { name: /open the salt road, revision 2/i }).click();
+  const dialog = page.getByRole("dialog", { name: "The Salt Road" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator("mark").first()).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
+  await waitForAnimations(dialog);
 
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
 
