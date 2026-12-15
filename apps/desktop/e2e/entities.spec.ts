@@ -44,6 +44,7 @@ test("records two entities with the same name and reviews an evidence-backed fac
   const evidenceDialog = page.getByRole("dialog", { name: "Attach evidence." });
   await evidenceDialog.getByRole("button", { name: "Attach evidence" }).click();
   await expect(drawer.getByText(/The tide went out at dawn/)).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
 
   await drawer.getByRole("button", { name: /Open source for The Salt Road/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");

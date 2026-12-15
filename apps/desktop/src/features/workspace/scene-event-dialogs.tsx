@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
 import type {
   CommittedBlocks,
   CreateEventInput,
@@ -743,9 +742,6 @@ export function EvidenceDialog({
       });
     },
     onSuccess: async () => {
-      toast.success("Evidence attached.", {
-        description: "The anchor points at this committed revision.",
-      });
       await onSaved();
     },
     onError: (mutationError) => setError(errorMessage(mutationError)),

@@ -36,6 +36,7 @@ test("creates a scene and event, links story records, and marks event evidence s
   const evidenceDialog = page.getByRole("dialog", { name: "Attach evidence." });
   await evidenceDialog.getByRole("button", { name: "Attach evidence" }).click();
   await expect(drawer.getByText(/The tide went out at dawn/)).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
 
   await drawer.getByRole("tab", { name: "Scenes" }).click();
   await drawer.getByRole("button", { name: /The harbour at dusk/ }).click();

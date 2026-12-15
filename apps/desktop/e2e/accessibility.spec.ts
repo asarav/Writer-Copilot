@@ -13,7 +13,9 @@ test("the project home has no automatically detectable accessibility violations"
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Write the thing/i })).toBeVisible();
+  const heading = page.getByRole("heading", { name: /Write the thing/i });
+  await expect(heading).toBeVisible();
+  expect(await heading.evaluate((node) => getComputedStyle(node).animationDelay)).toBe("0s");
 
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
 

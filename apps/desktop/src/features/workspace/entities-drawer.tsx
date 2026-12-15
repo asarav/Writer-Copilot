@@ -2523,9 +2523,6 @@ function EvidenceDialog({
       });
     },
     onSuccess: async () => {
-      toast.success("Evidence attached.", {
-        description: "The anchor points at this committed revision.",
-      });
       await onSaved();
     },
     onError: (mutationError) => setError(errorMessage(mutationError)),
