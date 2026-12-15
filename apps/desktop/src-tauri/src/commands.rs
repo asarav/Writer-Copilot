@@ -17,22 +17,23 @@ use writer_core::dto::{
     LinkCharacterKnowledgeEvidenceInput, LinkCharacterProfileEvidenceInput,
     LinkCharacterStateEvidenceInput, LinkEventEvidenceInput, LinkEventParticipantInput,
     LinkEventSceneInput, LinkEvidenceInput, LinkRelationshipEvidenceInput,
-    LinkSceneParticipantInput, LinkWorldProfileEvidenceInput, ListContinuityFindingsInput,
-    ListDialogueAttributionsInput, ListEntityMentionsInput, ListSceneEventProposalsInput,
-    NarrativeEvent, NarrativeFrame, NarrativeStructure, NarrativeTimeline, ProjectHealth,
-    ProjectStyleProfile, ProjectSummary, ReaderReveal, RecentProject, RenameDocumentInput,
-    ReorderDocumentInput, ResolveContinuityFindingInput, ResolveDialogueAttributionInput,
-    ResolveEntityMentionInput, ResolveEventProposalInput, ResolveSceneProposalInput,
-    ReviewCharacterKnowledgeInput, ReviewEventInput, ReviewFactInput, ReviewQueueInput,
-    ReviewQueueResponse, ReviewRelationshipInput, ReviewSceneInput, ReviewWorldProfileInput,
-    RevisionContent, RevisionSummary, SaveCharacterKnowledgeInput, SaveCharacterProfileInput,
-    SaveCharacterStateInput, SaveDraftInput, SaveDraftResult, SaveReaderRevealInput,
+    LinkSceneParticipantInput, LinkWorldProfileEvidenceInput, LinkWorldTransitionEvidenceInput,
+    ListContinuityFindingsInput, ListDialogueAttributionsInput, ListEntityMentionsInput,
+    ListSceneEventProposalsInput, NarrativeEvent, NarrativeFrame, NarrativeStructure,
+    NarrativeTimeline, ProjectHealth, ProjectStyleProfile, ProjectSummary, ReaderReveal,
+    RecentProject, RenameDocumentInput, ReorderDocumentInput, ResolveContinuityFindingInput,
+    ResolveDialogueAttributionInput, ResolveEntityMentionInput, ResolveEventProposalInput,
+    ResolveSceneProposalInput, ReviewCharacterKnowledgeInput, ReviewEventInput, ReviewFactInput,
+    ReviewQueueInput, ReviewQueueResponse, ReviewRelationshipInput, ReviewSceneInput,
+    ReviewWorldProfileInput, ReviewWorldTransitionInput, RevisionContent, RevisionSummary,
+    SaveCharacterKnowledgeInput, SaveCharacterProfileInput, SaveCharacterStateInput,
+    SaveDraftInput, SaveDraftResult, SaveReaderRevealInput, SaveWorldTransitionInput,
     ScanContinuityResult, ScanDialogueAttributionsResult, ScanEntityMentionsResult,
     ScanSceneEventProposalsResult, Scene, SceneEventProposal, SceneEventProposalList,
     SearchIndexStatus, SearchInput, SearchResponse, SnapshotSummary, UpdateEntityInput,
     UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput,
     UpdateProjectStyleProfileInput, UpdateRelationshipInput, UpdateSceneInput,
-    UpdateWorldProfileInput, WorkspaceSnapshot, WorldProfile,
+    UpdateWorldProfileInput, WorkspaceSnapshot, WorldProfile, WorldTransition,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -1077,6 +1078,78 @@ pub async fn unlink_character_knowledge_evidence(
     run(service, move |service| {
         service.with_session(|session| {
             session.unlink_character_knowledge_evidence(&knowledge_id, &evidence_id)
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_world_transitions(
+    service: State<'_, Arc<ProjectService>>,
+    entity_id: Option<String>,
+    event_id: Option<String>,
+) -> CommandResult<Vec<WorldTransition>> {
+    run(service, move |service| {
+        service.with_session(|session| {
+            session.list_world_transitions(entity_id.as_deref(), event_id.as_deref())
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn save_world_transition(
+    service: State<'_, Arc<ProjectService>>,
+    input: SaveWorldTransitionInput,
+) -> CommandResult<WorldTransition> {
+    run(service, move |service| {
+        service.with_session(|session| session.save_world_transition(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn review_world_transition(
+    service: State<'_, Arc<ProjectService>>,
+    input: ReviewWorldTransitionInput,
+) -> CommandResult<WorldTransition> {
+    run(service, move |service| {
+        service.with_session(|session| session.review_world_transition(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_world_transition(
+    service: State<'_, Arc<ProjectService>>,
+    transition_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_world_transition(&transition_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn link_world_transition_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    input: LinkWorldTransitionEvidenceInput,
+) -> CommandResult<WorldTransition> {
+    run(service, move |service| {
+        service.with_session(|session| session.link_world_transition_evidence(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn unlink_world_transition_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    transition_id: String,
+    evidence_id: String,
+) -> CommandResult<WorldTransition> {
+    run(service, move |service| {
+        service.with_session(|session| {
+            session.unlink_world_transition_evidence(&transition_id, &evidence_id)
         })
     })
     .await

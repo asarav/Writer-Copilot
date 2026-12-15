@@ -767,6 +767,10 @@ impl ProjectSession {
                       + (SELECT COUNT(*) FROM character_profile_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2)
                       + (SELECT COUNT(*) FROM character_state_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM character_knowledge_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM world_transition_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2);",
                 params![project_id, evidence_id],
                 |row| row.get(0),
@@ -1175,6 +1179,10 @@ impl ProjectSession {
                       + (SELECT COUNT(*) FROM character_profile_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2)
                       + (SELECT COUNT(*) FROM character_state_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM character_knowledge_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM world_transition_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2);",
                 params![project_id, evidence_id],
                 |row| row.get(0),
@@ -1385,6 +1393,7 @@ impl ProjectSession {
             "character_profile_evidence" => ("character_profile_evidence", "profile_id"),
             "character_state_evidence" => ("character_state_evidence", "state_id"),
             "character_knowledge_evidence" => ("character_knowledge_evidence", "knowledge_id"),
+            "world_transition_evidence" => ("world_transition_evidence", "transition_id"),
             _ => {
                 return Err(CoreError::Internal(
                     "Unknown evidence link table.".to_string(),

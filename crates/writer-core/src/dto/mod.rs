@@ -26,6 +26,9 @@ pub use entity_mentions::*;
 mod knowledge;
 pub use knowledge::*;
 
+mod world_transitions;
+pub use world_transitions::*;
+
 mod scene_extraction;
 pub use scene_extraction::*;
 

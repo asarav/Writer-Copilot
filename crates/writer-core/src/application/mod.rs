@@ -16,6 +16,7 @@ mod scenes_and_events;
 mod search;
 mod style_profile;
 mod world_profiles;
+mod world_transitions;
 
 pub use global_store::{GlobalStore, RecentProjectRecord};
 pub use project_service::{ProjectService, ProjectSession};

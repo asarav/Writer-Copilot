@@ -86,6 +86,7 @@ id_type!(CharacterProfileId, "character profile");
 id_type!(CharacterStateId, "character state");
 id_type!(CharacterKnowledgeId, "character knowledge");
 id_type!(ReaderRevealId, "reader reveal");
+id_type!(WorldTransitionId, "world state transition");
 
 #[cfg(test)]
 mod tests {

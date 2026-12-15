@@ -38,6 +38,9 @@ import type {
   ImportPreview,
   ImportResult,
   LinkCharacterKnowledgeEvidenceInput,
+  LinkWorldTransitionEvidenceInput,
+  ReviewWorldTransitionInput,
+  SaveWorldTransitionInput,
   LinkCharacterProfileEvidenceInput,
   LinkCharacterStateEvidenceInput,
   LinkEventEvidenceInput,
@@ -149,6 +152,15 @@ import {
   type MockCharacterKnowledge,
   type MockReaderReveal,
 } from "@/lib/mock/knowledge";
+import {
+  archiveMockWorldTransition,
+  linkMockWorldTransitionEvidence,
+  listMockWorldTransitions,
+  reviewMockWorldTransition,
+  saveMockWorldTransition,
+  unlinkMockWorldTransitionEvidence,
+  type MockWorldTransition,
+} from "@/lib/mock/world-transitions";
 import {
   EMPTY_DOCUMENT_JSON,
   countWordsInDocument,
@@ -387,6 +399,7 @@ interface MockProject {
   characterProfiles: MockCharacterProfile[];
   characterStates: MockCharacterState[];
   characterKnowledge: MockCharacterKnowledge[];
+  worldTransitions: MockWorldTransition[];
   readerReveals: MockReaderReveal[];
   styleProfile: ProjectStyleProfile | null;
   mentions: MockMention[];
@@ -559,6 +572,7 @@ function seedProject(): MockProject {
     characterProfiles: [],
     characterStates: [],
     characterKnowledge: [],
+    worldTransitions: [],
     readerReveals: [],
     styleProfile: null,
     mentions: [],
@@ -647,6 +661,7 @@ function loadState(): MockState {
       project.characterProfiles ??= [];
       project.characterStates ??= [];
       project.characterKnowledge ??= [];
+      project.worldTransitions ??= [];
       project.readerReveals ??= [];
       project.styleProfile ??= null;
       project.mentions ??= [];
@@ -2032,6 +2047,7 @@ class MockBackend {
           characterProfiles: [],
           characterStates: [],
           characterKnowledge: [],
+          worldTransitions: [],
           readerReveals: [],
           styleProfile: null,
           mentions: [],
@@ -3865,6 +3881,65 @@ class MockBackend {
         const result = unlinkMockCharacterKnowledgeEvidence(
           project,
           knowledgeId,
+          evidenceId,
+          (entry) => this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "list_world_transitions": {
+        const { entityId, eventId } = args as {
+          entityId?: string | null;
+          eventId?: string | null;
+        };
+        const project = this.currentProject;
+        return listMockWorldTransitions(project, entityId ?? null, eventId ?? null, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+      }
+      case "save_world_transition": {
+        const { input } = args as { input: SaveWorldTransitionInput };
+        const project = this.currentProject;
+        const result = saveMockWorldTransition(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "review_world_transition": {
+        const { input } = args as { input: ReviewWorldTransitionInput };
+        const project = this.currentProject;
+        const result = reviewMockWorldTransition(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "archive_world_transition": {
+        const { transitionId } = args as { transitionId: string };
+        const project = this.currentProject;
+        const result = archiveMockWorldTransition(project, transitionId);
+        this.save();
+        return result;
+      }
+      case "link_world_transition_evidence": {
+        const { input } = args as { input: LinkWorldTransitionEvidenceInput };
+        const project = this.currentProject;
+        const result = linkMockWorldTransitionEvidence(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "unlink_world_transition_evidence": {
+        const { transitionId, evidenceId } = args as {
+          transitionId: string;
+          evidenceId: string;
+        };
+        const project = this.currentProject;
+        const result = unlinkMockWorldTransitionEvidence(
+          project,
+          transitionId,
           evidenceId,
           (entry) => this.mockEvidence(project, entry),
         );

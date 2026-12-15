@@ -50,6 +50,7 @@ import type {
   LinkRelationshipEvidenceInput,
   LinkSceneParticipantInput,
   LinkWorldProfileEvidenceInput,
+  LinkWorldTransitionEvidenceInput,
   ListContinuityFindingsInput,
   ListDialogueAttributionsInput,
   ListEntityMentionsInput,
@@ -77,11 +78,13 @@ import type {
   ResolveEventProposalInput,
   ResolveSceneProposalInput,
   ReviewWorldProfileInput,
+  ReviewWorldTransitionInput,
   ReorderDocumentInput,
   SaveCharacterKnowledgeInput,
   SaveCharacterProfileInput,
   SaveCharacterStateInput,
   SaveReaderRevealInput,
+  SaveWorldTransitionInput,
   RevisionContent,
   RevisionSummary,
   SaveDraftInput,
@@ -108,6 +111,7 @@ import type {
   UpdateWorldProfileInput,
   WorkspaceSnapshot,
   WorldProfile,
+  WorldTransition,
 } from "@writer-copilot/contracts";
 import { toIpcError } from "@/lib/errors";
 
@@ -293,6 +297,30 @@ interface CommandMap {
     args: { knowledgeId: string; evidenceId: string };
     result: CharacterKnowledge;
   };
+  list_world_transitions: {
+    args: { entityId?: string | null; eventId?: string | null };
+    result: WorldTransition[];
+  };
+  save_world_transition: {
+    args: { input: SaveWorldTransitionInput };
+    result: WorldTransition;
+  };
+  review_world_transition: {
+    args: { input: ReviewWorldTransitionInput };
+    result: WorldTransition;
+  };
+  archive_world_transition: {
+    args: { transitionId: string };
+    result: null;
+  };
+  link_world_transition_evidence: {
+    args: { input: LinkWorldTransitionEvidenceInput };
+    result: WorldTransition;
+  };
+  unlink_world_transition_evidence: {
+    args: { transitionId: string; evidenceId: string };
+    result: WorldTransition;
+  };
   list_reader_reveals: { args: undefined; result: ReaderReveal[] };
   save_reader_reveal: { args: { input: SaveReaderRevealInput }; result: ReaderReveal };
   archive_reader_reveal: { args: { revealId: string }; result: null };
@@ -386,6 +414,8 @@ export const queryKeys = {
   characterStates: (entityId: string) => ["character-states", entityId] as const,
   characterKnowledge: (entityId: string) => ["character-knowledge", entityId] as const,
   readerReveals: ["reader-reveals"] as const,
+  worldTransitions: (entityId: string | null, eventId: string | null) =>
+    ["world-transitions", entityId, eventId] as const,
   scenes: (documentId: string | null) => ["scenes", documentId] as const,
   events: ["events"] as const,
   committedBlocks: (documentId: string, revisionId: string) =>

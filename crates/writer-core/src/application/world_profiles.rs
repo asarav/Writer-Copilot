@@ -426,6 +426,10 @@ impl ProjectSession {
                       + (SELECT COUNT(*) FROM character_profile_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2)
                       + (SELECT COUNT(*) FROM character_state_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM character_knowledge_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM world_transition_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2);",
                 params![project_id, evidence_id],
                 |row| row.get(0),
