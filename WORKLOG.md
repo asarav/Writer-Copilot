@@ -4,6 +4,81 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-15 — Phase 3.2 verification and Phase 3.3 dialogue attribution
+
+**Scope:** verify Phase 3.2 in the browser, fix confirmed defects with regression tests, clear the
+bundle warning, refresh stale docs, and deliver Phase 3.3 dialogue attribution (schema 11, domain,
+service, three commands, mock, Dialogue tab, tests, and docs).
+
+### Phase 3.2 fixes
+
+- Reproduced the event-proposal source-jump defect: excerpt search selected an earlier sentence
+  instead of the quoted event sentence. Source jumps now pass exact `charStart`, `charEnd`, and
+  surface to the editor selection request. `extraction.spec.ts` covers an excerpt with leading
+  context and a sentence containing `…`, and verifies the toast back action restores Proposals.
+- Proposal and mention review dialogs now cap at the viewport height, scroll the body, and keep a
+  sticky footer. The proposals browser test fills a 300-repeat summary at 760×900 and checks the
+  confirm button stays inside the viewport.
+- Scenes & events drawer tabs expose `id`, `aria-controls`, linked `tabpanel` roles and labels,
+  roving `tabIndex`, and Arrow/Home/End navigation. Source return restores the controlled tab.
+- `api.ts` loads the browser mock backend with a dynamic import. Production build: main chunk
+  426.20 kB, editor chunk 424.62 kB, mock chunk 94.16 kB, no >500 kB warning.
+
+### Phase 3.3 delivery
+
+- Added ADR 0021 and `phase-3.3-plan.md` before schema work, plus
+  `docs/components/dialogue-attribution.md`.
+- Added migration `0011_dialogue_attribution.sql` with `dialogue_attributions` and
+  `dialogue_speaker_candidates`, status/link/review checks, quote and excerpt checks, unique anchor,
+  and indexes. Schema version is 11; version 10 upgrade and backup tests pass.
+- Added the local extractor: straight/curly double quotes and curly single quotes, apostrophe
+  handling, dotted-title abbreviations inside a tag clause, 160-character tag window, fixed
+  speech-verb list, active character name/alias matching, tag before/after, optional `to`/`told`
+  addressee, shared-name ambiguity, pronoun/no-tag unattributed lines, 500-character excerpts,
+  unclosed and long quote skips, and public-domain Austen coverage.
+- Added the scan/list/resolve service: active character patterns, read-before-write transaction,
+  archived chapter skip, reviewed preservation, stale removal, independent counts, ordering,
+  pagination, active-character and current-revision checks, correction, terminal rejection, audit
+  counts/IDs only, and no manuscript change.
+- Added three Tauri commands, generated contracts (129 types), query keys, and a browser mock
+  module with parity tests for classification, ambiguity, aliases, stale revisions, archived
+  entities/documents, skipped quotes, and pagination.
+- Added the **Dialogue** tab between Events and Proposals, with inline scan feedback, chapter and
+  status filters, counts, load more, skipped-source details, rows, review dialog with candidate
+  radios and active-character select, optional addressee, note, confirm/update, two-step reject,
+  exact quote source jump, and Dialogue return action.
+- Added RTL coverage for the tab semantics, scan, exact source payload, confirm, and keyboard
+  navigation; Playwright coverage for the Austen flow, correction, rejection, exact selection,
+  source return, stale revision error, rescan refresh, archived chapter skip, three window sizes,
+  and no console/page errors or external requests; axe coverage for the queue and review dialog.
+
+### Browser check
+
+- Chromium against `http://localhost:1420` at 1440×1000, 1280×800, and 760×900.
+- Dialogue drawer screenshots were inspected at all three sizes. The filter row wraps cleanly at
+  760; the project name is hidden in the header at that width; no horizontal overflow was found.
+  The review dialog at 760 stays inside 900 px with the footer (`Open source`, `Reject`,
+  `Confirm speaker`) visible. Screenshots are in the system temp folder under `writer-ui-check`.
+- Previous Phase 3.2 screenshots for exact event selection and long proposal review were checked
+  during the fixes; the regression assertions now live in `extraction.spec.ts`.
+- Playwright asserts no console errors, page errors, external requests, horizontal overflow, or
+  visible text below 10 px on the reviewed drawer and dialog surfaces.
+
+### Verification
+
+- `pnpm check` passed: Prettier, ESLint, rustfmt, workspace clippy with `-D warnings`, TypeScript,
+  268 Rust tests passed with 1 ignored, 59 Vitest tests passed, and 39 agent adapters validated.
+- `pnpm contracts:check`: 129 types current.
+- `pnpm build`: passed; main 426.20 kB, editor 424.62 kB, mock 94.16 kB, no size warning.
+- `cd apps/desktop && pnpm exec playwright test --workers=2`: 39 passed, 1 opt-in perf skip.
+- `pnpm test:a11y`: 15 passed, including the Dialogue tab and review dialog.
+- Final CI results for the pushed head are reported in the handoff; no PR or merge was opened.
+
+### Next action
+
+Start Phase 3.4 source-grounded search from `phase-3-rest-plan.md`. Keep scans explicit and reuse
+the anchor, review, and audit conventions. Entity drawer split remains deferred.
+
 ## 2026-12-14 — Phase 3.2 scene and event extraction
 
 **Scope:** schema 10, deterministic scene and event proposals, four IPC commands, the split

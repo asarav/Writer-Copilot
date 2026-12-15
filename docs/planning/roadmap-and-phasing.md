@@ -70,16 +70,18 @@ visualization is Phase 5. AI style analysis is Phase 6.
 
 ## Phase 3 — Narrative extraction and retrieval
 
-Phases 3.1 and 3.2 are delivered. Phase 3.1 adds deterministic name and alias mentions with a
-review queue, ADR 0019, and schema 9. Phase 3.2 adds deterministic scene and event proposals,
-ADR 0020, and schema 10. See [`phase-3.1-plan.md`](phase-3.1-plan.md),
-[`phase-3.2-plan.md`](phase-3.2-plan.md), and the later outline in
-[`phase-3-rest-plan.md`](phase-3-rest-plan.md).
+Phases 3.1, 3.2, and 3.3 are delivered. Phase 3.1 adds deterministic name and alias mentions with
+a review queue, ADR 0019, and schema 9. Phase 3.2 adds deterministic scene and event proposals,
+ADR 0020, and schema 10. Phase 3.3 adds deterministic dialogue attribution with a review queue,
+ADR 0021, and schema 11. See [`phase-3.1-plan.md`](phase-3.1-plan.md),
+[`phase-3.2-plan.md`](phase-3.2-plan.md), [`phase-3.3-plan.md`](phase-3.3-plan.md), and the later
+outline in [`phase-3-rest-plan.md`](phase-3-rest-plan.md).
 
 - entity recognition and resolution candidates — 3.1 delivered: exact name and alias mentions,
   candidate review, and no automatic merge
 - scene/event extraction — 3.2 delivered: structural scenes, cue-and-verb events, review queue
-- dialogue attribution — 3.3 outline
+- dialogue attribution — 3.3 delivered: quoted speech, explicit speech tags, speaker candidates,
+  optional addressee, review queue, and exact source jump
 - source-grounded search — 3.4 outline
 - review queues — 3.5 outline
 - continuity analysis — 3.6 outline

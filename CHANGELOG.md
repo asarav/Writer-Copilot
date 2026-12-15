@@ -8,6 +8,31 @@ versioning once public releases begin.
 
 ### Added
 
+- Deterministic dialogue attribution with schema version 11. Separate `dialogue_attributions` and
+  `dialogue_speaker_candidates` tables keep quoted-speech reading aids away from manuscript text
+  and author-entered entities. Quote anchors store Unicode scalar ranges, excerpt offset, tag verb,
+  tag position, basis, explanation, status, optional speaker and addressee, review note, and
+  timestamps, with status/link/review checks and duplicate-anchor protection.
+- Local dialogue rules for straight and curly double quotes and curly single quotes, title
+  abbreviations, a 160-character tag window, a fixed speech-verb list, active character name and
+  alias matching, optional `to <name>` and `told <name>` addressees, shared-name ambiguity, and
+  pronoun/no-tag unattributed lines. Unclosed quotes and quotes over 500 characters are skipped;
+  alternating speakers are never guessed.
+- Three dialogue IPC commands, generated contracts, query keys, and full browser-mock parity.
+  Scans read every current revision before one write transaction, skip archived chapters, preserve
+  confirmed and rejected decisions, keep counts in audit events only, and never change the
+  manuscript. Confirmed attributions can be corrected; rejection is terminal.
+- A **Dialogue** tab in the Scenes & events drawer with scan feedback, chapter and status filters,
+  counts, load more, skipped-source details, rows with explanation and tag metadata, review
+  dialog with candidate radios and active-character select, optional addressee, note, correction,
+  and two-step terminal reject. Source jump selects the exact quote range and the toast back
+  action reopens the Dialogue tab.
+- Rust schema/domain/service tests, mock tests, RTL coverage, Playwright flow with public-domain
+  Austen dialogue, stale-revision and archived-chapter coverage, three-window layout assertions,
+  and axe checks for the Dialogue tab and review dialog.
+- [ADR 0021](docs/adr/0021-dialogue-attribution.md), the
+  [`phase-3.3-plan.md`](docs/planning/phase-3.3-plan.md) plan, and the
+  [`dialogue-attribution.md`](docs/components/dialogue-attribution.md) component specification.
 - Deterministic scene and event extraction proposals with schema version 10. Separate
   `scene_proposals` and `event_proposals` tables keep derived data away from author-entered
   records; review states are `unreviewed`, `confirmed`, and terminal `rejected`.
@@ -139,8 +164,9 @@ versioning once public releases begin.
   and explicit conversion warnings.
 - Deterministic Markdown and TXT export from committed revisions into the project `exports/`
   folder, with audit provenance.
-- Lazy-loaded editor, history, and scenes-and-events chunks. The Phase 2.4 main chunk is
-  547.03 kB, so Vite emits a > 500 kB warning.
+- Lazy-loaded editor, history, scenes-and-events, Project dialog, Entities drawer, and browser
+  mock chunks. The production main chunk is 426.20 kB, the editor chunk is 424.62 kB, and the mock
+  backend chunk is 94.16 kB, so Vite emits no >500 kB warning.
 - A repeatable 130k-word Playwright performance baseline and aggregation command.
 - Editorial writing workspace: manuscript sidebar, Tiptap editor, toolbar, save indicator,
   rename, history drawer, project health dialog.
@@ -155,6 +181,15 @@ versioning once public releases begin.
 
 ### Changed
 
+- The browser mock backend is now loaded dynamically in `api.ts`; the production build emits a
+  separate 94.16 kB mock chunk and the main chunk stays below 500 kB.
+- Review dialogs for scene/event proposals and entity mentions now use a maximum-height shell with
+  an internal scroll area and a sticky footer, so actions stay visible for long content at small
+  heights.
+- Drawer tabs in Scenes & events expose complete tab semantics: `id`, `aria-controls`, linked
+  `tabpanel` labels, roving `tabIndex`, and Arrow/Home/End navigation.
+- The Phase 3.3 Dialogue tab sits between Events and Proposals and shares the controlled drawer
+  view so a source jump returns to the same tab.
 - The Project dialog and Entities drawer now load on demand. The main bundle falls from 578.02 kB
   to 489.96 kB, and the Vite size warning is cleared.
 - Shared Playwright setup now lives in `apps/desktop/e2e/support/fixtures.ts`. Each spec uses the
@@ -172,6 +207,13 @@ versioning once public releases begin.
 
 ### Fixed
 
+- Event proposal source jumps now pass the exact Unicode scalar range and selected surface to the
+  editor, so excerpts with leading or trailing ellipsis select the event sentence rather than a
+  matching excerpt fragment.
+- Long proposal and mention review dialogs keep their footer actions visible at 760×900 by
+  scrolling the body independently.
+- The Scenes & events drawer restores the active tab after a source jump, including the Dialogue
+  tab.
 - Dialog opening no longer jumps left before settling, because the animation uses `scale` instead
   of a competing `transform`.
 - The style profile save action now stays visible below the scrolling fields. The dialog fits a
@@ -194,13 +236,15 @@ versioning once public releases begin.
 ### Known issues
 
 - Windows is the only runtime-tested target; macOS and Linux runtime support is later work.
-- `entities-drawer.tsx` and `scenes-and-events-drawer.tsx` remain large. Split them before the next
-  extraction work that edits either file heavily.
+- `entities-drawer.tsx` remains large. Its split stays deferred until extraction work edits the
+  entity drawer heavily; dialogue attribution did not edit it.
 - DOCX export, PDF, EPUB, project archive, worldbuilding, publication, and AI features are not
   implemented. See `docs/planning/deferred-work.md`.
 - Search is lexical only; it does not understand meaning or synonyms.
 - Narrative entities, facts, relationships, frames, timelines, scenes, events, and world profiles
-  are author-entered. There is no extraction, automatic resolution, merge, split, or graph yet.
+  are author-entered. Mentions, scene/event proposals, and dialogue attribution are deterministic
+  and local. There is no model-based extraction, pronoun resolution, automatic resolution, merge,
+  split, or graph yet.
 - Dynamic world state, event consequences, politics, economy, maps, and social simulation are not
   implemented. World profiles are static records.
 - Archived entities, relationships, frames, timelines, scenes, events, and world profiles cannot
@@ -208,6 +252,7 @@ versioning once public releases begin.
 - Existing facts and relationships keep legacy frame and timeline values. Foreign keys to the new
   structure records are not added yet.
 - Evidence anchors cover whole top-level blocks in the UI. A new document revision marks earlier
-  anchors stale, even when the quoted text did not change.
+  evidence anchors stale, even when the quoted text did not change. Derived mention, proposal, and
+  dialogue anchors keep their stored revision and are refreshed only by an explicit scan.
 - Import treats one file as one chapter. Chapter splitting and multi-document import are deferred.
 - Native desktop smoke tests are not yet automated; Playwright runs against the browser preview.

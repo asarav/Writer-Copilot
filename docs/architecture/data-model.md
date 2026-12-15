@@ -86,6 +86,17 @@ A scene source anchor is a committed revision plus a top-level block range. Even
 shared evidence table through `event_evidence`. A newer revision makes either anchor stale; the
 stored revision and indexes are never changed silently.
 
+Phase 3.3 stores derived dialogue attributions in `dialogue_attributions` and speaker candidates
+in `dialogue_speaker_candidates`. One row anchors one quoted span in one top-level block of a
+committed revision with Unicode scalar quote offsets, quote text, excerpt and excerpt start,
+status, optional speaker and addressee, tag verb, tag position, basis, explanation, note, and
+timestamps. Status is `unattributed`, `candidate`, `ambiguous`, `confirmed`, or `rejected`.
+Rejected rows clear speaker and addressee; confirmed rows require an active character speaker and
+review time. Candidate rows preserve shared-name ambiguity and read archived flags from entities.
+Scans skip archived documents, preserve reviewed decisions, replace only unreviewed rows, and never
+change manuscript text. Confirmed attributions may be corrected; rejection is terminal. See
+[ADR 0021](../adr/0021-dialogue-attribution.md).
+
 Phase 3.2 stores derived scene and event proposals in their own tables. A scene proposal keeps a
 committed block range; an event proposal keeps one block, a Unicode scalar range, a 500-character
 excerpt, and the excerpt's offset. Both store the title basis and a plain-language explanation.

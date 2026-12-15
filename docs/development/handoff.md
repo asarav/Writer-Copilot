@@ -29,7 +29,14 @@ Milestones M0–M3 and Phases 2.1–2.6 are implemented:
   summary and details, founded and dissolved labels, shared evidence, review, archive, and the
   World profile section);
 - Phase 2.6 authorial style profile (one local author-entered profile with audience, genres, point
-  of view, tense, distance, voice notes, preferences, avoid list, and boundaries).
+  of view, tense, distance, voice notes, preferences, avoid list, and boundaries);
+- Phase 3.1 entity mentions (deterministic name and alias matches over committed blocks, review
+  queue, exact source jump, and terminal reject);
+- Phase 3.2 scene and event proposals (deterministic structural scenes and cue-and-verb events,
+  editable review, atomic confirmation, and terminal reject);
+- Phase 3.3 dialogue attribution (quoted speech, local speech-tag rules, candidate and ambiguous
+  speakers, optional addressee, review with correction, exact quote jump, and stored skipped
+  counts).
 
 Writer Copilot is desktop-only for power-user writers. Phone-width layouts, touch-first or
 phone-specific UI, and mobile runtime support are out of scope and are not defects. A 760×900
@@ -41,17 +48,20 @@ ADR 0014, ADR 0015, schema versions 4 and 5 are in place. Phase 2.4 is delivered
 schema version 6. Phase 2.5 is delivered with ADR 0017 and schema version 7. Phase 2.6 is delivered
 with ADR 0018 and schema version 8. Phase 3.1 is delivered with ADR 0019 and schema version 9:
 deterministic entity mentions with a review queue. Phase 3.2 is delivered with ADR 0020 and schema
-version 10: deterministic scene and event proposals with a review queue. Phases 3.3–3.6 are
-outlined. DOCX/PDF/EPUB export, project archive, AI, dynamic world state, visualization,
-and publication are later. Deferred work and its triggers live in
+version 10: deterministic scene and event proposals with a review queue. Phase 3.3 is delivered
+with ADR 0021 and schema version 11: deterministic dialogue attribution with speaker/addressee
+review and exact source jump. Phases 3.4–3.6 are outlined. DOCX/PDF/EPUB export, project archive,
+AI, dynamic world state, visualization, and publication are later. Deferred work and its triggers
+live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Next actions
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
-2. Start Phase 3.3 from [`docs/planning/phase-3-rest-plan.md`](../planning/phase-3-rest-plan.md).
-   Phases 3.1 and 3.2 are complete; reuse their anchors, review states, and audit conventions.
-3. Keep mention and extraction scans explicit. They never run on open, typing, autosave, or commit.
+2. Start Phase 3.4 from [`docs/planning/phase-3-rest-plan.md`](../planning/phase-3-rest-plan.md).
+   Phases 3.1–3.3 are complete; reuse their anchors, review states, and audit conventions.
+3. Keep mention, extraction, and dialogue scans explicit. They never run on open, typing, autosave,
+   or commit.
 
 ## Prerequisites
 
@@ -78,8 +88,8 @@ The browser preview is a design and test harness. It uses `localStorage` and a m
 pnpm check               # format, lint, typecheck, Rust + web tests, agent config
 pnpm test:rust           # cargo test --workspace
 pnpm test:web            # Vitest
-pnpm test:e2e            # Playwright flows (30 pass, 1 opt-in perf skip)
-pnpm test:a11y           # Playwright + axe (12 checks, reduced motion)
+pnpm test:e2e            # Playwright flows (39 pass, 1 opt-in perf skip)
+pnpm test:a11y           # Playwright + axe (15 checks, reduced motion)
 pnpm contracts:check     # generated DTO freshness
 pnpm agents:check        # generated agent adapter freshness and links
 pnpm perf:aggregate      # summarize the last five 130k baseline runs
@@ -95,10 +105,11 @@ pnpm perf:aggregate
 
 ## CI status
 
-CI run `49349005734` passed on `main` for commit `42daf59`; all five jobs succeeded (Web and
-tooling, Browser and accessibility, Rust core, Windows compile and tests, macOS build-only). The
-browser job installs Chromium, runs the full Playwright suite, and uploads the report on failure.
-`Nightly UI` passed its first manual run on `6b02425`; scheduled runs remain separate. Check with:
+Phase 3.2 CI run `49439044865` passed on `main` for commit `d66f00a`; all five jobs succeeded (Web
+and tooling, Browser and accessibility, Rust core, Windows compile and tests, macOS build-only).
+Check the latest run on `main` after the Phase 3.3 push. The browser job installs Chromium, runs the
+full Playwright suite, and uploads the report on failure. `Nightly UI` remains separate from the
+five required jobs. Check with:
 
 ```sh
 curl -sS "https://api.github.com/repos/asarav/Writer-Copilot/actions/runs?branch=main&per_page=100"
