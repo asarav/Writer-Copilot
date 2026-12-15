@@ -74,7 +74,7 @@ export function DialogueRow({
       <blockquote className="mt-3 border-l-2 border-rule-strong pl-3 font-serif text-[0.98rem] leading-relaxed text-ink">
         {attribution.quoteText}
       </blockquote>
-      <p className="mt-2 font-mono text-micro uppercase tracking-[0.1em] text-ink">
+      <p className="mt-2 font-mono text-micro tracking-[0.08em] text-ink">
         {speakerLabel}
         {attribution.addresseeName ? ` → ${attribution.addresseeName}` : ""}
       </p>

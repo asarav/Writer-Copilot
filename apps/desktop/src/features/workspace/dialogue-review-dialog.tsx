@@ -101,7 +101,7 @@ export function DialogueReviewDialog({
             {attribution.explanation}
           </p>
           {attribution.candidates.length > 0 ? (
-            <p className="mt-2 font-mono text-micro uppercase tracking-[0.1em] text-ink">
+            <p className="mt-2 font-mono text-micro tracking-[0.08em] text-ink">
               Matches: {attribution.candidates.map((candidate) => candidate.entityName).join(", ")}
             </p>
           ) : null}

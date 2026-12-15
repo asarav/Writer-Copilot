@@ -17,6 +17,8 @@ import type {
   DocumentContent,
   DocumentSummary,
   EntityMention,
+  SearchGroup,
+  SearchResultItem,
   WorkspaceSnapshot,
 } from "@writer-copilot/contracts";
 import { command, queryKeys } from "@/lib/api";
@@ -28,6 +30,11 @@ import type { View as ProjectView } from "@/features/workspace/project-dialog";
 import type { View as ScenesView } from "@/features/workspace/scenes-and-events-drawer";
 import { ManuscriptSidebar } from "@/features/workspace/manuscript-sidebar";
 import { SearchPanel } from "@/features/workspace/search-panel";
+import {
+  SearchHistoricalDialog,
+  type HistoricalSourceRequest,
+} from "@/features/workspace/search-historical-dialog";
+import type { SearchSelectOutcome } from "@/features/workspace/search-model";
 import { ImportDialog } from "@/features/workspace/import-dialog";
 import { ExportDialog } from "@/features/workspace/export-dialog";
 import { ArchiveDocumentDialog } from "@/features/workspace/archive-document-dialog";
@@ -87,6 +94,7 @@ export function WorkspaceScreen() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [projectOpen, setProjectOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [historicalSource, setHistoricalSource] = useState<HistoricalSourceRequest | null>(null);
   const [entitiesOpen, setEntitiesOpen] = useState(false);
   const [scenesOpen, setScenesOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -262,18 +270,97 @@ export function WorkspaceScreen() {
 
   const clearFindRequest = useCallback(() => setFindRequest(null), []);
 
-  const handleSearchSelect = (documentId: string, query: string, blockId: string) => {
-    void (async () => {
-      try {
-        if (documentId !== activeId) {
-          await editorActions.current?.commit("switch");
-        }
-        setSelectedId(documentId);
-        setFindRequest({ query, token: Date.now(), blockId });
-      } catch {
-        // commit() already surfaced the failure; stay in the current chapter.
-      }
-    })();
+  const handleSearchSelect = async (
+    group: SearchGroup,
+    item: SearchResultItem,
+  ): Promise<SearchSelectOutcome> => {
+    if (
+      item.kind !== "manuscript" ||
+      item.blockIndex === null ||
+      item.charStart === null ||
+      item.charEnd === null ||
+      !item.surface
+    ) {
+      return { type: "stay", error: "This result does not point to a manuscript passage yet." };
+    }
+    if (!documents.some((document) => document.id === group.documentId)) {
+      return {
+        type: "stay",
+        error: "That chapter is no longer active. Run the search again.",
+      };
+    }
+    const sourceBase = {
+      documentId: group.documentId,
+      documentTitle: group.documentTitle,
+      bookTitle: group.bookTitle,
+      revisionId: group.revisionId,
+      revisionNumber: group.revisionNumber,
+      item,
+    };
+    if (!group.isCurrentRevision) {
+      return {
+        type: "close",
+        onClosed: () =>
+          setHistoricalSource({
+            ...sourceBase,
+            currentRevisionNumber: group.currentRevisionNumber,
+            staleNotice: false,
+          }),
+      };
+    }
+
+    try {
+      await editorActions.current?.commit("switch", { silent: true });
+    } catch (error) {
+      return { type: "stay", error: errorMessage(error) };
+    }
+
+    let content: DocumentContent;
+    try {
+      content = await command("load_document", { documentId: group.documentId });
+    } catch (error) {
+      return { type: "stay", error: `Could not open that chapter: ${errorMessage(error)}` };
+    }
+    queryClient.setQueryData(queryKeys.document(content.documentId), content);
+    setSelectedId(content.documentId);
+    setFindRequest(null);
+    setSelectionRequest(null);
+
+    if (content.revisionId !== group.revisionId) {
+      return {
+        type: "close",
+        onClosed: () =>
+          setHistoricalSource({
+            ...sourceBase,
+            currentRevisionNumber: content.revisionNumber,
+            staleNotice: true,
+          }),
+      };
+    }
+
+    const blockIndex = item.blockIndex;
+    setSelectionRequest({
+      documentId: group.documentId,
+      revisionId: group.revisionId,
+      blockIndex,
+      charStart: item.charStart,
+      charEnd: item.charEnd,
+      surface: item.surface,
+      token: Date.now(),
+    });
+    const title = group.documentTitle;
+    return {
+      type: "close",
+      onClosed: () => {
+        toast("Source opened.", {
+          description: `${title}, block ${blockIndex + 1}.`,
+          action: {
+            label: "Back to search",
+            onClick: () => setSearchOpen(true),
+          },
+        });
+      },
+    };
   };
 
   const handleEntitySource = (documentId: string, blockIndex: number, excerpt: string) => {
@@ -619,6 +706,14 @@ export function WorkspaceScreen() {
       ) : null}
 
       <SearchPanel open={searchOpen} onOpenChange={setSearchOpen} onSelect={handleSearchSelect} />
+      <SearchHistoricalDialog
+        request={historicalSource}
+        onClose={() => setHistoricalSource(null)}
+        onBackToSearch={() => {
+          setHistoricalSource(null);
+          setSearchOpen(true);
+        }}
+      />
       <Suspense fallback={null}>
         <EntitiesDrawer
           open={entitiesOpen}

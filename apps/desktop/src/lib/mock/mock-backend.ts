@@ -76,7 +76,6 @@ import type {
   Scene,
   SceneEventProposal,
   SearchInput,
-  SearchResult,
   SnapshotSummary,
   UpdateEntityInput,
   UpdateEventInput,
@@ -91,6 +90,7 @@ import type {
   WorldProfile,
   WorldProfileKind,
 } from "@writer-copilot/contracts";
+import { rebuildMockSearchIndex, searchMockProject } from "@/lib/mock/search";
 import {
   listMockDialogue,
   resolveMockDialogueAttribution,
@@ -106,7 +106,6 @@ import {
   countWordsInDocument,
   nodeText,
   parseEditorDocument,
-  textBlocks,
 } from "@/lib/editor-content";
 import { IpcError } from "@/lib/errors";
 
@@ -386,17 +385,6 @@ function sameContent(left: string, right: string): boolean {
 function importTitle(path: string): string {
   const name = path.split(/[\\/]/).pop() ?? "Imported manuscript";
   return name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ") || "Imported manuscript";
-}
-
-function mockSnippet(text: string, needle: string): string {
-  const index = text.toLocaleLowerCase().indexOf(needle);
-  if (index === -1) return text.slice(0, 120);
-  const start = Math.max(0, index - 40);
-  const end = Math.min(text.length, index + needle.length + 40);
-  return `${start > 0 ? "…" : ""}${text.slice(start, index)}‹${text.slice(
-    index,
-    index + needle.length,
-  )}›${text.slice(index + needle.length, end)}${end < text.length ? "…" : ""}`;
 }
 
 function buildDocument(paragraphs: string[]): string {
@@ -2194,48 +2182,10 @@ class MockBackend {
       }
       case "search_project": {
         const { input } = args as { input: SearchInput };
-        const project = this.currentProject;
-        const query = input.query.trim();
-        if (query.length < 2) return [];
-        const needle = query.toLocaleLowerCase();
-        const results: SearchResult[] = [];
-        for (const document of project.documents) {
-          if (input.bookId && document.bookId !== input.bookId) continue;
-          if (input.documentId && document.id !== input.documentId) continue;
-          const revision = (project.revisions[document.id] ?? [])[0];
-          if (!revision) continue;
-          const contentJson = project.revisionContent[revision.id] ?? EMPTY_DOCUMENT_JSON;
-          const bookTitle =
-            project.books.find((book) => book.id === document.bookId)?.title ?? "Manuscript";
-          for (const block of textBlocks(parseEditorDocument(contentJson))) {
-            if (!block.text.toLocaleLowerCase().includes(needle)) continue;
-            results.push({
-              documentId: document.id,
-              documentTitle: document.title,
-              bookId: document.bookId,
-              bookTitle,
-              revisionId: revision.id,
-              blockId: block.id,
-              snippet: mockSnippet(block.text, needle),
-              score: results.length,
-            });
-          }
-        }
-        return results.slice(0, Math.min(input.limit ?? 40, 100));
+        return searchMockProject(this.currentProject, input);
       }
       case "rebuild_search_index": {
-        const project = this.currentProject;
-        let documents = 0;
-        let blocks = 0;
-        for (const document of project.documents) {
-          const revision = (project.revisions[document.id] ?? [])[0];
-          if (!revision) continue;
-          documents += 1;
-          blocks += textBlocks(
-            parseEditorDocument(project.revisionContent[revision.id] ?? EMPTY_DOCUMENT_JSON),
-          ).length;
-        }
-        return { indexedDocuments: documents, indexedBlocks: blocks, rebuiltAt: now() };
+        return rebuildMockSearchIndex(this.currentProject);
       }
       case "preview_import": {
         const { path } = args as { path: string };

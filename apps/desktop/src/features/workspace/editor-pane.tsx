@@ -44,7 +44,7 @@ import { FindReplaceBar } from "@/features/workspace/find-replace-bar";
 export type CommitReason = "manual" | "switch" | "close";
 
 export interface EditorActions {
-  commit: (reason: CommitReason) => Promise<void>;
+  commit: (reason: CommitReason, options?: { silent?: boolean }) => Promise<void>;
   getContent: () => string;
 }
 
@@ -190,7 +190,7 @@ export function EditorPane({
   });
 
   const commit = useCallback(
-    async (reason: CommitReason) => {
+    async (reason: CommitReason, options?: { silent?: boolean }) => {
       if (!dirtyRef.current) return;
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
@@ -237,16 +237,19 @@ export function EditorPane({
           queryClient.invalidateQueries({
             queryKey: queryKeys.revisions(document.documentId),
           }),
+          queryClient.invalidateQueries({ queryKey: ["search"] }),
         ]);
       } catch (error) {
         setSave({ tone: "error", label: "Commit failed", detail: "Your draft is safe" });
         const normalized = toIpcError(error);
-        toast.error(
-          normalized.code === "revision_conflict"
-            ? "This document changed since it was opened."
-            : "Could not commit this revision.",
-          { description: normalized.message },
-        );
+        if (!options?.silent) {
+          toast.error(
+            normalized.code === "revision_conflict"
+              ? "This document changed since it was opened."
+              : "Could not commit this revision.",
+            { description: normalized.message },
+          );
+        }
         throw normalized;
       }
     },
