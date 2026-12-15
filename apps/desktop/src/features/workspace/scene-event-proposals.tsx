@@ -23,6 +23,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { DialogError } from "@/features/workspace/scene-event-shared";
 import { REVIEW_LABELS } from "@/features/workspace/scene-event-model";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 const PAGE = 50;
 
@@ -42,15 +43,7 @@ export function SceneEventProposals({
   onConfirmed,
 }: {
   documents: DocumentSummary[];
-  onOpenSource: (
-    documentId: string,
-    blockIndex: number,
-    excerpt: string,
-    revisionId?: string,
-    charStart?: number | null,
-    charEnd?: number | null,
-    surface?: string | null,
-  ) => void;
+  onOpenSource: SourceOpenHandler;
   onConfirmed: (kind: SceneEventProposalKind, recordId: string, documentId: string) => void;
 }) {
   const queryClient = useQueryClient();
@@ -244,15 +237,15 @@ export function SceneEventProposals({
                   size="sm"
                   variant="quiet"
                   onClick={() =>
-                    onOpenSource(
-                      proposal.documentId,
-                      proposal.startBlock,
-                      proposal.excerpt,
-                      proposal.revisionId,
-                      proposal.charStart,
-                      proposal.charEnd,
-                      proposal.kind === "event" ? proposal.summary : null,
-                    )
+                    onOpenSource({
+                      documentId: proposal.documentId,
+                      blockIndex: proposal.startBlock,
+                      excerpt: proposal.excerpt,
+                      revisionId: proposal.revisionId,
+                      charStart: proposal.charStart,
+                      charEnd: proposal.charEnd,
+                      surface: proposal.kind === "event" ? proposal.summary : null,
+                    })
                   }
                 >
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -315,15 +308,7 @@ export function ProposalReviewDialog({
 }: {
   proposal: SceneEventProposal;
   documents: DocumentSummary[];
-  onOpenSource: (
-    documentId: string,
-    blockIndex: number,
-    excerpt: string,
-    revisionId?: string,
-    charStart?: number | null,
-    charEnd?: number | null,
-    surface?: string | null,
-  ) => void;
+  onOpenSource: SourceOpenHandler;
   onClose: () => void;
   onConfirmed: (kind: SceneEventProposalKind, recordId: string, documentId: string) => void;
   onChanged: () => Promise<void>;
@@ -456,15 +441,15 @@ export function ProposalReviewDialog({
               <Button
                 variant="ghost"
                 onClick={() =>
-                  onOpenSource(
-                    proposal.documentId,
-                    proposal.startBlock,
-                    proposal.excerpt,
-                    proposal.revisionId,
-                    proposal.charStart,
-                    proposal.charEnd,
-                    proposal.kind === "event" ? proposal.summary : null,
-                  )
+                  onOpenSource({
+                    documentId: proposal.documentId,
+                    blockIndex: proposal.startBlock,
+                    excerpt: proposal.excerpt,
+                    revisionId: proposal.revisionId,
+                    charStart: proposal.charStart,
+                    charEnd: proposal.charEnd,
+                    surface: proposal.kind === "event" ? proposal.summary : null,
+                  })
                 }
                 disabled={resolve.isPending}
               >

@@ -121,15 +121,15 @@ describe("ScenesAndEventsDrawer", () => {
     await user.click(screen.getAllByRole("button", { name: "Open source" })[0]!);
     const chars = [...firstLine];
     const start = chars.indexOf("“");
-    expect(onOpenSource).toHaveBeenCalledWith(
-      document.id,
-      0,
-      expect.any(String),
-      expect.any(String),
-      start,
-      start + [..."“Wait.”"].length,
-      "“Wait.”",
-    );
+    expect(onOpenSource).toHaveBeenCalledWith({
+      documentId: document.id,
+      blockIndex: 0,
+      excerpt: expect.any(String),
+      revisionId: expect.any(String),
+      charStart: start,
+      charEnd: start + [..."“Wait.”"].length,
+      surface: "“Wait.”",
+    });
 
     await user.click(screen.getAllByRole("button", { name: "Review" })[0]!);
     const review = screen.getByRole("dialog", { name: "Review this line of dialogue." });
@@ -165,15 +165,15 @@ describe("ScenesAndEventsDrawer", () => {
 
     expect((await screen.findAllByText("Scene proposal")).length).toBeGreaterThan(0);
     await user.click(screen.getAllByRole("button", { name: "Open source" })[0]!);
-    expect(onOpenSource).toHaveBeenCalledWith(
-      expect.any(String),
-      0,
-      expect.any(String),
-      expect.any(String),
-      null,
-      null,
-      null,
-    );
+    expect(onOpenSource).toHaveBeenCalledWith({
+      documentId: expect.any(String),
+      blockIndex: 0,
+      excerpt: expect.any(String),
+      revisionId: expect.any(String),
+      charStart: null,
+      charEnd: null,
+      surface: null,
+    });
 
     await user.click(screen.getAllByRole("button", { name: "Review" })[0]!);
     const review = screen.getByRole("dialog", { name: "Review this scene." });

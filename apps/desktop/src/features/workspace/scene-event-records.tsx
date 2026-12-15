@@ -22,6 +22,7 @@ import {
   StatusBadge,
 } from "@/features/workspace/scene-event-shared";
 import { orderText } from "@/features/workspace/scene-event-model";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 export function SceneRecord({
   scene,
@@ -44,7 +45,7 @@ export function SceneRecord({
   reviewing: boolean;
   onArchive: () => void;
   onRemoveParticipant: (entityId: string) => void;
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  onOpenSource: SourceOpenHandler;
 }) {
   const [supersedeOpen, setSupersedeOpen] = useState(false);
   const frame = frames.find((entry) => entry.id === scene.frameId);
@@ -147,7 +148,13 @@ export function SceneRecord({
           <Button
             size="sm"
             variant="quiet"
-            onClick={() => onOpenSource(scene.documentId, scene.startBlock, scene.title)}
+            onClick={() =>
+              onOpenSource({
+                documentId: scene.documentId,
+                blockIndex: scene.startBlock,
+                excerpt: scene.title,
+              })
+            }
           >
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
             Open source
@@ -228,7 +235,7 @@ export function EventRecord({
   onRemoveScene: (sceneId: string) => void;
   onRemoveParticipant: (entityId: string) => void;
   onRefresh: () => Promise<void>;
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  onOpenSource: SourceOpenHandler;
 }) {
   const [supersedeOpen, setSupersedeOpen] = useState(false);
   const [sceneToAdd, setSceneToAdd] = useState("");
@@ -491,7 +498,7 @@ export function EventEvidenceCard({
   evidence: EntityEvidence;
   locked: boolean;
   onRemove: () => void;
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  onOpenSource: SourceOpenHandler;
 }) {
   const current = evidence.status === "current" && evidence.isCurrentRevision;
   return (
@@ -513,7 +520,13 @@ export function EventEvidenceCard({
           <Button
             size="sm"
             variant="quiet"
-            onClick={() => onOpenSource(evidence.documentId, evidence.blockIndex, evidence.excerpt)}
+            onClick={() =>
+              onOpenSource({
+                documentId: evidence.documentId,
+                blockIndex: evidence.blockIndex,
+                excerpt: evidence.excerpt,
+              })
+            }
             aria-label={`Open source for ${evidence.documentTitle}`}
           >
             <ExternalLink className="h-3 w-3" aria-hidden="true" />

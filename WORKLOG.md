@@ -4,6 +4,34 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-15 — Source-navigation refactor
+
+**Scope:** remove duplicated source-jump code without changing behavior.
+
+### Change
+
+- Added `apps/desktop/src/features/workspace/source-target.ts` with a shared `SourceTarget`
+  interface, `SourceOpenHandler` type, and `findQueryForExcerpt` helper.
+- Converted source-open callbacks in the dialogue, scene/event, proposal, review queue, and
+  project dialog components from positional arguments to one object. Updated the drawer test
+  expectations to match.
+- Consolidated the scenes, review queue, and mention source handlers in `workspace-screen.tsx`
+  through one `openSource` helper with shared revision checks, selection requests, toasts, and
+  error handling. Entity source jumps use the shared excerpt query helper.
+
+### Verification
+
+- `pnpm check` passed: Prettier, ESLint, rustfmt, workspace clippy with `-D warnings`, TypeScript,
+  303 Rust tests passed with 1 ignored, 75 Vitest tests passed, and 39 agent adapters validated.
+- `pnpm test:a11y`: 17 passed.
+- `pnpm test:e2e`: 50 passed, 1 opt-in perf skip.
+- `git diff --check` passed.
+
+### Next action
+
+The refactor is uncommitted. Phase 3.6 continuity analysis remains the next milestone slice in
+`phase-3-rest-plan.md`.
+
 ## 2026-12-15 — Nested dialog Escape fix
 
 **Scope:** make Escape dismiss only the topmost dialog in the desktop client and keep focus

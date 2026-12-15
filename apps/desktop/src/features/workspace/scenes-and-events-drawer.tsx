@@ -26,6 +26,7 @@ import {
   LoadingLine,
 } from "@/features/workspace/scene-event-shared";
 import { REVIEW_LABELS } from "@/features/workspace/scene-event-model";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
 import { EventRecord, SceneRecord } from "@/features/workspace/scene-event-records";
 import { EventDialog, EvidenceDialog, SceneDialog } from "@/features/workspace/scene-event-dialogs";
 import { SceneEventProposals } from "@/features/workspace/scene-event-proposals";
@@ -37,15 +38,7 @@ interface ScenesAndEventsDrawerProps {
   documents: DocumentSummary[];
   view?: View;
   onViewChange?: (view: View) => void;
-  onOpenSource: (
-    documentId: string,
-    blockIndex: number,
-    excerpt: string,
-    revisionId?: string,
-    charStart?: number | null,
-    charEnd?: number | null,
-    surface?: string | null,
-  ) => void;
+  onOpenSource: SourceOpenHandler;
 }
 
 export type View = "scenes" | "events" | "proposals" | "dialogue";

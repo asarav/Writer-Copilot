@@ -31,6 +31,7 @@ import {
 import { StyleProfileView } from "@/features/workspace/style-profile-view";
 import { MentionsView, type MentionFilters } from "@/features/workspace/mentions-view";
 import { ReviewQueueView } from "@/features/workspace/review-queue-view";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 interface ProjectDialogProps {
   open: boolean;
@@ -40,15 +41,7 @@ interface ProjectDialogProps {
   closing: boolean;
   documents: DocumentSummary[];
   onMentionSource: (mention: EntityMention) => void;
-  onReviewSource: (
-    documentId: string,
-    blockIndex: number,
-    excerpt: string,
-    revisionId?: string,
-    charStart?: number | null,
-    charEnd?: number | null,
-    surface?: string | null,
-  ) => void;
+  onReviewSource: SourceOpenHandler;
   view: View;
   onViewChange: (view: View) => void;
 }

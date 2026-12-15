@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { DialogueReviewDialog } from "@/features/workspace/dialogue-review-dialog";
 import { DIALOGUE_STATUS_LABELS } from "@/features/workspace/dialogue-model";
 import { DialogueRow } from "@/features/workspace/dialogue-row";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 const PAGE = 50;
 
@@ -33,15 +34,7 @@ export function DialogueView({
   onOpenSource,
 }: {
   documents: DocumentSummary[];
-  onOpenSource: (
-    documentId: string,
-    blockIndex: number,
-    excerpt: string,
-    revisionId?: string,
-    charStart?: number | null,
-    charEnd?: number | null,
-    surface?: string | null,
-  ) => void;
+  onOpenSource: SourceOpenHandler;
 }) {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<StatusFilter>("all");

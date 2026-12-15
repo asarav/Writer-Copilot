@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { DialogError } from "@/features/workspace/scene-event-shared";
 import { DIALOGUE_STATUS_LABELS } from "@/features/workspace/dialogue-model";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 export function DialogueReviewDialog({
   attribution,
@@ -25,15 +26,7 @@ export function DialogueReviewDialog({
 }: {
   attribution: DialogueAttribution;
   characters: EntitySummary[];
-  onOpenSource: (
-    documentId: string,
-    blockIndex: number,
-    excerpt: string,
-    revisionId?: string,
-    charStart?: number | null,
-    charEnd?: number | null,
-    surface?: string | null,
-  ) => void;
+  onOpenSource: SourceOpenHandler;
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
@@ -234,15 +227,15 @@ export function DialogueReviewDialog({
           <Button
             variant="ghost"
             onClick={() =>
-              onOpenSource(
-                attribution.documentId,
-                attribution.blockIndex,
-                attribution.excerpt,
-                attribution.revisionId,
-                attribution.quoteCharStart,
-                attribution.quoteCharEnd,
-                attribution.quoteText,
-              )
+              onOpenSource({
+                documentId: attribution.documentId,
+                blockIndex: attribution.blockIndex,
+                excerpt: attribution.excerpt,
+                revisionId: attribution.revisionId,
+                charStart: attribution.quoteCharStart,
+                charEnd: attribution.quoteCharEnd,
+                surface: attribution.quoteText,
+              })
             }
             disabled={resolve.isPending}
           >

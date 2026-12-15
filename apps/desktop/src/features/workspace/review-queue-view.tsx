@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { DialogueReviewDialog } from "@/features/workspace/dialogue-review-dialog";
 import { MentionReviewDialog } from "@/features/workspace/mention-review-dialog";
 import { ProposalReviewDialog } from "@/features/workspace/scene-event-proposals";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 const PAGE = 50;
 
@@ -42,15 +43,7 @@ export function ReviewQueueView({
   onOpenSource,
 }: {
   documents: DocumentSummary[];
-  onOpenSource: (
-    documentId: string,
-    blockIndex: number,
-    excerpt: string,
-    revisionId?: string,
-    charStart?: number | null,
-    charEnd?: number | null,
-    surface?: string | null,
-  ) => void;
+  onOpenSource: SourceOpenHandler;
 }) {
   const queryClient = useQueryClient();
   const [kind, setKind] = useState<KindFilter>("all");
@@ -288,15 +281,15 @@ export function ReviewQueueView({
                   size="sm"
                   variant="quiet"
                   onClick={() =>
-                    onOpenSource(
-                      item.documentId,
-                      item.blockIndex,
-                      item.excerpt,
-                      item.revisionId,
-                      item.charStart,
-                      item.charEnd,
-                      item.surface,
-                    )
+                    onOpenSource({
+                      documentId: item.documentId,
+                      blockIndex: item.blockIndex,
+                      excerpt: item.excerpt,
+                      revisionId: item.revisionId,
+                      charStart: item.charStart,
+                      charEnd: item.charEnd,
+                      surface: item.surface,
+                    })
                   }
                 >
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />

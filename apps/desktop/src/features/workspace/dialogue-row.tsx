@@ -3,6 +3,7 @@ import type { DialogueAttribution } from "@writer-copilot/contracts";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { DIALOGUE_STATUS_LABELS } from "@/features/workspace/dialogue-model";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 const BASIS_LABELS: Record<DialogueAttribution["basis"], string> = {
   explicitTag: "Explicit tag",
@@ -23,15 +24,7 @@ export function DialogueRow({
   onReview,
 }: {
   attribution: DialogueAttribution;
-  onOpenSource: (
-    documentId: string,
-    blockIndex: number,
-    excerpt: string,
-    revisionId?: string,
-    charStart?: number | null,
-    charEnd?: number | null,
-    surface?: string | null,
-  ) => void;
+  onOpenSource: SourceOpenHandler;
   onReview: () => void;
 }) {
   const singleCandidate =
@@ -92,15 +85,15 @@ export function DialogueRow({
           size="sm"
           variant="quiet"
           onClick={() =>
-            onOpenSource(
-              attribution.documentId,
-              attribution.blockIndex,
-              attribution.excerpt,
-              attribution.revisionId,
-              attribution.quoteCharStart,
-              attribution.quoteCharEnd,
-              attribution.quoteText,
-            )
+            onOpenSource({
+              documentId: attribution.documentId,
+              blockIndex: attribution.blockIndex,
+              excerpt: attribution.excerpt,
+              revisionId: attribution.revisionId,
+              charStart: attribution.quoteCharStart,
+              charEnd: attribution.quoteCharEnd,
+              surface: attribution.quoteText,
+            })
           }
         >
           <ExternalLink className="h-3 w-3" aria-hidden="true" />

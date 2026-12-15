@@ -38,6 +38,11 @@ import type { SearchSelectOutcome } from "@/features/workspace/search-model";
 import { ImportDialog } from "@/features/workspace/import-dialog";
 import { ExportDialog } from "@/features/workspace/export-dialog";
 import { ArchiveDocumentDialog } from "@/features/workspace/archive-document-dialog";
+import {
+  findQueryForExcerpt,
+  type SourceOpenHandler,
+  type SourceTarget,
+} from "@/features/workspace/source-target";
 
 const EditorPane = lazy(() =>
   import("@/features/workspace/editor-pane").then((module) => ({ default: module.EditorPane })),
@@ -85,6 +90,18 @@ interface FindRequest {
   query: string;
   token: number;
   blockId?: string;
+}
+
+interface OpenSourceOptions {
+  target: SourceTarget;
+  close: () => void;
+  backLabel: string;
+  onBack: () => void;
+  description?: string;
+  staleMessage: string;
+  staleHelp?: string;
+  errorTitle?: string;
+  commitAlways?: boolean;
 }
 
 export function WorkspaceScreen() {
@@ -370,8 +387,11 @@ export function WorkspaceScreen() {
           await editorActions.current?.commit("switch");
         }
         setSelectedId(documentId);
-        const query = excerpt.split("\n")[0]?.slice(0, 60) || excerpt.slice(0, 60);
-        setFindRequest({ query, token: Date.now(), blockId: `block-${blockIndex}` });
+        setFindRequest({
+          query: findQueryForExcerpt(excerpt),
+          token: Date.now(),
+          blockId: `block-${blockIndex}`,
+        });
         setEntitiesOpen(false);
       } catch {
         // commit() has already shown the failure.
@@ -379,169 +399,122 @@ export function WorkspaceScreen() {
     })();
   };
 
-  const handleScenesSource = (
-    documentId: string,
-    blockIndex: number,
-    excerpt: string,
-    revisionId?: string,
-    charStart?: number | null,
-    charEnd?: number | null,
-    surface?: string | null,
-  ) => {
-    const returnView = scenesView;
-    void (async () => {
-      try {
-        if (documentId !== activeId) {
-          await editorActions.current?.commit("switch");
-        }
-        if (revisionId && charStart != null && charEnd != null && surface) {
-          const content = await command("load_document", { documentId });
-          if (content.revisionId !== revisionId) {
-            toast.error("The chapter changed since this source was found.", {
-              description: "Scan the project again to refresh its records.",
-            });
-            return;
-          }
-          queryClient.setQueryData(queryKeys.document(content.documentId), content);
-          setSelectedId(content.documentId);
-          setFindRequest(null);
-          setSelectionRequest({
-            documentId,
-            revisionId: content.revisionId,
-            blockIndex,
-            charStart,
-            charEnd,
-            surface,
-            token: Date.now(),
-          });
-        } else {
-          setSelectedId(documentId);
-          const query = excerpt.split("\n")[0]?.slice(0, 60) || excerpt.slice(0, 60);
-          setFindRequest({ query, token: Date.now(), blockId: `block-${blockIndex}` });
-        }
-        setScenesOpen(false);
-        const title = documents.find((document) => document.id === documentId)?.title;
-        toast("Source opened.", {
-          description: title ? `${title}, block ${blockIndex}.` : undefined,
-          action: {
-            label:
-              returnView === "proposals"
-                ? "Back to proposals"
-                : returnView === "events"
-                  ? "Back to events"
-                  : returnView === "dialogue"
-                    ? "Back to dialogue"
-                    : "Back to scenes",
-            onClick: () => {
-              setScenesOpen(true);
-              setScenesView(returnView);
-            },
-          },
-        });
-      } catch (error) {
-        toast.error("Could not open the source.", { description: errorMessage(error) });
-      }
-    })();
-  };
-
-  const handleReviewSource = (
-    documentId: string,
-    blockIndex: number,
-    excerpt: string,
-    revisionId?: string,
-    charStart?: number | null,
-    charEnd?: number | null,
-    surface?: string | null,
-  ) => {
-    void (async () => {
-      try {
-        if (documentId !== activeId) {
-          await editorActions.current?.commit("switch");
-        }
-        if (revisionId && charStart != null && charEnd != null && surface) {
-          const content = await command("load_document", { documentId });
-          if (content.revisionId !== revisionId) {
-            toast.error("The chapter changed since this record was found.", {
-              description: "Scan the project again to refresh its records.",
-            });
-            return;
-          }
-          queryClient.setQueryData(queryKeys.document(content.documentId), content);
-          setSelectedId(content.documentId);
-          setFindRequest(null);
-          setProjectOpen(false);
-          setSelectionRequest({
-            documentId,
-            revisionId: content.revisionId,
-            blockIndex,
-            charStart,
-            charEnd,
-            surface,
-            token: Date.now(),
-          });
-        } else {
-          setSelectedId(documentId);
-          const query = excerpt.split("\n")[0]?.slice(0, 60) || excerpt.slice(0, 60);
-          setFindRequest({ query, token: Date.now(), blockId: `block-${blockIndex}` });
-          setProjectOpen(false);
-        }
-        const title = documents.find((document) => document.id === documentId)?.title;
-        toast("Source opened.", {
-          description: title ? `${title}, block ${blockIndex}.` : undefined,
-          action: {
-            label: "Back to review",
-            onClick: () => {
-              setProjectOpen(true);
-              setProjectView("review");
-            },
-          },
-        });
-      } catch (error) {
-        toast.error("Could not open the source.", { description: errorMessage(error) });
-      }
-    })();
-  };
-
-  const handleMentionSource = (mention: EntityMention) => {
-    void (async () => {
-      try {
+  const openSource = async ({
+    target,
+    close,
+    backLabel,
+    onBack,
+    description,
+    staleMessage,
+    staleHelp = "Scan the project again to refresh its records.",
+    errorTitle = "Could not open the source.",
+    commitAlways = false,
+  }: OpenSourceOptions) => {
+    try {
+      if (commitAlways || target.documentId !== activeId) {
         await editorActions.current?.commit("switch");
-        const content = await command("load_document", { documentId: mention.documentId });
-        if (content.revisionId !== mention.revisionId) {
-          toast.error("The chapter changed since this mention was found.", {
-            description: "Scan the project again to refresh its mentions.",
-          });
+      }
+      const { documentId, blockIndex, excerpt, revisionId, charStart, charEnd, surface } = target;
+      if (revisionId && charStart != null && charEnd != null && surface) {
+        const content = await command("load_document", { documentId });
+        if (content.revisionId !== revisionId) {
+          toast.error(staleMessage, { description: staleHelp });
           return;
         }
         queryClient.setQueryData(queryKeys.document(content.documentId), content);
         setSelectedId(content.documentId);
         setFindRequest(null);
-        setProjectOpen(false);
         setSelectionRequest({
-          documentId: mention.documentId,
-          revisionId: mention.revisionId,
-          blockIndex: mention.blockIndex,
-          charStart: mention.charStart,
-          charEnd: mention.charEnd,
-          surface: mention.surface,
+          documentId,
+          revisionId: content.revisionId,
+          blockIndex,
+          charStart,
+          charEnd,
+          surface,
           token: Date.now(),
         });
-        toast("Source opened.", {
-          description: `${mention.documentTitle}, block ${mention.blockIndex + 1}.`,
-          action: {
-            label: "Back to mentions",
-            onClick: () => {
-              setProjectOpen(true);
-              setProjectView("mentions");
-            },
-          },
-        });
-      } catch (error) {
-        toast.error("Could not open the mention source.", {
-          description: errorMessage(error),
+      } else {
+        setSelectedId(documentId);
+        setFindRequest({
+          query: findQueryForExcerpt(excerpt),
+          token: Date.now(),
+          blockId: `block-${blockIndex}`,
         });
       }
-    })();
+      close();
+      toast("Source opened.", {
+        description,
+        action: { label: backLabel, onClick: onBack },
+      });
+    } catch (error) {
+      toast.error(errorTitle, { description: errorMessage(error) });
+    }
+  };
+
+  const sourceDescription = (target: SourceTarget) => {
+    const title = documents.find((document) => document.id === target.documentId)?.title;
+    return title ? `${title}, block ${target.blockIndex}.` : undefined;
+  };
+
+  const handleScenesSource: SourceOpenHandler = (target) => {
+    const returnView = scenesView;
+    void openSource({
+      target,
+      close: () => setScenesOpen(false),
+      backLabel:
+        returnView === "proposals"
+          ? "Back to proposals"
+          : returnView === "events"
+            ? "Back to events"
+            : returnView === "dialogue"
+              ? "Back to dialogue"
+              : "Back to scenes",
+      onBack: () => {
+        setScenesOpen(true);
+        setScenesView(returnView);
+      },
+      description: sourceDescription(target),
+      staleMessage: "The chapter changed since this source was found.",
+    });
+  };
+
+  const handleReviewSource: SourceOpenHandler = (target) => {
+    void openSource({
+      target,
+      close: () => setProjectOpen(false),
+      backLabel: "Back to review",
+      onBack: () => {
+        setProjectOpen(true);
+        setProjectView("review");
+      },
+      description: sourceDescription(target),
+      staleMessage: "The chapter changed since this record was found.",
+    });
+  };
+
+  const handleMentionSource = (mention: EntityMention) => {
+    void openSource({
+      target: {
+        documentId: mention.documentId,
+        blockIndex: mention.blockIndex,
+        excerpt: mention.excerpt,
+        revisionId: mention.revisionId,
+        charStart: mention.charStart,
+        charEnd: mention.charEnd,
+        surface: mention.surface,
+      },
+      close: () => setProjectOpen(false),
+      backLabel: "Back to mentions",
+      onBack: () => {
+        setProjectOpen(true);
+        setProjectView("mentions");
+      },
+      description: `${mention.documentTitle}, block ${mention.blockIndex + 1}.`,
+      staleMessage: "The chapter changed since this mention was found.",
+      staleHelp: "Scan the project again to refresh its mentions.",
+      errorTitle: "Could not open the mention source.",
+      commitAlways: true,
+    });
   };
 
   const handleRestored = (content: DocumentContent) => {
