@@ -152,3 +152,40 @@ test("authors, reviews, filters, supersedes, and archives world rules with excep
   expect(externalRequests).toEqual([]);
   expect(pageErrors).toEqual([]);
 });
+
+test("keeps the status filter sticky and fits long rule dialogs at 800px height", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const dialog = await openProjectDialog(page);
+  await dialog.getByRole("tab", { name: "World rules" }).click();
+  await dialog.getByRole("button", { name: "Add rule" }).click();
+  const ruleDialog = page.getByRole("dialog", { name: "Add a world rule." });
+  await expect(ruleDialog).toBeVisible();
+  const box = await ruleDialog.boundingBox();
+  if (!box) throw new Error("The rule dialog should have a bounding box.");
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(800);
+  expect(await ruleDialog.evaluate((node) => getComputedStyle(node).overflowY)).toBe("auto");
+  await ruleDialog.getByLabel("Title").fill("Sticky tide law");
+  await ruleDialog.getByLabel("Statement").fill("No boat enters the harbour after dusk.");
+  await ruleDialog.getByRole("button", { name: "Add rule" }).click();
+  await expect(ruleDialog).toHaveCount(0);
+
+  const filterBar = dialog.getByRole("group", { name: "Filter world rules by status" });
+  await expect(filterBar).toBeVisible();
+  expect(await filterBar.evaluate((node) => getComputedStyle(node).position)).toBe("sticky");
+  const card = dialog.getByRole("listitem", { name: "World rule: Sticky tide law" });
+  await card.getByRole("button", { name: "Add exception" }).click();
+  const exceptionDialog = page.getByRole("dialog", { name: "Add rule exception." });
+  await exceptionDialog.getByLabel("Description").fill("Storm emergency passage.");
+  await exceptionDialog.getByRole("button", { name: "Add exception" }).click();
+  await expect(exceptionDialog).toHaveCount(0);
+  await expect(filterBar).toBeVisible();
+  const filterBox = await filterBar.boundingBox();
+  const dialogBox = await dialog.boundingBox();
+  expect(filterBox).not.toBeNull();
+  expect(dialogBox).not.toBeNull();
+  expect(filterBox!.y).toBeGreaterThanOrEqual(dialogBox!.y);
+  expect(filterBox!.y + filterBox!.height).toBeLessThanOrEqual(800);
+});

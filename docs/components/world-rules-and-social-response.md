@@ -25,8 +25,11 @@ violations.
 
 Header has **Add rule** and helper text stating that rules are author-entered and suggestions are
 advisory only. Status filter chips (`All`, `Unreviewed`, `Confirmed`, `Rejected`, `Deferred`,
-`Superseded`) show independent counts and `aria-pressed`; an empty filtered result shows
-**No world rules match this filter** and **Show all statuses**.
+`Superseded`) show independent counts and `aria-pressed`; the filter bar stays sticky while the
+rule list scrolls so it remains reachable after nested exception or interpretation saves; an
+empty filtered result shows **No world rules match this filter** and **Show all statuses**.
+Long rule, exception, interpretation, and shared dialogs cap their height to the viewport and
+scroll internally at small desktop heights such as 1280×800.
 
 Rule cards show title, statement, kind, scope (global, entity name, or custom scope text),
 certainty, frame, optional timeline, optional valid labels, review badge, author provenance, and
@@ -73,9 +76,9 @@ the read-only card list filtered by responder or parent, with Add response for a
 
 A read-only suggestions query supplies an optional note per rule-based transition:
 
-- `no_matching_rule`: **Rule note** “No active rule matches this rule-based change.”;
+- `no_matching_rule`: **Rule note** “No active world rule matches this change.”;
 - `possible_exception`: **Rule note** “Possible exception: {rule title} has an active exception
-  that may cover this change.”
+  for this change.”
 
 Notes render in a brass/information style with `role="status"`/subtle text, never as an alert or
 error, and never block review, edit, or saving. Read failures do not block transition cards.

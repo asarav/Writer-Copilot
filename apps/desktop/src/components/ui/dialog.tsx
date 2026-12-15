@@ -159,7 +159,7 @@ export const DialogContent = forwardRef<
         <DialogPrimitive.Content
           ref={ref}
           className={cn(
-            "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-rule bg-paper-raised p-7 shadow-sheet focus:outline-none sm:p-9",
+            "scroll-thin fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto border border-rule bg-paper-raised p-7 shadow-sheet focus:outline-none sm:p-9",
             "data-[state=open]:animate-[dialog-in_220ms_var(--ease-soft)]",
             className,
           )}

@@ -454,18 +454,6 @@ export function EventRecord({
         )}
       </div>
 
-      <EventWorldConsequencesSection
-        event={event}
-        documents={documents}
-        onOpenSource={onOpenSource}
-      />
-      <SocialResponsesSection
-        mode="event"
-        event={event}
-        documents={documents}
-        onOpenSource={onOpenSource}
-      />
-
       <div className="mt-5 flex flex-wrap items-center gap-1 border-t border-rule/70 pt-4">
         {!locked ? (
           <>
@@ -488,6 +476,18 @@ export function EventRecord({
           Archive
         </Button>
       </div>
+
+      <EventWorldConsequencesSection
+        event={event}
+        documents={documents}
+        onOpenSource={onOpenSource}
+      />
+      <SocialResponsesSection
+        mode="event"
+        event={event}
+        documents={documents}
+        onOpenSource={onOpenSource}
+      />
 
       <ConfirmDialog
         open={supersedeOpen}

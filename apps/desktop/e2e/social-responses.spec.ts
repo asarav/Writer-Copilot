@@ -32,6 +32,19 @@ test("authors, reviews, edits, supersedes, and archives social responses on an e
     .getByRole("button", { name: /The boat returns/ })
     .first()
     .click();
+  const actionsBeforeSections = await drawer.evaluate((node) => {
+    const section = node.querySelector("section[aria-labelledby='social-responses-heading']");
+    const article = section?.closest("article");
+    const edit = article
+      ? Array.from(article.querySelectorAll("button")).find(
+          (button) => button.textContent?.trim() === "Edit",
+        )
+      : null;
+    return Boolean(
+      section && edit && edit.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+  expect(actionsBeforeSections).toBe(true);
   const section = drawer.locator("section[aria-labelledby='social-responses-heading']");
   await expect(section.getByRole("heading", { name: "Social responses" })).toBeVisible();
   await expect(section.getByText(/No social responses yet/)).toBeVisible();
