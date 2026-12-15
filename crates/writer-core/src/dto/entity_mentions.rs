@@ -35,6 +35,7 @@ pub struct EntityMention {
     pub status: MentionStatus,
     pub confirmed_entity_id: Option<String>,
     pub review_note: String,
+    pub created_at: String,
     pub reviewed_at: Option<String>,
     pub candidates: Vec<MentionCandidate>,
 }

@@ -56,6 +56,8 @@ import type {
   RenameDocumentInput,
   ReviewEventInput,
   ReviewFactInput,
+  ReviewQueueInput,
+  ReviewQueueResponse,
   ReviewRelationshipInput,
   ReviewSceneInput,
   ResolveDialogueAttributionInput,
@@ -136,6 +138,10 @@ interface CommandMap {
   list_dialogue_attributions: {
     args: { input: ListDialogueAttributionsInput };
     result: DialogueAttributionList;
+  };
+  list_review_queue: {
+    args: { input: ReviewQueueInput };
+    result: ReviewQueueResponse;
   };
   resolve_dialogue_attribution: {
     args: { input: ResolveDialogueAttributionInput };
@@ -293,6 +299,7 @@ export const queryKeys = {
     ["scene-event-proposals", kind, status, documentId] as const,
   dialogueAttributions: (status: string | null, documentId: string | null) =>
     ["dialogue-attributions", status, documentId] as const,
+  reviewQueue: (input: ReviewQueueInput) => ["review-queue", input] as const,
   search: (input: SearchInput) => ["search", input] as const,
   entities: (query: string, kind: string | null) => ["entities", query, kind] as const,
   entity: (entityId: string) => ["entity", entityId] as const,

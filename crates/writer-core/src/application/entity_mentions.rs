@@ -63,6 +63,7 @@ struct MentionRow {
     status: String,
     confirmed_entity_id: Option<String>,
     review_note: String,
+    created_at: String,
     reviewed_at: Option<String>,
 }
 
@@ -269,7 +270,7 @@ impl ProjectSession {
                 "SELECT m.id, m.document_id, d.title, m.revision_id, r.revision_number,
                         m.block_index, m.char_start, m.char_end, m.surface, m.excerpt,
                         m.excerpt_start, m.status, m.confirmed_entity_id, m.review_note,
-                        m.reviewed_at
+                        m.created_at, m.reviewed_at
                  FROM entity_mentions m
                  JOIN documents d ON d.id = m.document_id AND d.project_id = m.project_id
                  JOIN revisions r ON r.id = m.revision_id AND r.project_id = m.project_id
@@ -298,6 +299,30 @@ impl ProjectSession {
                 offset,
                 counts,
             })
+        })
+    }
+
+    pub fn get_entity_mention(&self, mention_id: &str) -> CoreResult<EntityMention> {
+        let project_id = self.manifest.project_id.to_string();
+        self.database.with_reader(|connection| {
+            let row = connection
+                .query_row(
+                    "SELECT m.id, m.document_id, d.title, m.revision_id, r.revision_number,
+                            m.block_index, m.char_start, m.char_end, m.surface, m.excerpt,
+                            m.excerpt_start, m.status, m.confirmed_entity_id, m.review_note,
+                            m.created_at, m.reviewed_at
+                     FROM entity_mentions m
+                     JOIN documents d ON d.id = m.document_id AND d.project_id = m.project_id
+                     JOIN revisions r ON r.id = m.revision_id AND r.project_id = m.project_id
+                     WHERE m.id = ?1 AND m.project_id = ?2;",
+                    params![mention_id, project_id],
+                    read_mention_row,
+                )
+                .optional()?
+                .ok_or_else(|| {
+                    CoreError::Validation("That mention no longer exists.".to_string())
+                })?;
+            load_mention_dto(connection, &project_id, row)
         })
     }
 
@@ -529,7 +554,7 @@ impl ProjectSession {
                     "SELECT m.id, m.document_id, d.title, m.revision_id, r.revision_number,
                             m.block_index, m.char_start, m.char_end, m.surface, m.excerpt,
                             m.excerpt_start, m.status, m.confirmed_entity_id, m.review_note,
-                            m.reviewed_at
+                            m.created_at, m.reviewed_at
                      FROM entity_mentions m
                      JOIN documents d ON d.id = m.document_id AND d.project_id = m.project_id
                      JOIN revisions r ON r.id = m.revision_id AND r.project_id = m.project_id
@@ -647,7 +672,8 @@ fn read_mention_row(row: &Row<'_>) -> rusqlite::Result<MentionRow> {
         status: row.get(11)?,
         confirmed_entity_id: row.get(12)?,
         review_note: row.get(13)?,
-        reviewed_at: row.get(14)?,
+        created_at: row.get(14)?,
+        reviewed_at: row.get(15)?,
     })
 }
 
@@ -697,6 +723,7 @@ fn load_mention_dto(
         status,
         confirmed_entity_id: row.confirmed_entity_id,
         review_note: row.review_note,
+        created_at: row.created_at,
         reviewed_at: row.reviewed_at,
         candidates,
     })

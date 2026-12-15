@@ -75,6 +75,7 @@ struct AttributionRow {
     basis: DialogueBasis,
     explanation: String,
     review_note: String,
+    created_at: String,
     reviewed_at: Option<String>,
 }
 
@@ -289,7 +290,7 @@ impl ProjectSession {
                         a.block_index, a.quote_char_start, a.quote_char_end, a.quote_text,
                         a.excerpt, a.excerpt_start, a.status, a.speaker_entity_id,
                         se.name, a.addressee_entity_id, ae.name, a.tag_verb, a.tag_position,
-                        a.basis, a.explanation, a.review_note, a.reviewed_at
+                        a.basis, a.explanation, a.review_note, a.created_at, a.reviewed_at
                  FROM dialogue_attributions a
                  JOIN documents d ON d.id = a.document_id AND d.project_id = a.project_id
                  JOIN revisions r ON r.id = a.revision_id AND r.project_id = a.project_id
@@ -321,6 +322,14 @@ impl ProjectSession {
                 counts,
             })
         })
+    }
+
+    pub fn get_dialogue_attribution(
+        &self,
+        attribution_id: &str,
+    ) -> CoreResult<DialogueAttribution> {
+        let project_id = self.manifest.project_id.to_string();
+        self.load_dialogue_attribution(&project_id, attribution_id)
     }
 
     pub fn resolve_dialogue_attribution(
@@ -586,7 +595,7 @@ impl ProjectSession {
                             a.block_index, a.quote_char_start, a.quote_char_end, a.quote_text,
                             a.excerpt, a.excerpt_start, a.status, a.speaker_entity_id,
                             se.name, a.addressee_entity_id, ae.name, a.tag_verb, a.tag_position,
-                            a.basis, a.explanation, a.review_note, a.reviewed_at
+                            a.basis, a.explanation, a.review_note, a.created_at, a.reviewed_at
                      FROM dialogue_attributions a
                      JOIN documents d ON d.id = a.document_id AND d.project_id = a.project_id
                      JOIN revisions r ON r.id = a.revision_id AND r.project_id = a.project_id
@@ -655,7 +664,8 @@ fn read_row(row: &Row<'_>) -> rusqlite::Result<AttributionRow> {
         basis,
         explanation: row.get(19)?,
         review_note: row.get(20)?,
-        reviewed_at: row.get(21)?,
+        created_at: row.get(21)?,
+        reviewed_at: row.get(22)?,
     })
 }
 
@@ -711,6 +721,7 @@ fn load_dto(
         basis: row.basis,
         explanation: row.explanation,
         review_note: row.review_note,
+        created_at: row.created_at,
         reviewed_at: row.reviewed_at,
         candidates,
     })

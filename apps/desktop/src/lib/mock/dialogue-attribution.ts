@@ -729,6 +729,7 @@ export function scanMockDialogue(project: DialogueProject): ScanDialogueAttribut
           basis: draft.basis,
           explanation: draft.explanation,
           reviewNote: "",
+          createdAt: new Date().toISOString(),
           reviewedAt: null,
           candidates: draft.speakerCandidates,
         });

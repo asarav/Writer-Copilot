@@ -2,4 +2,4 @@
 import type { MentionCandidate } from "./MentionCandidate";
 import type { MentionStatus } from "./MentionStatus";
 
-export type EntityMention = { id: string, documentId: string, documentTitle: string, revisionId: string, revisionNumber: number, blockIndex: number, blockId: string, charStart: number, charEnd: number, surface: string, excerpt: string, excerptStart: number, status: MentionStatus, confirmedEntityId: string | null, reviewNote: string, reviewedAt: string | null, candidates: Array<MentionCandidate>, };
+export type EntityMention = { id: string, documentId: string, documentTitle: string, revisionId: string, revisionNumber: number, blockIndex: number, blockId: string, charStart: number, charEnd: number, surface: string, excerpt: string, excerptStart: number, status: MentionStatus, confirmedEntityId: string | null, reviewNote: string, createdAt: string, reviewedAt: string | null, candidates: Array<MentionCandidate>, };

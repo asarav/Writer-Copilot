@@ -94,6 +94,7 @@ pub fn run() {
             commands::resolve_event_proposal,
             commands::scan_dialogue_attributions,
             commands::list_dialogue_attributions,
+            commands::list_review_queue,
             commands::resolve_dialogue_attribution,
             commands::get_project_style_profile,
             commands::update_project_style_profile,

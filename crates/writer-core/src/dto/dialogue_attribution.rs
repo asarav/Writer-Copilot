@@ -43,6 +43,7 @@ pub struct DialogueAttribution {
     pub basis: DialogueBasis,
     pub explanation: String,
     pub review_note: String,
+    pub created_at: String,
     pub reviewed_at: Option<String>,
     pub candidates: Vec<DialogueSpeakerCandidate>,
 }

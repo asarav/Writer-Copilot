@@ -59,6 +59,8 @@ import type {
   RenameDocumentInput,
   ReviewEventInput,
   ReviewFactInput,
+  ReviewQueueInput,
+  ReviewQueueResponse,
   ReviewRelationshipInput,
   ReviewSceneInput,
   ResolveDialogueAttributionInput,
@@ -91,6 +93,7 @@ import type {
   WorldProfileKind,
 } from "@writer-copilot/contracts";
 import { rebuildMockSearchIndex, searchMockProject } from "@/lib/mock/search";
+import { listMockReviewQueue } from "@/lib/mock/review-queue";
 import {
   listMockDialogue,
   resolveMockDialogueAttribution,
@@ -308,6 +311,7 @@ interface MockMention {
   status: EntityMention["status"];
   confirmedEntityId: string | null;
   reviewNote: string;
+  createdAt: string;
   reviewedAt: string | null;
   candidates: MockMentionCandidate[];
 }
@@ -1272,6 +1276,7 @@ function scanMockMentions(project: MockProject): ScanEntityMentionsResult {
               status: mentionStatusFor(match.candidates),
               confirmedEntityId: null,
               reviewNote: "",
+              createdAt: now(),
               reviewedAt: null,
               candidates: match.candidates,
             });
@@ -1334,6 +1339,7 @@ function mockMentionDto(project: MockProject, mention: MockMention): EntityMenti
     status: mention.status,
     confirmedEntityId: mention.confirmedEntityId,
     reviewNote: mention.reviewNote,
+    createdAt: mention.createdAt,
     reviewedAt: mention.reviewedAt,
     candidates: mention.candidates.flatMap((candidate) => {
       const entity = project.entities.find((entry) => entry.id === candidate.entityId);
@@ -3330,6 +3336,18 @@ class MockBackend {
       case "list_dialogue_attributions": {
         const { input } = args as { input: ListDialogueAttributionsInput };
         const result: DialogueAttributionList = listMockDialogue(this.currentProject, input);
+        return result;
+      }
+      case "list_review_queue": {
+        const { input } = args as { input: ReviewQueueInput };
+        const project = this.currentProject;
+        const result: ReviewQueueResponse = listMockReviewQueue(
+          {
+            ...project,
+            mentions: project.mentions.map((mention) => mockMentionDto(project, mention)),
+          },
+          input,
+        );
         return result;
       }
       case "resolve_dialogue_attribution": {

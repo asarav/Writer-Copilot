@@ -19,14 +19,14 @@ use writer_core::dto::{
     NarrativeStructure, NarrativeTimeline, ProjectHealth, ProjectStyleProfile, ProjectSummary,
     RecentProject, RenameDocumentInput, ReorderDocumentInput, ResolveDialogueAttributionInput,
     ResolveEntityMentionInput, ResolveEventProposalInput, ResolveSceneProposalInput,
-    ReviewEventInput, ReviewFactInput, ReviewRelationshipInput, ReviewSceneInput,
-    ReviewWorldProfileInput, RevisionContent, RevisionSummary, SaveDraftInput, SaveDraftResult,
-    ScanDialogueAttributionsResult, ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene,
-    SceneEventProposal, SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResponse,
-    SnapshotSummary, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
-    UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput,
-    UpdateRelationshipInput, UpdateSceneInput, UpdateWorldProfileInput, WorkspaceSnapshot,
-    WorldProfile,
+    ReviewEventInput, ReviewFactInput, ReviewQueueInput, ReviewQueueResponse,
+    ReviewRelationshipInput, ReviewSceneInput, ReviewWorldProfileInput, RevisionContent,
+    RevisionSummary, SaveDraftInput, SaveDraftResult, ScanDialogueAttributionsResult,
+    ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene, SceneEventProposal,
+    SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResponse, SnapshotSummary,
+    UpdateEntityInput, UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput,
+    UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput, UpdateRelationshipInput,
+    UpdateSceneInput, UpdateWorldProfileInput, WorkspaceSnapshot, WorldProfile,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -764,6 +764,17 @@ pub async fn list_dialogue_attributions(
 ) -> CommandResult<DialogueAttributionList> {
     run(service, move |service| {
         service.with_session(|session| session.list_dialogue_attributions(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_review_queue(
+    service: State<'_, Arc<ProjectService>>,
+    input: ReviewQueueInput,
+) -> CommandResult<ReviewQueueResponse> {
+    run(service, move |service| {
+        service.with_session(|session| session.list_review_queue(input))
     })
     .await
 }

@@ -95,6 +95,12 @@ export type { ResolveEventProposalInput } from "./generated/ResolveEventProposal
 export type { ResolveSceneProposalInput } from "./generated/ResolveSceneProposalInput";
 export type { ReviewEventInput } from "./generated/ReviewEventInput";
 export type { ReviewFactInput } from "./generated/ReviewFactInput";
+export type { ReviewQueueCounts } from "./generated/ReviewQueueCounts";
+export type { ReviewQueueInput } from "./generated/ReviewQueueInput";
+export type { ReviewQueueItem } from "./generated/ReviewQueueItem";
+export type { ReviewQueueKind } from "./generated/ReviewQueueKind";
+export type { ReviewQueueResponse } from "./generated/ReviewQueueResponse";
+export type { ReviewQueueStatus } from "./generated/ReviewQueueStatus";
 export type { ReviewRelationshipInput } from "./generated/ReviewRelationshipInput";
 export type { ReviewSceneInput } from "./generated/ReviewSceneInput";
 export type { ReviewWorldProfileInput } from "./generated/ReviewWorldProfileInput";

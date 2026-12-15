@@ -426,6 +426,46 @@ impl ProjectSession {
         })
     }
 
+    pub fn get_scene_event_proposal(&self, proposal_id: &str) -> CoreResult<SceneEventProposal> {
+        let project_id = self.manifest.project_id.to_string();
+        self.database.with_reader(|connection| {
+            let sql = "SELECT p.id, p.kind, p.document_id, p.document_title, p.revision_id,
+                              p.revision_number, p.start_block, p.end_block, p.block_index,
+                              p.char_start, p.char_end, p.title, p.summary, p.title_basis,
+                              p.explanation, p.excerpt, p.excerpt_start, p.status,
+                              p.confirmed_scene_id, p.confirmed_event_id, p.review_note,
+                              p.reviewed_at, p.created_at, p.updated_at
+                       FROM (
+                         SELECT s.id, 'scene' AS kind, s.document_id, d.title AS document_title,
+                                s.revision_id, r.revision_number, s.start_block, s.end_block,
+                                s.start_block AS block_index, NULL AS char_start, NULL AS char_end,
+                                s.title, s.summary, s.title_basis, s.explanation, s.excerpt,
+                                0 AS excerpt_start, s.status, s.confirmed_scene_id,
+                                NULL AS confirmed_event_id, s.review_note, s.reviewed_at,
+                                s.created_at, s.updated_at
+                         FROM scene_proposals s
+                         JOIN documents d ON d.id = s.document_id AND d.project_id = s.project_id
+                         JOIN revisions r ON r.id = s.revision_id AND r.project_id = s.project_id
+                         WHERE s.id = ?1 AND s.project_id = ?2
+                         UNION ALL
+                         SELECT e.id, 'event', e.document_id, d.title, e.revision_id,
+                                r.revision_number, e.block_index, e.block_index, e.block_index,
+                                e.char_start, e.char_end, e.title, e.summary, e.title_basis,
+                                e.explanation, e.excerpt, e.excerpt_start, e.status, NULL,
+                                e.confirmed_event_id, e.review_note, e.reviewed_at,
+                                e.created_at, e.updated_at
+                         FROM event_proposals e
+                         JOIN documents d ON d.id = e.document_id AND d.project_id = e.project_id
+                         JOIN revisions r ON r.id = e.revision_id AND r.project_id = e.project_id
+                         WHERE e.id = ?1 AND e.project_id = ?2
+                       ) p;";
+            connection
+                .query_row(sql, params![proposal_id, project_id], proposal_from_row)
+                .optional()?
+                .ok_or_else(|| CoreError::Validation("That proposal no longer exists.".to_string()))
+        })
+    }
+
     pub fn resolve_scene_proposal(
         &self,
         input: ResolveSceneProposalInput,

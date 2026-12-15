@@ -20,6 +20,9 @@ pub use entity_mentions::*;
 mod scene_extraction;
 pub use scene_extraction::*;
 
+mod review_queue;
+pub use review_queue::*;
+
 mod search;
 pub use search::*;
 
