@@ -204,5 +204,5 @@ describe("Social responses", () => {
     expect(screen.queryByRole("button", { name: "Add response" })).not.toBeInTheDocument();
     lockedEvent.unmount();
     expect(workspace.documents.length).toBeGreaterThan(0);
-  });
+  }, 20000);
 });

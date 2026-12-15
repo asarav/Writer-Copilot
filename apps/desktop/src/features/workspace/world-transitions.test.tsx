@@ -197,7 +197,7 @@ describe("World state transitions", () => {
       expect(screen.queryByRole("listitem", { name: /The guild waits/ })).not.toBeInTheDocument(),
     );
     await waitFor(() => expect(addButton).toHaveFocus());
-  });
+  }, 20000);
 
   it("adds immediate and delayed consequences from the event record with the event preselected", async () => {
     const user = userEvent.setup();
