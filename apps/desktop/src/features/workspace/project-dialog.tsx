@@ -32,6 +32,7 @@ import { StyleProfileView } from "@/features/workspace/style-profile-view";
 import { MentionsView, type MentionFilters } from "@/features/workspace/mentions-view";
 import { ReviewQueueView } from "@/features/workspace/review-queue-view";
 import { ContinuityView } from "@/features/workspace/continuity-view";
+import { ReaderRevealsView } from "@/features/workspace/reader-reveals-view";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 interface ProjectDialogProps {
@@ -44,13 +45,23 @@ interface ProjectDialogProps {
   onMentionSource: (mention: EntityMention) => void;
   onReviewSource: SourceOpenHandler;
   onContinuitySource: SourceOpenHandler;
+  onRevealSource: SourceOpenHandler;
   view: View;
   onViewChange: (view: View) => void;
 }
 
-export type View = "project" | "narrative" | "style" | "mentions" | "review" | "continuity";
+export type View =
+  "project" | "narrative" | "reveals" | "style" | "mentions" | "review" | "continuity";
 
-const TAB_ORDER: View[] = ["project", "narrative", "style", "mentions", "review", "continuity"];
+const TAB_ORDER: View[] = [
+  "project",
+  "narrative",
+  "reveals",
+  "style",
+  "mentions",
+  "review",
+  "continuity",
+];
 
 export function ProjectDialog({
   open,
@@ -62,6 +73,7 @@ export function ProjectDialog({
   onMentionSource,
   onReviewSource,
   onContinuitySource,
+  onRevealSource,
   view,
   onViewChange,
 }: ProjectDialogProps) {
@@ -175,7 +187,8 @@ export function ProjectDialog({
             <DialogTitle>{project.name}</DialogTitle>
             <DialogDescription id="project-dialog-description">
               Local project settings, health, the intended style, the frames and timelines behind
-              the story, the derived records that need review, and continuity findings.
+              the story, reader reveals, the derived records that need review, and continuity
+              findings.
             </DialogDescription>
           </DialogHeader>
 
@@ -200,6 +213,14 @@ export function ProjectDialog({
               onClick={() => onViewChange("narrative")}
             >
               Narrative structure
+            </TabButton>
+            <TabButton
+              active={view === "reveals"}
+              tabId="project-tab-reveals"
+              panelId="project-panel-reveals"
+              onClick={() => onViewChange("reveals")}
+            >
+              Reveals
             </TabButton>
             <TabButton
               active={view === "style"}
@@ -238,6 +259,8 @@ export function ProjectDialog({
           <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
             {view === "project" ? (
               <ProjectHealthView project={project} health={health} />
+            ) : view === "reveals" ? (
+              <ReaderRevealsView documents={documents} onOpenSource={onRevealSource} />
             ) : view === "style" ? (
               <StyleProfileView />
             ) : view === "mentions" ? (

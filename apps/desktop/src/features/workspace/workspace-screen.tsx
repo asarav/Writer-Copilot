@@ -541,6 +541,21 @@ export function WorkspaceScreen() {
     });
   };
 
+  const handleRevealSource: SourceOpenHandler = (target) => {
+    void openSource({
+      target,
+      close: () => setProjectOpen(false),
+      backLabel: "Back to reveals",
+      onBack: () => {
+        setProjectOpen(true);
+        setProjectView("reveals");
+      },
+      description: sourceDescription(target),
+      staleMessage: "The chapter changed since this reveal was saved.",
+      staleHelp: "Edit the reveal to choose a current committed block.",
+    });
+  };
+
   const handleMentionSource = (mention: EntityMention) => {
     void openSource({
       target: {
@@ -848,6 +863,7 @@ export function WorkspaceScreen() {
           onMentionSource={handleMentionSource}
           onReviewSource={handleReviewSource}
           onContinuitySource={handleContinuitySource}
+          onRevealSource={handleRevealSource}
           view={projectView}
           onViewChange={setProjectView}
         />

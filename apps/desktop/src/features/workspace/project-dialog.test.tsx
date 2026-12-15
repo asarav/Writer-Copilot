@@ -13,6 +13,7 @@ function renderDialog(
   onMentionSource: (mention: unknown) => void = () => undefined,
   onReviewSource: (...args: unknown[]) => void = () => undefined,
   onContinuitySource: (...args: unknown[]) => void = () => undefined,
+  onRevealSource: (...args: unknown[]) => void = () => undefined,
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -35,6 +36,7 @@ function renderDialog(
           onMentionSource={onMentionSource}
           onReviewSource={onReviewSource}
           onContinuitySource={onContinuitySource}
+          onRevealSource={onRevealSource}
           view={view}
           onViewChange={setView}
         />

@@ -26,6 +26,7 @@ import {
 } from "@/features/workspace/character-dialogs";
 import { EvidenceCard } from "@/features/workspace/evidence-card";
 import { EvidenceDialog } from "@/features/workspace/entity-dialogs";
+import { CharacterKnowledgeSection } from "@/features/workspace/character-knowledge-section";
 
 function StateMeta({ state }: { state: CharacterState }) {
   const meta = [
@@ -335,6 +336,12 @@ export function CharacterProfileSection({
           </ul>
         )}
       </section>
+
+      <CharacterKnowledgeSection
+        entity={entity}
+        documents={documents}
+        onOpenSource={onOpenSource}
+      />
 
       {profileOpen ? (
         <CharacterProfileDialog

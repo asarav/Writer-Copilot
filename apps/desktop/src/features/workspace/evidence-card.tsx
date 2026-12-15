@@ -6,10 +6,12 @@ export function EvidenceCard({
   evidence,
   onRemove,
   onOpenSource,
+  removable = true,
 }: {
   evidence: EntityEvidence;
   onRemove: () => void;
   onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  removable?: boolean;
 }) {
   const current = evidence.status === "current" && evidence.isCurrentRevision;
   return (
@@ -40,14 +42,16 @@ export function EvidenceCard({
         ) : (
           <span className="px-2 py-1 text-meta text-ink-faint">The quoted passage stays here.</span>
         )}
-        <Button
-          size="icon-sm"
-          variant="quiet"
-          onClick={onRemove}
-          aria-label={`Remove evidence from ${evidence.documentTitle}`}
-        >
-          <X className="h-3 w-3" aria-hidden="true" />
-        </Button>
+        {removable ? (
+          <Button
+            size="icon-sm"
+            variant="quiet"
+            onClick={onRemove}
+            aria-label={`Remove evidence from ${evidence.documentTitle}`}
+          >
+            <X className="h-3 w-3" aria-hidden="true" />
+          </Button>
+        ) : null}
       </div>
     </li>
   );
