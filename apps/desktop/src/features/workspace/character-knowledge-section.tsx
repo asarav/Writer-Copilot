@@ -146,6 +146,7 @@ export function CharacterKnowledgeSection({
     queryKey: queryKeys.characterKnowledge(entity.id),
     queryFn: () => command("list_character_knowledge", { entityId: entity.id }),
     enabled: supported,
+    staleTime: 0,
   });
 
   const refresh = async () => {

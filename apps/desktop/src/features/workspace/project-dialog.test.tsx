@@ -80,6 +80,16 @@ describe("ProjectDialog tabs", () => {
       "project-panel-narrative",
     );
 
+    await user.keyboard("{ArrowRight}");
+    const revealsTab = screen.getByRole("tab", { name: "Reveals" });
+    expect(revealsTab).toHaveFocus();
+    expect(revealsTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel", { name: "Reveals" })).toHaveAttribute(
+      "id",
+      "project-panel-reveals",
+    );
+    expect(await screen.findByRole("heading", { name: "Reader reveals" })).toBeInTheDocument();
+
     await user.keyboard("{End}");
     const continuityTab = screen.getByRole("tab", { name: "Continuity" });
     expect(continuityTab).toHaveFocus();

@@ -383,6 +383,7 @@ export function ReaderRevealDialog({
     queryKey: queryKeys.committedBlocks(documentId, "current"),
     queryFn: () => command("list_committed_blocks", { documentId, revisionId: null }),
     enabled: open && Boolean(documentId),
+    staleTime: 0,
   });
 
   const editing = Boolean(reveal);
@@ -426,11 +427,12 @@ export function ReaderRevealDialog({
     onError: (mutationError) => setError(errorMessage(mutationError)),
   });
 
+  const loadingBlocks = blocks.isPending || blocks.isFetching;
   const canSubmit =
     Boolean(claim.trim()) &&
     Boolean(selectedBlock) &&
     Boolean(blocks.data) &&
-    !blocks.isPending &&
+    !loadingBlocks &&
     !save.isPending;
 
   const submit = (event: FormEvent) => {
@@ -499,15 +501,15 @@ export function ReaderRevealDialog({
               <p className="text-sm text-ink-soft">
                 This project has no active document to anchor. Create a chapter first.
               </p>
-            ) : blocks.isPending ? (
-              <div className="flex items-center gap-2 text-sm text-ink-soft">
-                <Loader2 className="h-4 w-4 animate-spin text-vermilion" aria-hidden="true" />
-                Reading committed blocks…
-              </div>
             ) : blocks.isError ? (
               <p className="text-sm text-vermilion" role="alert">
                 {errorMessage(blocks.error)}
               </p>
+            ) : loadingBlocks ? (
+              <div className="flex items-center gap-2 text-sm text-ink-soft">
+                <Loader2 className="h-4 w-4 animate-spin text-vermilion" aria-hidden="true" />
+                Reading committed blocks…
+              </div>
             ) : blocks.data.blocks.length === 0 ? (
               <p className="text-sm text-ink-soft">
                 This revision has no text blocks to anchor. Save a revision with text first.

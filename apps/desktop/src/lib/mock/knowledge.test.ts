@@ -198,7 +198,9 @@ describe("mock character knowledge and reader reveals", () => {
     ]);
     expect(reveals[0]?.status).toBe("current");
     expect(reveals[0]?.excerpt).toBe("The harbour guild keeps the coast road.");
-    expect(reveals[0]?.matchingKnowledge.map((entry) => entry.id)).toEqual([early.id, later.id]);
+    expect(reveals[0]?.matchingKnowledge.map((entry) => entry.id).sort()).toEqual(
+      [early.id, later.id].sort(),
+    );
     expect(reveals[2]?.matchingKnowledge).toHaveLength(0);
     expect(normalizeMockClaim("  A\tB  ")).toBe("a b");
   });

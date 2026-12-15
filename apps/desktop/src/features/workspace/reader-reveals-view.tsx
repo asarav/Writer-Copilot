@@ -60,7 +60,7 @@ export function ReaderRevealsView({
       toast.error("Could not archive the reader reveal.", { description: errorMessage(error) }),
   });
 
-  const items = reveals.data ?? [];
+  const items = useMemo(() => reveals.data ?? [], [reveals.data]);
 
   const documentOptions = useMemo(() => {
     const options: { id: string; title: string }[] = [];

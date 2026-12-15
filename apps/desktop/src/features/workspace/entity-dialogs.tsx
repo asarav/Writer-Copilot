@@ -919,6 +919,7 @@ export function EvidenceDialog({
     queryKey: queryKeys.committedBlocks(documentId, "current"),
     queryFn: () => command("list_committed_blocks", { documentId, revisionId: null }),
     enabled: open && Boolean(documentId),
+    staleTime: 0,
   });
 
   const activeBlockIndex = blockIndex ?? blocks.data?.blocks[0]?.blockIndex ?? null;
@@ -943,11 +944,15 @@ export function EvidenceDialog({
     onError: (mutationError) => setError(errorMessage(mutationError)),
   });
 
+  const loadingBlocks = blocks.isPending || blocks.isFetching;
+  const canSubmit =
+    Boolean(blocks.data) && Boolean(selectedBlock) && !loadingBlocks && !save.isPending;
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!blocks.data || !selectedBlock || save.isPending) return;
+    if (!canSubmit) return;
     setError(null);
-    save.mutate(blocks.data);
+    save.mutate(blocks.data!);
   };
 
   return (
@@ -1042,7 +1047,7 @@ export function EvidenceDialog({
             <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={save.isPending}>
               Cancel
             </Button>
-            <Button type="submit" disabled={!blocks.data || !selectedBlock || save.isPending}>
+            <Button type="submit" disabled={!canSubmit}>
               {save.isPending ? "Attaching…" : "Attach evidence"}
             </Button>
           </DialogFooter>

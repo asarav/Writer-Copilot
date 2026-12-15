@@ -643,3 +643,94 @@ test("the character profile section, dialogs, stale evidence, and archived state
     (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
   ).toEqual([]);
 });
+
+test("the knowledge section, dialogs, and reveals surfaces have no detectable accessibility violations at three desktop sizes", async ({
+  page,
+}) => {
+  const claim = "The harbour gate is watched at night.";
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+
+  await page.getByRole("button", { name: "Open story entities" }).click();
+  const drawer = page.getByRole("dialog", { name: "Entities" });
+  await drawer.getByRole("button", { name: "New entity" }).click();
+  const entityDialog = page.getByRole("dialog", { name: /Name a new entity/i });
+  await entityDialog.getByLabel("Name").fill("Mara");
+  await entityDialog.getByLabel("Kind").selectOption("character");
+  await entityDialog.getByRole("button", { name: "Add entity" }).click();
+  await expect(drawer.getByRole("heading", { name: "Mara" })).toBeVisible();
+
+  const section = drawer.locator("section[aria-labelledby='character-knowledge-heading']");
+  await section.getByRole("button", { name: "Add knowledge" }).click();
+  let knowledgeDialog = page.getByRole("dialog", { name: "Add character knowledge." });
+  await knowledgeDialog.getByLabel("Claim").fill(claim);
+  await knowledgeDialog.getByLabel("Stance").selectOption("believes");
+  await knowledgeDialog.getByLabel("Accuracy").selectOption("inaccurate");
+  await knowledgeDialog.getByRole("button", { name: "Add knowledge" }).click();
+  await expect(knowledgeDialog).toHaveCount(0);
+  await drawer.getByRole("button", { name: "Close dialog" }).click();
+
+  await page.getByRole("button", { name: "Project health and settings" }).click();
+  let projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
+  await projectDialog.getByRole("tab", { name: "Reveals" }).click();
+  await projectDialog.getByRole("button", { name: "Add reveal" }).click();
+  let revealDialog = page.getByRole("dialog", { name: "Add a reader reveal." });
+  await revealDialog.getByLabel("Claim").fill(claim);
+  await revealDialog.getByRole("button", { name: "Add reveal" }).click();
+  await expect(revealDialog).toHaveCount(0);
+  await expect(projectDialog.getByText(claim).first()).toBeVisible();
+  await projectDialog.getByRole("button", { name: "Close dialog" }).click();
+
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 1280, height: 800 },
+    { width: 760, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+
+    await page.getByRole("button", { name: "Open story entities" }).click();
+    const openDrawer = page.getByRole("dialog", { name: "Entities" });
+    await openDrawer.getByRole("button", { name: /Mara/ }).first().click();
+    const openSection = openDrawer.locator(
+      "section[aria-labelledby='character-knowledge-heading']",
+    );
+    await expect(openSection.getByText(claim)).toBeVisible();
+    await waitForAnimations(openDrawer);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+
+    await openSection.getByRole("button", { name: "Add knowledge" }).click();
+    knowledgeDialog = page.getByRole("dialog", { name: "Add character knowledge." });
+    await knowledgeDialog.getByLabel("Claim").fill(claim);
+    await waitForAnimations(knowledgeDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await knowledgeDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(knowledgeDialog).toHaveCount(0);
+    await openDrawer.getByRole("button", { name: "Close dialog" }).click();
+    await expect(openDrawer).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Project health and settings" }).click();
+    projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
+    await projectDialog.getByRole("tab", { name: "Reveals" }).click();
+    await expect(projectDialog.getByText(claim).first()).toBeVisible();
+    await waitForAnimations(projectDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+
+    await projectDialog.getByRole("button", { name: "Add reveal" }).click();
+    revealDialog = page.getByRole("dialog", { name: "Add a reader reveal." });
+    await revealDialog.getByLabel("Claim").fill(claim);
+    await waitForAnimations(revealDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await revealDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(revealDialog).toHaveCount(0);
+    await projectDialog.getByRole("button", { name: "Close dialog" }).click();
+  }
+});
