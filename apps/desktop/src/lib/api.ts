@@ -3,6 +3,8 @@ import type {
   AddEntityAliasInput,
   AppInfo,
   BookSummary,
+  CharacterProfile,
+  CharacterState,
   CommitRevisionInput,
   CommittedBlocks,
   ContinuityFinding,
@@ -37,6 +39,8 @@ import type {
   ImportManuscriptInput,
   ImportPreview,
   ImportResult,
+  LinkCharacterProfileEvidenceInput,
+  LinkCharacterStateEvidenceInput,
   LinkEventEvidenceInput,
   LinkEventParticipantInput,
   LinkEventSceneInput,
@@ -70,6 +74,8 @@ import type {
   ResolveSceneProposalInput,
   ReviewWorldProfileInput,
   ReorderDocumentInput,
+  SaveCharacterProfileInput,
+  SaveCharacterStateInput,
   RevisionContent,
   RevisionSummary,
   SaveDraftInput,
@@ -249,6 +255,33 @@ interface CommandMap {
     args: { profileId: string; evidenceId: string };
     result: WorldProfile;
   };
+  get_character_profile: { args: { entityId: string }; result: CharacterProfile | null };
+  save_character_profile: {
+    args: { input: SaveCharacterProfileInput };
+    result: CharacterProfile;
+  };
+  link_character_profile_evidence: {
+    args: { input: LinkCharacterProfileEvidenceInput };
+    result: CharacterProfile;
+  };
+  unlink_character_profile_evidence: {
+    args: { profileId: string; evidenceId: string };
+    result: CharacterProfile;
+  };
+  list_character_states: { args: { entityId: string }; result: CharacterState[] };
+  save_character_state: {
+    args: { input: SaveCharacterStateInput };
+    result: CharacterState;
+  };
+  archive_character_state: { args: { stateId: string }; result: null };
+  link_character_state_evidence: {
+    args: { input: LinkCharacterStateEvidenceInput };
+    result: CharacterState;
+  };
+  unlink_character_state_evidence: {
+    args: { stateId: string; evidenceId: string };
+    result: CharacterState;
+  };
   list_scenes: { args: { documentId: string | null }; result: Scene[] };
   create_scene: { args: { input: CreateSceneInput }; result: Scene };
   update_scene: { args: { input: UpdateSceneInput }; result: Scene };
@@ -322,6 +355,8 @@ export const queryKeys = {
   relationships: (entityId: string) => ["relationships", entityId] as const,
   narrativeStructure: ["narrativeStructure"] as const,
   worldProfile: (entityId: string) => ["world-profile", entityId] as const,
+  characterProfile: (entityId: string) => ["character-profile", entityId] as const,
+  characterStates: (entityId: string) => ["character-states", entityId] as const,
   scenes: (documentId: string | null) => ["scenes", documentId] as const,
   events: ["events"] as const,
   committedBlocks: (documentId: string, revisionId: string) =>

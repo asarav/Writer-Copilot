@@ -68,6 +68,8 @@ export function EntitiesDrawer({
     void queryClient.invalidateQueries({ queryKey: ["entities"] });
     void queryClient.invalidateQueries({ queryKey: ["entity"] });
     void queryClient.invalidateQueries({ queryKey: ["world-profile"] });
+    void queryClient.invalidateQueries({ queryKey: ["character-profile"] });
+    void queryClient.invalidateQueries({ queryKey: ["character-states"] });
   }, [open, queryClient]);
 
   const entities = useQuery({
@@ -351,6 +353,7 @@ export function EntitiesDrawer({
                       );
                   }}
                   onOpenSource={onOpenSource}
+                  documents={documents}
                   allEntities={allEntities.data ?? []}
                   onAttachWorldEvidence={setWorldEvidence}
                   relationships={relationships.data}

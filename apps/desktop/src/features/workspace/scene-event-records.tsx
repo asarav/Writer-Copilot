@@ -510,7 +510,7 @@ export function EventEvidenceCard({
         {evidence.documentTitle} · revision {evidence.revisionNumber} · {evidence.blockId}
       </p>
       {!current ? (
-        <p className="mt-1 flex items-start gap-1.5 text-meta leading-relaxed text-brass">
+        <p className="mt-1 flex items-start gap-1.5 text-meta leading-relaxed text-brass-deep">
           <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
           Stale anchor. {evidence.staleReason ?? "The source changed."}
         </p>

@@ -6,7 +6,6 @@ import {
   Ban,
   Check,
   Clock3,
-  ExternalLink,
   Link2,
   Loader2,
   MapPin,
@@ -17,8 +16,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type {
+  DocumentSummary,
   EntityDetail,
-  EntityEvidence,
   EntityFact,
   EntityRelationship,
   EntityRelationships,
@@ -50,6 +49,8 @@ import {
   RELATIONSHIP_REVIEW_LABELS,
   PROFILE_KIND_LABELS,
 } from "@/features/workspace/entity-model";
+import { CharacterProfileSection } from "@/features/workspace/character-profile-section";
+import { EvidenceCard } from "@/features/workspace/evidence-card";
 import { WorldProfileDialog } from "@/features/workspace/entity-dialogs";
 
 export function EntityRecord({
@@ -67,6 +68,7 @@ export function EntityRecord({
   onAddEvidence,
   onRemoveEvidence,
   onOpenSource,
+  documents,
   allEntities,
   onAttachWorldEvidence,
   relationships,
@@ -94,6 +96,7 @@ export function EntityRecord({
   onAddEvidence: (fact: EntityFact) => void;
   onRemoveEvidence: (factId: string, evidenceId: string) => void;
   onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  documents: DocumentSummary[];
   allEntities: EntitySummary[];
   onAttachWorldEvidence: (profile: WorldProfile) => void;
   relationships?: EntityRelationships;
@@ -174,7 +177,7 @@ export function EntityRecord({
                   ) : null}
                 </p>
                 {alias.otherEntities.length > 0 ? (
-                  <p className="mt-1 flex items-start gap-1.5 text-meta leading-relaxed text-brass">
+                  <p className="mt-1 flex items-start gap-1.5 text-meta leading-relaxed text-brass-deep">
                     <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
                     Also used by {alias.otherEntities.map((other) => other.name).join(", ")}. These
                     remain separate.
@@ -219,6 +222,8 @@ export function EntityRecord({
           </Button>
         </form>
       </section>
+
+      <CharacterProfileSection entity={entity} documents={documents} onOpenSource={onOpenSource} />
 
       <WorldProfileSection
         entity={entity}
@@ -1025,57 +1030,6 @@ export function FactCard({
             ))}
           </ul>
         )}
-      </div>
-    </li>
-  );
-}
-
-export function EvidenceCard({
-  evidence,
-  onRemove,
-  onOpenSource,
-}: {
-  evidence: EntityEvidence;
-  onRemove: () => void;
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
-}) {
-  const current = evidence.status === "current" && evidence.isCurrentRevision;
-  return (
-    <li className="border-l-2 border-rule-strong pl-3">
-      <blockquote className="font-serif text-[0.86rem] leading-relaxed text-ink-soft">
-        “{evidence.excerpt}”
-      </blockquote>
-      <p className="mt-1 font-mono text-micro uppercase tracking-[0.09em] text-ink-faint">
-        {evidence.documentTitle} · revision {evidence.revisionNumber} · {evidence.blockId}
-      </p>
-      {!current ? (
-        <p className="mt-1 flex items-start gap-1.5 text-meta leading-relaxed text-brass">
-          <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-          Stale anchor. {evidence.staleReason ?? "The source changed."}
-        </p>
-      ) : null}
-      <div className="mt-1 flex flex-wrap items-center gap-1">
-        {current ? (
-          <Button
-            size="sm"
-            variant="quiet"
-            onClick={() => onOpenSource(evidence.documentId, evidence.blockIndex, evidence.excerpt)}
-            aria-label={`Open source for ${evidence.documentTitle}`}
-          >
-            <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            Open source
-          </Button>
-        ) : (
-          <span className="px-2 py-1 text-meta text-ink-faint">The quoted passage stays here.</span>
-        )}
-        <Button
-          size="icon-sm"
-          variant="quiet"
-          onClick={onRemove}
-          aria-label={`Remove evidence from ${evidence.documentTitle}`}
-        >
-          <X className="h-3 w-3" aria-hidden="true" />
-        </Button>
       </div>
     </li>
   );
