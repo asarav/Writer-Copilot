@@ -6,7 +6,7 @@ decisions live in [`docs/adr`](../adr/README.md).
 
 ## Current state
 
-Milestones M0–M3 and Phases 2.1–3.5 are implemented:
+Milestones M0–M3 and Phases 2.1–3.6 are implemented:
 
 - engineering foundation (Tauri 2, Rust, React, tooling, agent harness);
 - project lifecycle (manifest, lock, SQLite, create/open/close/recent, health, backup);
@@ -43,7 +43,10 @@ Milestones M0–M3 and Phases 2.1–3.5 are implemented:
   exact block and scalar-range jump; stale-revision detection; read-only historical viewer);
 - Phase 3.5 shared review queue (one read model over mentions, scene and event proposals, and
   dialogue; shared status words; kind, status, chapter, and age filters; independent counts;
-  existing review dialogs; exact source jump and return).
+  existing review dialogs; exact source jump and return);
+- Phase 3.6 continuity analysis (deterministic fact-value, scene/event-location, and
+  participant-double-booking findings over confirmed records; both-side passages; terminal
+  confirm or dismiss that survives rescans; stale records and passages);
 
 Writer Copilot is desktop-only for power-user writers. Phone-width layouts, touch-first or
 phone-specific UI, and mobile runtime support are out of scope and are not defects. A 760×900
@@ -60,19 +63,21 @@ with ADR 0021 and schema version 11: deterministic dialogue attribution with spe
 review and exact source jump. Phase 3.4 is delivered with ADR 0022 and schema version 12:
 source-grounded lexical search with revision scopes, linked-record filters, exact source jump,
 and a read-only historical viewer. Phase 3.5 is delivered with ADR 0023 and no schema change: a
-shared read-model review queue over mentions, proposals, and dialogue. Phase 3.6 is outlined.
-DOCX/PDF/EPUB export, project archive,
-AI, dynamic world state, visualization, and publication are later. Deferred work and its triggers
+shared read-model review queue over mentions, proposals, and dialogue. Phase 3.6 is delivered with
+ADR 0024 and schema version 13: deterministic continuity analysis over confirmed facts, scenes,
+and events, with reviewed survival and stale sources. Phase 3 is complete; next is planning Phase
+4 character and world state foundations. DOCX/PDF/EPUB export, project archive, AI, dynamic world
+state, visualization, and publication are later. Deferred work and its triggers
 live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Next actions
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
-2. Start Phase 3.6 from [`docs/planning/phase-3-rest-plan.md`](../planning/phase-3-rest-plan.md).
-   Phases 3.1–3.5 are complete; reuse their anchors, review states, and audit conventions.
-3. Keep mention, extraction, and dialogue scans explicit. They never run on open, typing, autosave,
-   or commit.
+2. Plan Phase 4 character and world state foundations. Phase 3 is complete; reuse the existing
+   anchors, review states, audit conventions, and continuity findings.
+3. Keep mention, extraction, dialogue, and continuity scans explicit. They never run on open,
+   typing, autosave, or commit.
 
 ## Prerequisites
 
@@ -118,7 +123,7 @@ pnpm perf:aggregate
 
 Phase 3.2 CI run `49439044865` passed on `main` for commit `d66f00a`; all five jobs succeeded (Web
 and tooling, Browser and accessibility, Rust core, Windows compile and tests, macOS build-only).
-Check the latest run on `main` after the Phase 3.5 push. The browser job installs Chromium, runs the
+Check the latest run on `main` after the Phase 3.6 push. The browser job installs Chromium, runs the
 full Playwright suite, and uploads the report on failure. `Nightly UI` remains separate from the
 five required jobs. Check with:
 
@@ -203,6 +208,16 @@ The shared review queue follows ADR 0023. It is a read model over the mention, p
 dialogue tables; do not add a second review table or write path. Keep the shared status mapping,
 counts independent of the status filter, and full type-specific payloads in sync. The UI is
 `review-queue-view.tsx`; the browser mock is `src/lib/mock/review-queue.ts`.
+
+### Change continuity
+
+Continuity findings follow ADR 0024 and schema 13. Rules live in `domain/continuity.rs`, the
+scan/list/resolve service in `application/continuity.rs`, DTOs in `dto/continuity.rs`, and the
+browser mock in `src/lib/mock/continuity.ts`. Scans write only open findings, confirmed and
+dismissed findings survive rescans, and list reads recompute both sides and fail-closed stale
+passages. The UI is `continuity-view.tsx` with `continuity-finding-card.tsx`,
+`continuity-review-dialog.tsx`, and `continuity-model.ts`. Never let a scan or review write facts,
+scenes, events, or manuscript text.
 
 ### Change search
 

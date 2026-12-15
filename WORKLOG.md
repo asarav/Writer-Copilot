@@ -4,6 +4,83 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-15 — Phase 3.6 continuity analysis delivered
+
+**Scope:** deliver Phase 3.6 deterministic continuity analysis end to end, after Stage 1 browser
+audit, cleanup, and browser verification.
+
+### Delivery
+
+- Added ADR 0024, `phase-3.6-plan.md`, and `components/continuity-analysis.md` before code.
+- Added schema version 13 with migration `0013_continuity_analysis.sql` and
+  `continuity_findings`: checked rule, status, and record kinds; distinct record references;
+  review-time consistency; unique `(project_id, fingerprint)`; status, rule, and both record
+  indexes; and no foreign keys. Added v12→v13 upgrade and backup coverage.
+- Added deterministic domain rules in `domain/continuity.rs`: confirmed fact-value conflicts with
+  normalized predicate, value, frame, and timeline comparison and ISO overlap classification;
+  linked confirmed scene/event location mismatches; and confirmed event participant double
+  bookings with shared active participants, different active locations, and overlapping explicit
+  ISO windows. Fingerprints derive from the rule and sorted record references; title and
+  explanation snapshots are stored at scan time.
+- Added `application/continuity.rs` with `scan_continuity`, `list_continuity_findings`, and
+  `resolve_continuity_finding`. Scans preserve confirmed and dismissed findings, update or create
+  open findings, delete vanished open findings, and audit counts only. Listing filters by rule and
+  status with counts independent of status, stable `likely` before `possible` order, both sides
+  with frame/timeline labels and passages, fail-closed passage staleness, and stale-record flags.
+  Resolution confirms or dismisses only open findings with notes up to 1,000 characters and
+  audits only ID and status. Scans and reviews never change facts, scenes, events, or the
+  manuscript.
+- Added DTOs, three Tauri commands and registration, generated contracts (154 types),
+  `CommandMap`, query keys, and full browser-mock parity in `src/lib/mock/continuity.ts` with
+  mock parity tests.
+- Added the **Continuity** tab after Review in `project-dialog.tsx`, backed by
+  `continuity-model.ts`, `continuity-view.tsx`, `continuity-finding-card.tsx`, and
+  `continuity-review-dialog.tsx`. It has inline scan feedback, rule and status filters with
+  independent counts, both-side cards with context labels and collapsible passages, stale passage
+  warnings with disabled jumps, a capped review dialog with scrolling body and visible footer,
+  optional notes, two-step terminal dismissal that explains rescan survival, read-only decided
+  findings, and **Back to continuity** source return. Shared `openSource` now checks every
+  supplied revision ID, including anchors without offsets. Six tabs wrap at 760×900 with roving
+  keyboard focus.
+- Added Rust schema, rule, and service tests; mock parity tests; RTL tests in
+  `continuity-view.test.tsx`; Playwright coverage in `e2e/continuity.spec.ts`; and axe coverage
+  for the tab, list, review dialog, and stale state.
+- Preceding Stage 1 verification fixed the evidence-toast overlap and reduced-motion delay with
+  Playwright regressions, split the entity drawer into `entity-model.ts`, `entity-records.tsx`,
+  `entity-dialogs.tsx`, and the orchestrator, and recorded the split in deferred work.
+- Updated the ADR index, data model, roadmap, traceability (NI-002, NI-003, NI-005, NI-008),
+  deferred work (explicit triggers for batch review actions and mock-router extraction), handoff,
+  README, AGENTS with `pnpm agents:sync`, spec index, CHANGELOG, and Phase 3 planning status.
+
+### Verification
+
+- Stage 1 browser audit against `http://127.0.0.1:1420` at 1440×1000, 1280×800, and 760×900
+  covered the editor, autosave, commit, history, search, historical viewer, stale results,
+  entities, facts, evidence, relationships, world profiles, scenes and events, proposals,
+  dialogue, review queue, nested dialogs, and import/export. Screenshots and metrics were kept in
+  the system temp folder. No horizontal overflow, dialog bounds issues, text below 10 px, toast
+  overlap, console errors, page errors, or external requests remained after the audit fixes.
+- Continuity Playwright coverage drove the real UI in Chromium at 1440×1000, 1280×800, and
+  760×900, checking tab wrapping and focus, dialog bounds, overflow, 10 px minimum text, review
+  footer visibility, both-side source jumps, stale jumps, and dismissal survival. No console or
+  page errors and no external requests.
+- `cargo test --workspace`: 335 passed, 1 ignored (130k search benchmark).
+- `pnpm check` passed: Prettier, ESLint, rustfmt, workspace clippy with `-D warnings`, TypeScript,
+  Rust and web tests, and agent adapter validation.
+- `pnpm test:web`: 84 Vitest tests passed.
+- `pnpm contracts:check`: 154 types current.
+- `pnpm build`: passed; main chunk 444.24 kB, editor chunk 424.62 kB, browser mock chunk 116.79 kB
+  in its own chunk, no >500 kB warning.
+- `pnpm test:e2e`: 52 passed, 1 opt-in perf skip.
+- `pnpm test:a11y`: 18 passed.
+- `git diff --check` passed.
+
+### Next action
+
+Phase 3 is complete. Plan Phase 4 character and world state foundations. Batch review actions and
+browser mock-router extraction remain in `docs/planning/deferred-work.md` with explicit triggers.
+No pull request or merge.
+
 ## 2026-12-15 — Source-navigation refactor
 
 **Scope:** remove duplicated source-jump code without changing behavior.

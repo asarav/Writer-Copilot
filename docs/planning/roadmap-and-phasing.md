@@ -70,16 +70,20 @@ visualization is Phase 5. AI style analysis is Phase 6.
 
 ## Phase 3 — Narrative extraction and retrieval
 
-Phases 3.1–3.5 are delivered. Phase 3.1 adds deterministic name and alias mentions with a review
-queue, ADR 0019, and schema 9. Phase 3.2 adds deterministic scene and event proposals, ADR 0020,
-and schema 10. Phase 3.3 adds deterministic dialogue attribution with a review queue, ADR 0021,
-and schema 11. Phase 3.4 adds source-grounded lexical search with revision scopes, linked-record
-filters, exact source jumps, and a read-only historical viewer, ADR 0022, and schema 12. Phase 3.5
-adds a shared read-model review queue over mentions, proposals, and dialogue, ADR 0023, with no
-schema change. See [`phase-3.1-plan.md`](phase-3.1-plan.md),
+Phases 3.1–3.6 are delivered, so Phase 3 is complete. Phase 3.1 adds deterministic name and alias
+mentions with a review queue, ADR 0019, and schema 9. Phase 3.2 adds deterministic scene and event
+proposals, ADR 0020, and schema 10. Phase 3.3 adds deterministic dialogue attribution with a review
+queue, ADR 0021, and schema 11. Phase 3.4 adds source-grounded lexical search with revision
+scopes, linked-record filters, exact source jumps, and a read-only historical viewer, ADR 0022,
+and schema 12. Phase 3.5 adds a shared read-model review queue over mentions, proposals, and
+dialogue, ADR 0023, with no schema change. Phase 3.6 adds deterministic continuity analysis over
+confirmed facts, scenes, and events, ADR 0024, and schema 13. See
+[`phase-3.1-plan.md`](phase-3.1-plan.md),
 [`phase-3.2-plan.md`](phase-3.2-plan.md), [`phase-3.3-plan.md`](phase-3.3-plan.md),
-[`phase-3.4-plan.md`](phase-3.4-plan.md), [`phase-3.5-plan.md`](phase-3.5-plan.md), and the later
-outline in [`phase-3-rest-plan.md`](phase-3-rest-plan.md).
+[`phase-3.4-plan.md`](phase-3.4-plan.md), [`phase-3.5-plan.md`](phase-3.5-plan.md),
+[`phase-3.6-plan.md`](phase-3.6-plan.md), and the closed outline in
+[`phase-3-rest-plan.md`](phase-3-rest-plan.md). The next step is planning Phase 4 character and
+world state foundations.
 
 - entity recognition and resolution candidates — 3.1 delivered: exact name and alias mentions,
   candidate review, and no automatic merge
@@ -92,7 +96,9 @@ outline in [`phase-3-rest-plan.md`](phase-3-rest-plan.md).
 - review queues — 3.5 delivered: one read-model queue over mentions, scene and event proposals,
   and dialogue; shared status words; kind, status, chapter, and age filters; independent counts;
   existing review dialogs; exact source jump and return
-- continuity analysis — 3.6 outline
+- continuity analysis — 3.6 delivered: deterministic fact-value, scene/event-location, and
+  participant-double-booking findings over confirmed records; review survival; stale sources;
+  both-side source jumps; no model or canon edits
 - narrative evaluation benchmark — ongoing quality gate, not a separate delivery slice
 
 ## Phase 4 — Meaning and world understanding

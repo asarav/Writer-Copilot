@@ -4,7 +4,7 @@ A local-first, open-source creative environment for fiction writers. The product
 
 ## Implementation status
 
-The repository currently implements the **M0–M3 foundation and Phases 2.1–3.5**:
+The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -34,6 +34,9 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–3.
 - **Shared review queue:** one read-model queue over mentions, scene and event proposals, and
   dialogue, with shared status words, kind/status/chapter/age filters, independent counts, the
   existing review dialogs, and source return. Batch review actions are deferred.
+- **Continuity analysis:** deterministic findings over confirmed facts, linked scenes and events,
+  and shared event participants; both sides with source passages; terminal confirm or dismiss
+  that survives rescans; stale sources disabled; no model call and no canon edits.
 
 Dynamic world state, publication, and AI capabilities are **not implemented yet**.
 DOCX/PDF export and other deferred work are tracked in
@@ -111,12 +114,14 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/planning/phase-3.3-plan.md`](docs/planning/phase-3.3-plan.md): delivered dialogue attribution and review.
 - [`docs/planning/phase-3.4-plan.md`](docs/planning/phase-3.4-plan.md): delivered source-grounded lexical search, revision scopes, and source history.
 - [`docs/planning/phase-3.5-plan.md`](docs/planning/phase-3.5-plan.md): delivered shared review queue over derived records.
-- [`docs/planning/phase-3-rest-plan.md`](docs/planning/phase-3-rest-plan.md): outline for continuity analysis.
+- [`docs/planning/phase-3.6-plan.md`](docs/planning/phase-3.6-plan.md): delivered deterministic continuity analysis.
+- [`docs/planning/phase-3-rest-plan.md`](docs/planning/phase-3-rest-plan.md): closed outline for the Phase 3 slices.
 - [`docs/components/entity-relationships.md`](docs/components/entity-relationships.md): relationship model, review rules, evidence, and API.
 - [`docs/components/narrative-structure.md`](docs/components/narrative-structure.md): frame and timeline trees, default rules, and archive rules.
 - [`docs/components/scenes-and-events.md`](docs/components/scenes-and-events.md): scene and event records, source anchors, order, review, and API.
 - [`docs/components/dialogue-attribution.md`](docs/components/dialogue-attribution.md): quoted-speech anchors, local speaker rules, review, and API.
 - [`docs/components/source-grounded-search.md`](docs/components/source-grounded-search.md): literal match rules, revision scopes, linked-record filters, source jump, and result contract.
+- [`docs/components/continuity-analysis.md`](docs/components/continuity-analysis.md): deterministic conflict rules, review survival, stale sources, and continuity contracts.
 - [`docs/components/world-records.md`](docs/components/world-records.md): static location and organization profiles, hierarchy, evidence, review, and API.
 - [`docs/planning/requirements-traceability.md`](docs/planning/requirements-traceability.md): requirement IDs and verification expectations.
 - [`docs/adr/README.md`](docs/adr/README.md): architecture decision record process and initial decisions to formalize.

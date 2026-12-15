@@ -8,7 +8,7 @@ repository. Tool-specific files under `.github/`, `.cline/`, `.cursor/`, `.kilo/
 ## Project
 
 Writer Copilot is a local-first, open-source creative environment for fiction writers. The current
-implementation covers milestones M0–M3 and Phases 2.1–3.5: engineering foundation, project
+implementation covers milestones M0–M3 and Phases 2.1–3.6: engineering foundation, project
 lifecycle, the writing core (editor, recovery drafts, append-only revisions, snapshots, restore,
 basic diff), document archival and ordering, in-editor find/replace, offline search, manuscript
 import/export, entities and aliases, facts and evidence, relationships, narrative frames and
@@ -20,7 +20,10 @@ speaker/addressee review, exact source jump, ADR 0021, and schema version 11. Ph
 delivered: source-grounded literal search, revision scopes, linked-record filters, exact source
 jump, a read-only historical viewer, ADR 0022, and schema version 12. Phase 3.5 is delivered: a
 shared read-model review queue over mentions, proposals, and dialogue, ADR 0023, with no schema
-change. The long-term product vision lives in
+change. Phase 3.6 is delivered: deterministic continuity analysis over confirmed facts, scenes,
+and events with review survival and stale sources, ADR 0024, and schema version 13. Phase 3 is
+complete; next is planning Phase 4 character and world state foundations. The long-term product
+vision lives in
 [`MASTER-SPEC.md`](MASTER-SPEC.md) and the component specifications in
 [`docs/components/`](docs/components/).
 

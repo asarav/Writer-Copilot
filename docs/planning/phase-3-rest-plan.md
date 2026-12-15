@@ -1,8 +1,8 @@
 # Phase 3 Rest — Outline
 
-This outline covers the remaining Phase 3 work after entity mentions. Only Phase 3.1 has an
-execution plan detailed enough to implement. Phases 3.2–3.6 are direction, dependency notes, and
-exit criteria for later planning.
+This outline records the Phase 3 work after entity mentions. All slices are delivered: Phase 3.1
+through Phase 3.6 each have an execution plan, with continuity analysis delivered in
+[`phase-3.6-plan.md`](phase-3.6-plan.md).
 
 Phase 3.1 is detailed in [`phase-3.1-plan.md`](phase-3.1-plan.md). It adds deterministic name and
 alias mentions with an author review queue. ADR 0019 records the architecture.
@@ -140,6 +140,10 @@ One place to review derived narrative records without losing context or filters.
 - Project isolation and audit coverage are proven in Rust and the mock.
 
 ## 3.6 Continuity analysis
+
+Delivered in [`phase-3.6-plan.md`](phase-3.6-plan.md): schema 13, deterministic rules, three IPC
+commands, the **Continuity** tab, review survival, stale sources, and full Rust, mock, RTL,
+Playwright, and axe coverage. Phase 3 is complete.
 
 ### Goal
 

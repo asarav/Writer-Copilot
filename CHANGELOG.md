@@ -8,6 +8,37 @@ versioning once public releases begin.
 
 ### Added
 
+- Deterministic continuity analysis with schema version 13. Migration `0013_continuity_analysis.sql`
+  adds `continuity_findings` with checked rule, status, and record kinds; distinct record
+  references; review-time consistency; a unique per-project fingerprint; and status and record
+  indexes. Findings store title and explanation snapshots and use no foreign keys so confirmed and
+  dismissed decisions survive later record edits, archival, or removal.
+- Continuity rules in `domain/continuity.rs`: confirmed fact-value conflicts with normalized
+  predicate, value, frame, and timeline comparison and ISO date overlap classification; linked
+  confirmed scene and event location mismatches; and confirmed event participant double bookings
+  with shared active participants, different locations, and overlapping ISO windows. Missing, invalid,
+  or disjoint windows are handled without guessing. Scans never call a model and never change
+  facts, scenes, events, or manuscript text.
+- Three continuity IPC commands (`scan_continuity`, `list_continuity_findings`, and
+  `resolve_continuity_finding`) with generated contracts, query key, and full browser-mock parity.
+  Scans preserve confirmed and dismissed rows, update or create open findings, and remove vanished
+  open findings with counts-only audit. Listing filters by rule and status with independent counts,
+  stable likely-before-possible order, live both-side records and passages, and fail-closed stale
+  record and passage states. Reviews are terminal from open status with notes up to 1,000
+  characters.
+- **Continuity** tab after Review in the Project dialog with inline scan feedback, rule and status
+  filters with independent counts, both-side finding cards, frame and timeline labels, collapsible
+  passages, stale warnings with disabled source jumps, and capped review dialogs with a scrolling
+  body, visible footer, optional note, and two-step terminal dismissal explaining rescan survival.
+  Source jumps check every supplied revision ID, including anchors without offsets; the toast
+  action returns to Continuity. Six Project tabs wrap at 760×900 with roving keyboard focus.
+- Rust schema, rule, and service tests; mock parity tests; RTL tests for tab, filters, collapse,
+  source callbacks, review dialog, dismissal survival, and stale jumps; Playwright continuity flow
+  with both-side source jumps, stale sources, three window sizes, error and external-request
+  checks; and axe coverage for the tab, list, review dialog, and stale state.
+- [ADR 0024](docs/adr/0024-continuity-analysis.md),
+  [`phase-3.6-plan.md`](docs/planning/phase-3.6-plan.md), and the
+  [`continuity-analysis.md`](docs/components/continuity-analysis.md) component specification.
 - Shared review queue with ADR 0023 and no schema change. One read model normalizes mentions,
   scene proposals, event proposals, and dialogue into shared `needsReview`, `ambiguous`,
   `confirmed`, and `rejected` statuses. Counts ignore the active status filter but respect kind,
@@ -259,6 +290,9 @@ versioning once public releases begin.
 
 ### Fixed
 
+- Removed the redundant evidence-attached toast that covered drawer and dialog actions, and zeroed
+  animation delays under reduced motion so content appears immediately. Added Playwright
+  regressions for both audit findings.
 - Escape now closes only the topmost open dialog in the desktop client. A module-level dialog
   stack in the shared dialog primitive claims each Escape keydown before Radix's per-layer
   listeners, calls only the top dialog's close path, and lets Radix restore focus to that dialog's

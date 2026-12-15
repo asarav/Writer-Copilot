@@ -104,6 +104,14 @@ full type-specific record so the existing review dialogs can open without a seco
 queue reads current revisions of active documents only and never writes review state. Batch
 actions remain deferred. See [ADR 0023](../adr/0023-shared-review-queue.md).
 
+Phase 3.6 adds `continuity_findings` in schema version 13 with a unique per-project fingerprint,
+rule, status, title and explanation snapshot, review note, review time, and polymorphic record
+references with no foreign keys. Confirmed and dismissed findings survive rescans even when
+cited records are edited, archived, or missing; rescans update or remove only open findings.
+List requests rebuild both sides and source passages from live confirmed records and report stale
+records and stale passages fail-closed. Scans and reviews never change facts, scenes, events, or
+manuscript text. See [ADR 0024](../adr/0024-continuity-analysis.md).
+
 Phase 3.4 replaces the derived search index with `search_blocks` and
 `search_indexed_revisions`. `search_blocks` stores raw top-level block text for every committed
 revision of every active document, with document, revision, node ID, and the real top-level block

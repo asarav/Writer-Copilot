@@ -1,6 +1,6 @@
 # Phase 3.6 plan: continuity analysis
 
-- **Status:** planned
+- **Status:** delivered
 - **Requirements:** NI-002, NI-003, NI-005, NI-008
 - **Depends on:** Phase 3.1 mentions, 3.2 proposals, 3.3 dialogue, 3.4 search, 3.5 review queue
 - **Decision:** [ADR 0024](../adr/0024-continuity-analysis.md)

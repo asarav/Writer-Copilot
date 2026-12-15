@@ -1,6 +1,6 @@
 # Component Specification: Continuity Analysis
 
-- **Status:** planned in Phase 3.6
+- **Status:** implemented in Phase 3.6
 - **Requirements:** NI-002, NI-003, NI-005, NI-008
 - **Decision:** [ADR 0024](../adr/0024-continuity-analysis.md)
 - **Schema:** version 13, migration `0013_continuity_analysis.sql`
