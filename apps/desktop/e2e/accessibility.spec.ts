@@ -391,3 +391,46 @@ test("the history drawer has no automatically detectable accessibility violation
 
   expect(results.violations).toEqual([]);
 });
+
+test("the dialogue attribution queue and review dialog have no detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await page.getByRole("button", { name: "Open story entities" }).click();
+  const entities = page.getByRole("dialog", { name: "Entities" });
+  await entities.getByRole("button", { name: "New entity" }).click();
+  const entityDialog = page.getByRole("dialog", { name: /Name a new entity/i });
+  await entityDialog.getByLabel("Name").fill("Mara");
+  await entityDialog.getByRole("button", { name: "Add entity" }).click();
+  await expect(entities.getByRole("heading", { name: "Mara" })).toBeVisible();
+  await entities.getByRole("button", { name: "Close dialog" }).click();
+
+  const editor = page.locator(".tiptap");
+  await editor.click();
+  await editor.press("End");
+  await page.keyboard.insertText(" Mara said, “Wait.”");
+  await expect(page.getByRole("status")).toContainText(/Draft saved/, { timeout: 10_000 });
+  await page.keyboard.press("Control+s");
+  await expect(page.getByRole("status")).toContainText(/Revision 2 committed/, {
+    timeout: 10_000,
+  });
+
+  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
+  await drawer.getByRole("tab", { name: "Dialogue" }).click();
+  await drawer.getByRole("button", { name: "Scan dialogue" }).click();
+  await expect(drawer.getByText("Dialogue attribution").first()).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 10_000 });
+
+  const queueResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(queueResults.violations).toEqual([]);
+
+  await drawer.getByRole("button", { name: "Review", exact: true }).first().click();
+  const review = page.getByRole("dialog", { name: "Review this line of dialogue." });
+  await expect(review).toBeVisible();
+  await waitForAnimations(review);
+  const reviewResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(reviewResults.violations).toEqual([]);
+});
