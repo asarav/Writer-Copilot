@@ -12,6 +12,7 @@ function renderDialog(
   documents: DocumentSummary[] = [],
   onMentionSource: (mention: unknown) => void = () => undefined,
   onReviewSource: (...args: unknown[]) => void = () => undefined,
+  onContinuitySource: (...args: unknown[]) => void = () => undefined,
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -33,6 +34,7 @@ function renderDialog(
           documents={documents}
           onMentionSource={onMentionSource}
           onReviewSource={onReviewSource}
+          onContinuitySource={onContinuitySource}
           view={view}
           onViewChange={setView}
         />
@@ -77,10 +79,12 @@ describe("ProjectDialog tabs", () => {
     );
 
     await user.keyboard("{End}");
-    expect(screen.getByRole("tab", { name: "Review" })).toHaveFocus();
-    expect(screen.getByRole("tabpanel", { name: "Review" })).toHaveAttribute(
+    const continuityTab = screen.getByRole("tab", { name: "Continuity" });
+    expect(continuityTab).toHaveFocus();
+    expect(continuityTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel", { name: "Continuity" })).toHaveAttribute(
       "id",
-      "project-panel-review",
+      "project-panel-continuity",
     );
 
     await user.keyboard("{Home}");

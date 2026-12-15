@@ -415,7 +415,7 @@ export function WorkspaceScreen() {
         await editorActions.current?.commit("switch");
       }
       const { documentId, blockIndex, excerpt, revisionId, charStart, charEnd, surface } = target;
-      if (revisionId && charStart != null && charEnd != null && surface) {
+      if (revisionId) {
         const content = await command("load_document", { documentId });
         if (content.revisionId !== revisionId) {
           toast.error(staleMessage, { description: staleHelp });
@@ -423,18 +423,28 @@ export function WorkspaceScreen() {
         }
         queryClient.setQueryData(queryKeys.document(content.documentId), content);
         setSelectedId(content.documentId);
-        setFindRequest(null);
-        setSelectionRequest({
-          documentId,
-          revisionId: content.revisionId,
-          blockIndex,
-          charStart,
-          charEnd,
-          surface,
-          token: Date.now(),
-        });
+        if (charStart != null && charEnd != null && surface) {
+          setFindRequest(null);
+          setSelectionRequest({
+            documentId,
+            revisionId: content.revisionId,
+            blockIndex,
+            charStart,
+            charEnd,
+            surface,
+            token: Date.now(),
+          });
+        } else {
+          setSelectionRequest(null);
+          setFindRequest({
+            query: findQueryForExcerpt(excerpt),
+            token: Date.now(),
+            blockId: `block-${blockIndex}`,
+          });
+        }
       } else {
         setSelectedId(documentId);
+        setSelectionRequest(null);
         setFindRequest({
           query: findQueryForExcerpt(excerpt),
           token: Date.now(),
@@ -489,6 +499,21 @@ export function WorkspaceScreen() {
       },
       description: sourceDescription(target),
       staleMessage: "The chapter changed since this record was found.",
+    });
+  };
+
+  const handleContinuitySource: SourceOpenHandler = (target) => {
+    void openSource({
+      target,
+      close: () => setProjectOpen(false),
+      backLabel: "Back to continuity",
+      onBack: () => {
+        setProjectOpen(true);
+        setProjectView("continuity");
+      },
+      description: sourceDescription(target),
+      staleMessage: "The chapter changed since this passage was found.",
+      staleHelp: "Scan continuity again to refresh its findings.",
     });
   };
 
@@ -796,6 +821,7 @@ export function WorkspaceScreen() {
           documents={documents}
           onMentionSource={handleMentionSource}
           onReviewSource={handleReviewSource}
+          onContinuitySource={handleContinuitySource}
           view={projectView}
           onViewChange={setProjectView}
         />

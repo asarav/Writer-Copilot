@@ -31,6 +31,7 @@ import {
 import { StyleProfileView } from "@/features/workspace/style-profile-view";
 import { MentionsView, type MentionFilters } from "@/features/workspace/mentions-view";
 import { ReviewQueueView } from "@/features/workspace/review-queue-view";
+import { ContinuityView } from "@/features/workspace/continuity-view";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 interface ProjectDialogProps {
@@ -42,13 +43,14 @@ interface ProjectDialogProps {
   documents: DocumentSummary[];
   onMentionSource: (mention: EntityMention) => void;
   onReviewSource: SourceOpenHandler;
+  onContinuitySource: SourceOpenHandler;
   view: View;
   onViewChange: (view: View) => void;
 }
 
-export type View = "project" | "narrative" | "style" | "mentions" | "review";
+export type View = "project" | "narrative" | "style" | "mentions" | "review" | "continuity";
 
-const TAB_ORDER: View[] = ["project", "narrative", "style", "mentions", "review"];
+const TAB_ORDER: View[] = ["project", "narrative", "style", "mentions", "review", "continuity"];
 
 export function ProjectDialog({
   open,
@@ -59,6 +61,7 @@ export function ProjectDialog({
   documents,
   onMentionSource,
   onReviewSource,
+  onContinuitySource,
   view,
   onViewChange,
 }: ProjectDialogProps) {
@@ -172,12 +175,12 @@ export function ProjectDialog({
             <DialogTitle>{project.name}</DialogTitle>
             <DialogDescription id="project-dialog-description">
               Local project settings, health, the intended style, the frames and timelines behind
-              the story, and the derived records that need review.
+              the story, the derived records that need review, and continuity findings.
             </DialogDescription>
           </DialogHeader>
 
           <div
-            className="mt-5 flex shrink-0 gap-1 border-b border-rule"
+            className="mt-5 flex shrink-0 flex-wrap items-center gap-x-1 gap-y-1 border-b border-rule"
             role="tablist"
             aria-label="Project views"
             onKeyDown={handleTabKeyDown}
@@ -222,6 +225,14 @@ export function ProjectDialog({
             >
               Review
             </TabButton>
+            <TabButton
+              active={view === "continuity"}
+              tabId="project-tab-continuity"
+              panelId="project-panel-continuity"
+              onClick={() => onViewChange("continuity")}
+            >
+              Continuity
+            </TabButton>
           </div>
 
           <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
@@ -238,6 +249,8 @@ export function ProjectDialog({
               />
             ) : view === "review" ? (
               <ReviewQueueView documents={documents} onOpenSource={onReviewSource} />
+            ) : view === "continuity" ? (
+              <ContinuityView onOpenSource={onContinuitySource} />
             ) : (
               <NarrativeView
                 structure={structure}
@@ -355,7 +368,7 @@ function TabButton({
       aria-selected={active}
       tabIndex={active ? 0 : -1}
       onClick={onClick}
-      className={`-mb-px border-b-2 px-3 py-2 text-meta uppercase tracking-[0.12em] transition-colors focus-visible:outline-vermilion ${
+      className={`whitespace-nowrap border-b-2 px-3 py-2 text-meta uppercase tracking-[0.12em] transition-colors focus-visible:outline-vermilion ${
         active ? "border-vermilion text-ink" : "border-transparent text-ink-faint hover:text-ink"
       }`}
     >
