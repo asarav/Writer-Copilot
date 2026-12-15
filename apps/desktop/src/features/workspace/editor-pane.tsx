@@ -314,6 +314,7 @@ export function EditorPane({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.shiftKey || event.altKey) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
         commit("manual").catch(() => undefined);

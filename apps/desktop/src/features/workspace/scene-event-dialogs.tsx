@@ -13,6 +13,7 @@ import type {
 } from "@writer-copilot/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
+import { submitOnModEnter } from "@/lib/keyboard";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -150,7 +151,7 @@ export function SceneDialog({
             anchor stale; it does not move by itself.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="mt-5 space-y-4">
+        <form onSubmit={submit} onKeyDown={submitOnModEnter} className="mt-5 space-y-4">
           <div>
             <label htmlFor="scene-title" className="eyebrow block text-ink">
               Title
@@ -497,7 +498,7 @@ export function EventDialog({
             committed evidence. Time labels are free text.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="mt-5 space-y-4">
+        <form onSubmit={submit} onKeyDown={submitOnModEnter} className="mt-5 space-y-4">
           <div>
             <label htmlFor="event-title" className="eyebrow block text-ink">
               Title
@@ -767,7 +768,7 @@ export function EvidenceDialog({
             Add a committed source block to this event. Evidence points at a revision, not a draft.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="mt-5 space-y-4">
+        <form onSubmit={submit} onKeyDown={submitOnModEnter} className="mt-5 space-y-4">
           <div>
             <label htmlFor="event-evidence-document" className="eyebrow block text-ink">
               Document

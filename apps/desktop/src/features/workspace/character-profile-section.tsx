@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, Link2, Loader2, Pencil, Plus, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -29,12 +29,12 @@ import { EvidenceDialog } from "@/features/workspace/entity-dialogs";
 
 function StateMeta({ state }: { state: CharacterState }) {
   const meta = [
-    state.frameLabel ? `Frame ${state.frameLabel}` : null,
-    state.timelineLabel ? `Timeline ${state.timelineLabel}` : null,
-    state.eventTitle ? `Event ${state.eventTitle}` : null,
-    state.timeLabel ? `Time ${state.timeLabel}` : null,
+    state.frameLabel ? `Frame · ${state.frameLabel}` : null,
+    state.timelineLabel ? `Timeline · ${state.timelineLabel}` : null,
+    state.eventTitle ? `Event · ${state.eventTitle}` : null,
+    state.timeLabel ? `Time · ${state.timeLabel}` : null,
     state.validFrom || state.validTo
-      ? `Valid ${state.validFrom ?? "…"}${state.validTo ? ` to ${state.validTo}` : ""}`
+      ? `Valid · ${state.validFrom ?? "…"}${state.validTo ? ` to ${state.validTo}` : ""}`
       : null,
   ].filter((entry): entry is string => Boolean(entry));
   if (meta.length === 0) return null;
@@ -68,6 +68,8 @@ export function CharacterProfileSection({
   const [archiveTarget, setArchiveTarget] = useState<CharacterState | null>(null);
   const [profileEvidenceOpen, setProfileEvidenceOpen] = useState(false);
   const [stateEvidenceTarget, setStateEvidenceTarget] = useState<CharacterState | null>(null);
+  const profileActionRef = useRef<HTMLButtonElement>(null);
+  const addStateRef = useRef<HTMLButtonElement>(null);
 
   const profile = useQuery({
     queryKey: queryKeys.characterProfile(entity.id),
@@ -96,9 +98,7 @@ export function CharacterProfileSection({
     onSuccess: async () => {
       setArchiveTarget(null);
       await refresh();
-      toast.success("Character state archived.", {
-        description: "It leaves the active list and stays in the project record.",
-      });
+      window.setTimeout(() => addStateRef.current?.focus(), 0);
     },
     onError: (error) => {
       toast.error("Could not archive the character state.", {
@@ -148,12 +148,22 @@ export function CharacterProfileSection({
             Character profile
           </h3>
           {record ? (
-            <Button size="sm" variant="ghost" onClick={() => setProfileOpen(true)}>
+            <Button
+              ref={profileActionRef}
+              size="sm"
+              variant="ghost"
+              onClick={() => setProfileOpen(true)}
+            >
               <Pencil className="h-3 w-3" aria-hidden="true" />
               Edit profile
             </Button>
           ) : (
-            <Button size="sm" variant="outline" onClick={() => setProfileOpen(true)}>
+            <Button
+              ref={profileActionRef}
+              size="sm"
+              variant="outline"
+              onClick={() => setProfileOpen(true)}
+            >
               <Plus className="h-3 w-3" aria-hidden="true" />
               Write profile
             </Button>
@@ -247,7 +257,7 @@ export function CharacterProfileSection({
               Temporary feelings, conditions, goals, or beliefs at a story point.
             </p>
           </div>
-          <Button size="sm" variant="outline" onClick={() => setStateTarget({})}>
+          <Button ref={addStateRef} size="sm" variant="outline" onClick={() => setStateTarget({})}>
             <Plus className="h-3 w-3" aria-hidden="true" />
             Add state
           </Button>
@@ -336,6 +346,7 @@ export function CharacterProfileSection({
           onSaved={async () => {
             await refresh();
             setProfileOpen(false);
+            window.setTimeout(() => profileActionRef.current?.focus(), 0);
           }}
         />
       ) : null}
@@ -352,6 +363,7 @@ export function CharacterProfileSection({
           onSaved={async () => {
             await refresh();
             setStateTarget(null);
+            window.setTimeout(() => addStateRef.current?.focus(), 0);
           }}
         />
       ) : null}

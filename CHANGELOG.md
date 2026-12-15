@@ -298,6 +298,12 @@ versioning once public releases begin.
 
 ### Changed
 
+- Character workflow keyboard and readability polish: `Ctrl/Cmd+Enter` submits open form dialogs
+  (including character profile and state dialogs), `Ctrl/Cmd+Shift+F` opens manuscript search,
+  `Ctrl/Cmd+Shift+E` opens Entities with tooltips and `aria-keyshortcuts`, entity rows move with
+  Arrow/Home/End keys, and `/` focuses the entity filter. State metadata chips now use
+  `Frame · Outer frame`-style labels, and focus returns to the profile or state action after save
+  or archive.
 - Shared `EvidenceCard` moved from `entity-records.tsx` to `evidence-card.tsx` so facts,
   relationships, world profiles, character profiles, and states reuse one component. Added the
   missing `--color-brass-deep` theme token so stale and ambiguity warnings meet WCAG AA contrast
@@ -328,6 +334,8 @@ versioning once public releases begin.
 
 ### Fixed
 
+- Removed the redundant archive-state success toast that covered state controls at 760 px; the
+  updated list and restored focus now confirm the archive.
 - Stale evidence warnings and alias ambiguity warnings now use the defined darker brass token,
   fixing low contrast found by the character stale-evidence axe check.
 - Removed the redundant evidence-attached toast that covered drawer and dialog actions, and zeroed

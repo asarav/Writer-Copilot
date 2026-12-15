@@ -99,10 +99,10 @@ test("writes, edits, persists, and archives a character profile with ordered sta
     has: page.getByRole("heading", { name: "Sworn to return" }),
   });
   await expect(swornCard.getByText("Goal", { exact: true })).toBeVisible();
-  await expect(swornCard.getByText("Event The boat returns")).toBeVisible();
-  await expect(swornCard.getByText("Timeline Main line")).toBeVisible();
-  await expect(swornCard.getByText("Time Night")).toBeVisible();
-  await expect(swornCard.getByText("Valid 2024-03-01")).toBeVisible();
+  await expect(swornCard.getByText("Event · The boat returns")).toBeVisible();
+  await expect(swornCard.getByText("Timeline · Main line")).toBeVisible();
+  await expect(swornCard.getByText("Time · Night")).toBeVisible();
+  await expect(swornCard.getByText("Valid · 2024-03-01")).toBeVisible();
 
   await swornCard.getByRole("button", { name: "Edit" }).click();
   const editStateDialog = page.getByRole("dialog", { name: "Edit character state." });
@@ -150,6 +150,75 @@ test("writes, edits, persists, and archives a character profile with ordered sta
   await archiveDialog.getByRole("button", { name: "Archive state" }).click();
   await expect(archiveDialog).toHaveCount(0);
   await expect(reloadedStates.locator("h4")).toHaveText(["Lost at sea"]);
+});
+
+test("supports workspace shortcuts, dialog submit, focus return, and entity list keys", async ({
+  page,
+}) => {
+  await openDemo(page);
+  await page.keyboard.press("Control+Shift+F");
+  await expect(page.getByRole("dialog", { name: /search the manuscript/i })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: /search the manuscript/i })).toHaveCount(0);
+
+  await page.keyboard.press("Control+Shift+E");
+  const drawer = page.getByRole("dialog", { name: "Entities" });
+  await expect(drawer).toBeVisible();
+
+  for (const name of ["Mara", "Tomas"]) {
+    await drawer.getByRole("button", { name: "New entity" }).click();
+    const dialog = page.getByRole("dialog", { name: /Name a new entity/i });
+    await dialog.getByLabel("Name").fill(name);
+    await dialog.getByLabel("Kind").selectOption("character");
+    if (name === "Mara") {
+      await page.keyboard.press("Control+Shift+F");
+      await expect(page.getByRole("dialog", { name: /search the manuscript/i })).toHaveCount(0);
+    }
+    await page.keyboard.press("Control+Enter");
+    await expect(dialog).toHaveCount(0);
+    await expect(drawer.getByRole("heading", { name })).toBeVisible();
+  }
+
+  const maraRow = drawer.getByRole("button", { name: /^Mara/ }).first();
+  const tomasRow = drawer.getByRole("button", { name: /^Tomas/ }).first();
+  await maraRow.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(tomasRow).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(maraRow).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(tomasRow).toBeFocused();
+  await page.keyboard.press("/");
+  await expect(drawer.getByLabel("Filter entities")).toBeFocused();
+  await expect(drawer.getByText("Press / to filter", { exact: false })).toBeVisible();
+
+  await maraRow.click();
+  await drawer.getByRole("button", { name: "Write profile" }).click();
+  const profileDialog = page.getByRole("dialog", { name: "Write a character profile." });
+  await profileDialog.getByLabel("Summary").fill("A watchful cartographer.");
+  await expect(profileDialog.getByText("Ctrl/Cmd+Enter to save")).toBeVisible();
+  await page.keyboard.press("Control+Enter");
+  await expect(profileDialog).toHaveCount(0);
+  await expect(drawer.getByText("A watchful cartographer.")).toBeVisible();
+  await expect(drawer.getByRole("button", { name: "Edit profile" })).toBeFocused();
+
+  await drawer.getByRole("button", { name: "Add state" }).click();
+  const stateDialog = page.getByRole("dialog", { name: "Add a character state." });
+  await stateDialog.getByLabel("Label", { exact: true }).fill("Grieving");
+  await expect(stateDialog.getByText("Ctrl/Cmd+Enter to save")).toBeVisible();
+  await page.keyboard.press("Control+Enter");
+  await expect(stateDialog).toHaveCount(0);
+  const states = sectionFor(drawer, "States over time");
+  await expect(states.getByRole("heading", { name: "Grieving" })).toBeVisible();
+  await expect(drawer.getByRole("button", { name: "Add state" })).toBeFocused();
+
+  await states.getByRole("button", { name: "Archive" }).click();
+  const archiveDialog = page.getByRole("dialog", { name: "Archive this character state?" });
+  await archiveDialog.getByRole("button", { name: "Archive state" }).click();
+  await expect(archiveDialog).toHaveCount(0);
+  await expect(states.getByText(/No temporary states yet/)).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
+  await expect(drawer.getByRole("button", { name: "Add state" })).toBeFocused();
 });
 
 test("marks character evidence stale after the source revision changes", async ({ page }) => {

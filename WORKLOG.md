@@ -4,6 +4,33 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-15 — Phase 4.1 author-style browser audit and interaction polish
+
+**Scope:** test the delivered Phase 4.1 character workflow in the real browser at 1440×1000,
+1280×800, and 760×900, fix confirmed friction, and verify keyboard access before Phase 4.2.
+
+### Audit findings
+
+- Ran an author-style Chromium pass against the browser mock at `http://127.0.0.1:1420`:
+  created a character, filled all 11 profile fields, edited and cleared one field, reloaded and
+  confirmed persistence; added, edited, ordered, and archived states with event, timeline, time,
+  and valid-from labels; attached evidence to the profile and a state, rejected a duplicate
+  anchor, committed a new revision, confirmed the stale warning preserved the stored excerpt and
+  blocked the stale source jump, and opened a current source block from evidence. No horizontal
+  overflow, text below 10 px, clipped controls, console/page errors, or external requests
+  appeared at any supported size.
+- Confirmed friction: `Ctrl/Cmd+Shift+F` and `Ctrl/Cmd+Shift+E` did nothing; profile and state
+  dialogs ignored `Ctrl/Cmd+Enter`; the entity list ignored arrow keys and `/`; state metadata
+  read as redundant `FRAME OUTER FRAME`; the archive-state success toast covered the evidence
+  area at 760 px; and focus could be lost after save or archive when the trigger changed.
+- Fixed: added shared form submit handling on existing form dialogs with visible
+  `Ctrl/Cmd+Enter` hints in character dialogs; added workspace search/entities shortcuts with
+  tooltips and `aria-keyshortcuts` (verified in Chromium, ignored while a modal is open); added
+  entity-row Arrow/Home/End navigation and `/` filter focus with a visible hint; changed metadata
+  tags to `Frame · Outer frame` style; removed the duplicate archive-state toast and restored
+  focus to the profile or state action after save/archive.
+- Updated RTL/Playwright coverage and ran the full gates before committing this audit fix.
+
 ## 2026-12-15 — Phase 4.1 character profiles and states delivered
 
 **Scope:** verify the delivered Phase 3.6 continuity UI in the real browser, confirm the clean

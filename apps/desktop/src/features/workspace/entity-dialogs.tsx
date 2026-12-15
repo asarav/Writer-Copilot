@@ -15,6 +15,7 @@ import type {
 } from "@writer-copilot/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
+import { submitOnModEnter } from "@/lib/keyboard";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -103,7 +104,7 @@ export function WorldProfileDialog({
             changing state.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="mt-6 space-y-4">
+        <form onSubmit={submit} onKeyDown={submitOnModEnter} className="mt-6 space-y-4">
           <div>
             <label htmlFor="world-profile-parent" className="eyebrow block text-ink-faint">
               Parent {entity.kind}
@@ -275,7 +276,7 @@ export function EntityDialog({
             The name is a label, not a unique key. Two characters may share it without merging.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="mt-6 space-y-4">
+        <form onSubmit={submit} onKeyDown={submitOnModEnter} className="mt-6 space-y-4">
           <div>
             <label htmlFor="entity-name" className="eyebrow block text-ink-faint">
               Name
@@ -420,7 +421,7 @@ export function FactDialog({
             your review.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="mt-6 space-y-4">
+        <form onSubmit={submit} onKeyDown={submitOnModEnter} className="mt-6 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="fact-predicate" className="eyebrow block text-ink-faint">
@@ -703,7 +704,7 @@ export function RelationshipDialog({
             it keeps its own evidence and review state.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="mt-6 space-y-4">
+        <form onSubmit={submit} onKeyDown={submitOnModEnter} className="mt-6 space-y-4">
           <div>
             <label htmlFor="relationship-target" className="eyebrow block text-ink-faint">
               Other entity
@@ -960,7 +961,7 @@ export function EvidenceDialog({
             a draft.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="mt-6 space-y-4">
+        <form onSubmit={submit} onKeyDown={submitOnModEnter} className="mt-6 space-y-4">
           <div>
             <label htmlFor="evidence-document" className="eyebrow block text-ink-faint">
               Document

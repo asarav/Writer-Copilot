@@ -124,6 +124,30 @@ export function WorkspaceScreen() {
   const [switching, setSwitching] = useState(false);
   const editorActions = useRef<EditorActions | null>(null);
 
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        !(event.ctrlKey || event.metaKey) ||
+        !event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
+      const key = event.key.toLowerCase();
+      if (key === "f") {
+        event.preventDefault();
+        setSearchOpen(true);
+      } else if (key === "e") {
+        event.preventDefault();
+        setEntitiesOpen(true);
+      }
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
+
   const workspace = useQuery({
     queryKey: queryKeys.workspace,
     queryFn: () => command("get_workspace"),
@@ -627,7 +651,8 @@ export function WorkspaceScreen() {
               size="sm"
               onClick={() => setSearchOpen(true)}
               aria-label="Search manuscript"
-              title="Search manuscript"
+              aria-keyshortcuts="Control+Shift+F Meta+Shift+F"
+              title="Search manuscript (Ctrl+Shift+F)"
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Search</span>
@@ -647,7 +672,8 @@ export function WorkspaceScreen() {
               size="sm"
               onClick={() => setEntitiesOpen(true)}
               aria-label="Open story entities"
-              title="Open story entities"
+              aria-keyshortcuts="Control+Shift+E Meta+Shift+E"
+              title="Open story entities (Ctrl+Shift+E)"
             >
               <Users className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Entities</span>

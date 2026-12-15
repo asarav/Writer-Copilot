@@ -214,6 +214,8 @@ export function ManuscriptSidebar({
           size="sm"
           className="w-full justify-start border border-white/10 px-3"
           onClick={onOpenSearch}
+          aria-keyshortcuts="Control+Shift+F Meta+Shift+F"
+          title="Search manuscript (Ctrl+Shift+F)"
         >
           <Search className="h-3.5 w-3.5" aria-hidden="true" />
           Search manuscript

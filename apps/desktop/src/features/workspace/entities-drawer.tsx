@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Loader2, Plus, Search, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -14,6 +20,7 @@ import type {
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";
+import { isEditableTarget } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -62,6 +69,20 @@ export function EntitiesDrawer({
   } | null>(null);
   const [relationshipEvidence, setRelationshipEvidence] = useState<EntityRelationship | null>(null);
   const [worldEvidence, setWorldEvidence] = useState<WorldProfile | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleShortcut = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key !== "/" || isEditableTarget(event.target)) return;
+      if (document.querySelectorAll('[role="dialog"]').length > 1) return;
+      event.preventDefault();
+      searchRef.current?.focus();
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -112,6 +133,23 @@ export function EntitiesDrawer({
       queryClient.invalidateQueries({ queryKey: ["relationships"] }),
       queryClient.invalidateQueries({ queryKey: ["world-profile"] }),
     ]);
+  };
+
+  const handleListKeyDown = (event: ReactKeyboardEvent<HTMLUListElement>) => {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    const rows = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>("button[data-entity-row]"),
+    );
+    if (rows.length === 0) return;
+    const current = rows.findIndex((row) => row === document.activeElement);
+    let next = current;
+    if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = rows.length - 1;
+    else if (event.key === "ArrowDown") next = current < 0 ? 0 : (current + 1) % rows.length;
+    else if (event.key === "ArrowUp")
+      next = current < 0 ? rows.length - 1 : (current - 1 + rows.length) % rows.length;
+    event.preventDefault();
+    rows[next]?.focus();
   };
 
   const archive = useMutation({
@@ -220,6 +258,7 @@ export function EntitiesDrawer({
                     aria-hidden="true"
                   />
                   <Input
+                    ref={searchRef}
                     id="entity-search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
@@ -227,8 +266,12 @@ export function EntitiesDrawer({
                     className="h-9 pl-6 text-sm"
                     autoComplete="off"
                     spellCheck={false}
+                    aria-describedby="entity-list-hint"
                   />
                 </div>
+                <p id="entity-list-hint" className="text-[0.7rem] leading-relaxed text-ink-faint">
+                  Press / to filter. Arrow keys move between rows.
+                </p>
                 <label htmlFor="entity-kind-filter" className="sr-only">
                   Filter by kind
                 </label>
@@ -274,11 +317,12 @@ export function EntitiesDrawer({
                     </p>
                   </div>
                 ) : (
-                  <ul className="divide-y divide-rule/70">
+                  <ul className="divide-y divide-rule/70" onKeyDown={handleListKeyDown}>
                     {entities.data.map((entity) => (
                       <li key={entity.id}>
                         <button
                           type="button"
+                          data-entity-row
                           onClick={() => setSelectedId(entity.id)}
                           aria-current={entity.id === activeId ? "true" : undefined}
                           className={cn(

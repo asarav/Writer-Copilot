@@ -9,6 +9,7 @@ import type {
 } from "@writer-copilot/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
+import { submitOnModEnter } from "@/lib/keyboard";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -98,7 +99,11 @@ export function CharacterProfileDialog({
             belong in states over time.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="mt-6 flex min-h-0 flex-1 flex-col">
+        <form
+          onSubmit={submit}
+          onKeyDown={submitOnModEnter}
+          className="mt-6 flex min-h-0 flex-1 flex-col"
+        >
           <div className="scroll-thin min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
             <div>
               <label htmlFor="character-profile-summary" className="eyebrow block text-ink-faint">
@@ -144,6 +149,9 @@ export function CharacterProfileDialog({
             ) : null}
           </div>
           <DialogFooter className="mt-6 shrink-0 border-t border-rule pt-4">
+            <p className="mr-auto self-center text-[0.72rem] text-ink-faint">
+              Ctrl/Cmd+Enter to save
+            </p>
             <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={save.isPending}>
               Cancel
             </Button>
@@ -247,7 +255,11 @@ export function CharacterStateDialog({
             Link it to a story frame, event, and time so it stays distinct from the profile.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="mt-6 flex min-h-0 flex-1 flex-col">
+        <form
+          onSubmit={submit}
+          onKeyDown={submitOnModEnter}
+          className="mt-6 flex min-h-0 flex-1 flex-col"
+        >
           <div className="scroll-thin min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
@@ -417,6 +429,9 @@ export function CharacterStateDialog({
             ) : null}
           </div>
           <DialogFooter className="mt-6 shrink-0 border-t border-rule pt-4">
+            <p className="mr-auto self-center text-[0.72rem] text-ink-faint">
+              Ctrl/Cmd+Enter to save
+            </p>
             <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={save.isPending}>
               Cancel
             </Button>

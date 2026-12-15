@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { command, isDesktop, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { chooseParentFolder } from "@/lib/platform";
+import { submitOnModEnter } from "@/lib/keyboard";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -111,7 +112,7 @@ export function CreateProjectDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-7">
+        <form onSubmit={handleSubmit} onKeyDown={submitOnModEnter} className="mt-8 space-y-7">
           <div>
             <label htmlFor="project-name" className="eyebrow text-ink-faint">
               Project name
