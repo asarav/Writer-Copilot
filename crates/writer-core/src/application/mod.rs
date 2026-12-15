@@ -1,3 +1,4 @@
+mod continuity;
 mod dialogue_attribution;
 mod document_tree;
 mod entity_mentions;

@@ -1,3 +1,4 @@
+pub mod continuity;
 pub mod dialogue_attribution;
 pub mod document_formats;
 pub mod entity_mentions;

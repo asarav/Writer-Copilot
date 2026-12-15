@@ -81,6 +81,7 @@ id_type!(MentionId, "entity mention");
 id_type!(SceneProposalId, "scene proposal");
 id_type!(EventProposalId, "event proposal");
 id_type!(DialogueAttributionId, "dialogue attribution");
+id_type!(ContinuityFindingId, "continuity finding");
 
 #[cfg(test)]
 mod tests {

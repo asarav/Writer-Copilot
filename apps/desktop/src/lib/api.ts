@@ -5,6 +5,8 @@ import type {
   BookSummary,
   CommitRevisionInput,
   CommittedBlocks,
+  ContinuityFinding,
+  ContinuityFindingList,
   CreateEntityInput,
   CreateEventInput,
   CreateFactInput,
@@ -42,6 +44,7 @@ import type {
   LinkRelationshipEvidenceInput,
   LinkSceneParticipantInput,
   LinkWorldProfileEvidenceInput,
+  ListContinuityFindingsInput,
   ListDialogueAttributionsInput,
   ListEntityMentionsInput,
   ListSceneEventProposalsInput,
@@ -60,6 +63,7 @@ import type {
   ReviewQueueResponse,
   ReviewRelationshipInput,
   ReviewSceneInput,
+  ResolveContinuityFindingInput,
   ResolveDialogueAttributionInput,
   ResolveEntityMentionInput,
   ResolveEventProposalInput,
@@ -70,6 +74,7 @@ import type {
   RevisionSummary,
   SaveDraftInput,
   SaveDraftResult,
+  ScanContinuityResult,
   ScanDialogueAttributionsResult,
   ScanEntityMentionsResult,
   ScanSceneEventProposalsResult,
@@ -142,6 +147,15 @@ interface CommandMap {
   list_review_queue: {
     args: { input: ReviewQueueInput };
     result: ReviewQueueResponse;
+  };
+  scan_continuity: { args: undefined; result: ScanContinuityResult };
+  list_continuity_findings: {
+    args: { input: ListContinuityFindingsInput };
+    result: ContinuityFindingList;
+  };
+  resolve_continuity_finding: {
+    args: { input: ResolveContinuityFindingInput };
+    result: ContinuityFinding;
   };
   resolve_dialogue_attribution: {
     args: { input: ResolveDialogueAttributionInput };
@@ -300,6 +314,8 @@ export const queryKeys = {
   dialogueAttributions: (status: string | null, documentId: string | null) =>
     ["dialogue-attributions", status, documentId] as const,
   reviewQueue: (input: ReviewQueueInput) => ["review-queue", input] as const,
+  continuityFindings: (input: ListContinuityFindingsInput) =>
+    ["continuity-findings", input] as const,
   search: (input: SearchInput) => ["search", input] as const,
   entities: (query: string, kind: string | null) => ["entities", query, kind] as const,
   entity: (entityId: string) => ["entity", entityId] as const,

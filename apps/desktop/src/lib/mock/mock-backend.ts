@@ -5,6 +5,8 @@ import type {
   BookSummary,
   CommitRevisionInput,
   CommittedBlocks,
+  ContinuityFinding,
+  ContinuityFindingList,
   CreateBookInput,
   CreateDocumentInput,
   CreateEntityInput,
@@ -42,6 +44,7 @@ import type {
   LinkRelationshipEvidenceInput,
   LinkSceneParticipantInput,
   LinkWorldProfileEvidenceInput,
+  ListContinuityFindingsInput,
   ListDialogueAttributionsInput,
   ListEntityMentionsInput,
   ListSceneEventProposalsInput,
@@ -63,6 +66,7 @@ import type {
   ReviewQueueResponse,
   ReviewRelationshipInput,
   ReviewSceneInput,
+  ResolveContinuityFindingInput,
   ResolveDialogueAttributionInput,
   ResolveEntityMentionInput,
   ResolveEventProposalInput,
@@ -73,6 +77,7 @@ import type {
   RevisionSummary,
   SaveDraftInput,
   SaveDraftResult,
+  ScanContinuityResult,
   ScanDialogueAttributionsResult,
   ScanEntityMentionsResult,
   Scene,
@@ -94,6 +99,12 @@ import type {
 } from "@writer-copilot/contracts";
 import { rebuildMockSearchIndex, searchMockProject } from "@/lib/mock/search";
 import { listMockReviewQueue } from "@/lib/mock/review-queue";
+import {
+  listMockContinuity,
+  resolveMockContinuity,
+  scanMockContinuity,
+  type MockContinuityFinding,
+} from "@/lib/mock/continuity";
 import {
   listMockDialogue,
   resolveMockDialogueAttribution,
@@ -344,6 +355,7 @@ interface MockProject {
   sceneProposals: SceneEventProposal[];
   eventProposals: SceneEventProposal[];
   dialogueAttributions: DialogueAttribution[];
+  continuityFindings: MockContinuityFinding[];
 }
 
 interface MockState {
@@ -511,6 +523,7 @@ function seedProject(): MockProject {
     sceneProposals: [],
     eventProposals: [],
     dialogueAttributions: [],
+    continuityFindings: [],
   };
   ensureMockNarrativeDefaults(project);
   const frame = project.narrativeFrames.find((entry) => entry.isDefault);
@@ -594,6 +607,7 @@ function loadState(): MockState {
       project.sceneProposals ??= [];
       project.eventProposals ??= [];
       project.dialogueAttributions ??= [];
+      project.continuityFindings ??= [];
       ensureMockNarrativeDefaults(project);
     }
     return parsed;
@@ -1974,6 +1988,7 @@ class MockBackend {
           sceneProposals: [],
           eventProposals: [],
           dialogueAttributions: [],
+          continuityFindings: [],
         };
         ensureMockNarrativeDefaults(project);
         this.state.projects.push(project);
@@ -3348,6 +3363,22 @@ class MockBackend {
           },
           input,
         );
+        return result;
+      }
+      case "scan_continuity": {
+        const result: ScanContinuityResult = scanMockContinuity(this.currentProject);
+        this.save();
+        return result;
+      }
+      case "list_continuity_findings": {
+        const { input } = args as { input: ListContinuityFindingsInput };
+        const result: ContinuityFindingList = listMockContinuity(this.currentProject, input);
+        return result;
+      }
+      case "resolve_continuity_finding": {
+        const { input } = args as { input: ResolveContinuityFindingInput };
+        const result: ContinuityFinding = resolveMockContinuity(this.currentProject, input);
+        this.save();
         return result;
       }
       case "resolve_dialogue_attribution": {

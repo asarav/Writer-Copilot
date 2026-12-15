@@ -6,27 +6,29 @@ use writer_core::application::ProjectService;
 use writer_core::domain::error::CoreResult;
 use writer_core::dto::{
     AddEntityAliasInput, AppInfo, BookSummary, CommandError, CommandResult, CommitRevisionInput,
-    CommittedBlocks, CreateBookInput, CreateDocumentInput, CreateEntityInput, CreateEventInput,
-    CreateFactInput, CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
+    CommittedBlocks, ContinuityFinding, ContinuityFindingList, CreateBookInput,
+    CreateDocumentInput, CreateEntityInput, CreateEventInput, CreateFactInput,
+    CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
     CreateRelationshipInput, CreateSceneInput, CreateSnapshotInput, CreateWorldProfileInput,
     DialogueAttribution, DialogueAttributionList, DocumentContent, DocumentSummary, EntityDetail,
     EntityFact, EntityFilter, EntityMention, EntityMentionList, EntityRelationship,
     EntityRelationships, EntitySummary, ExportProjectInput, ExportResult, ImportManuscriptInput,
     ImportPreview, ImportResult, LinkEventEvidenceInput, LinkEventParticipantInput,
     LinkEventSceneInput, LinkEvidenceInput, LinkRelationshipEvidenceInput,
-    LinkSceneParticipantInput, LinkWorldProfileEvidenceInput, ListDialogueAttributionsInput,
-    ListEntityMentionsInput, ListSceneEventProposalsInput, NarrativeEvent, NarrativeFrame,
-    NarrativeStructure, NarrativeTimeline, ProjectHealth, ProjectStyleProfile, ProjectSummary,
-    RecentProject, RenameDocumentInput, ReorderDocumentInput, ResolveDialogueAttributionInput,
-    ResolveEntityMentionInput, ResolveEventProposalInput, ResolveSceneProposalInput,
-    ReviewEventInput, ReviewFactInput, ReviewQueueInput, ReviewQueueResponse,
-    ReviewRelationshipInput, ReviewSceneInput, ReviewWorldProfileInput, RevisionContent,
-    RevisionSummary, SaveDraftInput, SaveDraftResult, ScanDialogueAttributionsResult,
-    ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene, SceneEventProposal,
-    SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResponse, SnapshotSummary,
-    UpdateEntityInput, UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput,
-    UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput, UpdateRelationshipInput,
-    UpdateSceneInput, UpdateWorldProfileInput, WorkspaceSnapshot, WorldProfile,
+    LinkSceneParticipantInput, LinkWorldProfileEvidenceInput, ListContinuityFindingsInput,
+    ListDialogueAttributionsInput, ListEntityMentionsInput, ListSceneEventProposalsInput,
+    NarrativeEvent, NarrativeFrame, NarrativeStructure, NarrativeTimeline, ProjectHealth,
+    ProjectStyleProfile, ProjectSummary, RecentProject, RenameDocumentInput, ReorderDocumentInput,
+    ResolveContinuityFindingInput, ResolveDialogueAttributionInput, ResolveEntityMentionInput,
+    ResolveEventProposalInput, ResolveSceneProposalInput, ReviewEventInput, ReviewFactInput,
+    ReviewQueueInput, ReviewQueueResponse, ReviewRelationshipInput, ReviewSceneInput,
+    ReviewWorldProfileInput, RevisionContent, RevisionSummary, SaveDraftInput, SaveDraftResult,
+    ScanContinuityResult, ScanDialogueAttributionsResult, ScanEntityMentionsResult,
+    ScanSceneEventProposalsResult, Scene, SceneEventProposal, SceneEventProposalList,
+    SearchIndexStatus, SearchInput, SearchResponse, SnapshotSummary, UpdateEntityInput,
+    UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput,
+    UpdateProjectStyleProfileInput, UpdateRelationshipInput, UpdateSceneInput,
+    UpdateWorldProfileInput, WorkspaceSnapshot, WorldProfile,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -764,6 +766,38 @@ pub async fn list_dialogue_attributions(
 ) -> CommandResult<DialogueAttributionList> {
     run(service, move |service| {
         service.with_session(|session| session.list_dialogue_attributions(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn scan_continuity(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<ScanContinuityResult> {
+    run(service, |service| {
+        service.with_session(|session| session.scan_continuity())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_continuity_findings(
+    service: State<'_, Arc<ProjectService>>,
+    input: ListContinuityFindingsInput,
+) -> CommandResult<ContinuityFindingList> {
+    run(service, move |service| {
+        service.with_session(|session| session.list_continuity_findings(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn resolve_continuity_finding(
+    service: State<'_, Arc<ProjectService>>,
+    input: ResolveContinuityFindingInput,
+) -> CommandResult<ContinuityFinding> {
+    run(service, move |service| {
+        service.with_session(|session| session.resolve_continuity_finding(input))
     })
     .await
 }
