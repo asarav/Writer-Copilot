@@ -30,6 +30,7 @@ requirements affected, and migration implications.
 | [0021](0021-dialogue-attribution.md)           | Deterministic dialogue attribution and review         | accepted |
 | [0022](0022-source-grounded-search.md)         | Source-grounded lexical search and revision scopes    | accepted |
 | [0023](0023-shared-review-queue.md)            | Shared read-model review queue                        | accepted |
+| [0024](0024-continuity-analysis.md)            | Deterministic continuity analysis                     | accepted |
 
 ## Still open
 
