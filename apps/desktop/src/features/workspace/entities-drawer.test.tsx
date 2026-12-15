@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { DocumentSummary } from "@writer-copilot/contracts";
@@ -242,5 +242,65 @@ describe("EntitiesDrawer", () => {
     expect(within(factCard).getByRole("button", { name: "Edit" })).toBeDisabled();
     expect(within(factCard).getByRole("button", { name: "Confirm" })).toBeDisabled();
     expect(within(factCard).getByRole("button", { name: "Supersede" })).toBeDisabled();
+  });
+
+  it("writes a character profile, adds a state, attaches evidence, and archives the state", async () => {
+    const user = userEvent.setup();
+    const workspace = (await mockInvoke("get_workspace")) as {
+      documents: DocumentSummary[];
+    };
+    renderDrawer(workspace.documents);
+
+    await user.click(await screen.findByRole("button", { name: "New entity" }));
+    const entityDialog = screen.getByRole("dialog", { name: /Name a new entity/i });
+    await user.type(within(entityDialog).getByLabelText("Name"), "Mara");
+    await user.click(within(entityDialog).getByRole("button", { name: "Add entity" }));
+
+    await screen.findByRole("heading", { name: "Mara" });
+    expect(screen.getByRole("heading", { name: "Character profile" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Write profile" }));
+    const profileDialog = screen.getByRole("dialog", { name: "Write a character profile." });
+    await user.type(within(profileDialog).getByLabelText("Summary"), "A watchful cartographer.");
+    await user.type(within(profileDialog).getByLabelText("Temperament"), "Quiet under pressure.");
+    await user.type(
+      within(profileDialog).getByLabelText("Speech profile"),
+      "Short, exact sentences.",
+    );
+    await user.click(within(profileDialog).getByRole("button", { name: "Create profile" }));
+
+    expect(await screen.findByText("A watchful cartographer.")).toBeInTheDocument();
+    expect(await screen.findByText("Quiet under pressure.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit profile" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Add state" }));
+    const stateDialog = screen.getByRole("dialog", { name: "Add a character state." });
+    await user.type(within(stateDialog).getByLabelText("Label"), "Grieving");
+    await user.type(within(stateDialog).getByLabelText("Details"), "Keeps to the stern.");
+    const addState = within(stateDialog).getByRole("button", { name: "Add state" });
+    await waitFor(() => expect(addState).toBeEnabled());
+    await user.click(addState);
+
+    expect(await screen.findByRole("heading", { name: "Grieving" })).toBeInTheDocument();
+    expect(screen.getByText("Keeps to the stern.")).toBeInTheDocument();
+    expect(screen.getByText("Emotional", { exact: true })).toBeInTheDocument();
+
+    const statesSection = screen
+      .getByRole("heading", { name: "States over time" })
+      .closest("section");
+    if (!statesSection) throw new Error("The states section should exist.");
+    const stateCard = within(statesSection)
+      .getByRole("heading", { name: "Grieving" })
+      .closest("li");
+    if (!stateCard) throw new Error("The state card should exist.");
+    await user.click(within(stateCard).getByRole("button", { name: "Attach" }));
+    const evidenceDialog = screen.getByRole("dialog", { name: /Attach evidence/i });
+    await user.click(within(evidenceDialog).getByRole("button", { name: "Attach evidence" }));
+    expect(await within(stateCard).findByText(/revision 1/)).toBeInTheDocument();
+
+    await user.click(within(stateCard).getByRole("button", { name: "Archive" }));
+    const archiveDialog = screen.getByRole("dialog", { name: "Archive this character state?" });
+    await user.click(within(archiveDialog).getByRole("button", { name: "Archive state" }));
+
+    expect(await screen.findByText(/No temporary states yet/)).toBeInTheDocument();
   });
 });

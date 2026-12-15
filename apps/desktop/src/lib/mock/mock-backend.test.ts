@@ -1115,6 +1115,242 @@ describe("mock backend", () => {
     expect(await invoke("get_project_style_profile")).toBeNull();
   });
 
+  it("saves character profiles and time-ordered states with evidence and validation", async () => {
+    const chapter = await openDemoProject();
+    const blocks = (await invoke("list_committed_blocks", {
+      documentId: chapter.id,
+      revisionId: null,
+    })) as { revisionId: string };
+    const structure = (await invoke("get_narrative_structure")) as {
+      defaultFrameId: string;
+    };
+    const actor = (await invoke("create_entity", {
+      input: { name: "Mara", kind: "character", description: null },
+    })) as { id: string };
+    const harbour = (await invoke("create_entity", {
+      input: { name: "The harbour", kind: "location", description: null },
+    })) as { id: string };
+    const timeline = (await invoke("create_narrative_timeline", {
+      input: {
+        parentId: null,
+        label: "Main line",
+        kind: "story",
+        description: null,
+      },
+    })) as { id: string };
+    const event = (await invoke("create_event", {
+      input: {
+        title: "The storm",
+        summary: null,
+        frameId: structure.defaultFrameId,
+        timelineId: timeline.id,
+        locationEntityId: harbour.id,
+        timeLabel: "Night",
+        validFrom: "2024-01-01",
+        validTo: "2024-01-02",
+        order: { storyOrder: 1, revealOrder: null, manuscriptOrder: null },
+      },
+    })) as { id: string };
+
+    expect(await invoke("get_character_profile", { entityId: actor.id })).toBeNull();
+    await expect(
+      invoke("save_character_profile", {
+        input: {
+          entityId: harbour.id,
+          summary: null,
+          temperament: null,
+          valuesNotes: null,
+          motivations: null,
+          fears: null,
+          strengths: null,
+          weaknesses: null,
+          behaviorPatterns: null,
+          speechProfile: null,
+          physicalExpression: null,
+          socialBehavior: null,
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+
+    const profileInput = {
+      entityId: actor.id,
+      summary: " A cartographer who came home. ",
+      temperament: "Quiet, watchful.",
+      valuesNotes: "Loyalty to the crew.",
+      motivations: "Find her father's charts.",
+      fears: "Deep water.",
+      strengths: "Patient.",
+      weaknesses: "Stubborn.",
+      behaviorPatterns: "Grows still under pressure.",
+      speechProfile: "Short sentences.",
+      physicalExpression: "Rubs a map edge.",
+      socialBehavior: "Defers to elders.",
+    };
+    const created = (await invoke("save_character_profile", {
+      input: profileInput,
+    })) as { id: string; summary: string; temperament: string };
+    expect(created.summary).toBe("A cartographer who came home.");
+    expect(created.temperament).toBe("Quiet, watchful.");
+    const updated = (await invoke("save_character_profile", {
+      input: { ...profileInput, summary: "A cartographer who stayed.", temperament: null },
+    })) as { id: string; summary: string; temperament: string };
+    expect(updated.id).toBe(created.id);
+    expect(updated.summary).toBe("A cartographer who stayed.");
+    expect(updated.temperament).toBe("");
+
+    const profileEvidence = (await invoke("link_character_profile_evidence", {
+      input: {
+        profileId: created.id,
+        documentId: chapter.id,
+        revisionId: blocks.revisionId,
+        blockIndex: 0,
+        charStart: null,
+        charEnd: null,
+      },
+    })) as { evidence: Array<{ id: string; status: string }> };
+    expect(profileEvidence.evidence[0]?.status).toBe("current");
+    await expect(
+      invoke("link_character_profile_evidence", {
+        input: {
+          profileId: created.id,
+          documentId: chapter.id,
+          revisionId: blocks.revisionId,
+          blockIndex: 0,
+          charStart: null,
+          charEnd: null,
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    const unlinked = (await invoke("unlink_character_profile_evidence", {
+      profileId: created.id,
+      evidenceId: profileEvidence.evidence[0]?.id,
+    })) as { evidence: unknown[] };
+    expect(unlinked.evidence).toHaveLength(0);
+
+    const baseState = {
+      stateId: null,
+      entityId: actor.id,
+      kind: "emotional",
+      details: "Held through the storm.",
+      frameId: structure.defaultFrameId,
+      timelineId: timeline.id,
+      eventId: event.id,
+      timeLabel: "Night",
+      validFrom: "2024-02-01",
+      validTo: null,
+    };
+    const grieving = (await invoke("save_character_state", {
+      input: { ...baseState, label: "Grieving" },
+    })) as {
+      id: string;
+      frameLabel: string;
+      timelineLabel: string;
+      eventTitle: string;
+    };
+    expect(grieving.timelineLabel).toBe("Main line");
+    expect(grieving.eventTitle).toBe("The storm");
+    const determined = (await invoke("save_character_state", {
+      input: {
+        ...baseState,
+        kind: "goal",
+        label: "Determined",
+        validFrom: "2024-01-01",
+        timelineId: null,
+        eventId: null,
+      },
+    })) as { id: string };
+    const undated = (await invoke("save_character_state", {
+      input: { ...baseState, kind: "other", label: "Unsettled", validFrom: null },
+    })) as { id: string };
+    const listed = (await invoke("list_character_states", { entityId: actor.id })) as Array<{
+      id: string;
+      label: string;
+    }>;
+    expect(listed.map((state) => state.id)).toEqual([determined.id, grieving.id, undated.id]);
+
+    const stateEvidence = (await invoke("link_character_state_evidence", {
+      input: {
+        stateId: grieving.id,
+        documentId: chapter.id,
+        revisionId: blocks.revisionId,
+        blockIndex: 0,
+        charStart: null,
+        charEnd: null,
+      },
+    })) as { evidence: Array<{ id: string }> };
+    expect(stateEvidence.evidence).toHaveLength(1);
+    await expect(
+      invoke("save_character_state", {
+        input: { ...baseState, stateId: grieving.id, label: "  " },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    await expect(
+      invoke("save_character_state", {
+        input: {
+          ...baseState,
+          label: "Elsewhere",
+          timelineId: "missing-timeline",
+        },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+    await expect(
+      invoke("save_character_state", {
+        input: { ...baseState, kind: "bogus", label: "Wrong kind" },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+
+    const edited = (await invoke("save_character_state", {
+      input: {
+        ...baseState,
+        stateId: grieving.id,
+        kind: "social",
+        label: "Withdrawn",
+        details: "Keeps to the stern.",
+      },
+    })) as { id: string; label: string; details: string };
+    expect(edited.id).toBe(grieving.id);
+    expect(edited.label).toBe("Withdrawn");
+    expect(edited.details).toBe("Keeps to the stern.");
+
+    await invoke("archive_character_state", { stateId: grieving.id });
+    const afterArchive = (await invoke("list_character_states", {
+      entityId: actor.id,
+    })) as Array<{ id: string }>;
+    expect(afterArchive.some((state) => state.id === grieving.id)).toBe(false);
+    await expect(
+      invoke("save_character_state", {
+        input: { ...baseState, stateId: grieving.id, label: "Back" },
+      }),
+    ).rejects.toMatchObject({ code: "validation_error" });
+
+    const ageable = (await invoke("link_character_profile_evidence", {
+      input: {
+        profileId: created.id,
+        documentId: chapter.id,
+        revisionId: blocks.revisionId,
+        blockIndex: 0,
+        charStart: null,
+        charEnd: null,
+      },
+    })) as { evidence: Array<{ status: string }> };
+    expect(ageable.evidence[0]?.status).toBe("current");
+    await invoke("commit_revision", {
+      input: {
+        documentId: chapter.id,
+        contentJson: JSON.stringify({
+          type: "doc",
+          content: [paragraph("The harbour is quiet now.")],
+        }),
+        baseRevisionId: blocks.revisionId,
+        reason: "manual",
+      },
+    });
+    const stale = (await invoke("get_character_profile", { entityId: actor.id })) as {
+      evidence: Array<{ status: string }>;
+    };
+    expect(stale.evidence[0]?.status).toBe("stale");
+  });
+
   it("reports unknown commands as IPC errors", async () => {
     await expect(invoke("unknown_command")).rejects.toMatchObject({
       code: "unknown_command",

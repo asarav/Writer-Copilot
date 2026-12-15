@@ -559,3 +559,87 @@ test("the continuity tab, list, review dialog, and stale state have no detectabl
   const staleResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(staleResults.violations).toEqual([]);
 });
+
+test("the character profile section, dialogs, stale evidence, and archived state have no detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await page.getByRole("button", { name: "Open story entities" }).click();
+  const drawer = page.getByRole("dialog", { name: "Entities" });
+  await drawer.getByRole("button", { name: "New entity" }).click();
+  const entityDialog = page.getByRole("dialog", { name: /Name a new entity/i });
+  await entityDialog.getByLabel("Name").fill("Mara");
+  await entityDialog.getByLabel("Kind").selectOption("character");
+  await entityDialog.getByRole("button", { name: "Add entity" }).click();
+  await expect(drawer.getByRole("heading", { name: "Mara" })).toBeVisible();
+
+  await drawer.getByRole("button", { name: "Write profile" }).click();
+  const profileDialog = page.getByRole("dialog", { name: "Write a character profile." });
+  await expect(profileDialog).toBeVisible();
+  await waitForAnimations(profileDialog);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+  await profileDialog.getByLabel("Summary").fill("A watchful cartographer.");
+  await profileDialog.getByLabel("Temperament").fill("Quiet under pressure.");
+  await profileDialog.getByLabel("Speech profile").fill("Short, exact sentences.");
+  await profileDialog.getByRole("button", { name: "Create profile" }).click();
+  await expect(drawer.getByText("A watchful cartographer.")).toBeVisible();
+
+  const profileSection = drawer.locator("section[aria-labelledby='character-profile-heading']");
+  await profileSection.getByRole("button", { name: "Attach" }).click();
+  const evidenceDialog = page.getByRole("dialog", { name: "Attach evidence." });
+  await evidenceDialog.getByRole("button", { name: "Attach evidence" }).click();
+  await expect(profileSection.getByText(/The tide went out at dawn/)).toBeVisible();
+
+  await drawer.getByRole("button", { name: "Add state" }).click();
+  const stateDialog = page.getByRole("dialog", { name: "Add a character state." });
+  await stateDialog.getByLabel("Label", { exact: true }).fill("Grieving");
+  await expect(stateDialog.getByRole("button", { name: "Add state" })).toBeEnabled();
+  await waitForAnimations(stateDialog);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+  await stateDialog.getByLabel("Details").fill("Keeps to the stern.");
+  await stateDialog.getByRole("button", { name: "Add state" }).click();
+  await expect(drawer.getByRole("heading", { name: "Grieving" })).toBeVisible();
+
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+
+  await drawer.getByRole("button", { name: "Close dialog" }).click();
+  const editor = page.locator(".tiptap");
+  await editor.click();
+  await editor.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("The lighthouse keeper was waiting.");
+  await expect(page.getByRole("status")).toContainText(/Draft saved/, { timeout: 10_000 });
+  await page.keyboard.press("Control+s");
+  await expect(page.getByRole("status")).toContainText(/Revision 2 committed/, {
+    timeout: 10_000,
+  });
+
+  await page.getByRole("button", { name: "Open story entities" }).click();
+  const reopened = page.getByRole("dialog", { name: "Entities" });
+  await reopened.getByRole("button", { name: /Mara/ }).first().click();
+  await expect(reopened.getByText(/Stale anchor/)).toBeVisible();
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+
+  await reopened.getByRole("button", { name: "Archive", exact: true }).click();
+  const archiveDialog = page.getByRole("dialog", { name: "Archive this character state?" });
+  await expect(archiveDialog).toBeVisible();
+  await waitForAnimations(archiveDialog);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+  await archiveDialog.getByRole("button", { name: "Archive state" }).click();
+  await expect(reopened.getByText(/No temporary states yet/)).toBeVisible();
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+});
