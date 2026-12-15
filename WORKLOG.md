@@ -4,6 +4,44 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-14 — Phase 3.2 scene and event extraction
+
+**Scope:** schema 10, deterministic scene and event proposals, four IPC commands, the split
+Scenes & events drawer, the Proposals review queue, and the full documentation and test pass.
+
+### Delivery
+
+- Added `scene_proposals` and `event_proposals` with separate anchors, status checks, duplicate
+  anchor protection, project/status and revision indexes, and v9→v10 backup coverage.
+- Added deterministic domain extraction: headings, horizontal rules, divider paragraphs, a
+  whole-chapter fallback, title bases, temporal cues, bounded change verbs, negation and question
+  skips, Unicode scalar offsets, and 500-character excerpts. Tests include an attributed
+  public-domain Austen excerpt.
+- Added the scan/list/resolve service. Reviewed proposals survive rescans, stale unreviewed ones are
+  removed, every current revision is read before the write transaction, and confirmation creates
+  the record and event evidence atomically.
+- Added four Tauri commands, generated contracts, query keys, and a dedicated mock extraction
+  module with parity for scanning, filtering, confirming, rejecting, and source offsets.
+- Split the 2,135-line drawer into an orchestrator, shared primitives, model helpers, records,
+  dialogs, and the proposals queue without behavior changes. The existing drawer test stayed green.
+- Added the third **Proposals** tab with scan, type and status filters, chapter filter, counts, load
+  more, source jump, review cards, editable title/summary/note, confirm, and two-step terminal
+  reject. Scan feedback is inline so a toast never covers an action.
+
+### Verification
+
+- `pnpm check` passed: Prettier, ESLint, workspace clippy, TypeScript, 53 Vitest tests, and agent
+  configuration validation.
+- `cargo test -p writer-core` passed 238 tests with 1 ignored. `cargo clippy -p writer-core
+--all-targets -- -D warnings` passed. The Tauri crate checked.
+- Full Playwright run passed 35 tests with 1 skipped; the axe run passed 14 tests.
+- Browser matrix at 1440×1000, 1280×800, and 760×900: no horizontal overflow, drawer inside the
+  viewport, review dialog inside the viewport with visible footer actions, no text below 10 px, and
+  no external requests. At 760 the drawer used the full width; the review dialog measured inside
+  900 px with all actions visible.
+- The queue check scans once, then re-measures every size and checks the smallest visible computed
+  font. It also opens the review dialog at 760 and checks its box and primary action.
+
 ## 2026-12-14 — Browser audit before scene extraction
 
 **Scope:** re-check the delivered UI in Chromium at 1440×1000, 1280×800, and 760×900. No schema

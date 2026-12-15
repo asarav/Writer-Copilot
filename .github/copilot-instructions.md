@@ -16,7 +16,8 @@ basic diff), document archival and ordering, in-editor find/replace, offline sea
 import/export, entities and aliases, facts and evidence, relationships, narrative frames and
 timelines, scenes and events, static world profiles, and the project style profile. Phase 3.1 is
 delivered: deterministic entity mentions with a review queue and source jump, ADR 0019, and schema
-version 9. Phase 3.2 is the next outline. The long-term product vision lives in
+version 9. Phase 3.2 is delivered: deterministic scene and event proposals with a review queue,
+ADR 0020, and schema version 10. The long-term product vision lives in
 [`MASTER-SPEC.md`](MASTER-SPEC.md) and the component specifications in
 [`docs/components/`](docs/components/).
 

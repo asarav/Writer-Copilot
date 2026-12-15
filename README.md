@@ -4,7 +4,7 @@ A local-first, open-source creative environment for fiction writers. The product
 
 ## Implementation status
 
-The repository currently implements the **M0–M3 foundation and Phases 2.1–2.5**:
+The repository currently implements the **M0–M3 foundation and Phases 2.1–3.2**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -24,6 +24,9 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–2.
   to committed manuscript blocks, events, static location and organization world profiles, one
   local project style profile, review states, and evidence anchored to committed revisions.
   Superseded records are terminal and stale anchors stay visible.
+- **Narrative extraction:** deterministic entity mentions and scene/event proposals over committed
+  chapters, each with a review queue, source jump, edit-before-save, and explicit terminal reject.
+  Proposals never overwrite author-entered records, and no model call is used.
 
 Dynamic world state, publication, and AI capabilities are **not implemented yet**.
 DOCX/PDF export and other deferred work are tracked in

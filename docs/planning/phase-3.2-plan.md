@@ -1,6 +1,6 @@
 # Phase 3.2 plan: scene and event extraction
 
-- **Status:** accepted for implementation
+- **Status:** delivered
 - **Requirements:** NI-004, NI-005
 - **Depends on:** Phase 3.1, schema version 9
 - **Decision:** [ADR 0020](../adr/0020-scene-and-event-extraction.md)

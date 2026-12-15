@@ -1,9 +1,11 @@
 # Scenes and Events
 
-- **Status:** implemented in Phase 2.4
+- **Status:** implemented in Phase 2.4; extraction proposals added in Phase 3.2
 - **Requirements:** NI-004, NI-005, TP-001, TP-003
-- **Decision:** [ADR 0016](../adr/0016-scenes-and-events.md)
-- **Schema:** version 6, migration `0006_scenes_and_events.sql`
+- **Decisions:** [ADR 0016](../adr/0016-scenes-and-events.md),
+  [ADR 0020](../adr/0020-scene-and-event-extraction.md)
+- **Schema:** version 10, migrations `0006_scenes_and_events.sql` and
+  `0010_scene_event_extraction.sql`
 
 ## Contract
 
@@ -99,5 +101,41 @@ The workspace toolbar opens a **Scenes & events** drawer. It has Scenes and Even
   participant and scene checkboxes.
 - Confirmation dialogs guard archive and terminal supersede.
 
-There is no graph, timeline canvas, drag-and-drop, automatic ordering, extraction, or mobile
-layout. The drawer is checked at 1440×1000 and 760×900.
+## Extraction proposals
+
+Schema 10 adds `scene_proposals` and `event_proposals`. They are derived data, separate from the
+author-entered tables. A scan reads committed current chapters only and writes nothing before every
+revision is readable. It replaces unreviewed proposals for the current revision, keeps confirmed
+and rejected proposals, and removes only unreviewed proposals whose source anchor vanished.
+
+Scene proposals use chapter starts, headings, horizontal rules, and the divider paragraphs `***`,
+`* * *`, `---`, and `# # #`. Empty and heading-only sections are skipped; a chapter without a
+marker produces one whole-chapter proposal. Titles come from a leading heading, then the first
+non-dialogue prose sentence of 3–120 characters, then the chapter title. The stored basis names the
+rule.
+
+Event proposals require an explicit temporal cue and a past-tense change verb from a bounded list.
+Questions and negated verbs are skipped. A sentence of 12–240 characters stores raw-block Unicode
+scalar offsets, a 500-character excerpt, and an explanation that quotes the cue and the verb.
+
+Confirmation requires the current source revision and runs in one transaction. It applies the
+default frame, leaves optional order fields null, creates the scene or event, links its ID, and
+attaches event evidence for the source sentence. Rejection is terminal. There is no model call,
+bulk acceptance, entity inference, merge, world-state change, or automatic order.
+
+### Extraction commands
+
+| Command                      | Result                          | Purpose                                |
+| ---------------------------- | ------------------------------- | -------------------------------------- |
+| `scan_scene_event_proposals` | `ScanSceneEventProposalsResult` | Scan current committed chapters        |
+| `list_scene_event_proposals` | `SceneEventProposalList`        | List proposals with filters and counts |
+| `resolve_scene_proposal`     | `SceneEventProposal`            | Confirm or reject a scene proposal     |
+| `resolve_event_proposal`     | `SceneEventProposal`            | Confirm or reject an event proposal    |
+
+The **Proposals** view in the drawer has scan, type and status filters, a chapter filter, status
+counts, load more, source jump, and review cards with the excerpt, title basis, and explanation.
+The review dialog allows title, summary, and note edits; confirm switches to the created record;
+reject uses a two-step inline confirmation. It has an internal scroll area at small heights.
+
+There is no graph, timeline canvas, drag-and-drop, automatic ordering, model extraction, or mobile
+layout. The drawer is checked at 1440×1000, 1280×800, and 760×900.

@@ -8,6 +8,24 @@ versioning once public releases begin.
 
 ### Added
 
+- Deterministic scene and event extraction proposals with schema version 10. Separate
+  `scene_proposals` and `event_proposals` tables keep derived data away from author-entered
+  records; review states are `unreviewed`, `confirmed`, and terminal `rejected`.
+- Structural scene proposals from headings, horizontal rules, and divider paragraphs, with a
+  whole-chapter fallback and a recorded title basis. Event proposals from sentences with an
+  explicit time cue and change verb, with raw-block Unicode scalar offsets and 500-character
+  excerpts.
+- Four extraction IPC commands, generated contracts, and full browser-mock parity. Confirmation
+  creates the scene or event atomically, applies the default frame, and attaches event evidence for
+  the source sentence.
+- A Proposals view in the Scenes & events drawer with scan, type and status filters, chapter filter,
+  counts, load more, source jump, edit-before-save review, and two-step terminal rejection.
+- The Scenes & events drawer is split into orchestrator, shared primitives, records, dialogs, and
+  the proposals queue before the new view is added.
+- Rust, mock, RTL, Playwright, and axe coverage for extraction, idempotent rescans, reviewed
+  preservation, stale removal, atomic confirmation, and small-window layout.
+- [ADR 0020](docs/adr/0020-scene-and-event-extraction.md) and
+  [`phase-3.2-plan.md`](docs/planning/phase-3.2-plan.md) record the extraction decisions.
 - Deterministic entity mentions with schema version 9: raw-block Unicode scalar anchors, name and
   alias matching, per-candidate match kinds, 500-character excerpts, and an 800-character
   normalized-surface limit.

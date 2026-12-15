@@ -86,6 +86,13 @@ A scene source anchor is a committed revision plus a top-level block range. Even
 shared evidence table through `event_evidence`. A newer revision makes either anchor stale; the
 stored revision and indexes are never changed silently.
 
+Phase 3.2 stores derived scene and event proposals in their own tables. A scene proposal keeps a
+committed block range; an event proposal keeps one block, a Unicode scalar range, a 500-character
+excerpt, and the excerpt's offset. Both store the title basis and a plain-language explanation.
+Status is `unreviewed`, `confirmed`, or `rejected`; rejection is terminal. A confirmed proposal
+links the created scene or event, and no scan edits that created row. Re-scans preserve reviewed
+proposals and remove only unreviewed proposals whose source anchor vanished.
+
 Phase 3.1 stores an entity mention anchor with project, document, committed revision, top-level
 block index, Unicode scalar start and end, surface, normalized surface, excerpt, excerpt start,
 status, optional confirmed entity, and review time. Offsets use raw top-level block text. Candidate
