@@ -3,9 +3,6 @@ import type {
   AppInfo,
   ArchivedDocumentSummary,
   BookSummary,
-  CharacterProfile,
-  CharacterState,
-  CharacterStateKind,
   CommitRevisionInput,
   CommittedBlocks,
   ContinuityFinding,
@@ -122,6 +119,19 @@ import {
   resolveMockProposal,
   scanMockProposals,
 } from "@/lib/mock/scene-extraction";
+import {
+  archiveMockCharacterState,
+  getMockCharacterProfile,
+  linkMockCharacterProfileEvidence,
+  linkMockCharacterStateEvidence,
+  listMockCharacterStates,
+  saveMockCharacterProfile,
+  saveMockCharacterState,
+  unlinkMockCharacterProfileEvidence,
+  unlinkMockCharacterStateEvidence,
+  type MockCharacterProfile,
+  type MockCharacterState,
+} from "@/lib/mock/characters";
 import {
   EMPTY_DOCUMENT_JSON,
   countWordsInDocument,
@@ -306,43 +316,6 @@ interface MockWorldProfile {
   createdAt: string;
   updatedAt: string;
   reviewedAt: string | null;
-  archivedAt: string | null;
-  evidence: MockFactEvidence[];
-}
-
-interface MockCharacterProfile {
-  id: string;
-  entityId: string;
-  summary: string;
-  temperament: string;
-  valuesNotes: string;
-  motivations: string;
-  fears: string;
-  strengths: string;
-  weaknesses: string;
-  behaviorPatterns: string;
-  speechProfile: string;
-  physicalExpression: string;
-  socialBehavior: string;
-  createdAt: string;
-  updatedAt: string;
-  evidence: MockFactEvidence[];
-}
-
-interface MockCharacterState {
-  id: string;
-  characterEntityId: string;
-  kind: CharacterStateKind;
-  label: string;
-  details: string;
-  frameId: string;
-  timelineId: string | null;
-  eventId: string | null;
-  timeLabel: string | null;
-  validFrom: string | null;
-  validTo: string | null;
-  createdAt: string;
-  updatedAt: string;
   archivedAt: string | null;
   evidence: MockFactEvidence[];
 }
@@ -1001,173 +974,6 @@ function worldDetails(value: string | null | undefined): string {
     );
   }
   return details;
-}
-
-const CHARACTER_STATE_KINDS: CharacterStateKind[] = [
-  "emotional",
-  "physical",
-  "social",
-  "goal",
-  "belief",
-  "other",
-];
-
-function ensureCharacterEntity(project: MockProject, entityId: string): MockEntity {
-  const entity = project.entities.find((entry) => entry.id === entityId);
-  if (!entity) {
-    throw new IpcError("validation_error", "That entity no longer exists in this project.");
-  }
-  if (entity.status !== "active") {
-    throw new IpcError("validation_error", "Choose an active character.");
-  }
-  if (entity.kind !== "character") {
-    throw new IpcError("validation_error", "Character profiles belong only to characters.");
-  }
-  return entity;
-}
-
-function characterLine(value: string | null | undefined, label: string): string {
-  const text = value?.trim() ?? "";
-  if ([...text].length > 4_000) {
-    throw new IpcError("validation_error", `${label} must be 4000 characters or fewer.`);
-  }
-  if ([...text].some((character) => /\p{Cc}/u.test(character))) {
-    throw new IpcError("validation_error", `${label} must not contain control characters.`);
-  }
-  return text;
-}
-
-function characterText(value: string | null | undefined, label: string): string {
-  const text = value?.trim() ?? "";
-  if ([...text].length > 20_000) {
-    throw new IpcError("validation_error", `${label} must be 20000 characters or fewer.`);
-  }
-  if (
-    [...text].some(
-      (character) => /\p{Cc}/u.test(character) && character !== "\n" && character !== "\t",
-    )
-  ) {
-    throw new IpcError("validation_error", `${label} must not contain control characters.`);
-  }
-  return text;
-}
-
-function characterStateLabel(value: string): string {
-  const label = value.trim();
-  if (!label) {
-    throw new IpcError("validation_error", "Give the character state a label.");
-  }
-  if ([...label].length > 200) {
-    throw new IpcError(
-      "validation_error",
-      "Character state labels must be 200 characters or fewer.",
-    );
-  }
-  if ([...label].some((character) => /\p{Cc}/u.test(character))) {
-    throw new IpcError(
-      "validation_error",
-      "The character state label must not contain control characters.",
-    );
-  }
-  return label;
-}
-
-function optionalCharacterLabel(value: string | null | undefined, label: string): string | null {
-  const text = value?.trim() ?? "";
-  if (!text) return null;
-  if ([...text].length > 200) {
-    throw new IpcError("validation_error", `${label} must be 200 characters or fewer.`);
-  }
-  if ([...text].some((character) => /\p{Cc}/u.test(character))) {
-    throw new IpcError("validation_error", `${label} must not contain control characters.`);
-  }
-  return text;
-}
-
-function validateCharacterStateTargets(
-  project: MockProject,
-  frameId: string,
-  timelineId: string | null,
-  eventId: string | null,
-): void {
-  const frame = project.narrativeFrames.find((entry) => entry.id === frameId && !entry.archivedAt);
-  if (!frame) {
-    throw new IpcError("validation_error", "Choose an active narrative frame.");
-  }
-  if (timelineId) {
-    const timeline = project.narrativeTimelines.find(
-      (entry) => entry.id === timelineId && !entry.archivedAt,
-    );
-    if (!timeline) {
-      throw new IpcError("validation_error", "Choose an active narrative timeline.");
-    }
-  }
-  if (eventId) {
-    const event = project.events.find((entry) => entry.id === eventId && !entry.archivedAt);
-    if (!event) {
-      throw new IpcError("validation_error", "Choose an active event.");
-    }
-  }
-}
-
-function characterEvidenceFromInput(
-  project: MockProject,
-  input: {
-    documentId: string;
-    revisionId: string;
-    blockIndex: number;
-    charStart?: number | null;
-    charEnd?: number | null;
-  },
-): MockFactEvidence {
-  const document = project.documents.find((entry) => entry.id === input.documentId);
-  if (!document) {
-    throw new IpcError("validation_error", "Choose an active document from this project.");
-  }
-  const revision = (project.revisions[document.id] ?? []).find(
-    (entry) => entry.id === input.revisionId,
-  );
-  if (!revision) {
-    throw new IpcError("validation_error", "Choose a committed revision from this project.");
-  }
-  const block = blockTextAt(
-    project.revisionContent[revision.id] ?? EMPTY_DOCUMENT_JSON,
-    input.blockIndex,
-  );
-  if (!block) {
-    throw new IpcError("validation_error", "The selected source block no longer exists.");
-  }
-  const chars = [...block];
-  const start = input.charStart ?? 0;
-  const end = input.charEnd ?? chars.length;
-  if (start > end || end > chars.length) {
-    throw new IpcError("validation_error", "The evidence range is outside the selected block.");
-  }
-  const excerpt = chars.slice(start, end).join("");
-  if (!excerpt.trim()) {
-    throw new IpcError("validation_error", "The evidence range is empty.");
-  }
-  return {
-    id: id(),
-    documentId: document.id,
-    revisionId: revision.id,
-    blockIndex: input.blockIndex,
-    charStart: input.charStart ?? null,
-    charEnd: input.charEnd ?? null,
-    excerpt,
-    excerptHash: hashContent(excerpt),
-    createdAt: now(),
-  };
-}
-
-function sameEvidenceAnchor(left: MockFactEvidence, right: MockFactEvidence): boolean {
-  return (
-    left.documentId === right.documentId &&
-    left.revisionId === right.revisionId &&
-    left.blockIndex === right.blockIndex &&
-    left.charStart === right.charStart &&
-    left.charEnd === right.charEnd
-  );
 }
 
 function assertUniqueFrameLabel(
@@ -2039,64 +1845,6 @@ class MockBackend {
       reviewedAt: profile.reviewedAt,
       archivedAt: profile.archivedAt,
       evidence: profile.evidence.map((entry) => this.mockEvidence(project, entry)),
-    };
-  }
-
-  private mockCharacterProfile(
-    project: MockProject,
-    profile: MockCharacterProfile,
-  ): CharacterProfile {
-    const entity = project.entities.find((entry) => entry.id === profile.entityId);
-    if (!entity) {
-      throw new IpcError("validation_error", "That entity no longer exists in this project.");
-    }
-    return {
-      id: profile.id,
-      entity: { id: entity.id, name: entity.name, kind: entity.kind },
-      summary: profile.summary,
-      temperament: profile.temperament,
-      valuesNotes: profile.valuesNotes,
-      motivations: profile.motivations,
-      fears: profile.fears,
-      strengths: profile.strengths,
-      weaknesses: profile.weaknesses,
-      behaviorPatterns: profile.behaviorPatterns,
-      speechProfile: profile.speechProfile,
-      physicalExpression: profile.physicalExpression,
-      socialBehavior: profile.socialBehavior,
-      createdAt: profile.createdAt,
-      updatedAt: profile.updatedAt,
-      evidence: profile.evidence.map((entry) => this.mockEvidence(project, entry)),
-    };
-  }
-
-  private mockCharacterState(project: MockProject, state: MockCharacterState): CharacterState {
-    const frame = project.narrativeFrames.find((entry) => entry.id === state.frameId);
-    const timeline = state.timelineId
-      ? project.narrativeTimelines.find((entry) => entry.id === state.timelineId)
-      : undefined;
-    const event = state.eventId
-      ? project.events.find((entry) => entry.id === state.eventId)
-      : undefined;
-    return {
-      id: state.id,
-      characterEntityId: state.characterEntityId,
-      kind: state.kind,
-      label: state.label,
-      details: state.details,
-      frameId: state.frameId,
-      frameLabel: frame?.label ?? "",
-      timelineId: state.timelineId,
-      timelineLabel: timeline?.label ?? null,
-      eventId: state.eventId,
-      eventTitle: event?.title ?? null,
-      timeLabel: state.timeLabel,
-      validFrom: state.validFrom,
-      validTo: state.validTo,
-      createdAt: state.createdAt,
-      updatedAt: state.updatedAt,
-      archivedAt: state.archivedAt,
-      evidence: state.evidence.map((entry) => this.mockEvidence(project, entry)),
     };
   }
 
@@ -3970,233 +3718,80 @@ class MockBackend {
       case "get_character_profile": {
         const { entityId } = args as { entityId: string };
         const project = this.currentProject;
-        ensureCharacterEntity(project, entityId);
-        const profile = project.characterProfiles.find((entry) => entry.entityId === entityId);
-        return profile ? this.mockCharacterProfile(project, profile) : null;
+        return getMockCharacterProfile(project, entityId, (entry) =>
+          this.mockEvidence(project, entry),
+        );
       }
       case "save_character_profile": {
         const { input } = args as { input: SaveCharacterProfileInput };
         const project = this.currentProject;
-        ensureCharacterEntity(project, input.entityId);
-        const fields = {
-          summary: characterLine(input.summary, "The character summary"),
-          temperament: characterText(input.temperament, "Temperament"),
-          valuesNotes: characterText(input.valuesNotes, "Values notes"),
-          motivations: characterText(input.motivations, "Motivations"),
-          fears: characterText(input.fears, "Fears"),
-          strengths: characterText(input.strengths, "Strengths"),
-          weaknesses: characterText(input.weaknesses, "Weaknesses"),
-          behaviorPatterns: characterText(input.behaviorPatterns, "Behavior patterns"),
-          speechProfile: characterText(input.speechProfile, "Speech profile"),
-          physicalExpression: characterText(input.physicalExpression, "Physical expression"),
-          socialBehavior: characterText(input.socialBehavior, "Social behavior"),
-        };
-        const timestamp = now();
-        let profile = project.characterProfiles.find((entry) => entry.entityId === input.entityId);
-        if (profile) {
-          Object.assign(profile, fields, { updatedAt: timestamp });
-        } else {
-          profile = {
-            id: id(),
-            entityId: input.entityId,
-            ...fields,
-            createdAt: timestamp,
-            updatedAt: timestamp,
-            evidence: [],
-          };
-          project.characterProfiles.push(profile);
-        }
-        project.updatedAt = timestamp;
+        const profile = saveMockCharacterProfile(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
         this.save();
-        return this.mockCharacterProfile(project, profile);
+        return profile;
       }
       case "link_character_profile_evidence": {
         const { input } = args as { input: LinkCharacterProfileEvidenceInput };
         const project = this.currentProject;
-        const profile = project.characterProfiles.find((entry) => entry.id === input.profileId);
-        if (!profile) {
-          throw new IpcError(
-            "validation_error",
-            "That character profile no longer exists in this project.",
-          );
-        }
-        const evidence = characterEvidenceFromInput(project, input);
-        if (profile.evidence.some((entry) => sameEvidenceAnchor(entry, evidence))) {
-          throw new IpcError(
-            "validation_error",
-            "That source passage is already attached to this character profile.",
-          );
-        }
-        profile.evidence.push(evidence);
-        profile.updatedAt = evidence.createdAt;
-        project.updatedAt = profile.updatedAt;
+        const profile = linkMockCharacterProfileEvidence(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
         this.save();
-        return this.mockCharacterProfile(project, profile);
+        return profile;
       }
       case "unlink_character_profile_evidence": {
         const { profileId, evidenceId } = args as { profileId: string; evidenceId: string };
         const project = this.currentProject;
-        const profile = project.characterProfiles.find((entry) => entry.id === profileId);
-        if (!profile) {
-          throw new IpcError(
-            "validation_error",
-            "That character profile no longer exists in this project.",
-          );
-        }
-        if (!profile.evidence.some((entry) => entry.id === evidenceId)) {
-          throw new IpcError(
-            "validation_error",
-            "That evidence is not linked to this character profile.",
-          );
-        }
-        profile.evidence = profile.evidence.filter((entry) => entry.id !== evidenceId);
-        profile.updatedAt = now();
-        project.updatedAt = profile.updatedAt;
+        const profile = unlinkMockCharacterProfileEvidence(
+          project,
+          profileId,
+          evidenceId,
+          (entry) => this.mockEvidence(project, entry),
+        );
         this.save();
-        return this.mockCharacterProfile(project, profile);
+        return profile;
       }
       case "list_character_states": {
         const { entityId } = args as { entityId: string };
         const project = this.currentProject;
-        ensureCharacterEntity(project, entityId);
-        return project.characterStates
-          .filter((state) => state.characterEntityId === entityId && !state.archivedAt)
-          .sort((left, right) => {
-            const leftUndated = left.validFrom?.trim() ? 0 : 1;
-            const rightUndated = right.validFrom?.trim() ? 0 : 1;
-            if (leftUndated !== rightUndated) return leftUndated - rightUndated;
-            const leftFrom = left.validFrom ?? "";
-            const rightFrom = right.validFrom ?? "";
-            if (leftFrom !== rightFrom) return leftFrom < rightFrom ? -1 : 1;
-            if (left.createdAt !== right.createdAt)
-              return left.createdAt < right.createdAt ? -1 : 1;
-            if (left.id === right.id) return 0;
-            return left.id < right.id ? -1 : 1;
-          })
-          .map((state) => this.mockCharacterState(project, state));
+        return listMockCharacterStates(project, entityId, (entry) =>
+          this.mockEvidence(project, entry),
+        );
       }
       case "save_character_state": {
         const { input } = args as { input: SaveCharacterStateInput };
         const project = this.currentProject;
-        ensureCharacterEntity(project, input.entityId);
-        if (!CHARACTER_STATE_KINDS.includes(input.kind)) {
-          throw new IpcError("validation_error", "Choose a valid character state kind.");
-        }
-        const frameId = input.frameId.trim();
-        if (!frameId) {
-          throw new IpcError("validation_error", "Choose an active narrative frame.");
-        }
-        const timelineId = input.timelineId?.trim() || null;
-        const eventId = input.eventId?.trim() || null;
-        const fields = {
-          kind: input.kind,
-          label: characterStateLabel(input.label),
-          details: characterText(input.details, "Character state details"),
-          frameId,
-          timelineId,
-          eventId,
-          timeLabel: optionalCharacterLabel(input.timeLabel, "The time label"),
-          validFrom: optionalCharacterLabel(input.validFrom, "The valid-from label"),
-          validTo: optionalCharacterLabel(input.validTo, "The valid-to label"),
-        };
-        validateCharacterStateTargets(project, frameId, timelineId, eventId);
-        const timestamp = now();
-        if (input.stateId) {
-          const state = project.characterStates.find((entry) => entry.id === input.stateId);
-          if (!state || state.characterEntityId !== input.entityId) {
-            throw new IpcError(
-              "validation_error",
-              "That character state no longer exists in this project.",
-            );
-          }
-          if (state.archivedAt) {
-            throw new IpcError("validation_error", "An archived character state cannot be edited.");
-          }
-          Object.assign(state, fields, { updatedAt: timestamp });
-          project.updatedAt = timestamp;
-          this.save();
-          return this.mockCharacterState(project, state);
-        }
-        const state: MockCharacterState = {
-          id: id(),
-          characterEntityId: input.entityId,
-          ...fields,
-          createdAt: timestamp,
-          updatedAt: timestamp,
-          archivedAt: null,
-          evidence: [],
-        };
-        project.characterStates.push(state);
-        project.updatedAt = timestamp;
+        const state = saveMockCharacterState(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
         this.save();
-        return this.mockCharacterState(project, state);
+        return state;
       }
       case "archive_character_state": {
         const { stateId } = args as { stateId: string };
         const project = this.currentProject;
-        const state = project.characterStates.find(
-          (entry) => entry.id === stateId && !entry.archivedAt,
-        );
-        if (!state) {
-          throw new IpcError(
-            "validation_error",
-            "That character state no longer exists in this project.",
-          );
-        }
-        state.archivedAt = now();
-        state.updatedAt = state.archivedAt;
-        project.updatedAt = state.updatedAt;
+        const result = archiveMockCharacterState(project, stateId);
         this.save();
-        return null;
+        return result;
       }
       case "link_character_state_evidence": {
         const { input } = args as { input: LinkCharacterStateEvidenceInput };
         const project = this.currentProject;
-        const state = project.characterStates.find(
-          (entry) => entry.id === input.stateId && !entry.archivedAt,
+        const state = linkMockCharacterStateEvidence(project, input, (entry) =>
+          this.mockEvidence(project, entry),
         );
-        if (!state) {
-          throw new IpcError(
-            "validation_error",
-            "That character state no longer exists in this project.",
-          );
-        }
-        const evidence = characterEvidenceFromInput(project, input);
-        if (state.evidence.some((entry) => sameEvidenceAnchor(entry, evidence))) {
-          throw new IpcError(
-            "validation_error",
-            "That source passage is already attached to this character state.",
-          );
-        }
-        state.evidence.push(evidence);
-        state.updatedAt = evidence.createdAt;
-        project.updatedAt = state.updatedAt;
         this.save();
-        return this.mockCharacterState(project, state);
+        return state;
       }
       case "unlink_character_state_evidence": {
         const { stateId, evidenceId } = args as { stateId: string; evidenceId: string };
         const project = this.currentProject;
-        const state = project.characterStates.find(
-          (entry) => entry.id === stateId && !entry.archivedAt,
+        const state = unlinkMockCharacterStateEvidence(project, stateId, evidenceId, (entry) =>
+          this.mockEvidence(project, entry),
         );
-        if (!state) {
-          throw new IpcError(
-            "validation_error",
-            "That character state no longer exists in this project.",
-          );
-        }
-        if (!state.evidence.some((entry) => entry.id === evidenceId)) {
-          throw new IpcError(
-            "validation_error",
-            "That evidence is not linked to this character state.",
-          );
-        }
-        state.evidence = state.evidence.filter((entry) => entry.id !== evidenceId);
-        state.updatedAt = now();
-        project.updatedAt = state.updatedAt;
         this.save();
-        return this.mockCharacterState(project, state);
+        return state;
       }
       case "list_scenes": {
         const { documentId } = args as { documentId: string | null };
