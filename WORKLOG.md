@@ -4,6 +4,57 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-15 — Phase 4.2 author audit and polish
+
+**Scope:** run an author-style Chromium audit of Phase 4.2 at 1440×1000, 1280×800, and 760×900,
+fix confirmed friction and reliability risks, and add focused regressions.
+
+### Audit findings
+
+- Real browser audit script and screenshots lived in the system temp folder. Created a character,
+  wrote profile/knowledge, created a conflict, reviewed it, attached evidence, created a reveal,
+  and checked filters and layout at all three sizes.
+- Confirmed: after Confirm focus moved to `body`; a new reveal auto-selected block 0 and enabled
+  Add reveal before an explicit choice; the reveal preview showed a truncated revision UUID
+  (`REVISION 9D694CC5`); conflicts only gave a count; the knowledge section repeated the matching
+  rule on every card. No console or page errors, no external requests, no horizontal overflow,
+  and no text below 10 px were observed; all three sizes fit the drawer and project dialog.
+- No new visual-hierarchy, contrast, or clipping issues were confirmed beyond the inspected risks.
+
+### Fixes
+
+- Source jumps: `EvidenceCard` and matching-reveal rows now pass the full `SourceTarget` through the
+  workspace `openSource` guard via `resolveSourceRevision`, with stale-revision rejection and a
+  **Back to entities** toast return.
+- Reveal anchoring: `CommittedBlocks` now includes `revisionNumber` through Rust DTO/service, the
+  browser mock, generated contracts, and dialogs; new reveals start with no block selected and
+  require `Choose a committed block` before submit. Evidence and reveal previews show
+  **Revision N · block-N** and share the **Committed block** label. Accuracy helper text clarifies
+  that accuracy is about the story, not the character's belief; knowledge context label is
+  **Related event**.
+- Freshness: knowledge dialog structure and events queries use `staleTime: 0`, loading and error
+  states keep selectors disabled, and archived suffixes are withheld until data resolves.
+- Conflicts and focus: conflict warnings list stance, accuracy, and review for each conflicting
+  record with **Go to record**, which scrolls and focuses that card. Review actions, Supersede,
+  Archive, and Cancel keep focus on the card, Edit button, or Add knowledge button.
+- Reveals usability: added All, Current, Stale, and No match filters with counts and a reset empty
+  state; removed repeated per-card matching-rule copy and kept one explanation in the section
+  intro.
+- Tests: RTL coverage in `knowledge-reveals.test.tsx`, new `knowledge-freshness.test.tsx` and
+  `source-target.test.ts`, updated Playwright knowledge flow and accessibility reveal submission,
+  and axe scans still cover the sections and dialogs at three desktop sizes.
+
+### Verification
+
+- Browser audit rerun after fixes confirmed: Confirm focuses the knowledge card, new reveal starts
+  at `No committed block selected`, submits only after choosing a block, preview shows
+  `Revision 1 · block-0`, conflict summary lists `Knows · Accurate · Unreviewed`, and status filters
+  render `All · 1 / Current · 1 / Stale · 0 / No match · 0` with the filter empty state.
+- `pnpm check`: passed (370 Rust passed, 1 ignored; 104 web passed).
+- `pnpm contracts:check`, `pnpm build`, `cargo test --workspace`, `pnpm test:web`: passed. Build main
+  chunk 445.86 kB, editor 424.66 kB, mock 140.04 kB, entities 90.21 kB.
+- `pnpm test:e2e`: 60 passed. `pnpm test:a11y`: 20 passed. `git diff --check`: passed.
+
 ## 2026-12-15 — Phase 4.2 character knowledge and reader reveals delivered
 
 **Scope:** deliver Phase 4.2 author-entered character knowledge, deterministic conflict warnings,

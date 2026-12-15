@@ -383,6 +383,7 @@ versioning once public releases begin.
 
 ### Fixed
 
+- Phase 4.2 author audit fixes: entity evidence and matching-reveal source jumps now pass the full `SourceTarget` (revision and character range) through the workspace revision guard, reject a source whose revision changed before the click, and offer **Back to entities**. Reader reveals require an explicit committed block, and both evidence and reveal dialogs show **Revision N · block-0** using the new `revisionNumber` on `CommittedBlocks` instead of a truncated revision UUID. Knowledge dialogs zero story-context cache time, disable frame, timeline, and event selectors while loading, and withhold archived labels until structure and events resolve so existing context never flickers as archived. Conflict warnings now list each conflicting record's stance, accuracy, and review with a **Go to record** focus jump; Confirm, Reject, Defer, Supersede, Archive, and Cancel keep focus on the card, Edit button, or Add button. The Reveals tab adds All/Current/Stale/No match status filters with counts and an empty-filter reset, and the matching-rule explanation appears once per section. Accuracy helper text clarifies that accuracy describes the story, not the character's belief.
 - Removed the redundant archive-state success toast that covered state controls at 760 px; the
   updated list and restored focus now confirm the archive.
 - Stale evidence warnings and alias ambiguity warnings now use the defined darker brass token,

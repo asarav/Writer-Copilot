@@ -80,14 +80,23 @@ For character entities only, the Entities drawer adds **Knowledge and beliefs** 
 time. Cards show stance, accuracy, review and conflict badges, claim, author provenance,
 frame/timeline/event/time and valid labels, matching reader reveal with source jump or a clear
 none message, shared evidence cards, and review actions (Confirm, Reject, Defer, Supersede
-confirmation, Archive confirmation, Edit). The dialog groups claim/stance/accuracy and story
-context fields, focuses claim, shows inline errors, supports `Ctrl/Cmd+Enter`, and returns focus
-after save, archive, or cancel.
+confirmation, Archive confirmation, Edit). Conflict warnings list each conflicting record's
+stance, accuracy, and review with **Go to record** to scroll and focus that card. The dialog
+groups claim/stance/accuracy and story context fields, explains that accuracy describes the story
+rather than the character's belief, focuses claim, shows inline errors, supports `Ctrl/Cmd+Enter`,
+and returns focus after save, archive, or cancel. Story-context queries refresh on open; selectors
+stay disabled while loading or failed, and archived labels appear only after fresh data resolves.
+Source jumps use the full `SourceTarget` (revision and character range) through the workspace
+revision guard, reject a stale revision, and return through **Back to entities**. Review actions
+keep focus on the knowledge card.
 
-The Project dialog adds a **Reveals** tab after Narrative. It has a document filter, cards with
-claim, committed excerpt and anchor, stale warning, source jump only when current, Edit, Archive
-confirmation, and matching knowledge chips. Add/Edit mirrors the evidence block picker plus claim.
-Knowledge and reveal writes invalidate both query families because matching references cross them.
+The Project dialog adds a **Reveals** tab after Narrative. It has document and status filters
+(All, Current, Stale, No match with counts and a reset empty state), cards with claim, committed
+excerpt and anchor, stale warning, source jump only when current, Edit, Archive confirmation, and
+matching knowledge chips. Add/Edit mirrors the evidence block picker plus claim, requires an
+explicit committed block choice, and shows the revision number from `CommittedBlocks` rather than
+a UUID. Knowledge and reveal writes invalidate both query families because matching references
+cross them.
 
 All surfaces keep visible focus, labelled controls, keyboard access, named icon-only buttons, and
 layouts usable at 1440×1000, 1280×800, and 760×900. Knowledge and reveal dialogs focus the claim
