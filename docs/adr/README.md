@@ -29,6 +29,7 @@ requirements affected, and migration implications.
 | [0020](0020-scene-and-event-extraction.md)     | Deterministic scene and event extraction proposals    | accepted |
 | [0021](0021-dialogue-attribution.md)           | Deterministic dialogue attribution and review         | accepted |
 | [0022](0022-source-grounded-search.md)         | Source-grounded lexical search and revision scopes    | accepted |
+| [0023](0023-shared-review-queue.md)            | Shared read-model review queue                        | accepted |
 
 ## Still open
 
