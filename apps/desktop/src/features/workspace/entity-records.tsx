@@ -54,6 +54,7 @@ import type { SourceOpenHandler } from "@/features/workspace/source-target";
 import { EvidenceCard } from "@/features/workspace/evidence-card";
 import { WorldProfileDialog } from "@/features/workspace/entity-dialogs";
 import { EntityWorldHistorySection } from "@/features/workspace/world-transitions-section";
+import { SocialResponsesSection } from "@/features/workspace/social-responses-section";
 
 export function EntityRecord({
   detail,
@@ -235,6 +236,12 @@ export function EntityRecord({
       />
 
       <EntityWorldHistorySection
+        entity={entity}
+        documents={documents}
+        onOpenSource={onOpenSource}
+      />
+      <SocialResponsesSection
+        mode="entity"
         entity={entity}
         documents={documents}
         onOpenSource={onOpenSource}

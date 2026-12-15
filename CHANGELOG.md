@@ -8,6 +8,23 @@ versioning once public releases begin.
 
 ### Added
 
+- Phase 4.4 scoped world rules and social responses with schema version 17. Migration
+  `0017_world_rules_and_social_responses.sql` adds `world_rules`, `world_rule_exceptions`,
+  `world_rule_interpretations`, `social_responses`, `world_rule_evidence`, and
+  `social_response_evidence`, with backup/upgrade and constraint coverage. Author-entered rules
+  support kind, global/entity/custom scope, active frame, optional active timeline, validity,
+  certainty, review, archive, exceptions, interpretations, and shared evidence; social responses
+  support event, frame, optional timeline, responder entity/label, optional parent
+  organization/location/group/institution, stance, summary, population, incentives, information
+  access, validity, certainty, review, archive, and shared evidence. Child mutations reset the
+  parent rule review and archived or superseded records are locked. Read-only
+  `list_world_rule_suggestions` returns advisory `no_matching_rule` or `possible_exception` notes
+  for deterministic transitions without changing any record.
+- Project dialog **World rules** tab after Narrative structure, Event record **Social responses**
+  section, read-only social responses on organization/location/group/institution records, and
+  subtle advisory **Rule note** text on rule-based world changes. Seventeen new IPC commands,
+  contracts, API bindings, browser-mock modules, mock parity tests, RTL tests, Playwright specs,
+  and axe coverage at three desktop sizes.
 - Browser author-audit polish: archived location/organization/event history stays readable while
   authoring actions are hidden; world history status filters with counts and a reset empty state;
   an explicit “Use latest confirmed state” helper; scene and event list filters with `/` and

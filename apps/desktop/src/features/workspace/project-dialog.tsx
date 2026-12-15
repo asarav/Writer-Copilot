@@ -33,6 +33,7 @@ import { MentionsView, type MentionFilters } from "@/features/workspace/mentions
 import { ReviewQueueView } from "@/features/workspace/review-queue-view";
 import { ContinuityView } from "@/features/workspace/continuity-view";
 import { ReaderRevealsView } from "@/features/workspace/reader-reveals-view";
+import { WorldRulesView } from "@/features/workspace/world-rules-view";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 interface ProjectDialogProps {
@@ -51,11 +52,12 @@ interface ProjectDialogProps {
 }
 
 export type View =
-  "project" | "narrative" | "reveals" | "style" | "mentions" | "review" | "continuity";
+  "project" | "narrative" | "rules" | "reveals" | "style" | "mentions" | "review" | "continuity";
 
 const TAB_ORDER: View[] = [
   "project",
   "narrative",
+  "rules",
   "reveals",
   "style",
   "mentions",
@@ -215,6 +217,14 @@ export function ProjectDialog({
               Narrative structure
             </TabButton>
             <TabButton
+              active={view === "rules"}
+              tabId="project-tab-rules"
+              panelId="project-panel-rules"
+              onClick={() => onViewChange("rules")}
+            >
+              World rules
+            </TabButton>
+            <TabButton
               active={view === "reveals"}
               tabId="project-tab-reveals"
               panelId="project-panel-reveals"
@@ -270,6 +280,8 @@ export function ProjectDialog({
                 documents={documents}
                 onSource={onMentionSource}
               />
+            ) : view === "rules" ? (
+              <WorldRulesView documents={documents} onOpenSource={onRevealSource} />
             ) : view === "review" ? (
               <ReviewQueueView documents={documents} onOpenSource={onReviewSource} />
             ) : view === "continuity" ? (
@@ -391,7 +403,7 @@ function TabButton({
       aria-selected={active}
       tabIndex={active ? 0 : -1}
       onClick={onClick}
-      className={`whitespace-nowrap border-b-2 px-3 py-2 text-meta uppercase tracking-[0.12em] transition-colors focus-visible:outline-vermilion ${
+      className={`whitespace-nowrap border-b-2 px-2 py-2 text-meta uppercase tracking-[0.12em] transition-colors focus-visible:outline-vermilion ${
         active ? "border-vermilion text-ink" : "border-transparent text-ink-faint hover:text-ink"
       }`}
     >

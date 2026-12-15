@@ -4,7 +4,7 @@ A local-first, open-source creative environment for fiction writers. The product
 
 ## Implementation status
 
-The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6 and 4.1–4.3**:
+The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6 and 4.1–4.4**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -54,8 +54,13 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–3.
   deterministic history order, **World state history** in the Entities drawer, and **World
   consequences** on each Event record. Static world profiles stay unchanged and nothing cascades
   automatically.
+- **World rules and social responses:** author-entered, local, deterministic scoped rules with
+  exceptions, interpretations, shared evidence, review and archive; advisory **Rule note** hints on
+  rule-based world changes only; and faction or social responses on Event records and
+  organization/location/group/institution records. Rules are never evaluated automatically and
+  suggestions never change records. ADR 0028 and schema 17 cover this slice.
 
-Automatic world rules and simulations, publication, and AI capabilities are **not implemented yet**.
+Simulations, automatic rule evaluation, publication, and AI capabilities are **not implemented yet**.
 DOCX/PDF export and other deferred work are tracked in
 [`docs/planning/deferred-work.md`](docs/planning/deferred-work.md). See
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md) and

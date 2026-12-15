@@ -192,11 +192,15 @@ test("writes knowledge, shows conflicts, annotates stale evidence, adds a matchi
   await page.getByRole("button", { name: "Project health and settings" }).click();
   let projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   const tabs = projectDialog.getByRole("tab");
-  await expect(tabs).toHaveCount(7);
+  await expect(tabs).toHaveCount(8);
   const revealsTab = projectDialog.getByRole("tab", { name: "Reveals" });
+  const rulesTab = projectDialog.getByRole("tab", { name: "World rules" });
   const narrativeTab = projectDialog.getByRole("tab", { name: "Narrative structure" });
   await narrativeTab.click();
   await expect(narrativeTab).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(rulesTab).toBeFocused();
+  await expect(rulesTab).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowRight");
   await expect(revealsTab).toBeFocused();
   await expect(revealsTab).toHaveAttribute("aria-selected", "true");
@@ -363,10 +367,11 @@ test("lays out knowledge and reveals at three desktop sizes", async ({ page }) =
     expect(revealMetrics.minFont).toBeGreaterThanOrEqual(10);
 
     const tabs = dialog.getByRole("tab");
-    await expect(tabs).toHaveCount(7);
+    await expect(tabs).toHaveCount(8);
     for (const name of [
       "Project",
       "Narrative structure",
+      "World rules",
       "Reveals",
       "Style profile",
       "Mentions",

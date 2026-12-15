@@ -50,6 +50,8 @@ import type {
   LinkRelationshipEvidenceInput,
   LinkSceneParticipantInput,
   LinkWorldProfileEvidenceInput,
+  LinkSocialResponseEvidenceInput,
+  LinkWorldRuleEvidenceInput,
   LinkWorldTransitionEvidenceInput,
   ListContinuityFindingsInput,
   ListDialogueAttributionsInput,
@@ -78,12 +80,18 @@ import type {
   ResolveEventProposalInput,
   ResolveSceneProposalInput,
   ReviewWorldProfileInput,
+  ReviewSocialResponseInput,
+  ReviewWorldRuleInput,
   ReviewWorldTransitionInput,
   ReorderDocumentInput,
   SaveCharacterKnowledgeInput,
   SaveCharacterProfileInput,
   SaveCharacterStateInput,
   SaveReaderRevealInput,
+  SaveSocialResponseInput,
+  SaveWorldRuleExceptionInput,
+  SaveWorldRuleInput,
+  SaveWorldRuleInterpretationInput,
   SaveWorldTransitionInput,
   RevisionContent,
   RevisionSummary,
@@ -111,6 +119,9 @@ import type {
   UpdateWorldProfileInput,
   WorkspaceSnapshot,
   WorldProfile,
+  SocialResponse,
+  WorldRule,
+  WorldRuleSuggestion,
   WorldTransition,
 } from "@writer-copilot/contracts";
 import { toIpcError } from "@/lib/errors";
@@ -321,6 +332,59 @@ interface CommandMap {
     args: { transitionId: string; evidenceId: string };
     result: WorldTransition;
   };
+  list_world_rules: { args: undefined; result: WorldRule[] };
+  save_world_rule: { args: { input: SaveWorldRuleInput }; result: WorldRule };
+  review_world_rule: { args: { input: ReviewWorldRuleInput }; result: WorldRule };
+  archive_world_rule: { args: { ruleId: string }; result: null };
+  save_world_rule_exception: {
+    args: { input: SaveWorldRuleExceptionInput };
+    result: WorldRule;
+  };
+  archive_world_rule_exception: {
+    args: { exceptionId: string };
+    result: WorldRule;
+  };
+  save_world_rule_interpretation: {
+    args: { input: SaveWorldRuleInterpretationInput };
+    result: WorldRule;
+  };
+  archive_world_rule_interpretation: {
+    args: { interpretationId: string };
+    result: WorldRule;
+  };
+  link_world_rule_evidence: {
+    args: { input: LinkWorldRuleEvidenceInput };
+    result: WorldRule;
+  };
+  unlink_world_rule_evidence: {
+    args: { ruleId: string; evidenceId: string };
+    result: WorldRule;
+  };
+  list_world_rule_suggestions: {
+    args: { entityId: string | null; eventId: string | null };
+    result: WorldRuleSuggestion[];
+  };
+  list_social_responses: {
+    args: { eventId: string | null; entityId: string | null };
+    result: SocialResponse[];
+  };
+  save_social_response: {
+    args: { input: SaveSocialResponseInput };
+    result: SocialResponse;
+  };
+  review_social_response: {
+    args: { input: ReviewSocialResponseInput };
+    result: SocialResponse;
+  };
+  archive_social_response: { args: { responseId: string }; result: null };
+  link_social_response_evidence: {
+    args: { input: LinkSocialResponseEvidenceInput };
+    result: SocialResponse;
+  };
+  unlink_social_response_evidence: {
+    args: { responseId: string; evidenceId: string };
+    result: SocialResponse;
+  };
   list_reader_reveals: { args: undefined; result: ReaderReveal[] };
   save_reader_reveal: { args: { input: SaveReaderRevealInput }; result: ReaderReveal };
   archive_reader_reveal: { args: { revealId: string }; result: null };
@@ -416,6 +480,11 @@ export const queryKeys = {
   readerReveals: ["reader-reveals"] as const,
   worldTransitions: (entityId: string | null, eventId: string | null) =>
     ["world-transitions", entityId, eventId] as const,
+  worldRules: ["world-rules"] as const,
+  worldRuleSuggestions: (entityId: string | null, eventId: string | null) =>
+    ["world-rule-suggestions", entityId, eventId] as const,
+  socialResponses: (eventId: string | null, entityId: string | null) =>
+    ["social-responses", eventId, entityId] as const,
   scenes: (documentId: string | null) => ["scenes", documentId] as const,
   events: ["events"] as const,
   committedBlocks: (documentId: string, revisionId: string) =>

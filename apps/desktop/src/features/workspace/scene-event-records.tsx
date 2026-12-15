@@ -24,6 +24,7 @@ import {
 import { orderText } from "@/features/workspace/scene-event-model";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 import { EventWorldConsequencesSection } from "@/features/workspace/world-transitions-section";
+import { SocialResponsesSection } from "@/features/workspace/social-responses-section";
 
 export function SceneRecord({
   scene,
@@ -454,6 +455,12 @@ export function EventRecord({
       </div>
 
       <EventWorldConsequencesSection
+        event={event}
+        documents={documents}
+        onOpenSource={onOpenSource}
+      />
+      <SocialResponsesSection
+        mode="event"
         event={event}
         documents={documents}
         onOpenSource={onOpenSource}

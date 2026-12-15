@@ -81,6 +81,16 @@ describe("ProjectDialog tabs", () => {
     );
 
     await user.keyboard("{ArrowRight}");
+    const rulesTab = screen.getByRole("tab", { name: "World rules" });
+    expect(rulesTab).toHaveFocus();
+    expect(rulesTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel", { name: "World rules" })).toHaveAttribute(
+      "id",
+      "project-panel-rules",
+    );
+    expect(await screen.findByRole("heading", { name: "World rules" })).toBeInTheDocument();
+
+    await user.keyboard("{ArrowRight}");
     const revealsTab = screen.getByRole("tab", { name: "Reveals" });
     expect(revealsTab).toHaveFocus();
     expect(revealsTab).toHaveAttribute("aria-selected", "true");

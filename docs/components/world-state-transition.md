@@ -104,5 +104,7 @@ for an entity at a story time can be listed without changing static profiles.
 ## Out of scope
 
 Dependent-entity linking beyond the affected location/organization, automatic rule evaluation and
-exceptions, faction or social responses, maps and graphs, simulations, automatic canon writes,
-model calls, and changes to static world profiles. Those remain Phase 4.4 or later.
+maps and graphs, simulations, automatic rule evaluation, automatic canon writes, model calls, and
+changes to static world profiles. Scoped world rules, exceptions, and faction or social responses
+are delivered as author-entered records in Phase 4.4 (schema 17); rule notes on rule-based
+changes stay advisory and never mutate records.

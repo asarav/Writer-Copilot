@@ -394,4 +394,54 @@ describe("World state transitions", () => {
     expect(screen.queryByRole("button", { name: "Add consequence" })).not.toBeInTheDocument();
     eventView.unmount();
   });
+
+  it("shows an advisory rule note for deterministic changes without mutating the record", async () => {
+    const { workspace, event } = await seedContext();
+    const frame = (await mockInvoke("create_narrative_frame", {
+      input: {
+        parentId: null,
+        label: `Suggestion frame ${Date.now()}`,
+        kind: "objective",
+        description: null,
+      },
+    })) as { id: string };
+    const location = await createLocation("Suggestion Quay");
+    const transition = (await mockInvoke("save_world_transition", {
+      input: {
+        transitionId: null,
+        affectedEntityId: location.id,
+        eventId: event.id,
+        frameId: frame.id,
+        timelineId: null,
+        priorState: "Quiet",
+        newState: "Flooded",
+        timing: "immediate",
+        consequenceCategory: "environmental",
+        directness: "direct",
+        basis: "deterministic",
+        certainty: "certain",
+        validFrom: null,
+        validTo: null,
+      },
+    })) as { id: string };
+    const view = render(
+      <QueryClientProvider client={makeClient()}>
+        <EntityWorldHistorySection
+          entity={location}
+          documents={workspace.documents}
+          onOpenSource={() => undefined}
+        />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Rule note ·")).toBeInTheDocument();
+    expect(screen.getByText("No active world rule matches this change.")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Confirm" })).toBeInTheDocument();
+    const stored = (await mockInvoke("list_world_transitions", {
+      entityId: location.id,
+      eventId: null,
+    })) as Array<{ id: string; reviewStatus: string }>;
+    expect(stored.find((entry) => entry.id === transition.id)?.reviewStatus).toBe("unreviewed");
+    view.unmount();
+  });
 });

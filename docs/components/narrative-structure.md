@@ -88,4 +88,7 @@ Every create, update, archive, and default change writes an audit event.
 - No drag-and-drop or ordering controls. New records append to the end of the sibling list.
 - No graph or timeline visualization.
 - Existing fact and relationship frame/timeline values are not linked by foreign key in this slice.
+- World rules, exceptions, and social responses require active frames and optional active timelines;
+  archiving a frame/timeline preserves existing history, and new authoring requires an active
+  choice. See [world-rules-and-social-response.md](world-rules-and-social-response.md).
 - Scenes and events remain Phase 2.4 work.

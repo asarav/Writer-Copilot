@@ -66,8 +66,9 @@ work.
   [`authorial-style-profile.md`](../components/authorial-style-profile.md).
 
 Extraction and automatic merge remain Phase 3. Dynamic world state begins in Phase 4 and is
-delivered through Phase 4.3; scoped world rules and social response are Phase 4.4. Graph and
-timeline visualization is Phase 5. AI style analysis is Phase 6.
+delivered through Phase 4.4, including scoped world rules, exceptions, interpretations, and
+social responses as author-entered records with advisory notes only. Graph and timeline
+visualization is Phase 5. AI style analysis is Phase 6.
 
 ## Phase 3 — Narrative extraction and retrieval
 
@@ -89,8 +90,11 @@ and time-varying states, ADR 0025, and schema 14 in
 deterministic conflict warnings, and reader reveal boundaries, ADR 0026, and schema 15 in
 [`phase-4.2-plan.md`](phase-4.2-plan.md). Phase 4.3 adds author-entered world state transitions
 and event consequences, ADR 0027, and schema 16 in
-[`phase-4.3-plan.md`](phase-4.3-plan.md). The next step is Phase 4.4 scoped world rules and social
-response.
+[`phase-4.3-plan.md`](phase-4.3-plan.md). Phase 4.4 is delivered in
+[`phase-4.4-plan.md`](phase-4.4-plan.md): scoped world rules, exceptions, interpretations,
+faction and social responses, and advisory rule notes with ADR 0028 and schema 17.
+
+Historical note: Phase 4.3 was the previous checkpoint (ADR 0027, schema 16).
 
 - entity recognition and resolution candidates — 3.1 delivered: exact name and alias mentions,
   candidate review, and no automatic merge
@@ -125,7 +129,7 @@ Phases 4.1–4.3 are delivered. The remaining slices are outlined in
   delayed timing, category, directness, basis, certainty, validity labels, review, archive, shared
   evidence, deterministic history ordering, and World state history and World consequences
   surfaces; ADR 0027, schema 16
-- scoped world rules and social response — 4.4
+- scoped world rules and social response — 4.4 delivered: author-entered scoped rules, exceptions, interpretations, and faction or social responses with shared evidence, review, archive, and advisory rule notes; ADR 0028, schema 17
 - author-entered themes, messages, tone, emotional architecture, and canon workflows — 4.5
 - plot and temporal visualization
 

@@ -28,9 +28,11 @@ time-varying character states with shared evidence, ADR 0025, and schema version
 delivered: author-entered character knowledge, deterministic conflict warnings, and reader reveal
 anchors with fail-closed staleness, ADR 0026, and schema version 15. Phase 4.3 is delivered:
 author-entered world state transitions and event consequences with explicit review, evidence, and
-deterministic history ordering, ADR 0027, and schema version 16. Phase 4 is in progress; next is
-Phase 4.4 scoped world rules, exceptions, factions, and social response. The long-term product
-vision lives in
+deterministic history ordering, ADR 0027, and schema version 16. Phase 4.4 is delivered:
+author-entered scoped world rules, exceptions, interpretations, faction and social responses,
+and read-only advisory rule notes with ADR 0028 and schema version 17. Phase 4 is in progress;
+the remaining slices are outlined in [`docs/planning/phase-4-rest-plan.md`](docs/planning/phase-4-rest-plan.md).
+The long-term product vision lives in
 [`MASTER-SPEC.md`](MASTER-SPEC.md) and the component specifications in
 [`docs/components/`](docs/components/).
 

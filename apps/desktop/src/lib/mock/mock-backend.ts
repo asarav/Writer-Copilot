@@ -38,8 +38,16 @@ import type {
   ImportPreview,
   ImportResult,
   LinkCharacterKnowledgeEvidenceInput,
+  LinkSocialResponseEvidenceInput,
+  LinkWorldRuleEvidenceInput,
   LinkWorldTransitionEvidenceInput,
+  ReviewSocialResponseInput,
+  ReviewWorldRuleInput,
   ReviewWorldTransitionInput,
+  SaveSocialResponseInput,
+  SaveWorldRuleExceptionInput,
+  SaveWorldRuleInput,
+  SaveWorldRuleInterpretationInput,
   SaveWorldTransitionInput,
   LinkCharacterProfileEvidenceInput,
   LinkCharacterStateEvidenceInput,
@@ -161,6 +169,29 @@ import {
   unlinkMockWorldTransitionEvidence,
   type MockWorldTransition,
 } from "@/lib/mock/world-transitions";
+import {
+  archiveMockSocialResponse,
+  linkMockSocialResponseEvidence,
+  listMockSocialResponses,
+  reviewMockSocialResponse,
+  saveMockSocialResponse,
+  type MockSocialResponse,
+  unlinkMockSocialResponseEvidence,
+} from "@/lib/mock/social-responses";
+import {
+  archiveMockWorldRule,
+  archiveMockWorldRuleException,
+  archiveMockWorldRuleInterpretation,
+  linkMockWorldRuleEvidence,
+  listMockWorldRuleSuggestions,
+  listMockWorldRules,
+  reviewMockWorldRule,
+  saveMockWorldRule,
+  saveMockWorldRuleException,
+  saveMockWorldRuleInterpretation,
+  type MockWorldRule,
+  unlinkMockWorldRuleEvidence,
+} from "@/lib/mock/world-rules";
 import {
   EMPTY_DOCUMENT_JSON,
   countWordsInDocument,
@@ -400,6 +431,8 @@ interface MockProject {
   characterStates: MockCharacterState[];
   characterKnowledge: MockCharacterKnowledge[];
   worldTransitions: MockWorldTransition[];
+  worldRules: MockWorldRule[];
+  socialResponses: MockSocialResponse[];
   readerReveals: MockReaderReveal[];
   styleProfile: ProjectStyleProfile | null;
   mentions: MockMention[];
@@ -573,6 +606,8 @@ function seedProject(): MockProject {
     characterStates: [],
     characterKnowledge: [],
     worldTransitions: [],
+    worldRules: [],
+    socialResponses: [],
     readerReveals: [],
     styleProfile: null,
     mentions: [],
@@ -662,6 +697,8 @@ function loadState(): MockState {
       project.characterStates ??= [];
       project.characterKnowledge ??= [];
       project.worldTransitions ??= [];
+      project.worldRules ??= [];
+      project.socialResponses ??= [];
       project.readerReveals ??= [];
       project.styleProfile ??= null;
       project.mentions ??= [];
@@ -2048,6 +2085,8 @@ class MockBackend {
           characterStates: [],
           characterKnowledge: [],
           worldTransitions: [],
+          worldRules: [],
+          socialResponses: [],
           readerReveals: [],
           styleProfile: null,
           mentions: [],
@@ -3942,6 +3981,152 @@ class MockBackend {
           transitionId,
           evidenceId,
           (entry) => this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "list_world_rules": {
+        const project = this.currentProject;
+        return listMockWorldRules(project, (entry) => this.mockEvidence(project, entry));
+      }
+      case "save_world_rule": {
+        const { input } = args as { input: SaveWorldRuleInput };
+        const project = this.currentProject;
+        const result = saveMockWorldRule(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "review_world_rule": {
+        const { input } = args as { input: ReviewWorldRuleInput };
+        const project = this.currentProject;
+        const result = reviewMockWorldRule(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "archive_world_rule": {
+        const { ruleId } = args as { ruleId: string };
+        const project = this.currentProject;
+        const result = archiveMockWorldRule(project, ruleId);
+        this.save();
+        return result;
+      }
+      case "save_world_rule_exception": {
+        const { input } = args as { input: SaveWorldRuleExceptionInput };
+        const project = this.currentProject;
+        const result = saveMockWorldRuleException(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "archive_world_rule_exception": {
+        const { exceptionId } = args as { exceptionId: string };
+        const project = this.currentProject;
+        const result = archiveMockWorldRuleException(project, exceptionId, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "save_world_rule_interpretation": {
+        const { input } = args as { input: SaveWorldRuleInterpretationInput };
+        const project = this.currentProject;
+        const result = saveMockWorldRuleInterpretation(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "archive_world_rule_interpretation": {
+        const { interpretationId } = args as { interpretationId: string };
+        const project = this.currentProject;
+        const result = archiveMockWorldRuleInterpretation(project, interpretationId, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "link_world_rule_evidence": {
+        const { input } = args as { input: LinkWorldRuleEvidenceInput };
+        const project = this.currentProject;
+        const result = linkMockWorldRuleEvidence(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "unlink_world_rule_evidence": {
+        const { ruleId, evidenceId } = args as { ruleId: string; evidenceId: string };
+        const project = this.currentProject;
+        const result = unlinkMockWorldRuleEvidence(project, ruleId, evidenceId, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "list_world_rule_suggestions": {
+        const { entityId, eventId } = args as {
+          entityId?: string | null;
+          eventId?: string | null;
+        };
+        return listMockWorldRuleSuggestions(this.currentProject, entityId, eventId);
+      }
+      case "list_social_responses": {
+        const { eventId, entityId } = args as {
+          eventId?: string | null;
+          entityId?: string | null;
+        };
+        const project = this.currentProject;
+        return listMockSocialResponses(project, eventId, entityId, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+      }
+      case "save_social_response": {
+        const { input } = args as { input: SaveSocialResponseInput };
+        const project = this.currentProject;
+        const result = saveMockSocialResponse(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "review_social_response": {
+        const { input } = args as { input: ReviewSocialResponseInput };
+        const project = this.currentProject;
+        const result = reviewMockSocialResponse(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "archive_social_response": {
+        const { responseId } = args as { responseId: string };
+        const project = this.currentProject;
+        const result = archiveMockSocialResponse(project, responseId);
+        this.save();
+        return result;
+      }
+      case "link_social_response_evidence": {
+        const { input } = args as { input: LinkSocialResponseEvidenceInput };
+        const project = this.currentProject;
+        const result = linkMockSocialResponseEvidence(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "unlink_social_response_evidence": {
+        const { responseId, evidenceId } = args as {
+          responseId: string;
+          evidenceId: string;
+        };
+        const project = this.currentProject;
+        const result = unlinkMockSocialResponseEvidence(project, responseId, evidenceId, (entry) =>
+          this.mockEvidence(project, entry),
         );
         this.save();
         return result;

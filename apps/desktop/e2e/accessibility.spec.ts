@@ -820,3 +820,124 @@ test("the world state history and event consequences surfaces have no detectable
     await expect(eventDrawer).toHaveCount(0);
   }
 });
+
+test("the world rules tab, social response surfaces, and their dialogs have no detectable accessibility violations at three desktop sizes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+
+  await page.getByRole("button", { name: "Open story entities" }).click();
+  const entities = page.getByRole("dialog", { name: "Entities" });
+  await createEntity(page, entities, "Harbour Guild", { kind: "organization" });
+  await entities.getByRole("button", { name: "Close dialog" }).click();
+  await expect(entities).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Project health and settings" }).click();
+  const projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
+  await projectDialog.getByRole("tab", { name: "World rules" }).click();
+  await projectDialog.getByRole("button", { name: "Add rule" }).click();
+  const ruleDialog = page.getByRole("dialog", { name: "Add a world rule." });
+  await ruleDialog.getByLabel("Title").fill("Accessible tide law");
+  await ruleDialog.getByLabel("Statement").fill("No boat enters the harbour after dusk.");
+  await page.keyboard.press("Control+Enter");
+  await expect(ruleDialog).toHaveCount(0);
+  await expect(projectDialog.getByText("Accessible tide law")).toBeVisible();
+  await projectDialog.getByRole("button", { name: "Close dialog" }).click();
+  await expect(projectDialog).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  const eventDrawer = page.getByRole("dialog", { name: /Scenes & events/i });
+  await eventDrawer.getByRole("tab", { name: "Events" }).click();
+  await eventDrawer
+    .getByRole("button", { name: /The boat returns/ })
+    .first()
+    .click();
+  const socialSection = eventDrawer.locator("section[aria-labelledby='social-responses-heading']");
+  await socialSection.getByRole("button", { name: "Add response" }).click();
+  const responseDialog = page.getByRole("dialog", { name: "Add a social response." });
+  await responseDialog.getByLabel("Responder entity").selectOption({ label: "Harbour Guild" });
+  await responseDialog.getByLabel("Responder label").fill("Guild council");
+  await responseDialog.getByLabel("Summary").fill("They oppose the harbour closure.");
+  await responseDialog.getByRole("button", { name: "Add response" }).click();
+  await expect(responseDialog).toHaveCount(0);
+  await expect(socialSection.getByText("They oppose the harbour closure.")).toBeVisible();
+  await eventDrawer.getByRole("button", { name: "Close dialog" }).click();
+  await expect(eventDrawer).toHaveCount(0);
+
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 1280, height: 800 },
+    { width: 760, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+
+    await page.getByRole("button", { name: "Project health and settings" }).click();
+    const openProject = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
+    await openProject.getByRole("tab", { name: "World rules" }).click();
+    await expect(openProject.getByText("Accessible tide law")).toBeVisible();
+    await waitForAnimations(openProject);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+
+    await openProject.getByRole("button", { name: "Edit" }).click();
+    const editRule = page.getByRole("dialog", { name: "Edit world rule." });
+    await expect(editRule).toBeVisible();
+    await waitForAnimations(editRule);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await editRule.getByRole("button", { name: "Cancel" }).click();
+    await expect(editRule).toHaveCount(0);
+    await openProject.getByRole("button", { name: "Close dialog" }).click();
+    await expect(openProject).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Open scenes and events" }).click();
+    const openEventDrawer = page.getByRole("dialog", { name: /Scenes & events/i });
+    await openEventDrawer.getByRole("tab", { name: "Events" }).click();
+    await openEventDrawer
+      .getByRole("button", { name: /The boat returns/ })
+      .first()
+      .click();
+    const openSocial = openEventDrawer.locator(
+      "section[aria-labelledby='social-responses-heading']",
+    );
+    await expect(openSocial.getByText("They oppose the harbour closure.")).toBeVisible();
+    await waitForAnimations(openEventDrawer);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+
+    await openSocial.getByRole("button", { name: "Add response" }).click();
+    const openResponseDialog = page.getByRole("dialog", { name: "Add a social response." });
+    await expect(openResponseDialog).toBeVisible();
+    await waitForAnimations(openResponseDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await openResponseDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(openResponseDialog).toHaveCount(0);
+    await openEventDrawer.getByRole("button", { name: "Close dialog" }).click();
+    await expect(openEventDrawer).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Open story entities" }).click();
+    const openEntities = page.getByRole("dialog", { name: "Entities" });
+    await openEntities
+      .getByRole("button", { name: /^Harbour Guild/ })
+      .first()
+      .click();
+    const entitySocial = openEntities.locator(
+      "section[aria-labelledby='entity-social-responses-heading']",
+    );
+    await expect(entitySocial.getByText("They oppose the harbour closure.")).toBeVisible();
+    await waitForAnimations(openEntities);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await openEntities.getByRole("button", { name: "Close dialog" }).click();
+    await expect(openEntities).toHaveCount(0);
+  }
+});

@@ -116,6 +116,18 @@ function WorldTransitionsSection({
     queryFn: () => command("list_world_transitions", { entityId, eventId }),
     staleTime: 0,
   });
+  const suggestionsQuery = useQuery({
+    queryKey: queryKeys.worldRuleSuggestions(entityId, eventId),
+    queryFn: () => command("list_world_rule_suggestions", { entityId, eventId }),
+    staleTime: 0,
+  });
+  const suggestionNotes = useMemo(() => {
+    const notes: Record<string, string> = {};
+    for (const suggestion of suggestionsQuery.data ?? []) {
+      notes[suggestion.transitionId] = suggestion.message;
+    }
+    return { ...notes, ...(ruleNotes ?? {}) };
+  }, [ruleNotes, suggestionsQuery.data]);
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ["world-transitions"] });
@@ -339,7 +351,7 @@ function WorldTransitionsSection({
                           editRef={(node) => {
                             editRefs.current[transition.id] = node;
                           }}
-                          ruleNote={ruleNotes?.[transition.id]}
+                          ruleNote={suggestionNotes[transition.id]}
                         />
                       ))}
                     </ul>
@@ -369,7 +381,7 @@ function WorldTransitionsSection({
                   editRef={(node) => {
                     editRefs.current[transition.id] = node;
                   }}
-                  ruleNote={ruleNotes?.[transition.id]}
+                  ruleNote={suggestionNotes[transition.id]}
                 />
               ))}
             </ul>

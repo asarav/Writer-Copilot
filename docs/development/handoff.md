@@ -88,18 +88,22 @@ in the Entities drawer. Phase 4.2 is delivered with ADR 0026 and schema version 
 character knowledge, deterministic conflict warnings, and reader reveals anchored to committed
 blocks in the Entities drawer and Project dialog. Phase 4.3 is delivered with ADR 0027 and schema
 version 16: author-entered world state transitions and event consequences with explicit review,
-evidence, and the World state history and World consequences surfaces. Phase 4 is in progress;
-next is Phase 4.4 scoped world rules, exceptions, factions, and social response. DOCX/PDF/EPUB
-export, project archive, AI, character arcs, automatic world rules and simulations, visualization,
-and publication are later. Deferred work and its triggers live in
+evidence, and the World state history and World consequences surfaces. Phase 4.4 is delivered with
+ADR 0028 and schema version 17: author-entered scoped world rules with exceptions,
+interpretations, and evidence; the Project dialog **World rules** tab; faction and social
+responses on Event and organization/location/group/institution records; and read-only advisory
+rule notes on rule-based world changes. Phase 4 is in progress; the remaining slices follow
+[`phase-4-rest-plan.md`](../planning/phase-4-rest-plan.md). DOCX/PDF/EPUB export, project archive,
+AI, character arcs, simulations and automatic rule evaluation, visualization, and publication
+are later. Deferred work and its triggers live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Next actions
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
-2. Plan and implement Phase 4.4 scoped world rules, exceptions, factions, and social response.
-   Reuse Phase 4.3 transition records, anchors, review states, audit conventions, and continuity
-   findings.
+2. Plan and implement the next Phase 4 slice in
+   [`phase-4-rest-plan.md`](../planning/phase-4-rest-plan.md). Reuse the existing transition,
+   rule, anchor, review, audit, and continuity conventions; keep suggestions advisory.
 3. Keep mention, extraction, dialogue, and continuity scans explicit. They never run on open,
    typing, autosave, or commit.
 

@@ -77,5 +77,10 @@ The Entities drawer shows a **World profile** section for location and organizat
 - Confirmation dialogs for terminal supersede and archive.
 - Loading, empty, error, and success states.
 
+Organization, location, group, and institution records also show read-only **Social responses**
+where the entity is the responder or parent entity, with **Add response** for active records
+(Phase 4.4; see [world-rules-and-social-response.md](world-rules-and-social-response.md)).
+Archived entities keep that history readable but read-only.
+
 There is no map, graph, canvas, drag-and-drop, dynamic state, or mobile layout. The section is
 checked at 1440×1000 and 760×900.

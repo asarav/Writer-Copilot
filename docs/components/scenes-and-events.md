@@ -137,5 +137,11 @@ counts, load more, source jump, and review cards with the excerpt, title basis, 
 The review dialog allows title, summary, and note edits; confirm switches to the created record;
 reject uses a two-step inline confirmation. It has an internal scroll area at small heights.
 
+An Event record also carries **World consequences** (Phase 4.3, see
+[world-state-transition.md](world-state-transition.md)) and **Social responses** (Phase 4.4, see
+[world-rules-and-social-response.md](world-rules-and-social-response.md)) after the event
+fields, with review, evidence, and source jumps; archived events keep that history readable but
+read-only.
+
 There is no graph, timeline canvas, drag-and-drop, automatic ordering, model extraction, or mobile
 layout. The drawer is checked at 1440×1000, 1280×800, and 760×900.

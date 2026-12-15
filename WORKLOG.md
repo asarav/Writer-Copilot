@@ -42,6 +42,46 @@ helpers were duplicated; handoff, deferred-work, traceability, and roadmap carri
   regressions and reran the browser audit with no errors, external requests, overflow, or small
   text at all three sizes.
 
+## 2026-12-15 — Phase 4.4 world rules and social responses delivered
+
+### Completed
+
+- Plan docs first: ADR 0028, `docs/planning/phase-4.4-plan.md`, and
+  `docs/components/world-rules-and-social-response.md`; updated ADR index and data-model outline.
+- Schema 17 with the `0017_world_rules_and_social_responses.sql` migration, v16 seed/backup/upgrade
+  and constraint tests: `world_rules`, `world_rule_exceptions`, `world_rule_interpretations`,
+  `social_responses`, `world_rule_evidence`, and `social_response_evidence`, with checks,
+  restrictive foreign keys, unique evidence pairs, cascading cleanup, and indexes.
+- Rust domain, DTO, and application modules for world rules and social responses: bounded and
+  trimmed text, control-character rejection, scope/target validation, active frame/timeline/
+  entity/event checks, review reset on edits and child changes, terminal superseded state,
+  archive locks, audit events, shared orphan-evidence cleanup and loaders, project isolation, and
+  no unrelated record changes. Read-only `list_world_rule_suggestions` returns only
+  `no_matching_rule` or `possible_exception` notes for deterministic non-rejected transitions.
+- Seventeen IPC commands wired in Tauri (11 rule/exception/interpretation/evidence/suggestion and
+  6 social-response commands), regenerated ts-rs contracts (198 types), API CommandMap/query keys/
+  invalidation, and browser-mock modules `world-rules.ts` and `social-responses.ts` with load
+  migration and parity tests.
+- UI: Project dialog **World rules** tab after Narrative structure with status filter chips,
+  counts, reset empty state, rule cards, inline/dialog exceptions and interpretations, shared
+  evidence, review/archive/edit actions, supersede terminal lock, and focus return; Event record
+  **Social responses** section with Add response preselecting the event and disabled event
+  selector, responder/parent/stance/certainty/summary/population/incentives/information fields,
+  review, evidence, and source jumps; organization/location/group/institution entity records show
+  responses where the entity is responder or parent (read-only when archived); subtle brass
+  **Rule note** advisory text on rule-based world changes. Tab padding was tuned so all eight tabs
+  fit one row at 1280 and still wrap at 760 without hiding the style-profile save action.
+- Tests: Rust 409 passed and 1 ignored across the workspace; Vitest **125 passed across 27 files**
+  (including new world-rules and social-responses mock parity and RTL suites, plus suggestion-note
+  coverage); Playwright **68 passed, 1 pre-existing skip** including `world-rules.spec.ts`,
+  `social-responses.spec.ts`, and updated tab/accessibility specs; `test:a11y` **22 passed** with
+  rules tab, rule dialog, event/entity social surfaces, and response dialog checked at 1440×1000,
+  1280×800, and 760×900. `pnpm check`, `contracts:check` (198 types), `build`, `cargo test
+--workspace`, `git diff --check`, and `pnpm agents:sync` are clean.
+- Docs updated: README, AGENTS, data model, world-state and scenes/events/world-records/
+  narrative-structure component docs, roadmap, traceability (WW-001, WW-002, PR-006 implemented),
+  deferred-work, handoff, CHANGELOG, WORKLOG, and regenerated agent adapters.
+
 ## 2026-12-15 — Phase 4.3 world state transitions and consequences delivered
 
 **Scope:** deliver authored world state transitions and event consequences for active locations and
