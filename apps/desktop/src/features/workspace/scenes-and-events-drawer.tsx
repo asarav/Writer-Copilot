@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Clock3, Plus, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -29,24 +29,39 @@ import { REVIEW_LABELS } from "@/features/workspace/scene-event-model";
 import { EventRecord, SceneRecord } from "@/features/workspace/scene-event-records";
 import { EventDialog, EvidenceDialog, SceneDialog } from "@/features/workspace/scene-event-dialogs";
 import { SceneEventProposals } from "@/features/workspace/scene-event-proposals";
+import { DialogueView } from "@/features/workspace/dialogue-view";
 
 interface ScenesAndEventsDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   documents: DocumentSummary[];
-  onOpenSource: (documentId: string, blockIndex: number, excerpt: string) => void;
+  view?: View;
+  onViewChange?: (view: View) => void;
+  onOpenSource: (
+    documentId: string,
+    blockIndex: number,
+    excerpt: string,
+    revisionId?: string,
+    charStart?: number | null,
+    charEnd?: number | null,
+    surface?: string | null,
+  ) => void;
 }
 
-type View = "scenes" | "events" | "proposals";
+export type View = "scenes" | "events" | "proposals" | "dialogue";
 
 export function ScenesAndEventsDrawer({
   open,
   onOpenChange,
   documents,
+  view: controlledView,
+  onViewChange,
   onOpenSource,
 }: ScenesAndEventsDrawerProps) {
   const queryClient = useQueryClient();
-  const [view, setView] = useState<View>("scenes");
+  const [internalView, setInternalView] = useState<View>("scenes");
+  const view = controlledView ?? internalView;
+  const setView = onViewChange ?? setInternalView;
   const [documentFilter, setDocumentFilter] = useState(documents[0]?.id ?? "");
   const [selectedSceneId, setSelectedSceneId] = useState<string | null>(null);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
@@ -193,6 +208,24 @@ export function ScenesAndEventsDrawer({
 
   const documentsById = new Map(documents.map((document) => [document.id, document]));
 
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const tabs = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+    );
+    const index = tabs.indexOf(event.target as HTMLButtonElement);
+    if (index < 0) return;
+    let next: number;
+    if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+    else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = tabs.length - 1;
+    else return;
+    event.preventDefault();
+    tabs[next]?.focus();
+    const views: View[] = ["scenes", "events", "dialogue", "proposals"];
+    setView(views[next] ?? "scenes");
+  };
+
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -213,11 +246,15 @@ export function ScenesAndEventsDrawer({
             className="flex shrink-0 items-center gap-1 border-b border-rule px-4 py-2"
             role="tablist"
             aria-label="Scenes and events views"
+            onKeyDown={handleTabKeyDown}
           >
             <button
               type="button"
               role="tab"
+              id="scenes-tab-scenes"
+              aria-controls="scenes-panel-scenes"
               aria-selected={view === "scenes"}
+              tabIndex={view === "scenes" ? 0 : -1}
               onClick={() => setView("scenes")}
               className={cn(
                 "border-b-2 px-3 py-2 font-sans text-sm transition-colors focus-visible:outline-vermilion",
@@ -231,7 +268,10 @@ export function ScenesAndEventsDrawer({
             <button
               type="button"
               role="tab"
+              id="scenes-tab-events"
+              aria-controls="scenes-panel-events"
               aria-selected={view === "events"}
+              tabIndex={view === "events" ? 0 : -1}
               onClick={() => setView("events")}
               className={cn(
                 "border-b-2 px-3 py-2 font-sans text-sm transition-colors focus-visible:outline-vermilion",
@@ -245,7 +285,27 @@ export function ScenesAndEventsDrawer({
             <button
               type="button"
               role="tab"
+              id="scenes-tab-dialogue"
+              aria-controls="scenes-panel-dialogue"
+              aria-selected={view === "dialogue"}
+              tabIndex={view === "dialogue" ? 0 : -1}
+              onClick={() => setView("dialogue")}
+              className={cn(
+                "border-b-2 px-3 py-2 font-sans text-sm transition-colors focus-visible:outline-vermilion",
+                view === "dialogue"
+                  ? "border-vermilion text-ink"
+                  : "border-transparent text-ink hover:text-ink",
+              )}
+            >
+              Dialogue
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="scenes-tab-proposals"
+              aria-controls="scenes-panel-proposals"
               aria-selected={view === "proposals"}
+              tabIndex={view === "proposals" ? 0 : -1}
               onClick={() => setView("proposals")}
               className={cn(
                 "border-b-2 px-3 py-2 font-sans text-sm transition-colors focus-visible:outline-vermilion",
@@ -260,13 +320,20 @@ export function ScenesAndEventsDrawer({
               <span className="ml-auto font-mono text-micro uppercase tracking-[0.12em] text-ink">
                 {view === "scenes"
                   ? `${scenes.data?.length ?? 0} scene${scenes.data?.length === 1 ? "" : "s"}`
-                  : `${events.data?.length ?? 0} event${events.data?.length === 1 ? "" : "s"}`}
+                  : view === "events"
+                    ? `${events.data?.length ?? 0} event${events.data?.length === 1 ? "" : "s"}`
+                    : "Local rules"}
               </span>
             ) : null}
           </div>
 
           {view === "scenes" ? (
-            <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+            <div
+              role="tabpanel"
+              id="scenes-panel-scenes"
+              aria-labelledby="scenes-tab-scenes"
+              className="flex min-h-0 flex-1 flex-col md:flex-row"
+            >
               <aside
                 className="flex w-full shrink-0 flex-col border-b border-rule md:w-[19rem] md:border-b-0 md:border-r"
                 aria-label="Scene list"
@@ -381,23 +448,44 @@ export function ScenesAndEventsDrawer({
               </section>
             </div>
           ) : view === "proposals" ? (
-            <SceneEventProposals
-              documents={documents}
-              onOpenSource={onOpenSource}
-              onConfirmed={(kind, recordId, documentId) => {
-                setDocumentFilter(documentId);
-                if (kind === "scene") {
-                  setView("scenes");
-                  setSelectedSceneId(recordId);
-                } else {
-                  setView("events");
-                  setSelectedEventId(recordId);
-                }
-                void refresh();
-              }}
-            />
+            <div
+              role="tabpanel"
+              id="scenes-panel-proposals"
+              aria-labelledby="scenes-tab-proposals"
+              className="flex min-h-0 flex-1 flex-col"
+            >
+              <SceneEventProposals
+                documents={documents}
+                onOpenSource={onOpenSource}
+                onConfirmed={(kind, recordId, documentId) => {
+                  setDocumentFilter(documentId);
+                  if (kind === "scene") {
+                    setView("scenes");
+                    setSelectedSceneId(recordId);
+                  } else {
+                    setView("events");
+                    setSelectedEventId(recordId);
+                  }
+                  void refresh();
+                }}
+              />
+            </div>
+          ) : view === "dialogue" ? (
+            <div
+              role="tabpanel"
+              id="scenes-panel-dialogue"
+              aria-labelledby="scenes-tab-dialogue"
+              className="flex min-h-0 flex-1 flex-col"
+            >
+              <DialogueView documents={documents} onOpenSource={onOpenSource} />
+            </div>
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+            <div
+              role="tabpanel"
+              id="scenes-panel-events"
+              aria-labelledby="scenes-tab-events"
+              className="flex min-h-0 flex-1 flex-col md:flex-row"
+            >
               <aside
                 className="flex w-full shrink-0 flex-col border-b border-rule md:w-[19rem] md:border-b-0 md:border-r"
                 aria-label="Event list"

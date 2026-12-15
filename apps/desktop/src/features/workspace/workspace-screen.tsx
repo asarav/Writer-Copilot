@@ -25,6 +25,7 @@ import { formatNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import type { EditorActions, EditorSelectionRequest } from "@/features/workspace/editor-pane";
 import type { View as ProjectView } from "@/features/workspace/project-dialog";
+import type { View as ScenesView } from "@/features/workspace/scenes-and-events-drawer";
 import { ManuscriptSidebar } from "@/features/workspace/manuscript-sidebar";
 import { SearchPanel } from "@/features/workspace/search-panel";
 import { ImportDialog } from "@/features/workspace/import-dialog";
@@ -94,6 +95,7 @@ export function WorkspaceScreen() {
   const [findRequest, setFindRequest] = useState<FindRequest | null>(null);
   const [selectionRequest, setSelectionRequest] = useState<EditorSelectionRequest | null>(null);
   const [projectView, setProjectView] = useState<ProjectView>("project");
+  const [scenesView, setScenesView] = useState<ScenesView>("scenes");
   const [switching, setSwitching] = useState(false);
   const editorActions = useRef<EditorActions | null>(null);
 
@@ -286,6 +288,71 @@ export function WorkspaceScreen() {
         setEntitiesOpen(false);
       } catch {
         // commit() has already shown the failure.
+      }
+    })();
+  };
+
+  const handleScenesSource = (
+    documentId: string,
+    blockIndex: number,
+    excerpt: string,
+    revisionId?: string,
+    charStart?: number | null,
+    charEnd?: number | null,
+    surface?: string | null,
+  ) => {
+    const returnView = scenesView;
+    void (async () => {
+      try {
+        if (documentId !== activeId) {
+          await editorActions.current?.commit("switch");
+        }
+        if (revisionId && charStart != null && charEnd != null && surface) {
+          const content = await command("load_document", { documentId });
+          if (content.revisionId !== revisionId) {
+            toast.error("The chapter changed since this source was found.", {
+              description: "Scan the project again to refresh its records.",
+            });
+            return;
+          }
+          queryClient.setQueryData(queryKeys.document(content.documentId), content);
+          setSelectedId(content.documentId);
+          setFindRequest(null);
+          setSelectionRequest({
+            documentId,
+            revisionId: content.revisionId,
+            blockIndex,
+            charStart,
+            charEnd,
+            surface,
+            token: Date.now(),
+          });
+        } else {
+          setSelectedId(documentId);
+          const query = excerpt.split("\n")[0]?.slice(0, 60) || excerpt.slice(0, 60);
+          setFindRequest({ query, token: Date.now(), blockId: `block-${blockIndex}` });
+        }
+        setScenesOpen(false);
+        const title = documents.find((document) => document.id === documentId)?.title;
+        toast("Source opened.", {
+          description: title ? `${title}, block ${blockIndex}.` : undefined,
+          action: {
+            label:
+              returnView === "proposals"
+                ? "Back to proposals"
+                : returnView === "events"
+                  ? "Back to events"
+                  : returnView === "dialogue"
+                    ? "Back to dialogue"
+                    : "Back to scenes",
+            onClick: () => {
+              setScenesOpen(true);
+              setScenesView(returnView);
+            },
+          },
+        });
+      } catch (error) {
+        toast.error("Could not open the source.", { description: errorMessage(error) });
       }
     })();
   };
@@ -565,10 +632,9 @@ export function WorkspaceScreen() {
           open={scenesOpen}
           onOpenChange={setScenesOpen}
           documents={documents}
-          onOpenSource={(documentId, blockIndex, excerpt) => {
-            handleEntitySource(documentId, blockIndex, excerpt);
-            setScenesOpen(false);
-          }}
+          view={scenesView}
+          onViewChange={setScenesView}
+          onOpenSource={handleScenesSource}
         />
       </Suspense>
       <ImportDialog

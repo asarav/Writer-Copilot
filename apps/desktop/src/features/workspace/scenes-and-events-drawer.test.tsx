@@ -74,6 +74,83 @@ describe("ScenesAndEventsDrawer", () => {
     expect(await screen.findByText("Superseded scenes are read-only.")).toBeInTheDocument();
   });
 
+  it("scans dialogue, confirms a speaker, and jumps to the exact quote", async () => {
+    const user = userEvent.setup();
+    const onOpenSource = vi.fn();
+    await mockInvoke("create_entity", {
+      input: { name: "Nora", kind: "character", description: null },
+    });
+    await mockInvoke("create_entity", {
+      input: { name: "Elin", kind: "character", description: null },
+    });
+    const workspace = (await mockInvoke("get_workspace")) as {
+      documents: DocumentSummary[];
+    };
+    const document = workspace.documents[0]!;
+    const revisions = (await mockInvoke("list_revisions", {
+      documentId: document.id,
+    })) as Array<{ id: string }>;
+    const firstLine = "Nora said to Elin, “Wait.”";
+    await mockInvoke("commit_revision", {
+      input: {
+        documentId: document.id,
+        contentJson: JSON.stringify({
+          type: "doc",
+          content: [
+            { type: "paragraph", content: [{ type: "text", text: firstLine }] },
+            {
+              type: "paragraph",
+              content: [{ type: "text", text: "“Go,” Elin replied." }],
+            },
+          ],
+        }),
+        baseRevisionId: revisions[0]!.id,
+        reason: "manual",
+      },
+    });
+    renderDrawer(workspace.documents, onOpenSource);
+
+    const dialogueTab = screen.getByRole("tab", { name: "Dialogue" });
+    await user.click(dialogueTab);
+    expect(dialogueTab).toHaveAttribute("aria-controls", "scenes-panel-dialogue");
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", "scenes-tab-dialogue");
+    expect(await screen.findByText("No dialogue in this view.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Scan dialogue" }));
+
+    expect((await screen.findAllByText("Dialogue attribution")).length).toBeGreaterThan(0);
+    await user.click(screen.getAllByRole("button", { name: "Open source" })[0]!);
+    const chars = [...firstLine];
+    const start = chars.indexOf("“");
+    expect(onOpenSource).toHaveBeenCalledWith(
+      document.id,
+      0,
+      expect.any(String),
+      expect.any(String),
+      start,
+      start + [..."“Wait.”"].length,
+      "“Wait.”",
+    );
+
+    await user.click(screen.getAllByRole("button", { name: "Review" })[0]!);
+    const review = screen.getByRole("dialog", { name: "Review this line of dialogue." });
+    await user.click(within(review).getByRole("radio", { name: /Nora/ }));
+    await user.selectOptions(within(review).getByLabelText(/Addressee/), "Elin");
+    await user.type(within(review).getByLabelText(/Review note/), "Clear tag.");
+    await user.click(within(review).getByRole("button", { name: "Confirm speaker" }));
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "Review this line of dialogue." }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(await screen.findByText("Nora → Elin")).toBeInTheDocument();
+    expect(screen.getByText("Note: Clear tag.")).toBeInTheDocument();
+
+    dialogueTab.focus();
+    await user.keyboard("{ArrowLeft}");
+    expect(screen.getByRole("tab", { name: "Events" })).toHaveAttribute("aria-selected", "true");
+  });
+
   it("scans, reviews, confirms, and rejects scene proposals", async () => {
     const user = userEvent.setup();
     const onOpenSource = vi.fn();
@@ -88,7 +165,15 @@ describe("ScenesAndEventsDrawer", () => {
 
     expect((await screen.findAllByText("Scene proposal")).length).toBeGreaterThan(0);
     await user.click(screen.getAllByRole("button", { name: "Open source" })[0]!);
-    expect(onOpenSource).toHaveBeenCalledWith(expect.any(String), 0, expect.any(String));
+    expect(onOpenSource).toHaveBeenCalledWith(
+      expect.any(String),
+      0,
+      expect.any(String),
+      expect.any(String),
+      null,
+      null,
+      null,
+    );
 
     await user.click(screen.getAllByRole("button", { name: "Review" })[0]!);
     const review = screen.getByRole("dialog", { name: "Review this scene." });
