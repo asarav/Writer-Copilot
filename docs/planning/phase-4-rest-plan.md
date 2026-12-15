@@ -7,12 +7,13 @@ changes. Each slice needs its own execution plan, ADR, schema migration when it 
 and Rust, mock, Vitest, Playwright, and accessibility coverage.
 
 Phase 4.1 is delivered in [`phase-4.1-plan.md`](phase-4.1-plan.md): schema 14, ADR 0025,
-character profiles, and time-varying character states in the Entities drawer.
+character profiles, and time-varying character states in the Entities drawer. Phase 4.2 is in
+progress in [`phase-4.2-plan.md`](phase-4.2-plan.md) with ADR 0026 and schema 15.
 
 | Slice | Outcome                                                                                      | Requirements                      | Decision | Schema | Depends on     |
 | ----- | -------------------------------------------------------------------------------------------- | --------------------------------- | -------- | ------ | -------------- |
 | 4.1   | Enduring character profiles and time-varying states linked to events/frame/timeline/evidence | CH-001, CH-002, CH-003 foundation | ADR 0025 | 0014   | Phase 2.4, 2.5 |
-| 4.2   | Character knowledge, misconceptions, and reader reveal boundaries                            | NI-006, CH-001                    | ADR TBD  | 0015   | 4.1            |
+| 4.2   | Character knowledge, misconceptions, and reader reveal boundaries                            | NI-006, CH-001                    | ADR 0026 | 0015   | 4.1            |
 | 4.3   | World state transitions and event consequences with author review                            | WW-001, WW-002                    | ADR TBD  | 0016   | 4.1            |
 | 4.4   | Scoped world rules, exceptions, factions, and social response                                | WW-002, PR-006                    | ADR TBD  | TBD    | 4.3            |
 | 4.5   | Author-entered themes, messages, emotional architecture, and canon workflows                 | SM-001, SM-002, SM-003, NI-008    | ADR TBD  | TBD    | 4.1–4.4        |
@@ -56,6 +57,10 @@ and continuity checks over states.
 - Rust, mock, Vitest, Playwright, and axe coverage pass at 1440×1000, 1280×800, and 760×900.
 
 ## 4.2 Character knowledge and reader reveal boundaries
+
+In progress in [`phase-4.2-plan.md`](phase-4.2-plan.md) with
+[ADR 0026](../adr/0026-character-knowledge-and-reveal-boundaries.md) and the
+[character knowledge component](../components/character-knowledge-and-reveals.md).
 
 ### Goal
 

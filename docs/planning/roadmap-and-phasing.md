@@ -111,7 +111,7 @@ Phase 4.1 is delivered. The remaining slices are outlined in
 - character profiles and time-varying states — 4.1 delivered: one enduring profile per character,
   time-varying states with frame/event/timeline/time labels, shared evidence, archive, and stale
   warnings; ADR 0025, schema 14
-- character knowledge and reader reveal boundaries — 4.2 next
+- character knowledge and reader reveal boundaries — 4.2 in progress: ADR 0026, schema 15
 - world state transitions and consequences — 4.3
 - scoped world rules and social response — 4.4
 - author-entered themes, messages, tone, emotional architecture, and canon workflows — 4.5
