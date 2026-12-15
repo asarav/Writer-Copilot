@@ -86,6 +86,7 @@ describe("ProjectDialog tabs", () => {
       "id",
       "project-panel-continuity",
     );
+    expect(screen.getByRole("heading", { name: "Continuity analysis" })).toBeInTheDocument();
 
     await user.keyboard("{Home}");
     expect(projectTab).toHaveFocus();

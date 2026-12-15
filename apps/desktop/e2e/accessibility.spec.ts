@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator } from "./support/fixtures";
+import { openContinuity, seedContinuityFixtures } from "./support/continuity";
 
 test.use({ reducedMotion: "reduce" });
 
@@ -514,4 +515,47 @@ test("the dialogue attribution queue and review dialog have no detectable access
   await waitForAnimations(review);
   const reviewResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(reviewResults.violations).toEqual([]);
+});
+
+test("the continuity tab, list, review dialog, and stale state have no detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await seedContinuityFixtures(page, { doubleBooking: false });
+  const dialog = await openContinuity(page);
+  await dialog.getByRole("button", { name: "Scan continuity" }).click();
+  await expect(dialog.getByRole("article")).toHaveCount(1);
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
+
+  const tabResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(tabResults.violations).toEqual([]);
+
+  await dialog.getByRole("button", { name: "Review finding" }).click();
+  const review = page.getByRole("dialog", { name: "Review this finding" });
+  await expect(review).toBeVisible();
+  await waitForAnimations(review);
+  const dialogResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(dialogResults.violations).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(review).toHaveCount(0);
+
+  await dialog.getByRole("button", { name: "Close dialog" }).click();
+  await expect(dialog).not.toBeVisible();
+  const editor = page.locator(".tiptap");
+  await editor.click();
+  await editor.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("The lighthouse keeper was waiting.");
+  await expect(page.getByRole("status")).toContainText(/Draft saved/, { timeout: 10_000 });
+  await page.keyboard.press("Control+s");
+  await expect(page.getByRole("status")).toContainText(/Revision 2 committed/, {
+    timeout: 10_000,
+  });
+
+  const staleDialog = await openContinuity(page);
+  await expect(staleDialog.getByText(/Stale source\./).first()).toBeVisible();
+  const staleResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(staleResults.violations).toEqual([]);
 });
