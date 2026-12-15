@@ -94,14 +94,17 @@ Each requirement links to:
 - status (proposed, accepted, in progress, implemented, verified, deferred, rejected)
 - decision record where applicable
 
-## Implementation status (2026-12-15, Phase 3.6)
+## Implementation status (2026-12-15, Phase 4.1)
 
 Status reflects the current build. Verification names point to repository tests or the worklog.
 Deferred items are explained in [`deferred-work.md`](deferred-work.md). Phase 2 is complete; the
 Phase 2 slices are recorded in [`phase-2-rest-plan.md`](phase-2-rest-plan.md). Phases 3.1–3.6 are
 delivered; Phase 3 is complete. The closed Phase 3 outline is in
-[`phase-3-rest-plan.md`](phase-3-rest-plan.md), and the next step is planning Phase 4 character
-and world state foundations.
+[`phase-3-rest-plan.md`](phase-3-rest-plan.md). Phase 4.1 is delivered in
+[`phase-4.1-plan.md`](phase-4.1-plan.md): author-entered character profiles and time-varying
+states, ADR 0025, and schema 14. The remaining Phase 4 slices are outlined in
+[`phase-4-rest-plan.md`](phase-4-rest-plan.md); next is Phase 4.2 character knowledge and reader
+reveal boundaries.
 
 | Requirement                            | Status      | Verification or note                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | -------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -127,12 +130,12 @@ and world state foundations.
 | NI-003 Source references by revision   | implemented | Revision, node index, excerpt, SHA-256; stale checks never re-anchor silently. Mention, proposal, dialogue, and search anchors store raw-block Unicode scalar ranges and exact source jumps; stale search groups and historical results stay explicit. Continuity passages recompute staleness on read, warn, and disable jumps; every supplied revision ID is checked before a jump                                                                                    |
 | NI-004 Events, scenes, relationships   | implemented | Relationships in schema 4; scenes and events in schema 6 with links, review, archive, and evidence. Schema 10 adds scene/event proposals; schema 11 adds dialogue attribution with speaker/addressee review                                                                                                                                                                                                                                                             |
 | NI-005 Narrative frames                | implemented | Nested frames, default objective frame, timelines and branches, archive rules, and audit in Phase 2.3. Continuity findings compare facts, scenes, and events within the same frame and timeline and label both sides                                                                                                                                                                                                                                                    |
-| NI-006 Character knowledge/reveals     | deferred    | Character intelligence phase 4                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| NI-006 Character knowledge/reveals     | deferred    | Phase 4.2 character knowledge and reader reveal boundaries; Phase 4.1 records profiles and states only                                                                                                                                                                                                                                                                                                                                                                  |
 | NI-007 Rebuildable derived indexes     | implemented | `rebuild_search_index` rebuilds `search_blocks` and `search_indexed_revisions` for all committed revisions; tests cover deleted/damaged index recovery and empty revisions. Mention, proposal, and dialogue scans are rebuildable and preserve review decisions                                                                                                                                                                                                         |
 | NI-008 Review and correction workflow  | implemented | Confirm/reject/defer/supersede; superseded is terminal; edits reset review; audit events. Mentions, proposals, and dialogue add explicit confirm, correction or edit-before-save, and terminal reject. The shared review queue reuses those dialogs and commands with shared status words and independent counts. Continuity findings support terminal confirm or dismiss with notes; confirmed and dismissed findings survive rescans, and stale findings stay visible |
 | SM-001, SM-002, SM-003                 | deferred    | Story meaning phase 4                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| CH-001, CH-002                         | deferred    | Character intelligence phase 4                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| CH-003 Time-varying relationships      | implemented | Relationships, validity windows, frames, review, and evidence in Phase 2.2; arcs and development later                                                                                                                                                                                                                                                                                                                                                                  |
+| CH-001, CH-002                         | implemented | Phase 4.1 adds one author-entered enduring profile per active character with behavior and speech fields, time-varying states with evidence, ADR 0025, and schema 14; Rust, mock, RTL, Playwright, and axe coverage. Character arcs, speech generation, and knowledge tracking remain later slices                                                                                                                                                                       |
+| CH-003 Time-varying relationships      | implemented | Relationships, validity windows, frames, review, and evidence in Phase 2.2; Phase 4.1 adds time-varying character states with valid-time labels and archive; arcs and development later                                                                                                                                                                                                                                                                                 |
 | WW-001, WW-002                         | in progress | Phase 2.5 delivers static location/organization profiles, same-kind hierarchy, seat locations, and evidence; dynamic state and social response remain Phase 4                                                                                                                                                                                                                                                                                                           |
 | TP-001, TP-002, TP-003                 | implemented | Frame/timeline trees in 2.3; scenes and events store independent order axes in 2.4                                                                                                                                                                                                                                                                                                                                                                                      |
 | TP-004, TP-005                         | deferred    | Causality and independent plotlines remain later temporal/plot work                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -147,14 +150,14 @@ and world state foundations.
 
 ### Verification references
 
-- Rust domain and persistence: `cargo test --workspace` (335 passed, 1 ignored 130k search baseline).
-- Client logic and mock: `pnpm test:web` (84 tests).
-- User flows and accessibility: `pnpm test:e2e` (52 pass, 1 opt-in perf skip); `pnpm test:a11y` (18 checks).
-- Contract bindings: `pnpm contracts:check` (154 types current).
-- Production build: main chunk 444.24 kB, editor chunk 424.62 kB, browser mock chunk 116.79 kB,
-  no Vite >500 kB warning.
+- Rust domain and persistence: `cargo test --workspace` (349 passed, 1 ignored 130k search baseline).
+- Client logic and mock: `pnpm test:web` (86 tests).
+- User flows and accessibility: `pnpm test:e2e` (56 pass, 1 opt-in perf skip); `pnpm test:a11y` (19 checks).
+- Contract bindings: `pnpm contracts:check` (161 types current).
+- Production build: main chunk 444.33 kB, editor chunk 424.62 kB, browser mock chunk 125.98 kB,
+  entities drawer chunk 76.62 kB, no Vite >500 kB warning.
 - Performance method: `apps/desktop/e2e/perf.spec.ts`; aggregate with `pnpm perf:aggregate`.
 - Current commands, results, and limitations: `WORKLOG.md`.
 - Repository CI: Phase 3.2 run `49439044865` passed for `d66f00a` with all five jobs, including
-  the browser job. Check the latest run on `main` after the Phase 3.6 push. `Nightly UI` remains
+  the browser job. Check the latest run on `main` after the Phase 4.1 push. `Nightly UI` remains
   separate from the five required jobs.

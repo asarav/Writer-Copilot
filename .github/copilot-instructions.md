@@ -10,21 +10,22 @@ repository. Tool-specific files under `.github/`, `.cline/`, `.cursor/`, `.kilo/
 ## Project
 
 Writer Copilot is a local-first, open-source creative environment for fiction writers. The current
-implementation covers milestones M0–M3 and Phases 2.1–3.6: engineering foundation, project
-lifecycle, the writing core (editor, recovery drafts, append-only revisions, snapshots, restore,
-basic diff), document archival and ordering, in-editor find/replace, offline search, manuscript
-import/export, entities and aliases, facts and evidence, relationships, narrative frames and
-timelines, scenes and events, static world profiles, and the project style profile. Phase 3.1 is
-delivered: deterministic entity mentions with a review queue and source jump, ADR 0019, and schema
-version 9. Phase 3.2 is delivered: deterministic scene and event proposals with a review queue,
-ADR 0020, and schema version 10. Phase 3.3 is delivered: deterministic dialogue attribution,
-speaker/addressee review, exact source jump, ADR 0021, and schema version 11. Phase 3.4 is
-delivered: source-grounded literal search, revision scopes, linked-record filters, exact source
-jump, a read-only historical viewer, ADR 0022, and schema version 12. Phase 3.5 is delivered: a
-shared read-model review queue over mentions, proposals, and dialogue, ADR 0023, with no schema
-change. Phase 3.6 is delivered: deterministic continuity analysis over confirmed facts, scenes,
-and events with review survival and stale sources, ADR 0024, and schema version 13. Phase 3 is
-complete; next is planning Phase 4 character and world state foundations. The long-term product
+implementation covers milestones M0–M3 and Phases 2.1–3.6 and 4.1: engineering foundation,
+project lifecycle, the writing core (editor, recovery drafts, append-only revisions, snapshots,
+restore, basic diff), document archival and ordering, in-editor find/replace, offline search,
+manuscript import/export, entities and aliases, facts and evidence, relationships, narrative
+frames and timelines, scenes and events, static world profiles, and the project style profile.
+Phase 3.1 is delivered: deterministic entity mentions with a review queue and source jump, ADR
+0019, and schema version 9. Phase 3.2 is delivered: deterministic scene and event proposals with a
+review queue, ADR 0020, and schema version 10. Phase 3.3 is delivered: deterministic dialogue
+attribution, speaker/addressee review, exact source jump, ADR 0021, and schema version 11. Phase
+3.4 is delivered: source-grounded literal search, revision scopes, linked-record filters, exact
+source jump, a read-only historical viewer, ADR 0022, and schema version 12. Phase 3.5 is
+delivered: a shared read-model review queue over mentions, proposals, and dialogue, ADR 0023,
+with no schema change. Phase 3.6 is delivered: deterministic continuity analysis over confirmed
+facts, scenes, and events with review survival and stale sources, ADR 0024, and schema version 13. Phase 3 is complete. Phase 4.1 is delivered: author-entered character profiles and
+time-varying character states with shared evidence, ADR 0025, and schema version 14. Phase 4 is
+in progress; next is Phase 4.2 character knowledge and reader reveal boundaries. The long-term product
 vision lives in
 [`MASTER-SPEC.md`](MASTER-SPEC.md) and the component specifications in
 [`docs/components/`](docs/components/).
@@ -234,8 +235,8 @@ Freebuff reads this file and `.agents/skills` directly.
 - Windows is the only runtime-tested desktop target. Ubuntu CI and macOS build-only support are
   configured but not yet exercised as daily drivers.
 - One project per window; no multi-window or multi-project workspace.
-- No DOCX/PDF/EPUB export, project archive, worldbuilding, or AI features yet. Those are later
-  milestones.
+- No DOCX/PDF/EPUB export, project archive, character arcs, knowledge tracking, dynamic world
+  transitions, or AI features yet. Those are later milestones.
 - The project tree supports books, chapters, and one level of nested documents. Archival,
   restore, and keyboard-accessible up/down ordering exist; drag-and-drop, multi-level nesting, and
   project rename/duplicate/relocation are not implemented.

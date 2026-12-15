@@ -112,6 +112,17 @@ List requests rebuild both sides and source passages from live confirmed records
 records and stale passages fail-closed. Scans and reviews never change facts, scenes, events, or
 manuscript text. See [ADR 0024](../adr/0024-continuity-analysis.md).
 
+Phase 4.1 adds `character_profiles`, `character_profile_evidence`, `character_states`, and
+`character_state_evidence` in schema version 14. One author-editable profile row per active
+character stores enduring summary, temperament, values, motivations, fears, strengths, weaknesses,
+behavior patterns, speech profile, physical expression, and social behavior. Multiple state rows
+per character store kind, required label, optional details, a required active frame, optional
+active timeline and event, time label, valid-from/valid-to labels, timestamps, and an archive time.
+Shared evidence joins link both profiles and states with duplicate protection and safe cleanup.
+Archived states leave active lists and cannot be edited; profiles have no review or archive in this
+slice. Writes never change manuscript text, facts, relationships, scenes, events, world profiles,
+frames, or timelines. See [ADR 0025](../adr/0025-character-profiles-and-states.md).
+
 Phase 3.4 replaces the derived search index with `search_blocks` and
 `search_indexed_revisions`. `search_blocks` stores raw top-level block text for every committed
 revision of every active document, with document, revision, node ID, and the real top-level block
@@ -217,6 +228,11 @@ organization seat location, and stores summary, details, founded and dissolved l
 archive history. `world_profile_evidence` links shared evidence. Parent cycles are rejected and an
 entity kind cannot change while an active profile exists. This is a static foundation only; no
 dynamic state or event consequence is stored. See [ADR 0017](../adr/0017-world-records.md).
+
+**Phase 4.1 implementation:** `character_profiles` stores one enduring author-entered profile per
+active character entity; `character_states` stores multiple time-varying states with a required
+active frame, optional active timeline and event, time and validity labels, and archive time.
+Shared evidence links cover both tables. See [ADR 0025](../adr/0025-character-profiles-and-states.md).
 
 Represent time-varying state as versioned facts or state snapshots with explicit valid-time ranges and evidence. Keep enduring traits distinct from temporary states.
 

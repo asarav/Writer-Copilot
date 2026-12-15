@@ -25,6 +25,8 @@ Status values: `deferred`, `planned`, `in progress`, `implemented`, `rejected`.
 | Chapter splitting and multi-document import                                                                | One imported file becomes one chapter. Splitting by heading needs a mapping preview and conflict rules.                                                                                                           | WS-005                                     | After import preview design extends to a document tree                                                       | deferred |
 | Full project archive export                                                                                | Manuscript export covers reading content. A project archive must include the database, documents, assets, and integrity checksums.                                                                                | WS-007, project lifecycle spec             | After asset storage lands                                                                                    | deferred |
 | Batch review actions                                                                                       | The shared review queue reviews one record at a time. Batch confirm or reject needs per-type confirmation rules, a clear partial-failure result, and one audit shape that does not hide which records changed.    | NI-008                                     | After the single-record queue is stable and its audit vocabulary is reviewed                                 | deferred |
+| Character arcs, knowledge tracking, and reader reveal boundaries                                           | Phase 4.1 separates enduring character profiles from time-varying states only. Arcs and knowledge need their own models, review rules, and schema.                                                                | CH-001, CH-003, NI-006                     | Phase 4.2 character knowledge slice                                                                          | planned  |
+| Automatic state transitions, world consequences, and continuity rules over character states                | Phase 4.1 accepts author-entered character states only. Derived transitions and consequences need explicit author review and Phase 4.3 storage.                                                                   | WW-001, WW-002, CH-003                     | Phase 4.3 world transitions slice                                                                            | planned  |
 | Browser mock backend module extraction                                                                     | Feature logic lives in mock modules, but the command router remains in one large `mock-backend.ts`. Splitting it is refactoring only and adds churn while command contracts still grow.                           | Development tooling                        | Extract one command group when a new command needs cross-cutting router changes or the file obstructs review | deferred |
 
 ## Next milestone
@@ -44,8 +46,10 @@ proposals, and dialogue, ADR 0023, with no schema change. Phase 3.6 is delivered
 [`phase-3.6-plan.md`](phase-3.6-plan.md): deterministic continuity analysis with schema 13,
 ADR 0024, three IPC commands, the **Continuity** tab, review survival, and stale sources. Phase 3
 is complete. The closed Phase 3 outline is in [`phase-3-rest-plan.md`](phase-3-rest-plan.md); the
-closed Phase 2 record is in [`phase-2-rest-plan.md`](phase-2-rest-plan.md). The next step is
-planning Phase 4 character and world state foundations.
+closed Phase 2 record is in [`phase-2-rest-plan.md`](phase-2-rest-plan.md). Phase 4.1 is delivered
+in [`phase-4.1-plan.md`](phase-4.1-plan.md): author-entered character profiles and time-varying
+states with ADR 0025 and schema 14. Phase 4 is in progress; next is Phase 4.2 character knowledge
+and reader reveal boundaries.
 
 Phase 2.6 delivered one local project style profile with ADR 0018 and schema 0008. It does not
 analyze prose. Phase 3.1 delivers mention discovery. Phase 3.2 delivers deterministic scene and
@@ -54,9 +58,10 @@ literal source-grounded search only; semantic search, embeddings, saved searches
 notes or assets remain later work. Phase 3.5 delivers a read-model review queue only; batch
 review actions remain deferred. Phase 3.6 delivers deterministic continuity findings over
 confirmed records only; semantic inference, automatic correction, cross-frame or cross-timeline
-comparisons, and cross-book continuity remain later work. Model-assisted extraction, pronoun
-resolution, voice generation, new entity creation from text, and automatic merge and split remain
-later work.
+comparisons, and cross-book continuity remain later work. Phase 4.1 delivers character profiles and states only; character arcs, knowledge tracking, speech
+generation, automatic state transitions, world consequences, and continuity over character states
+remain later work. Model-assisted extraction, pronoun resolution, voice generation, new entity
+creation from text, and automatic merge and split remain later work.
 
 Phases 2.4–2.6 deliberately leave these out:
 

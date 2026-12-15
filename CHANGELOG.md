@@ -8,6 +8,40 @@ versioning once public releases begin.
 
 ### Added
 
+- Author-entered character profiles and time-varying character states with schema version 14.
+  Migration `0014_character_profiles_and_states.sql` adds `character_profiles`,
+  `character_profile_evidence`, `character_states`, and `character_state_evidence`. One editable
+  profile per active character stores summary, temperament, values, motivations, fears, strengths,
+  weaknesses, behavior patterns, speech profile, physical expression, and social behavior. States
+  store kind, required label, optional details, required active frame, optional active timeline
+  and event, time and valid-time labels, timestamps, and archive time. Profiles have no review or
+  archive in this slice; archived states cannot be edited.
+- Character profile and state rules in `domain/character_profiles.rs` and `application/character_profiles.rs`:
+  trimmed bounded text with control-character checks, active-target validation, stable time
+  ordering (valid-from first, then label and creation), author-entered archival, duplicate evidence
+  rejection, shared-evidence cleanup across all join tables, fail-closed stale anchors, audit
+  events, and project isolation. Writes never change manuscript text, facts, relationships,
+  scenes, events, world profiles, frames, or timelines. No model is used.
+- Nine character IPC commands (`get_character_profile`, `save_character_profile`,
+  `link_character_profile_evidence`, `unlink_character_profile_evidence`,
+  `list_character_states`, `save_character_state`, `archive_character_state`,
+  `link_character_state_evidence`, and `unlink_character_state_evidence`) with generated contracts
+  (161 types), query keys, and browser-mock parity.
+- Character profile and states UI in the Entities drawer for character entities only, with
+  `character-profile-section.tsx`, `character-dialogs.tsx`, and `character-model.ts`. The profile
+  dialog edits every enduring field; the state dialog edits kind, label, details, frame, timeline,
+  event, time label, and valid-time labels. Both cap height, scroll the body, keep a visible footer,
+  and focus the first field. State cards show kind, label, details, metadata chips, evidence with
+  stale warnings and source jumps, edit, and archive confirmation.
+- Rust migration/backup/constraint and service tests; mock parity tests; RTL coverage; Playwright
+  flow in `character-profiles.spec.ts` for profile and state create, edit, archive, event and
+  timeline links, evidence attach, source jump, reload persistence, stale evidence, three window
+  sizes, and console/page error and external-request checks; and axe coverage for the section,
+  dialogs, stale evidence, and archived state.
+- [ADR 0025](docs/adr/0025-character-profiles-and-states.md),
+  [`phase-4.1-plan.md`](docs/planning/phase-4.1-plan.md),
+  [`phase-4-rest-plan.md`](docs/planning/phase-4-rest-plan.md), and the
+  [`character-profiles.md`](docs/components/character-profiles.md) component specification.
 - Deterministic continuity analysis with schema version 13. Migration `0013_continuity_analysis.sql`
   adds `continuity_findings` with checked rule, status, and record kinds; distinct record
   references; review-time consistency; a unique per-project fingerprint; and status and record
@@ -264,6 +298,10 @@ versioning once public releases begin.
 
 ### Changed
 
+- Shared `EvidenceCard` moved from `entity-records.tsx` to `evidence-card.tsx` so facts,
+  relationships, world profiles, character profiles, and states reuse one component. Added the
+  missing `--color-brass-deep` theme token so stale and ambiguity warnings meet WCAG AA contrast
+  at 11.2 px.
 - The browser mock backend is now loaded dynamically in `api.ts`; the production build emits a
   separate 94.16 kB mock chunk and the main chunk stays below 500 kB.
 - Review dialogs for scene/event proposals and entity mentions now use a maximum-height shell with
@@ -290,6 +328,8 @@ versioning once public releases begin.
 
 ### Fixed
 
+- Stale evidence warnings and alias ambiguity warnings now use the defined darker brass token,
+  fixing low contrast found by the character stale-evidence axe check.
 - Removed the redundant evidence-attached toast that covered drawer and dialog actions, and zeroed
   animation delays under reduced motion so content appears immediately. Added Playwright
   regressions for both audit findings.
@@ -328,8 +368,8 @@ versioning once public releases begin.
 ### Known issues
 
 - Windows is the only runtime-tested target; macOS and Linux runtime support is later work.
-- `entities-drawer.tsx` remains large. Its split stays deferred until extraction work edits the
-  entity drawer heavily; dialogue attribution did not edit it.
+- `mock-backend.ts` remains a large command router; extracting one command group is deferred
+  until a new command needs cross-cutting router changes or the file obstructs review.
 - DOCX export, PDF, EPUB, project archive, worldbuilding, publication, and AI features are not
   implemented. See `docs/planning/deferred-work.md`.
 - Search is lexical only; it does not understand meaning or synonyms.

@@ -4,6 +4,76 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-15 — Phase 4.1 character profiles and states delivered
+
+**Scope:** verify the delivered Phase 3.6 continuity UI in the real browser, confirm the clean
+baseline, plan the next Phase 4 milestone in detail, and implement its first slice end to end.
+
+### Verification baseline
+
+- Ran the browser audit against the delivered Phase 3.6 UI at 1440×1000, 1280×800, and 760×900
+  with Chromium and `animations: "disabled"` screenshots in the system temp folder. No new UI/UX
+  defects were confirmed; existing tests and checks passed. The baseline head `af7880f` was clean
+  and already pushed.
+- Planning artifacts written before code: `docs/planning/phase-4-rest-plan.md`,
+  `docs/planning/phase-4.1-plan.md`, `docs/adr/0025-character-profiles-and-states.md`, and
+  `docs/components/character-profiles.md`.
+
+### Delivery
+
+- Added schema version 14 with migration `0014_character_profiles_and_states.sql` and tables
+  `character_profiles`, `character_profile_evidence`, `character_states`, and
+  `character_state_evidence`, with indexes, unique profile-per-entity and evidence joins, and
+  checked constraints. Added v13→v14 upgrade, pre-migration backup, and invalid-row tests.
+- Added `domain/character_profiles.rs`, `application/character_profiles.rs` with tests, and
+  `dto/character.rs`. Services cover profile read/save, state list/save/archive, and evidence
+  link/unlink for both records. Validation enforces active character, frame, timeline, and event
+  targets, text bounds, control-character rules, and archived-state edit locks. States order by
+  valid-from first, then label and creation time. Evidence unlink cleans shared rows only when no
+  fact, relationship, event, world profile, character profile, or character state still uses them;
+  stale anchors fail closed. Writes audit and never change other narrative records or the
+  manuscript.
+- Added nine Tauri commands and registrations, regenerated contracts (161 exports), added
+  `CommandMap` entries, query keys, and full browser-mock parity.
+- Added `character-model.ts`, `character-dialogs.tsx`, and `character-profile-section.tsx`,
+  integrated only for character entities in `EntityRecord`, passed `documents` from the Entities
+  drawer, and extracted shared `EvidenceCard` into `evidence-card.tsx`. The drawer invalidates
+  character-profile and character-states queries on open. Profile/state dialogs cap height,
+  scroll the body, keep a visible footer, focus the first field, and show inline errors. State
+  cards show metadata chips, evidence, stale warnings, source jumps, edit, and archive.
+- Added `--color-brass-deep` to the theme and switched stale evidence and alias warnings to it
+  after axe found insufficient contrast at 11.2 px.
+- Added mock parity coverage, RTL coverage in `entities-drawer.test.tsx`, Playwright coverage in
+  `e2e/character-profiles.spec.ts`, and axe coverage in `e2e/accessibility.spec.ts`.
+- Updated ADR index, data model, roadmap, requirements traceability (CH-001/CH-002 implemented,
+  CH-003 state foundation, NI-006 still deferred), deferred work, handoff, README, `AGENTS.md`
+  with `pnpm agents:sync`, spec index, CHANGELOG, and Phase 4 planning status.
+
+### Verification
+
+- `cargo test --workspace`: 349 passed, 1 ignored (130k search baseline).
+- `pnpm test:web`: 86 Vitest tests passed.
+- `pnpm test:e2e`: 56 passed, 1 opt-in perf skip.
+- `pnpm test:a11y`: 19 Playwright + axe checks passed.
+- `pnpm contracts:check`: 161 contract exports current.
+- `pnpm build`: passed; main chunk 444.33 kB, editor 424.62 kB, browser mock 125.98 kB, entities
+  drawer 76.62 kB, no Vite >500 kB warning.
+- Browser audit of character profiles/states at 1440×1000, 1280×800, and 760×900 in the system
+  temp folder: no horizontal overflow, minimum visible text 10 px, dialogs within viewport with
+  visible actions, no console errors, no page errors, and no external requests. Reviewed
+  screenshots of both-pane and stacked layouts, profile dialog, state dialog, and archive
+  confirmation. No new friction, readability, or aesthetic defects were confirmed after the
+  contrast fix.
+- `pnpm check`: passed after refreshing agent adapters (Prettier, ESLint, rustfmt, workspace
+  clippy with `-D warnings`, TypeScript, Rust and web tests, and agent adapter validation).
+- `git diff --check`: clean.
+
+**Working tree:** Phase 4.1 changes are implemented and verified in the working tree. No commit,
+push, pull request, or merge was made because this slice's plan does not include a commit slice.
+
+**Next action:** plan and implement Phase 4.2 character knowledge and reader reveal boundaries
+(requirement NI-006), reusing frame/timeline/evidence patterns from Phase 4.1.
+
 ## 2026-12-15 — Phase 3.6 continuity analysis delivered
 
 **Scope:** deliver Phase 3.6 deterministic continuity analysis end to end, after Stage 1 browser

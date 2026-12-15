@@ -4,7 +4,7 @@ A local-first, open-source creative environment for fiction writers. The product
 
 ## Implementation status
 
-The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6**:
+The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6 and 4.1**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -37,8 +37,14 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–3.
 - **Continuity analysis:** deterministic findings over confirmed facts, linked scenes and events,
   and shared event participants; both sides with source passages; terminal confirm or dismiss
   that survives rescans; stale sources disabled; no model call and no canon edits.
+- **Character profiles and states:** one author-entered enduring profile per active character
+  (temperament, values, motivations, fears, strengths, weaknesses, behavior patterns, speech,
+  physical expression, and social behavior) and multiple time-varying states with kind, details,
+  active frame, optional active timeline and event, time and validity labels, archive, shared
+  evidence, stale warnings, and exact source jumps.
 
-Dynamic world state, publication, and AI capabilities are **not implemented yet**.
+Character knowledge and reader reveals, dynamic world state, publication, and AI capabilities are
+**not implemented yet**.
 DOCX/PDF export and other deferred work are tracked in
 [`docs/planning/deferred-work.md`](docs/planning/deferred-work.md). See
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md) and
@@ -116,6 +122,9 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/planning/phase-3.5-plan.md`](docs/planning/phase-3.5-plan.md): delivered shared review queue over derived records.
 - [`docs/planning/phase-3.6-plan.md`](docs/planning/phase-3.6-plan.md): delivered deterministic continuity analysis.
 - [`docs/planning/phase-3-rest-plan.md`](docs/planning/phase-3-rest-plan.md): closed outline for the Phase 3 slices.
+- [`docs/planning/phase-4-rest-plan.md`](docs/planning/phase-4-rest-plan.md): Phase 4 outline for character, knowledge, and world state slices.
+- [`docs/planning/phase-4.1-plan.md`](docs/planning/phase-4.1-plan.md): delivered character profiles and time-varying states.
+- [`docs/components/character-profiles.md`](docs/components/character-profiles.md): character profile and state model, evidence, and API.
 - [`docs/components/entity-relationships.md`](docs/components/entity-relationships.md): relationship model, review rules, evidence, and API.
 - [`docs/components/narrative-structure.md`](docs/components/narrative-structure.md): frame and timeline trees, default rules, and archive rules.
 - [`docs/components/scenes-and-events.md`](docs/components/scenes-and-events.md): scene and event records, source anchors, order, review, and API.

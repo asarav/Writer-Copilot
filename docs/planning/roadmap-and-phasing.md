@@ -82,8 +82,10 @@ confirmed facts, scenes, and events, ADR 0024, and schema 13. See
 [`phase-3.2-plan.md`](phase-3.2-plan.md), [`phase-3.3-plan.md`](phase-3.3-plan.md),
 [`phase-3.4-plan.md`](phase-3.4-plan.md), [`phase-3.5-plan.md`](phase-3.5-plan.md),
 [`phase-3.6-plan.md`](phase-3.6-plan.md), and the closed outline in
-[`phase-3-rest-plan.md`](phase-3-rest-plan.md). The next step is planning Phase 4 character and
-world state foundations.
+[`phase-3-rest-plan.md`](phase-3-rest-plan.md). Phase 4.1 adds author-entered character profiles
+and time-varying states, ADR 0025, and schema 14 in
+[`phase-4.1-plan.md`](phase-4.1-plan.md). The next step is Phase 4.2 character knowledge and
+reader reveal boundaries.
 
 - entity recognition and resolution candidates — 3.1 delivered: exact name and alias mentions,
   candidate review, and no automatic merge
@@ -103,12 +105,17 @@ world state foundations.
 
 ## Phase 4 — Meaning and world understanding
 
-- character state and behavioral profiles
-- world state and consequences
-- knowledge tracking
-- themes, messages, tone, and emotional architecture
+Phase 4.1 is delivered. The remaining slices are outlined in
+[`phase-4-rest-plan.md`](phase-4-rest-plan.md).
+
+- character profiles and time-varying states — 4.1 delivered: one enduring profile per character,
+  time-varying states with frame/event/timeline/time labels, shared evidence, archive, and stale
+  warnings; ADR 0025, schema 14
+- character knowledge and reader reveal boundaries — 4.2 next
+- world state transitions and consequences — 4.3
+- scoped world rules and social response — 4.4
+- author-entered themes, messages, tone, emotional architecture, and canon workflows — 4.5
 - plot and temporal visualization
-- author-confirmed canon workflows
 
 ## Phase 5 — Visualization foundation
 
