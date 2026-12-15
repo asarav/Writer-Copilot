@@ -82,6 +82,8 @@ id_type!(SceneProposalId, "scene proposal");
 id_type!(EventProposalId, "event proposal");
 id_type!(DialogueAttributionId, "dialogue attribution");
 id_type!(ContinuityFindingId, "continuity finding");
+id_type!(CharacterProfileId, "character profile");
+id_type!(CharacterStateId, "character state");
 
 #[cfg(test)]
 mod tests {

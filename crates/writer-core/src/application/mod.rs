@@ -1,3 +1,4 @@
+mod character_profiles;
 mod continuity;
 mod dialogue_attribution;
 mod document_tree;

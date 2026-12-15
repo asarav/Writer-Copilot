@@ -5,15 +5,16 @@ use tauri::State;
 use writer_core::application::ProjectService;
 use writer_core::domain::error::CoreResult;
 use writer_core::dto::{
-    AddEntityAliasInput, AppInfo, BookSummary, CommandError, CommandResult, CommitRevisionInput,
-    CommittedBlocks, ContinuityFinding, ContinuityFindingList, CreateBookInput,
-    CreateDocumentInput, CreateEntityInput, CreateEventInput, CreateFactInput,
+    AddEntityAliasInput, AppInfo, BookSummary, CharacterProfile, CharacterState, CommandError,
+    CommandResult, CommitRevisionInput, CommittedBlocks, ContinuityFinding, ContinuityFindingList,
+    CreateBookInput, CreateDocumentInput, CreateEntityInput, CreateEventInput, CreateFactInput,
     CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
     CreateRelationshipInput, CreateSceneInput, CreateSnapshotInput, CreateWorldProfileInput,
     DialogueAttribution, DialogueAttributionList, DocumentContent, DocumentSummary, EntityDetail,
     EntityFact, EntityFilter, EntityMention, EntityMentionList, EntityRelationship,
     EntityRelationships, EntitySummary, ExportProjectInput, ExportResult, ImportManuscriptInput,
-    ImportPreview, ImportResult, LinkEventEvidenceInput, LinkEventParticipantInput,
+    ImportPreview, ImportResult, LinkCharacterProfileEvidenceInput,
+    LinkCharacterStateEvidenceInput, LinkEventEvidenceInput, LinkEventParticipantInput,
     LinkEventSceneInput, LinkEvidenceInput, LinkRelationshipEvidenceInput,
     LinkSceneParticipantInput, LinkWorldProfileEvidenceInput, ListContinuityFindingsInput,
     ListDialogueAttributionsInput, ListEntityMentionsInput, ListSceneEventProposalsInput,
@@ -22,13 +23,14 @@ use writer_core::dto::{
     ResolveContinuityFindingInput, ResolveDialogueAttributionInput, ResolveEntityMentionInput,
     ResolveEventProposalInput, ResolveSceneProposalInput, ReviewEventInput, ReviewFactInput,
     ReviewQueueInput, ReviewQueueResponse, ReviewRelationshipInput, ReviewSceneInput,
-    ReviewWorldProfileInput, RevisionContent, RevisionSummary, SaveDraftInput, SaveDraftResult,
-    ScanContinuityResult, ScanDialogueAttributionsResult, ScanEntityMentionsResult,
-    ScanSceneEventProposalsResult, Scene, SceneEventProposal, SceneEventProposalList,
-    SearchIndexStatus, SearchInput, SearchResponse, SnapshotSummary, UpdateEntityInput,
-    UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput,
-    UpdateProjectStyleProfileInput, UpdateRelationshipInput, UpdateSceneInput,
-    UpdateWorldProfileInput, WorkspaceSnapshot, WorldProfile,
+    ReviewWorldProfileInput, RevisionContent, RevisionSummary, SaveCharacterProfileInput,
+    SaveCharacterStateInput, SaveDraftInput, SaveDraftResult, ScanContinuityResult,
+    ScanDialogueAttributionsResult, ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene,
+    SceneEventProposal, SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResponse,
+    SnapshotSummary, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
+    UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput,
+    UpdateRelationshipInput, UpdateSceneInput, UpdateWorldProfileInput, WorkspaceSnapshot,
+    WorldProfile,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -899,6 +901,111 @@ pub async fn unlink_world_profile_evidence(
     run(service, move |service| {
         service.with_session(|session| {
             session.unlink_world_profile_evidence(&profile_id, &evidence_id)
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_character_profile(
+    service: State<'_, Arc<ProjectService>>,
+    entity_id: String,
+) -> CommandResult<Option<CharacterProfile>> {
+    run(service, move |service| {
+        service.with_session(|session| session.get_character_profile(&entity_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn save_character_profile(
+    service: State<'_, Arc<ProjectService>>,
+    input: SaveCharacterProfileInput,
+) -> CommandResult<CharacterProfile> {
+    run(service, move |service| {
+        service.with_session(|session| session.save_character_profile(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn link_character_profile_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    input: LinkCharacterProfileEvidenceInput,
+) -> CommandResult<CharacterProfile> {
+    run(service, move |service| {
+        service.with_session(|session| session.link_character_profile_evidence(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn unlink_character_profile_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    profile_id: String,
+    evidence_id: String,
+) -> CommandResult<CharacterProfile> {
+    run(service, move |service| {
+        service.with_session(|session| {
+            session.unlink_character_profile_evidence(&profile_id, &evidence_id)
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_character_states(
+    service: State<'_, Arc<ProjectService>>,
+    entity_id: String,
+) -> CommandResult<Vec<CharacterState>> {
+    run(service, move |service| {
+        service.with_session(|session| session.list_character_states(&entity_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn save_character_state(
+    service: State<'_, Arc<ProjectService>>,
+    input: SaveCharacterStateInput,
+) -> CommandResult<CharacterState> {
+    run(service, move |service| {
+        service.with_session(|session| session.save_character_state(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_character_state(
+    service: State<'_, Arc<ProjectService>>,
+    state_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_character_state(&state_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn link_character_state_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    input: LinkCharacterStateEvidenceInput,
+) -> CommandResult<CharacterState> {
+    run(service, move |service| {
+        service.with_session(|session| session.link_character_state_evidence(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn unlink_character_state_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    state_id: String,
+    evidence_id: String,
+) -> CommandResult<CharacterState> {
+    run(service, move |service| {
+        service.with_session(|session| {
+            session.unlink_character_state_evidence(&state_id, &evidence_id)
         })
     })
     .await

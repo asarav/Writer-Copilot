@@ -763,6 +763,10 @@ impl ProjectSession {
                       + (SELECT COUNT(*) FROM event_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2)
                       + (SELECT COUNT(*) FROM world_profile_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM character_profile_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM character_state_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2);",
                 params![project_id, evidence_id],
                 |row| row.get(0),
@@ -1167,6 +1171,10 @@ impl ProjectSession {
                       + (SELECT COUNT(*) FROM event_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2)
                       + (SELECT COUNT(*) FROM world_profile_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM character_profile_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM character_state_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2);",
                 params![project_id, evidence_id],
                 |row| row.get(0),
@@ -1374,6 +1382,8 @@ impl ProjectSession {
         let (join_table, owner_column) = match join_table {
             "event_evidence" => ("event_evidence", "event_id"),
             "world_profile_evidence" => ("world_profile_evidence", "profile_id"),
+            "character_profile_evidence" => ("character_profile_evidence", "profile_id"),
+            "character_state_evidence" => ("character_state_evidence", "state_id"),
             _ => {
                 return Err(CoreError::Internal(
                     "Unknown evidence link table.".to_string(),
