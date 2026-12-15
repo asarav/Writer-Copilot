@@ -17,6 +17,8 @@ import type {
   CreateSceneInput,
   CreateSnapshotInput,
   CreateWorldProfileInput,
+  DialogueAttribution,
+  DialogueAttributionList,
   DocumentContent,
   DocumentSummary,
   EntityAlias,
@@ -40,6 +42,7 @@ import type {
   LinkRelationshipEvidenceInput,
   LinkSceneParticipantInput,
   LinkWorldProfileEvidenceInput,
+  ListDialogueAttributionsInput,
   ListEntityMentionsInput,
   ListSceneEventProposalsInput,
   NarrativeDistance,
@@ -58,6 +61,7 @@ import type {
   ReviewFactInput,
   ReviewRelationshipInput,
   ReviewSceneInput,
+  ResolveDialogueAttributionInput,
   ResolveEntityMentionInput,
   ResolveEventProposalInput,
   ResolveSceneProposalInput,
@@ -67,6 +71,7 @@ import type {
   RevisionSummary,
   SaveDraftInput,
   SaveDraftResult,
+  ScanDialogueAttributionsResult,
   ScanEntityMentionsResult,
   Scene,
   SceneEventProposal,
@@ -86,6 +91,11 @@ import type {
   WorldProfile,
   WorldProfileKind,
 } from "@writer-copilot/contracts";
+import {
+  listMockDialogue,
+  resolveMockDialogueAttribution,
+  scanMockDialogue,
+} from "@/lib/mock/dialogue-attribution";
 import {
   listMockProposals,
   resolveMockProposal,
@@ -330,6 +340,7 @@ interface MockProject {
   mentions: MockMention[];
   sceneProposals: SceneEventProposal[];
   eventProposals: SceneEventProposal[];
+  dialogueAttributions: DialogueAttribution[];
 }
 
 interface MockState {
@@ -507,6 +518,7 @@ function seedProject(): MockProject {
     mentions: [],
     sceneProposals: [],
     eventProposals: [],
+    dialogueAttributions: [],
   };
   ensureMockNarrativeDefaults(project);
   const frame = project.narrativeFrames.find((entry) => entry.isDefault);
@@ -589,6 +601,7 @@ function loadState(): MockState {
       project.mentions ??= [];
       project.sceneProposals ??= [];
       project.eventProposals ??= [];
+      project.dialogueAttributions ??= [];
       ensureMockNarrativeDefaults(project);
     }
     return parsed;
@@ -1966,6 +1979,7 @@ class MockBackend {
           mentions: [],
           sceneProposals: [],
           eventProposals: [],
+          dialogueAttributions: [],
         };
         ensureMockNarrativeDefaults(project);
         this.state.projects.push(project);
@@ -3357,6 +3371,25 @@ class MockBackend {
         const proposal = resolveMockProposal(this.currentProject, "event", input);
         this.save();
         return proposal;
+      }
+      case "scan_dialogue_attributions": {
+        const result: ScanDialogueAttributionsResult = scanMockDialogue(this.currentProject);
+        this.save();
+        return result;
+      }
+      case "list_dialogue_attributions": {
+        const { input } = args as { input: ListDialogueAttributionsInput };
+        const result: DialogueAttributionList = listMockDialogue(this.currentProject, input);
+        return result;
+      }
+      case "resolve_dialogue_attribution": {
+        const { input } = args as { input: ResolveDialogueAttributionInput };
+        const result: DialogueAttribution = resolveMockDialogueAttribution(
+          this.currentProject,
+          input,
+        );
+        this.save();
+        return result;
       }
       case "list_entity_mentions": {
         const { input } = args as { input: ListEntityMentionsInput };

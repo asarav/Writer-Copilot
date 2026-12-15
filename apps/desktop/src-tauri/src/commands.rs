@@ -9,22 +9,24 @@ use writer_core::dto::{
     CommittedBlocks, CreateBookInput, CreateDocumentInput, CreateEntityInput, CreateEventInput,
     CreateFactInput, CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
     CreateRelationshipInput, CreateSceneInput, CreateSnapshotInput, CreateWorldProfileInput,
-    DocumentContent, DocumentSummary, EntityDetail, EntityFact, EntityFilter, EntityMention,
-    EntityMentionList, EntityRelationship, EntityRelationships, EntitySummary, ExportProjectInput,
-    ExportResult, ImportManuscriptInput, ImportPreview, ImportResult, LinkEventEvidenceInput,
-    LinkEventParticipantInput, LinkEventSceneInput, LinkEvidenceInput,
-    LinkRelationshipEvidenceInput, LinkSceneParticipantInput, LinkWorldProfileEvidenceInput,
+    DialogueAttribution, DialogueAttributionList, DocumentContent, DocumentSummary, EntityDetail,
+    EntityFact, EntityFilter, EntityMention, EntityMentionList, EntityRelationship,
+    EntityRelationships, EntitySummary, ExportProjectInput, ExportResult, ImportManuscriptInput,
+    ImportPreview, ImportResult, LinkEventEvidenceInput, LinkEventParticipantInput,
+    LinkEventSceneInput, LinkEvidenceInput, LinkRelationshipEvidenceInput,
+    LinkSceneParticipantInput, LinkWorldProfileEvidenceInput, ListDialogueAttributionsInput,
     ListEntityMentionsInput, ListSceneEventProposalsInput, NarrativeEvent, NarrativeFrame,
     NarrativeStructure, NarrativeTimeline, ProjectHealth, ProjectStyleProfile, ProjectSummary,
-    RecentProject, RenameDocumentInput, ReorderDocumentInput, ResolveEntityMentionInput,
-    ResolveEventProposalInput, ResolveSceneProposalInput, ReviewEventInput, ReviewFactInput,
-    ReviewRelationshipInput, ReviewSceneInput, ReviewWorldProfileInput, RevisionContent,
-    RevisionSummary, SaveDraftInput, SaveDraftResult, ScanEntityMentionsResult,
-    ScanSceneEventProposalsResult, Scene, SceneEventProposal, SceneEventProposalList,
-    SearchIndexStatus, SearchInput, SearchResult, SnapshotSummary, UpdateEntityInput,
-    UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput,
-    UpdateProjectStyleProfileInput, UpdateRelationshipInput, UpdateSceneInput,
-    UpdateWorldProfileInput, WorkspaceSnapshot, WorldProfile,
+    RecentProject, RenameDocumentInput, ReorderDocumentInput, ResolveDialogueAttributionInput,
+    ResolveEntityMentionInput, ResolveEventProposalInput, ResolveSceneProposalInput,
+    ReviewEventInput, ReviewFactInput, ReviewRelationshipInput, ReviewSceneInput,
+    ReviewWorldProfileInput, RevisionContent, RevisionSummary, SaveDraftInput, SaveDraftResult,
+    ScanDialogueAttributionsResult, ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene,
+    SceneEventProposal, SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResult,
+    SnapshotSummary, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
+    UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput,
+    UpdateRelationshipInput, UpdateSceneInput, UpdateWorldProfileInput, WorkspaceSnapshot,
+    WorldProfile,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -741,6 +743,38 @@ pub async fn resolve_event_proposal(
 ) -> CommandResult<SceneEventProposal> {
     run(service, move |service| {
         service.with_session(|session| session.resolve_event_proposal(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn scan_dialogue_attributions(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<ScanDialogueAttributionsResult> {
+    run(service, |service| {
+        service.with_session(|session| session.scan_dialogue_attributions())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_dialogue_attributions(
+    service: State<'_, Arc<ProjectService>>,
+    input: ListDialogueAttributionsInput,
+) -> CommandResult<DialogueAttributionList> {
+    run(service, move |service| {
+        service.with_session(|session| session.list_dialogue_attributions(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn resolve_dialogue_attribution(
+    service: State<'_, Arc<ProjectService>>,
+    input: ResolveDialogueAttributionInput,
+) -> CommandResult<DialogueAttribution> {
+    run(service, move |service| {
+        service.with_session(|session| session.resolve_dialogue_attribution(input))
     })
     .await
 }

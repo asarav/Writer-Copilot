@@ -11,6 +11,9 @@ use crate::domain::project::CURRENT_SCHEMA_VERSION;
 use crate::domain::style_profile::{NarrativeDistance, NarrativeTense, PointOfView};
 use crate::domain::world_profiles::WorldProfileKind;
 
+mod dialogue_attribution;
+pub use dialogue_attribution::*;
+
 mod entity_mentions;
 pub use entity_mentions::*;
 

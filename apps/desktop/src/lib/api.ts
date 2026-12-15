@@ -17,6 +17,8 @@ import type {
   CreateProjectInput,
   CreateSnapshotInput,
   CreateWorldProfileInput,
+  DialogueAttribution,
+  DialogueAttributionList,
   DocumentContent,
   DocumentSummary,
   EntityAlias,
@@ -40,6 +42,7 @@ import type {
   LinkRelationshipEvidenceInput,
   LinkSceneParticipantInput,
   LinkWorldProfileEvidenceInput,
+  ListDialogueAttributionsInput,
   ListEntityMentionsInput,
   ListSceneEventProposalsInput,
   NarrativeEvent,
@@ -55,6 +58,7 @@ import type {
   ReviewFactInput,
   ReviewRelationshipInput,
   ReviewSceneInput,
+  ResolveDialogueAttributionInput,
   ResolveEntityMentionInput,
   ResolveEventProposalInput,
   ResolveSceneProposalInput,
@@ -64,6 +68,7 @@ import type {
   RevisionSummary,
   SaveDraftInput,
   SaveDraftResult,
+  ScanDialogueAttributionsResult,
   ScanEntityMentionsResult,
   ScanSceneEventProposalsResult,
   Scene,
@@ -86,7 +91,6 @@ import type {
   WorldProfile,
 } from "@writer-copilot/contracts";
 import { toIpcError } from "@/lib/errors";
-import { mockInvoke } from "@/lib/mock/mock-backend";
 
 export const isDesktop = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -124,6 +128,18 @@ interface CommandMap {
   resolve_event_proposal: {
     args: { input: ResolveEventProposalInput };
     result: SceneEventProposal;
+  };
+  scan_dialogue_attributions: {
+    args: undefined;
+    result: ScanDialogueAttributionsResult;
+  };
+  list_dialogue_attributions: {
+    args: { input: ListDialogueAttributionsInput };
+    result: DialogueAttributionList;
+  };
+  resolve_dialogue_attribution: {
+    args: { input: ResolveDialogueAttributionInput };
+    result: DialogueAttribution;
   };
   get_project_style_profile: { args: undefined; result: ProjectStyleProfile | null };
   update_project_style_profile: {
@@ -253,6 +269,7 @@ export async function command<K extends keyof CommandMap>(
     if (isDesktop) {
       return await invoke<CommandMap[K]["result"]>(name, args);
     }
+    const { mockInvoke } = await import("@/lib/mock/mock-backend");
     return (await mockInvoke(name, args)) as CommandMap[K]["result"];
   } catch (error) {
     throw toIpcError(error);
@@ -273,6 +290,8 @@ export const queryKeys = {
     ["entity-mentions", status, documentId] as const,
   sceneEventProposals: (kind: string | null, status: string | null, documentId: string | null) =>
     ["scene-event-proposals", kind, status, documentId] as const,
+  dialogueAttributions: (status: string | null, documentId: string | null) =>
+    ["dialogue-attributions", status, documentId] as const,
   search: (query: string, bookId: string | null) => ["search", query, bookId] as const,
   entities: (query: string, kind: string | null) => ["entities", query, kind] as const,
   entity: (entityId: string) => ["entity", entityId] as const,
