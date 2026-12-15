@@ -6,7 +6,7 @@ decisions live in [`docs/adr`](../adr/README.md).
 
 ## Current state
 
-Milestones M0–M3 and Phases 2.1–3.6, 4.1, and 4.2 are implemented:
+Milestones M0–M3 and Phases 2.1–3.6, 4.1, 4.2, and 4.3 are implemented:
 
 - engineering foundation (Tauri 2, Rust, React, tooling, agent harness);
 - project lifecycle (manifest, lock, SQLite, create/open/close/recent, health, backup);
@@ -126,10 +126,10 @@ The browser preview is a design and test harness. It uses `localStorage` and a m
 
 ```sh
 pnpm check               # format, lint, typecheck, Rust + web tests, agent config
-pnpm test:rust           # cargo test --workspace (370 pass, 1 ignored)
-pnpm test:web            # Vitest (98 tests)
-pnpm test:e2e            # Playwright flows (60 pass, 1 opt-in perf skip)
-pnpm test:a11y           # Playwright + axe (20 checks, reduced motion)
+pnpm test:rust           # cargo test --workspace (386 pass, 1 ignored)
+pnpm test:web            # Vitest (116 tests)
+pnpm test:e2e            # Playwright flows (65 pass, 1 opt-in perf skip)
+pnpm test:a11y           # Playwright + axe (21 checks, reduced motion)
 pnpm contracts:check     # generated DTO freshness
 pnpm agents:check        # generated agent adapter freshness and links
 pnpm perf:aggregate      # summarize the last five 130k baseline runs
@@ -145,11 +145,11 @@ pnpm perf:aggregate
 
 ## CI status
 
-Phase 3.2 CI run `49439044865` passed on `main` for commit `d66f00a`; all five jobs succeeded (Web
-and tooling, Browser and accessibility, Rust core, Windows compile and tests, macOS build-only).
-Check the latest run on `main` after the Phase 4.2 push. The browser job installs Chromium, runs the
-full Playwright suite, and uploads the report on failure. `Nightly UI` remains separate from the
-five required jobs. Check with:
+The latest pushed `main` commit and its five required jobs (Web and tooling, Browser and
+accessibility, Rust core, Windows compile and tests, macOS build-only) are recorded in
+[`WORKLOG.md`](../../WORKLOG.md). The browser job installs Chromium, runs the full Playwright
+suite, and uploads the report on failure. `Nightly UI` remains separate from the five required
+jobs. Check with:
 
 ```sh
 curl -sS "https://api.github.com/repos/asarav/Writer-Copilot/actions/runs?branch=main&per_page=100"

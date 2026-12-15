@@ -94,7 +94,7 @@ Each requirement links to:
 - status (proposed, accepted, in progress, implemented, verified, deferred, rejected)
 - decision record where applicable
 
-## Implementation status (2026-12-15, Phase 4.1)
+## Implementation status (2026-12-15, Phase 4.3)
 
 Status reflects the current build. Verification names point to repository tests or the worklog.
 Deferred items are explained in [`deferred-work.md`](deferred-work.md). Phase 2 is complete; the
@@ -102,9 +102,13 @@ Phase 2 slices are recorded in [`phase-2-rest-plan.md`](phase-2-rest-plan.md). P
 delivered; Phase 3 is complete. The closed Phase 3 outline is in
 [`phase-3-rest-plan.md`](phase-3-rest-plan.md). Phase 4.1 is delivered in
 [`phase-4.1-plan.md`](phase-4.1-plan.md): author-entered character profiles and time-varying
-states, ADR 0025, and schema 14. The remaining Phase 4 slices are outlined in
-[`phase-4-rest-plan.md`](phase-4-rest-plan.md); next is Phase 4.2 character knowledge and reader
-reveal boundaries.
+states, ADR 0025, and schema 14. Phase 4.2 is delivered in
+[`phase-4.2-plan.md`](phase-4.2-plan.md): author-entered character knowledge, conflict warnings,
+and reader reveal boundaries with ADR 0026 and schema 15. Phase 4.3 is delivered in
+[`phase-4.3-plan.md`](phase-4.3-plan.md): author-entered world state transitions and event
+consequences with ADR 0027 and schema 16. The remaining Phase 4 slices are outlined in
+[`phase-4-rest-plan.md`](phase-4-rest-plan.md); next is Phase 4.4 scoped world rules, exceptions,
+factions, and social response.
 
 | Requirement                            | Status      | Verification or note                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | -------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -150,14 +154,14 @@ reveal boundaries.
 
 ### Verification references
 
-- Rust domain and persistence: `cargo test --workspace` (370 passed, 1 ignored 130k search baseline).
-- Client logic and mock: `pnpm test:web` (98 tests).
-- User flows and accessibility: `pnpm test:e2e` (60 pass, 1 opt-in perf skip); `pnpm test:a11y` (20 checks).
-- Contract bindings: `pnpm contracts:check` (171 types current).
+- Rust domain and persistence: `cargo test --workspace` (386 passed, 1 ignored 130k search baseline).
+- Client logic and mock: `pnpm test:web` (116 tests).
+- User flows and accessibility: `pnpm test:e2e` (65 pass, 1 opt-in perf skip); `pnpm test:a11y` (21 checks).
+- Contract bindings: `pnpm contracts:check` (180 types current).
 - Production build: main chunk 445.61 kB, editor chunk 424.66 kB, browser mock chunk 140.01 kB,
   entities drawer chunk 89.15 kB, no Vite >500 kB warning.
 - Performance method: `apps/desktop/e2e/perf.spec.ts`; aggregate with `pnpm perf:aggregate`.
 - Current commands, results, and limitations: `WORKLOG.md`.
-- Repository CI: Phase 3.2 run `49439044865` passed for `d66f00a` with all five jobs, including
-  the browser job. Check the latest run on `main` after the Phase 4.2 push. `Nightly UI` remains
-  separate from the five required jobs.
+- Repository CI: the latest pushed `main` commit and its five required jobs, including the
+  browser job, are recorded in `WORKLOG.md`. `Nightly UI` remains separate from the five required
+  jobs.

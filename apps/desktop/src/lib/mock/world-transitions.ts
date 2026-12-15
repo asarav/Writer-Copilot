@@ -13,8 +13,15 @@ import type {
   WorldTransitionDirectness,
   WorldTransitionTiming,
 } from "@writer-copilot/contracts";
-import { EMPTY_DOCUMENT_JSON, nodeText, parseEditorDocument } from "@/lib/editor-content";
 import { IpcError } from "@/lib/errors";
+import {
+  evidenceFromInput,
+  newId,
+  now,
+  optionalLabel,
+  sameEvidenceAnchor,
+  validateReviewNote,
+} from "@/lib/mock/records";
 import type { CharacterEntity, MockCharacterEvidence } from "@/lib/mock/characters";
 import type { KnowledgeEvidenceBuilder } from "@/lib/mock/knowledge";
 
@@ -80,37 +87,6 @@ const REVIEW_STATUSES: FactReviewStatus[] = [
   "superseded",
 ];
 const MAX_STATE_CHARS = 4_000;
-const MAX_LABEL_CHARS = 200;
-const MAX_REVIEW_NOTE_CHARS = 1_000;
-
-function now(): string {
-  return new Date().toISOString();
-}
-
-function newId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return crypto.randomUUID();
-  }
-  return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (character) =>
-    (Number(character) ^ (Math.floor(Math.random() * 16) >> (Number(character) / 4))).toString(16),
-  );
-}
-
-function hashContent(value: string): string {
-  let hash = 0x811c9dc5;
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return (hash >>> 0).toString(16).padStart(8, "0");
-}
-
-function blockTextAt(contentJson: string, index: number): string | null {
-  const block = parseEditorDocument(contentJson).content?.[index];
-  if (!block) return null;
-  const text = nodeText(block).trim();
-  return text || null;
-}
 
 function validateState(value: string, label: string): string {
   const state = value.trim();
@@ -134,55 +110,24 @@ function validateState(value: string, label: string): string {
   return state;
 }
 
-function optionalLabel(value: string | null | undefined, label: string): string | null {
-  const text = value?.trim() ?? "";
-  if (!text) return null;
-  if ([...text].length > MAX_LABEL_CHARS) {
-    throw new IpcError(
-      "validation_error",
-      `${label} must be ${MAX_LABEL_CHARS} characters or fewer.`,
-    );
-  }
-  if ([...text].some((character) => /\p{Cc}/u.test(character))) {
-    throw new IpcError("validation_error", `${label} must not contain control characters.`);
-  }
-  return text;
-}
-
-function validateReviewNote(value: string | null | undefined): string {
-  const note = value?.trim() ?? "";
-  if ([...note].length > MAX_REVIEW_NOTE_CHARS) {
-    throw new IpcError(
-      "validation_error",
-      `Review notes must be ${MAX_REVIEW_NOTE_CHARS} characters or fewer.`,
-    );
-  }
-  if (
-    [...note].some(
-      (character) => /\p{Cc}/u.test(character) && character !== "\n" && character !== "\t",
-    )
-  ) {
-    throw new IpcError(
-      "validation_error",
-      "The review note contains unsupported control characters.",
-    );
-  }
-  return note;
-}
-
-function ensureWorldEntity(project: WorldTransitionProject, entityId: string): CharacterEntity {
+function findWorldEntity(project: WorldTransitionProject, entityId: string): CharacterEntity {
   const entity = project.entities.find((entry) => entry.id === entityId);
   if (!entity) {
     throw new IpcError("validation_error", "That entity no longer exists in this project.");
-  }
-  if (entity.status !== "active") {
-    throw new IpcError("validation_error", "Choose an active location or organization.");
   }
   if (entity.kind !== "location" && entity.kind !== "organization") {
     throw new IpcError(
       "validation_error",
       "World state changes belong only to locations and organizations.",
     );
+  }
+  return entity;
+}
+
+function ensureWorldEntity(project: WorldTransitionProject, entityId: string): CharacterEntity {
+  const entity = findWorldEntity(project, entityId);
+  if (entity.status !== "active") {
+    throw new IpcError("validation_error", "Choose an active location or organization.");
   }
   return entity;
 }
@@ -272,69 +217,6 @@ function ensureMutableTransition(
   return record;
 }
 
-function evidenceFromInput(
-  project: WorldTransitionProject,
-  input: {
-    documentId: string;
-    revisionId: string;
-    blockIndex: number;
-    charStart: number | null;
-    charEnd: number | null;
-  },
-): MockWorldTransitionEvidence {
-  const document = project.documents.find((entry) => entry.id === input.documentId);
-  if (!document) {
-    throw new IpcError("validation_error", "Choose an active document from this project.");
-  }
-  const revision = (project.revisions[document.id] ?? []).find(
-    (entry) => entry.id === input.revisionId,
-  );
-  if (!revision) {
-    throw new IpcError("validation_error", "Choose a committed revision from this project.");
-  }
-  const block = blockTextAt(
-    project.revisionContent[revision.id] ?? EMPTY_DOCUMENT_JSON,
-    input.blockIndex,
-  );
-  if (!block) {
-    throw new IpcError("validation_error", "The selected source block no longer exists.");
-  }
-  const chars = [...block];
-  const start = input.charStart ?? 0;
-  const end = input.charEnd ?? chars.length;
-  if (start > end || end > chars.length) {
-    throw new IpcError("validation_error", "The evidence range is outside the selected block.");
-  }
-  const excerpt = chars.slice(start, end).join("");
-  if (!excerpt.trim()) {
-    throw new IpcError("validation_error", "The evidence range is empty.");
-  }
-  return {
-    id: newId(),
-    documentId: document.id,
-    revisionId: revision.id,
-    blockIndex: input.blockIndex,
-    charStart: input.charStart,
-    charEnd: input.charEnd,
-    excerpt,
-    excerptHash: hashContent(excerpt),
-    createdAt: now(),
-  };
-}
-
-function sameEvidenceAnchor(
-  left: MockWorldTransitionEvidence,
-  right: MockWorldTransitionEvidence,
-): boolean {
-  return (
-    left.documentId === right.documentId &&
-    left.revisionId === right.revisionId &&
-    left.blockIndex === right.blockIndex &&
-    left.charStart === right.charStart &&
-    left.charEnd === right.charEnd
-  );
-}
-
 function buildWorldTransition(
   project: WorldTransitionProject,
   record: MockWorldTransition,
@@ -393,8 +275,13 @@ export function listMockWorldTransitions(
       "Choose an entity or event to list world state transitions.",
     );
   }
-  if (targetEntityId) ensureWorldEntity(project, targetEntityId);
-  if (targetEventId) ensureActiveEvent(project, targetEventId);
+  if (targetEntityId) findWorldEntity(project, targetEntityId);
+  if (targetEventId) {
+    const event = project.events.find((entry) => entry.id === targetEventId);
+    if (!event) {
+      throw new IpcError("validation_error", "That event no longer exists in this project.");
+    }
+  }
   return project.worldTransitions
     .filter(
       (entry) =>

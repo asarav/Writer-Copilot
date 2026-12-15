@@ -11,20 +11,16 @@ import type {
   SaveCharacterProfileInput,
   SaveCharacterStateInput,
 } from "@writer-copilot/contracts";
-import { EMPTY_DOCUMENT_JSON, nodeText, parseEditorDocument } from "@/lib/editor-content";
 import { IpcError } from "@/lib/errors";
+import {
+  evidenceFromInput as characterEvidenceFromInput,
+  newId,
+  now,
+  sameEvidenceAnchor,
+  type MockRecordEvidence,
+} from "@/lib/mock/records";
 
-export interface MockCharacterEvidence {
-  id: string;
-  documentId: string;
-  revisionId: string;
-  blockIndex: number;
-  charStart: number | null;
-  charEnd: number | null;
-  excerpt: string;
-  excerptHash: string;
-  createdAt: string;
-}
+export type MockCharacterEvidence = MockRecordEvidence;
 
 export interface MockCharacterProfile {
   id: string;
@@ -93,35 +89,6 @@ const CHARACTER_STATE_KINDS: CharacterStateKind[] = [
   "belief",
   "other",
 ];
-
-function now(): string {
-  return new Date().toISOString();
-}
-
-function newId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return crypto.randomUUID();
-  }
-  return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (character) =>
-    (Number(character) ^ (Math.floor(Math.random() * 16) >> (Number(character) / 4))).toString(16),
-  );
-}
-
-function hashContent(value: string): string {
-  let hash = 0x811c9dc5;
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return (hash >>> 0).toString(16).padStart(8, "0");
-}
-
-function blockTextAt(contentJson: string, index: number): string | null {
-  const block = parseEditorDocument(contentJson).content?.[index];
-  if (!block) return null;
-  const text = nodeText(block).trim();
-  return text || null;
-}
 
 export function ensureCharacterEntity(
   project: CharacterProject,
@@ -222,66 +189,6 @@ function validateCharacterStateTargets(
       throw new IpcError("validation_error", "Choose an active event.");
     }
   }
-}
-
-function characterEvidenceFromInput(
-  project: CharacterProject,
-  input: {
-    documentId: string;
-    revisionId: string;
-    blockIndex: number;
-    charStart?: number | null;
-    charEnd?: number | null;
-  },
-): MockCharacterEvidence {
-  const document = project.documents.find((entry) => entry.id === input.documentId);
-  if (!document) {
-    throw new IpcError("validation_error", "Choose an active document from this project.");
-  }
-  const revision = (project.revisions[document.id] ?? []).find(
-    (entry) => entry.id === input.revisionId,
-  );
-  if (!revision) {
-    throw new IpcError("validation_error", "Choose a committed revision from this project.");
-  }
-  const block = blockTextAt(
-    project.revisionContent[revision.id] ?? EMPTY_DOCUMENT_JSON,
-    input.blockIndex,
-  );
-  if (!block) {
-    throw new IpcError("validation_error", "The selected source block no longer exists.");
-  }
-  const chars = [...block];
-  const start = input.charStart ?? 0;
-  const end = input.charEnd ?? chars.length;
-  if (start > end || end > chars.length) {
-    throw new IpcError("validation_error", "The evidence range is outside the selected block.");
-  }
-  const excerpt = chars.slice(start, end).join("");
-  if (!excerpt.trim()) {
-    throw new IpcError("validation_error", "The evidence range is empty.");
-  }
-  return {
-    id: newId(),
-    documentId: document.id,
-    revisionId: revision.id,
-    blockIndex: input.blockIndex,
-    charStart: input.charStart ?? null,
-    charEnd: input.charEnd ?? null,
-    excerpt,
-    excerptHash: hashContent(excerpt),
-    createdAt: now(),
-  };
-}
-
-function sameEvidenceAnchor(left: MockCharacterEvidence, right: MockCharacterEvidence): boolean {
-  return (
-    left.documentId === right.documentId &&
-    left.revisionId === right.revisionId &&
-    left.blockIndex === right.blockIndex &&
-    left.charStart === right.charStart &&
-    left.charEnd === right.charEnd
-  );
 }
 
 export function buildMockCharacterProfile(

@@ -9,6 +9,7 @@ import {
   CornerDownRight,
   HardDrive,
   History,
+  Keyboard,
   Plus,
   Search,
 } from "lucide-react";
@@ -33,6 +34,7 @@ interface ManuscriptSidebarProps {
   creatingChapter: boolean;
   onOpenHistory: () => void;
   onOpenSearch: () => void;
+  onOpenShortcuts: () => void;
   onArchive: (document: DocumentSummary) => void;
   onRestore: (documentId: string) => void;
   restoringId: string | null;
@@ -51,6 +53,7 @@ export function ManuscriptSidebar({
   creatingChapter,
   onOpenHistory,
   onOpenSearch,
+  onOpenShortcuts,
   onArchive,
   onRestore,
   restoringId,
@@ -228,6 +231,17 @@ export function ManuscriptSidebar({
         >
           <History className="h-3.5 w-3.5" aria-hidden="true" />
           History & snapshots
+        </Button>
+        <Button
+          variant="sidebar"
+          size="sm"
+          className="w-full justify-start border border-white/10 px-3"
+          onClick={onOpenShortcuts}
+          aria-keyshortcuts="?"
+          title="Keyboard shortcuts (?)"
+        >
+          <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />
+          Keyboard shortcuts
         </Button>
         <p className="flex items-center gap-2 px-1 pt-1 text-meta uppercase tracking-[0.16em] text-cream/60">
           <HardDrive className="h-3 w-3" aria-hidden="true" />

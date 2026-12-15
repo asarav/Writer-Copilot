@@ -8,6 +8,12 @@ versioning once public releases begin.
 
 ### Added
 
+- Browser author-audit polish: archived location/organization/event history stays readable while
+  authoring actions are hidden; world history status filters with counts and a reset empty state;
+  an explicit “Use latest confirmed state” helper; scene and event list filters with `/` and
+  Arrow/Home/End row navigation; a Keyboard shortcuts dialog opened from the sidebar or `?`; and
+  shared mock record helpers extracted to `src/lib/mock/records.ts` with behavior-preserving
+  tests.
 - Author-entered world state transitions and event consequences with schema version 16. Migration
   `0016_world_transitions.sql` adds `world_transitions` and `world_transition_evidence` with
   checked timings, categories, directness, basis, certainty, and review values, required-field and
@@ -386,6 +392,10 @@ versioning once public releases begin.
 
 ### Changed
 
+- World-state cards use sentence-case metadata badges, plain no-evidence copy, and unified
+  author-entered wording; event consequence dialogs focus Prior state and lock the preselected
+  event; new cards receive focus after saving. Documentation current-state lines and counts were
+  corrected.
 - Character workflow keyboard and readability polish: `Ctrl/Cmd+Enter` submits open form dialogs
   (including character profile and state dialogs), `Ctrl/Cmd+Shift+F` opens manuscript search,
   `Ctrl/Cmd+Shift+E` opens Entities with tooltips and `aria-keyshortcuts`, entity rows move with

@@ -466,7 +466,7 @@ export function CharacterKnowledgeSection({
                   </div>
                   {knowledge.evidence.length === 0 ? (
                     <p className="mt-2 text-meta text-ink-faint">
-                      No source passage attached. The claim stands without evidence.
+                      Author-entered. No source passage attached.
                     </p>
                   ) : (
                     <ul className="mt-2 space-y-3">

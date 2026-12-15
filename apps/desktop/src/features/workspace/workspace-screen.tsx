@@ -24,6 +24,7 @@ import type {
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";
+import { isEditableTarget } from "@/lib/keyboard";
 import { Button } from "@/components/ui/button";
 import type { EditorActions, EditorSelectionRequest } from "@/features/workspace/editor-pane";
 import type { View as ProjectView } from "@/features/workspace/project-dialog";
@@ -38,6 +39,7 @@ import type { SearchSelectOutcome } from "@/features/workspace/search-model";
 import { ImportDialog } from "@/features/workspace/import-dialog";
 import { ExportDialog } from "@/features/workspace/export-dialog";
 import { ArchiveDocumentDialog } from "@/features/workspace/archive-document-dialog";
+import { KeyboardShortcutsDialog } from "@/features/workspace/keyboard-shortcuts-dialog";
 import {
   findQueryForExcerpt,
   resolveSourceRevision,
@@ -117,6 +119,7 @@ export function WorkspaceScreen() {
   const [scenesOpen, setScenesOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [archiveTarget, setArchiveTarget] = useState<DocumentSummary | null>(null);
   const [findRequest, setFindRequest] = useState<FindRequest | null>(null);
   const [selectionRequest, setSelectionRequest] = useState<EditorSelectionRequest | null>(null);
@@ -147,6 +150,18 @@ export function WorkspaceScreen() {
     };
     window.addEventListener("keydown", handleShortcut);
     return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
+
+  useEffect(() => {
+    const handleShortcutHelp = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key !== "?" || isEditableTarget(event.target)) return;
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
+      event.preventDefault();
+      setShortcutsOpen(true);
+    };
+    window.addEventListener("keydown", handleShortcutHelp);
+    return () => window.removeEventListener("keydown", handleShortcutHelp);
   }, []);
 
   const workspace = useQuery({
@@ -629,6 +644,7 @@ export function WorkspaceScreen() {
         creatingChapter={createChapter.isPending}
         onOpenHistory={() => setHistoryOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
+        onOpenShortcuts={() => setShortcutsOpen(true)}
         onArchive={setArchiveTarget}
         onRestore={(documentId) => restore.mutate(documentId)}
         restoringId={restore.isPending ? (restore.variables ?? null) : null}
@@ -840,6 +856,7 @@ export function WorkspaceScreen() {
         open={exportOpen}
         onOpenChange={setExportOpen}
       />
+      <KeyboardShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
       <ArchiveDocumentDialog
         document={archiveTarget}
         busy={archive.isPending}

@@ -618,10 +618,20 @@ fn validates_targets_text_fields_audits_and_isolates_projects() {
             })
             .is_err()
     );
-    assert!(
-        fixture
-            .service
-            .with_session(|session| session.list_world_transitions(None, Some(&fixture.event_id)))
-            .is_err()
-    );
+    let archived_event_rows = fixture
+        .service
+        .with_session(|session| session.list_world_transitions(None, Some(&fixture.event_id)))
+        .expect("archived event history remains readable");
+    assert_eq!(archived_event_rows.len(), 1);
+    fixture
+        .service
+        .with_session(|session| session.archive_entity(&fixture.organization_id))
+        .expect("archive organization");
+    let archived_entity_rows = fixture
+        .service
+        .with_session(|session| {
+            session.list_world_transitions(Some(&fixture.organization_id), None)
+        })
+        .expect("archived entity history remains readable");
+    assert_eq!(archived_entity_rows.len(), 1);
 }

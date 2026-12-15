@@ -65,8 +65,9 @@ work.
   0018 and schema 0008. See [`phase-2.6-plan.md`](phase-2.6-plan.md) and
   [`authorial-style-profile.md`](../components/authorial-style-profile.md).
 
-Extraction and automatic merge remain Phase 3. Dynamic world state is Phase 4. Graph and timeline
-visualization is Phase 5. AI style analysis is Phase 6.
+Extraction and automatic merge remain Phase 3. Dynamic world state begins in Phase 4 and is
+delivered through Phase 4.3; scoped world rules and social response are Phase 4.4. Graph and
+timeline visualization is Phase 5. AI style analysis is Phase 6.
 
 ## Phase 3 — Narrative extraction and retrieval
 

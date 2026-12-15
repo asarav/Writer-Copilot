@@ -126,7 +126,7 @@ test("records entity world history with review, stale evidence, source jump, sup
   await expect(card.getByText("Hypothesis", { exact: true })).toBeVisible();
   await expect(card.getByText("Prior state → new state", { exact: true })).toBeVisible();
   await expect(card.getByText("Triggered by event · The boat returns")).toBeVisible();
-  await expect(section.getByRole("button", { name: "Record a world change" })).toBeFocused();
+  await expect(card).toBeFocused();
 
   await card.getByRole("button", { name: "Confirm" }).click();
   await expect(card.getByText("Confirmed", { exact: true })).toBeVisible();
@@ -146,7 +146,7 @@ test("records entity world history with review, stale evidence, source jump, sup
   await expect(editDialog).toHaveCount(0);
   await expect(card.getByText("The harbour is closed for a week")).toBeVisible();
   await expect(card.getByText("Unreviewed", { exact: true })).toBeVisible();
-  await expect(card.getByRole("button", { name: "Edit" })).toBeFocused();
+  await expect(card).toBeFocused();
 
   await card.getByRole("button", { name: "Attach" }).click();
   const evidenceDialog = page.getByRole("dialog", { name: "Attach evidence." });
@@ -251,8 +251,9 @@ test("adds multiple immediate and delayed event consequences from the event reco
 
   await section.getByRole("button", { name: "Add consequence" }).click();
   let dialog = page.getByRole("dialog", { name: "Record a world change." });
-  await expect(dialog.getByLabel("Affected place or organization")).toBeFocused();
+  await expect(dialog.getByLabel("Prior state")).toBeFocused();
   await expect(dialog.getByLabel("Triggered by event")).not.toHaveValue("");
+  await expect(dialog.getByLabel("Triggered by event")).toBeDisabled();
   await dialog.getByLabel("Affected place or organization").selectOption({ label: "Quay" });
   await dialog.getByLabel("Prior state").fill("The quay is open");
   await dialog.getByLabel("New state").fill("The quay is closed");

@@ -107,10 +107,10 @@ impl ProjectSession {
             ));
         }
         if let Some(entity_id) = entity_id {
-            self.ensure_world_entity(entity_id)?;
+            self.ensure_world_entity(entity_id, false)?;
         }
         if let Some(event_id) = event_id {
-            self.ensure_active_event(event_id)?;
+            self.ensure_event(event_id, false)?;
         }
         let project_id = self.manifest.project_id.to_string();
         let rows = self.database.with_reader(|connection| {
@@ -481,7 +481,7 @@ impl ProjectSession {
         self.load_world_transition(transition_id)
     }
 
-    fn ensure_world_entity(&self, entity_id: &str) -> CoreResult<()> {
+    fn ensure_world_entity(&self, entity_id: &str, require_active: bool) -> CoreResult<()> {
         let project_id = self.manifest.project_id.to_string();
         let row: Option<(String, String)> = self.database.with_reader(|connection| {
             let row = connection
@@ -494,23 +494,28 @@ impl ProjectSession {
                 .optional()?;
             Ok(row)
         })?;
-        validate_world_entity_row(row)
+        validate_world_entity_row(row, require_active)
     }
 
-    fn ensure_active_event(&self, event_id: &str) -> CoreResult<()> {
+    fn ensure_event(&self, event_id: &str, require_active: bool) -> CoreResult<()> {
         let project_id = self.manifest.project_id.to_string();
         let exists: Option<i64> = self.database.with_reader(|connection| {
             Ok(connection
                 .query_row(
                     "SELECT 1 FROM events
-                     WHERE id = ?1 AND project_id = ?2 AND archived_at IS NULL;",
-                    params![event_id, project_id],
+                     WHERE id = ?1 AND project_id = ?2
+                       AND (?3 = 0 OR archived_at IS NULL);",
+                    params![event_id, project_id, i32::from(require_active)],
                     |row| row.get(0),
                 )
                 .optional()?)
         })?;
         if exists.is_none() {
-            return Err(CoreError::Validation("Choose an active event.".to_string()));
+            return Err(CoreError::Validation(if require_active {
+                "Choose an active event.".to_string()
+            } else {
+                "That event no longer exists in this project.".to_string()
+            }));
         }
         Ok(())
     }
@@ -585,11 +590,14 @@ impl ProjectSession {
     }
 }
 
-fn validate_world_entity_row(row: Option<(String, String)>) -> CoreResult<()> {
+fn validate_world_entity_row(
+    row: Option<(String, String)>,
+    require_active: bool,
+) -> CoreResult<()> {
     let (status, kind) = row.ok_or_else(|| {
         CoreError::Validation("That entity no longer exists in this project.".to_string())
     })?;
-    if status != "active" {
+    if require_active && status != "active" {
         return Err(CoreError::Validation(
             "Choose an active location or organization.".to_string(),
         ));
@@ -637,7 +645,7 @@ fn validate_transition_targets(
             |row| Ok((row.get(0)?, row.get(1)?)),
         )
         .optional()?;
-    validate_world_entity_row(entity_row)?;
+    validate_world_entity_row(entity_row, true)?;
 
     let event: Option<i64> = transaction
         .query_row(

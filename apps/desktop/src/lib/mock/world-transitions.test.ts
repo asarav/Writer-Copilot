@@ -178,8 +178,12 @@ describe("world transition mock parity", () => {
 
     expect(() => listMockWorldTransitions(project, null, null, buildEvidence)).toThrow();
     expect(() => listMockWorldTransitions(project, "mara", null, buildEvidence)).toThrow();
-    expect(() => listMockWorldTransitions(project, "old", null, buildEvidence)).toThrow();
-    expect(() => listMockWorldTransitions(project, null, "event-old", buildEvidence)).toThrow();
+    expect(listMockWorldTransitions(project, "old", null, buildEvidence)).toBeInstanceOf(Array);
+    expect(listMockWorldTransitions(project, null, "event-old", buildEvidence)).toBeInstanceOf(
+      Array,
+    );
+    expect(() => listMockWorldTransitions(project, "missing", null, buildEvidence)).toThrow();
+    expect(() => listMockWorldTransitions(project, null, "event-missing", buildEvidence)).toThrow();
   });
 
   it("validates targets and text, resets review on edit, and locks superseded or archived rows", () => {

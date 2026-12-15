@@ -199,4 +199,54 @@ describe("ScenesAndEventsDrawer", () => {
       expect(screen.queryByRole("dialog", { name: "Review this scene." })).not.toBeInTheDocument(),
     );
   });
+
+  it("filters scenes and events with / and moves through event rows with arrow, Home, and End keys", async () => {
+    const user = userEvent.setup();
+    const structure = (await mockInvoke("get_narrative_structure")) as { defaultFrameId: string };
+    for (const [index, title] of ["The storm breaks", "The quiet morning"].entries()) {
+      await mockInvoke("create_event", {
+        input: {
+          title,
+          summary: null,
+          frameId: structure.defaultFrameId,
+          timelineId: null,
+          locationEntityId: null,
+          timeLabel: null,
+          validFrom: null,
+          validTo: null,
+          order: { storyOrder: 100 + index, revealOrder: null, manuscriptOrder: null },
+        },
+      });
+    }
+    const workspace = (await mockInvoke("get_workspace")) as { documents: DocumentSummary[] };
+    renderDrawer(workspace.documents);
+
+    const sceneFilter = await screen.findByLabelText("Filter scenes");
+    await user.keyboard("/");
+    expect(sceneFilter).toHaveFocus();
+
+    await user.click(screen.getByRole("tab", { name: "Events" }));
+    const eventFilter = await screen.findByLabelText("Filter events");
+    await screen.findByRole("button", { name: /The storm breaks/ });
+    await user.keyboard("/");
+    expect(eventFilter).toHaveFocus();
+    await user.type(eventFilter, "storm");
+    expect(screen.getByRole("button", { name: /The storm breaks/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /The quiet morning/ })).not.toBeInTheDocument();
+    await user.clear(eventFilter);
+
+    const rows = Array.from(document.querySelectorAll<HTMLButtonElement>("button[data-event-row]"));
+    const storm = screen.getByRole("button", { name: /The storm breaks/ });
+    const quiet = screen.getByRole("button", { name: /The quiet morning/ });
+    expect(rows.length).toBeGreaterThanOrEqual(3);
+    storm.focus();
+    await user.keyboard("{ArrowDown}");
+    expect(quiet).toHaveFocus();
+    await user.keyboard("{Home}");
+    expect(rows[0]).toHaveFocus();
+    await user.keyboard("{ArrowUp}");
+    expect(rows.at(-1)).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(rows.at(-1)).toHaveFocus();
+  });
 });

@@ -10,6 +10,10 @@ import type {
 } from "@writer-copilot/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { EntitiesDrawer } from "@/features/workspace/entities-drawer";
+import {
+  EntityWorldHistorySection,
+  EventWorldConsequencesSection,
+} from "@/features/workspace/world-transitions-section";
 import { ScenesAndEventsDrawer } from "@/features/workspace/scenes-and-events-drawer";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
@@ -103,7 +107,7 @@ describe("World state transitions", () => {
     });
     expect(within(card).getByText("Hypothesis")).toBeInTheDocument();
     expect(within(card).getByText("Prior state → new state")).toBeInTheDocument();
-    await waitFor(() => expect(addButton).toHaveFocus());
+    await waitFor(() => expect(card).toHaveFocus());
 
     await user.click(within(card).getByRole("button", { name: "Confirm" }));
     await waitFor(() => expect(within(card).getByText("Confirmed")).toBeInTheDocument());
@@ -134,7 +138,7 @@ describe("World state transitions", () => {
     const secondCard = await screen.findByRole("listitem", {
       name: /World change for Harbour: The guild meets\. to The guild waits\./,
     });
-    await waitFor(() => expect(addButton).toHaveFocus());
+    await waitFor(() => expect(secondCard).toHaveFocus());
 
     await user.click(within(secondCard).getByRole("button", { name: "Attach" }));
     const evidenceDialog = screen.getByRole("dialog", { name: "Attach evidence." });
@@ -178,9 +182,7 @@ describe("World state transitions", () => {
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
     await within(secondCard).findByText("The guild waits until dawn.");
     expect(within(secondCard).getByText("Unreviewed")).toBeInTheDocument();
-    await waitFor(() =>
-      expect(within(secondCard).getByRole("button", { name: "Edit" })).toHaveFocus(),
-    );
+    await waitFor(() => expect(secondCard).toHaveFocus());
 
     await user.click(within(secondCard).getByRole("button", { name: "Archive" }));
     let archiveDialog = screen.getByRole("dialog", { name: "Archive this world change?" });
@@ -229,10 +231,10 @@ describe("World state transitions", () => {
 
     await user.click(within(section).getByRole("button", { name: "Add consequence" }));
     let dialog = screen.getByRole("dialog", { name: "Record a world change." });
-    await waitFor(() =>
-      expect(within(dialog).getByLabelText("Affected place or organization")).toHaveFocus(),
-    );
-    expect(within(dialog).getByLabelText("Triggered by event")).toHaveValue(event.id);
+    await waitFor(() => expect(within(dialog).getByLabelText("Prior state")).toHaveFocus());
+    const eventSelect = within(dialog).getByLabelText("Triggered by event");
+    expect(eventSelect).toHaveValue(event.id);
+    expect(eventSelect).toBeDisabled();
     const entitySelect = within(dialog).getByLabelText("Affected place or organization");
     await user.selectOptions(
       entitySelect,
@@ -265,5 +267,131 @@ describe("World state transitions", () => {
     const delayedList = within(section).getByRole("list", { name: "Delayed consequences" });
     expect(within(immediateList).getByText("The quay is closed.")).toBeInTheDocument();
     expect(within(delayedList).getByText("Trade resumes after a week.")).toBeInTheDocument();
+  });
+
+  it("filters world history by status, resets an empty filter, and offers the latest confirmed prior state", async () => {
+    const user = userEvent.setup();
+    const { workspace, event } = await seedContext();
+    const structure = (await mockInvoke("get_narrative_structure")) as { defaultFrameId: string };
+    const harbour = await createLocation("Tide Gate");
+    const input = {
+      transitionId: null,
+      affectedEntityId: harbour.id,
+      eventId: event.id,
+      frameId: structure.defaultFrameId,
+      timelineId: null,
+      timing: "immediate",
+      consequenceCategory: "political",
+      directness: "direct",
+      basis: "explicit",
+      certainty: "certain",
+      validFrom: null,
+      validTo: null,
+    };
+    const confirmed = (await mockInvoke("save_world_transition", {
+      input: { ...input, priorState: "Open harbour", newState: "Closed harbour" },
+    })) as { id: string };
+    await mockInvoke("save_world_transition", {
+      input: { ...input, priorState: "Closed harbour", newState: "Reopened harbour" },
+    });
+    await mockInvoke("review_world_transition", {
+      input: { transitionId: confirmed.id, status: "confirmed", note: null },
+    });
+
+    renderEntities(workspace.documents);
+    await user.click(await screen.findByRole("button", { name: /^Tide Gate/ }));
+    expect(await screen.findByRole("button", { name: "All · 2" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await user.click(screen.getByRole("button", { name: "Rejected · 0" }));
+    expect(await screen.findByText("No world changes match this filter.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show all statuses" }));
+    expect(screen.getByRole("button", { name: "All · 2" })).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("listitem", {
+        name: /World change for Tide Gate: Closed harbour to Reopened harbour/,
+      }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Record a world change" }));
+    const dialog = screen.getByRole("dialog", { name: "Record a world change." });
+    expect(within(dialog).getByLabelText("Prior state")).toHaveValue("");
+    await user.click(within(dialog).getByRole("button", { name: "Use latest confirmed state" }));
+    expect(within(dialog).getByLabelText("Prior state")).toHaveValue("Closed harbour");
+  });
+
+  it("keeps archived entity and event history readable without authoring actions", async () => {
+    const { workspace, event } = await seedContext();
+    const structure = (await mockInvoke("get_narrative_structure")) as { defaultFrameId: string };
+    const location = await createLocation("Old Quay");
+    const input = {
+      transitionId: null,
+      affectedEntityId: location.id,
+      eventId: event.id,
+      frameId: structure.defaultFrameId,
+      timelineId: null,
+      priorState: "Open",
+      newState: "Closed",
+      timing: "immediate",
+      consequenceCategory: "political",
+      directness: "direct",
+      basis: "explicit",
+      certainty: "certain",
+      validFrom: null,
+      validTo: null,
+    };
+    await mockInvoke("save_world_transition", { input });
+    const createdEvent = (await mockInvoke("create_event", {
+      input: {
+        title: "The archiving storm",
+        summary: null,
+        frameId: structure.defaultFrameId,
+        timelineId: null,
+        locationEntityId: location.id,
+        timeLabel: null,
+        validFrom: null,
+        validTo: null,
+        order: { storyOrder: 20, revealOrder: null, manuscriptOrder: null },
+      },
+    })) as NarrativeEvent;
+    await mockInvoke("save_world_transition", {
+      input: { ...input, eventId: createdEvent.id },
+    });
+    await mockInvoke("archive_entity", { entityId: location.id });
+    await mockInvoke("archive_event", { eventId: createdEvent.id });
+
+    const queryClient = makeClient();
+    const view = render(
+      <QueryClientProvider client={queryClient}>
+        <EntityWorldHistorySection
+          entity={{ ...location, status: "archived" }}
+          documents={workspace.documents}
+          onOpenSource={() => undefined}
+        />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText(/This record is archived\./)).toBeInTheDocument();
+    expect((await screen.findAllByText("Closed")).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "Record a world change" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Confirm" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Attach" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Archive" })).not.toBeInTheDocument();
+    view.unmount();
+
+    const eventView = render(
+      <QueryClientProvider client={makeClient()}>
+        <EventWorldConsequencesSection
+          event={{ ...createdEvent, archivedAt: new Date().toISOString() }}
+          documents={workspace.documents}
+          onOpenSource={() => undefined}
+        />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText(/This record is archived\./)).toBeInTheDocument();
+    expect((await screen.findAllByText("Closed")).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "Add consequence" })).not.toBeInTheDocument();
+    eventView.unmount();
   });
 });

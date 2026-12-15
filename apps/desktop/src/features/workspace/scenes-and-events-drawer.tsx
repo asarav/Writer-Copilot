@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Clock3, Plus, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -10,6 +16,7 @@ import type {
 } from "@writer-copilot/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
+import { isEditableTarget } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -56,8 +63,12 @@ export function ScenesAndEventsDrawer({
   const view = controlledView ?? internalView;
   const setView = onViewChange ?? setInternalView;
   const [documentFilter, setDocumentFilter] = useState(documents[0]?.id ?? "");
+  const [sceneQuery, setSceneQuery] = useState("");
+  const [eventQuery, setEventQuery] = useState("");
   const [selectedSceneId, setSelectedSceneId] = useState<string | null>(null);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const sceneFilterRef = useRef<HTMLInputElement>(null);
+  const eventFilterRef = useRef<HTMLInputElement>(null);
   const [sceneDialog, setSceneDialog] = useState<{ scene?: Scene } | null>(null);
   const [eventDialog, setEventDialog] = useState<{ event?: NarrativeEvent } | null>(null);
   const [evidenceEvent, setEvidenceEvent] = useState<NarrativeEvent | null>(null);
@@ -77,6 +88,26 @@ export function ScenesAndEventsDrawer({
     void queryClient.invalidateQueries({ queryKey: ["entities"] });
     void queryClient.invalidateQueries({ queryKey: ["world-transitions"] });
   }, [open, queryClient]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleShortcut = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key !== "/" || isEditableTarget(event.target)) return;
+      if (document.querySelectorAll('[role="dialog"]').length > 1) return;
+      const target =
+        view === "scenes"
+          ? sceneFilterRef.current
+          : view === "events"
+            ? eventFilterRef.current
+            : null;
+      if (!target) return;
+      event.preventDefault();
+      target.focus();
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, [open, view]);
 
   const activeDocumentFilter = documents.some((document) => document.id === documentFilter)
     ? documentFilter
@@ -110,21 +141,52 @@ export function ScenesAndEventsDrawer({
     ]);
   };
 
+  const filteredScenes = useMemo(() => {
+    const query = sceneQuery.trim().toLowerCase();
+    return (scenes.data ?? []).filter(
+      (scene) => !query || scene.title.toLowerCase().includes(query),
+    );
+  }, [scenes.data, sceneQuery]);
+  const filteredEvents = useMemo(() => {
+    const query = eventQuery.trim().toLowerCase();
+    return (events.data ?? []).filter(
+      (event) =>
+        !query ||
+        event.title.toLowerCase().includes(query) ||
+        (event.timeLabel ?? "").toLowerCase().includes(query),
+    );
+  }, [events.data, eventQuery]);
+
   const activeSceneId = useMemo(() => {
     if (selectedSceneId && scenes.data?.some((scene) => scene.id === selectedSceneId)) {
       return selectedSceneId;
     }
-    return scenes.data?.[0]?.id ?? null;
-  }, [scenes.data, selectedSceneId]);
+    return filteredScenes[0]?.id ?? null;
+  }, [scenes.data, filteredScenes, selectedSceneId]);
   const activeScene = scenes.data?.find((scene) => scene.id === activeSceneId) ?? null;
 
   const activeEventId = useMemo(() => {
     if (selectedEventId && events.data?.some((event) => event.id === selectedEventId)) {
       return selectedEventId;
     }
-    return events.data?.[0]?.id ?? null;
-  }, [events.data, selectedEventId]);
+    return filteredEvents[0]?.id ?? null;
+  }, [events.data, filteredEvents, selectedEventId]);
   const activeEvent = events.data?.find((event) => event.id === activeEventId) ?? null;
+
+  const handleRowKeyDown = (event: ReactKeyboardEvent<HTMLUListElement>, rowSelector: string) => {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    const rows = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(rowSelector));
+    if (rows.length === 0) return;
+    const current = rows.findIndex((row) => row === document.activeElement);
+    let next = current;
+    if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = rows.length - 1;
+    else if (event.key === "ArrowDown") next = current < 0 ? 0 : (current + 1) % rows.length;
+    else if (event.key === "ArrowUp")
+      next = current < 0 ? rows.length - 1 : (current - 1 + rows.length) % rows.length;
+    event.preventDefault();
+    rows[next]?.focus();
+  };
 
   const reviewScene = useMutation({
     mutationFn: (input: { sceneId: string; status: FactReviewStatus }) =>
@@ -202,7 +264,7 @@ export function ScenesAndEventsDrawer({
 
   const documentsById = new Map(documents.map((document) => [document.id, document]));
 
-  const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+  const handleTabKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const tabs = Array.from(
       event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
     );
@@ -333,6 +395,20 @@ export function ScenesAndEventsDrawer({
                 aria-label="Scene list"
               >
                 <div className="space-y-3 border-b border-rule px-4 py-4">
+                  <label htmlFor="scene-filter" className="sr-only">
+                    Filter scenes
+                  </label>
+                  <input
+                    ref={sceneFilterRef}
+                    id="scene-filter"
+                    value={sceneQuery}
+                    onChange={(event) => setSceneQuery(event.target.value)}
+                    placeholder="Filter scenes"
+                    className="h-9 w-full border border-rule bg-paper-raised px-3 text-sm text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+                  />
+                  <p className="text-[0.7rem] leading-relaxed text-ink-faint">
+                    Press / to filter. Arrow keys move between rows.
+                  </p>
                   <label htmlFor="scene-document-filter" className="sr-only">
                     Filter scenes by document
                   </label>
@@ -375,12 +451,22 @@ export function ScenesAndEventsDrawer({
                       title="No scenes in this chapter."
                       detail="Mark a committed block range as the first scene."
                     />
+                  ) : filteredScenes.length === 0 ? (
+                    <EmptyList
+                      icon={<Sparkles className="h-5 w-5" aria-hidden="true" />}
+                      title="No matching scenes."
+                      detail="Clear the filter to see all scenes in this chapter."
+                    />
                   ) : (
-                    <ul className="divide-y divide-rule/70">
-                      {scenes.data.map((scene) => (
+                    <ul
+                      className="divide-y divide-rule/70"
+                      onKeyDown={(event) => handleRowKeyDown(event, "button[data-scene-row]")}
+                    >
+                      {filteredScenes.map((scene) => (
                         <li key={scene.id}>
                           <button
                             type="button"
+                            data-scene-row
                             onClick={() => setSelectedSceneId(scene.id)}
                             aria-current={scene.id === activeSceneId ? "true" : undefined}
                             className={cn(
@@ -484,7 +570,21 @@ export function ScenesAndEventsDrawer({
                 className="flex w-full shrink-0 flex-col border-b border-rule md:w-[19rem] md:border-b-0 md:border-r"
                 aria-label="Event list"
               >
-                <div className="border-b border-rule px-4 py-4">
+                <div className="space-y-3 border-b border-rule px-4 py-4">
+                  <label htmlFor="event-filter" className="sr-only">
+                    Filter events
+                  </label>
+                  <input
+                    ref={eventFilterRef}
+                    id="event-filter"
+                    value={eventQuery}
+                    onChange={(event) => setEventQuery(event.target.value)}
+                    placeholder="Filter events"
+                    className="h-9 w-full border border-rule bg-paper-raised px-3 text-sm text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+                  />
+                  <p className="text-[0.7rem] leading-relaxed text-ink-faint">
+                    Press / to filter. Arrow keys move between rows.
+                  </p>
                   <Button className="w-full" size="sm" onClick={() => setEventDialog({})}>
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     New event
@@ -503,12 +603,22 @@ export function ScenesAndEventsDrawer({
                       title="No events yet."
                       detail="Add a turning point, arrival, or discovery."
                     />
+                  ) : filteredEvents.length === 0 ? (
+                    <EmptyList
+                      icon={<Clock3 className="h-5 w-5" aria-hidden="true" />}
+                      title="No matching events."
+                      detail="Clear the filter to see all events."
+                    />
                   ) : (
-                    <ul className="divide-y divide-rule/70">
-                      {events.data.map((event) => (
+                    <ul
+                      className="divide-y divide-rule/70"
+                      onKeyDown={(event) => handleRowKeyDown(event, "button[data-event-row]")}
+                    >
+                      {filteredEvents.map((event) => (
                         <li key={event.id}>
                           <button
                             type="button"
+                            data-event-row
                             onClick={() => setSelectedEventId(event.id)}
                             aria-current={event.id === activeEventId ? "true" : undefined}
                             className={cn(

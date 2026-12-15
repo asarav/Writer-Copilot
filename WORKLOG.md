@@ -4,6 +4,44 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-15 — Browser author audit, polish, and cleanup
+
+**Audit:** ran the real browser UI with Playwright Chromium at 1440×1000, 1280×800, and 760×900
+and viewed the screenshots. No page errors, console errors, external requests, horizontal
+overflow, or text below 10 px appeared. Confirmed issues: archived location/organization/event
+history could not be read because list validation required active targets; event dialog focused
+the affected-entity select instead of Prior state and allowed changing the event; focus after a
+new save fell back to the Add button; entity cards repeated “Affected”; badges were dense
+uppercase 10 px labels; the no-evidence copy implied a finding; organizations fell back to “this
+place”; the world history lacked status filters and a prior-state helper; scene/event lists
+lacked `/` filters and row arrow navigation; shortcuts had no discoverable reference; mock record
+helpers were duplicated; handoff, deferred-work, traceability, and roadmap carried stale state.
+
+### Delivery
+
+- Archived reads: `list_world_transitions` now accepts same-project archived locations,
+  organizations, and events (Rust and browser mock); writes still require active targets.
+  Archived records show a read-only note and hide Add, Edit, Review, Archive, and evidence
+  actions while keeping cards readable. Tests cover archived entity and event history in Rust,
+  mock parity, and RTL.
+- Focus and dialog UX: event consequence dialog focuses Prior state, disables the event select,
+  and keeps the event preselected; new saves focus the created card; supersede/archive cancels
+  focus the Edit button; review actions keep focus on the card.
+- Wording and scanning: extracted `world-transition-card.tsx`; removed the duplicate entity
+  “Affected” label; made badges sentence-case metadata; changed no-evidence copy to plain
+  “Author-entered. No source passage attached.”; replaced “this place” with “this location or
+  organization”; trimmed repeated basis/no-cascade help; added World state history status filters
+  with counts, a reset empty state, and an explicit **Use latest confirmed state** button.
+- Keyboard and lists: added `/` filters and Arrow/Home/End row navigation to scene and event
+  lists; added a labelled **Keyboard shortcuts** dialog (sidebar button and `?` outside fields
+  and dialogs) documenting save, find, search, entities, `/`, list/tab arrows, Ctrl/Cmd+Enter,
+  Escape, and `?`. No Scenes shortcut was added.
+- Cleanup: extracted shared mock record helpers to `src/lib/mock/records.ts` with
+  behavior-preserving tests across characters, knowledge, and world transitions; corrected stale
+  handoff, deferred-work, traceability, and roadmap statements; added RTL, Playwright, and axe
+  regressions and reran the browser audit with no errors, external requests, overflow, or small
+  text at all three sizes.
+
 ## 2026-12-15 — Phase 4.3 world state transitions and consequences delivered
 
 **Scope:** deliver authored world state transitions and event consequences for active locations and

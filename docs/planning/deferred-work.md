@@ -50,8 +50,10 @@ closed Phase 2 record is in [`phase-2-rest-plan.md`](phase-2-rest-plan.md). Phas
 in [`phase-4.1-plan.md`](phase-4.1-plan.md): author-entered character profiles and time-varying
 states with ADR 0025 and schema 14. Phase 4.2 is delivered in
 [`phase-4.2-plan.md`](phase-4.2-plan.md): author-entered character knowledge, deterministic
-conflict warnings, and reader reveal anchors with ADR 0026 and schema 15. Phase 4 is in progress;
-next is Phase 4.3 world state transitions and consequences.
+conflict warnings, and reader reveal anchors with ADR 0026 and schema 15. Phase 4.3 is delivered
+in [`phase-4.3-plan.md`](phase-4.3-plan.md): author-entered world state transitions and event
+consequences with ADR 0027 and schema 16. Phase 4 is in progress; next is Phase 4.4 scoped world
+rules, exceptions, factions, and social response.
 
 Phase 2.6 delivered one local project style profile with ADR 0018 and schema 0008. It does not
 analyze prose. Phase 3.1 delivers mention discovery. Phase 3.2 delivers deterministic scene and

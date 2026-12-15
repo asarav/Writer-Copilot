@@ -49,6 +49,7 @@ export function WorldTransitionDialog({
   entity,
   event,
   transition,
+  priorSuggestion,
   onSaved,
 }: {
   open: boolean;
@@ -56,10 +57,12 @@ export function WorldTransitionDialog({
   entity?: EntitySummary | null;
   event?: NarrativeEvent | null;
   transition?: WorldTransition | null;
+  priorSuggestion?: string | null;
   onSaved: (saved: WorldTransition) => Promise<void>;
 }) {
   const edit = transition ?? null;
   const fixedEntity = entity ?? null;
+  const eventLocked = Boolean(event?.id && !fixedEntity && !edit);
   const [affectedEntityId, setAffectedEntityId] = useState(
     edit?.affectedEntityId ?? fixedEntity?.id ?? "",
   );
@@ -82,6 +85,7 @@ export function WorldTransitionDialog({
   const [error, setError] = useState<string | null>(null);
   const entitySelectRef = useRef<HTMLSelectElement>(null);
   const eventSelectRef = useRef<HTMLSelectElement>(null);
+  const priorRef = useRef<HTMLTextAreaElement>(null);
   const focusedFirstField = useRef(false);
 
   const structure = useQuery({
@@ -135,11 +139,15 @@ export function WorldTransitionDialog({
 
   useEffect(() => {
     if (!open || focusedFirstField.current) return;
-    const target = fixedEntity ? eventSelectRef.current : entitySelectRef.current;
-    if (!target || target.disabled) return;
+    const target = fixedEntity
+      ? eventSelectRef.current
+      : event?.id
+        ? priorRef.current
+        : entitySelectRef.current;
+    if (!target || (target instanceof HTMLSelectElement && target.disabled)) return;
     target.focus();
     focusedFirstField.current = true;
-  }, [open, fixedEntity, eventsReady, entitiesReady]);
+  }, [open, fixedEntity, event?.id, eventsReady, entitiesReady]);
 
   const save = useMutation({
     mutationFn: () =>
@@ -209,8 +217,7 @@ export function WorldTransitionDialog({
           <p className="eyebrow text-vermilion">World change</p>
           <DialogTitle>{edit ? "Edit world change." : "Record a world change."}</DialogTitle>
           <DialogDescription id="world-transition-dialog-description">
-            Record a before-and-after change at a story event. Saving changes only this record;
-            nothing cascades automatically.
+            Record a before-and-after change at a story event.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -257,7 +264,7 @@ export function WorldTransitionDialog({
                   ref={eventSelectRef}
                   id="world-transition-event"
                   value={eventId}
-                  disabled={!eventsReady || save.isPending}
+                  disabled={!eventsReady || eventLocked || save.isPending}
                   onChange={(change) => changeEvent(change.target.value)}
                   className={selectClass}
                 >
@@ -281,10 +288,22 @@ export function WorldTransitionDialog({
             <fieldset className="space-y-3">
               <legend className="eyebrow text-ink-faint">Prior state → new state</legend>
               <div>
-                <label htmlFor="world-transition-prior" className="eyebrow block text-ink-faint">
-                  Prior state
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label htmlFor="world-transition-prior" className="eyebrow block text-ink-faint">
+                    Prior state
+                  </label>
+                  {!edit && priorSuggestion ? (
+                    <button
+                      type="button"
+                      onClick={() => setPriorState(priorSuggestion)}
+                      className="text-meta text-ink-soft underline decoration-rule-strong underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+                    >
+                      Use latest confirmed state
+                    </button>
+                  ) : null}
+                </div>
                 <textarea
+                  ref={priorRef}
                   id="world-transition-prior"
                   value={priorState}
                   onChange={(change) => setPriorState(change.target.value)}
@@ -416,9 +435,7 @@ export function WorldTransitionDialog({
                   id="world-transition-basis-help"
                   className="mt-2 text-[0.72rem] leading-relaxed text-ink-faint"
                 >
-                  {WORLD_TRANSITION_BASIS_HELP[basis]} Explicitly stated means the story says it.
-                  Rule-based means it follows an author-defined rule or fact. Hypothesis means it is
-                  an unconfirmed possibility. No consequence changes another record on its own.
+                  {WORLD_TRANSITION_BASIS_HELP[basis]}
                 </p>
               </div>
             </fieldset>
