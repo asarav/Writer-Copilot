@@ -122,18 +122,35 @@ Do not load all chapter content into one giant editor document.
 
 ### Search
 
-- SQLite FTS5 indexes top-level text blocks from committed current revisions only. Recovery
-  drafts are never indexed.
-- The index is derived. It rebuilds on project open when stale, after a restore, and on explicit
-  request. Archived documents are removed from the index.
-- Results carry the document, book, revision ID, block ID, and a snippet with match markers. The
-  UI opens the document, seeds the in-editor find bar with the query, and starts at the selected
-  block instead of the first match in the document.
-- Filters exist in the service contract (book and document) and are used by the UI for the open
-  document where needed.
-- Measured on a 130,000-word, 26-document corpus: index rebuild 148.9 ms, query median 8.3 ms,
-  worst 10.7 ms. Repeat with `cargo test -p writer-core searches_130k_words_within_budget --
---ignored --nocapture`.
+- Phase 3.4 source-grounded search replaces the M3 find-bar navigation. It searches committed
+  revisions of active documents only; recovery drafts are never indexed. See
+  [ADR 0022](../adr/0022-source-grounded-search.md) and
+  [source-grounded search](../components/source-grounded-search.md).
+- SQLite FTS5 backs the derived `search_blocks` table over raw top-level blocks of every committed
+  revision. `search_indexed_revisions` records each indexed revision and block count, including
+  empty revisions. Both tables rebuild on project open when stale, after a restore, and on explicit
+  request. Archived documents are removed from both tables and reindexed when restored. The FTS
+  tokenizer narrows candidate rows; Rust computes exact literal matching, offsets, excerpts,
+  highlights, grouping, and ordering from raw block text.
+- Matching is literal and case-insensitive by default, with optional match case, whole word, and
+  exact phrase. Multi-term queries require every term in the same block. Results are grouped by
+  document and revision in stable document order, current revisions first. The default scope is
+  current revisions; `historical` and `all` are explicit options, and earlier revisions are always
+  labeled and never shown as current text.
+- Optional filters narrow results to passages with non-rejected mentions, scene ranges, event
+  evidence, or fact evidence. Filters combine with AND and never change narrative records.
+- Excerpts are bounded to 500 characters, use Unicode scalar offsets into raw block text, and snap
+  to nearby word boundaries when whitespace is within 32 characters. A result carries the
+  document, book, revision ID and number, block ID and position, char range, surface, linked
+  records, and current-revision flag.
+- A current result commits pending edits and opens the exact block and character range in the
+  editor. If the current revision changed since the query, it opens the read-only historical
+  source dialog with a stale notice instead of selecting text in the wrong revision. Historical
+  results always open that read-only dialog. The toast back action and the dialog back action
+  restore the query and filters; the manuscript is never changed by search.
+- Measured on a 130,000-word, 26-document, 1,300-block corpus: rebuild 120.3 ms, query median
+  66.3 ms, worst 72.0 ms. Repeat with `cargo test -p writer-core
+searches_130k_words_within_budget -- --ignored --nocapture`.
 
 ### Import
 

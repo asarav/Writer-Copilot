@@ -6,7 +6,7 @@ decisions live in [`docs/adr`](../adr/README.md).
 
 ## Current state
 
-Milestones M0–M3 and Phases 2.1–2.6 are implemented:
+Milestones M0–M3 and Phases 2.1–3.4 are implemented:
 
 - engineering foundation (Tauri 2, Rust, React, tooling, agent harness);
 - project lifecycle (manifest, lock, SQLite, create/open/close/recent, health, backup);
@@ -14,8 +14,9 @@ Milestones M0–M3 and Phases 2.1–2.6 are implemented:
   snapshots, restore, paragraph diff);
 - M2.1 tree and editor basics (document archival/restore, keyboard-accessible ordering,
   find/replace);
-- M3 search and import/export (offline FTS5 search, TXT/Markdown/DOCX import with preserved
-  originals, deterministic Markdown/TXT export);
+- M3 import/export and source-grounded search (offline literal search over committed revisions
+  with revision scopes and exact source jumps, TXT/Markdown/DOCX import with preserved originals,
+  deterministic Markdown/TXT export);
 - Phase 2.1 narrative entities and evidence (entity kinds, aliases, ambiguous names, facts,
   review states, revision-anchored evidence, stale warnings, and an Entities drawer);
 - Phase 2.2 author-entered relationships (directed and symmetric links, dedicated relationship
@@ -36,7 +37,10 @@ Milestones M0–M3 and Phases 2.1–2.6 are implemented:
   editable review, atomic confirmation, and terminal reject);
 - Phase 3.3 dialogue attribution (quoted speech, local speech-tag rules, candidate and ambiguous
   speakers, optional addressee, review with correction, exact quote jump, and stored skipped
-  counts).
+  counts);
+- Phase 3.4 source-grounded search (literal terms, phrase, whole-word and match-case options;
+  current, historical, and all revision scopes; linked-record filters; stable grouped results;
+  exact block and scalar-range jump; stale-revision detection; read-only historical viewer).
 
 Writer Copilot is desktop-only for power-user writers. Phone-width layouts, touch-first or
 phone-specific UI, and mobile runtime support are out of scope and are not defects. A 760×900
@@ -50,7 +54,10 @@ with ADR 0018 and schema version 8. Phase 3.1 is delivered with ADR 0019 and sch
 deterministic entity mentions with a review queue. Phase 3.2 is delivered with ADR 0020 and schema
 version 10: deterministic scene and event proposals with a review queue. Phase 3.3 is delivered
 with ADR 0021 and schema version 11: deterministic dialogue attribution with speaker/addressee
-review and exact source jump. Phases 3.4–3.6 are outlined. DOCX/PDF/EPUB export, project archive,
+review and exact source jump. Phase 3.4 is delivered with ADR 0022 and schema version 12:
+source-grounded lexical search with revision scopes, linked-record filters, exact source jump,
+and a read-only historical viewer. Phases 3.5–3.6 are outlined. DOCX/PDF/EPUB export, project
+archive,
 AI, dynamic world state, visualization, and publication are later. Deferred work and its triggers
 live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
@@ -58,8 +65,8 @@ live in
 ## Next actions
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
-2. Start Phase 3.4 from [`docs/planning/phase-3-rest-plan.md`](../planning/phase-3-rest-plan.md).
-   Phases 3.1–3.3 are complete; reuse their anchors, review states, and audit conventions.
+2. Start Phase 3.5 from [`docs/planning/phase-3-rest-plan.md`](../planning/phase-3-rest-plan.md).
+   Phases 3.1–3.4 are complete; reuse their anchors, review states, and audit conventions.
 3. Keep mention, extraction, and dialogue scans explicit. They never run on open, typing, autosave,
    or commit.
 
@@ -88,8 +95,8 @@ The browser preview is a design and test harness. It uses `localStorage` and a m
 pnpm check               # format, lint, typecheck, Rust + web tests, agent config
 pnpm test:rust           # cargo test --workspace
 pnpm test:web            # Vitest
-pnpm test:e2e            # Playwright flows (39 pass, 1 opt-in perf skip)
-pnpm test:a11y           # Playwright + axe (15 checks, reduced motion)
+pnpm test:e2e            # Playwright flows (46 pass, 1 opt-in perf skip)
+pnpm test:a11y           # Playwright + axe (16 checks, reduced motion)
 pnpm contracts:check     # generated DTO freshness
 pnpm agents:check        # generated agent adapter freshness and links
 pnpm perf:aggregate      # summarize the last five 130k baseline runs
@@ -107,7 +114,7 @@ pnpm perf:aggregate
 
 Phase 3.2 CI run `49439044865` passed on `main` for commit `d66f00a`; all five jobs succeeded (Web
 and tooling, Browser and accessibility, Rust core, Windows compile and tests, macOS build-only).
-Check the latest run on `main` after the Phase 3.3 push. The browser job installs Chromium, runs the
+Check the latest run on `main` after the Phase 3.4 push. The browser job installs Chromium, runs the
 full Playwright suite, and uploads the report on failure. `Nightly UI` remains separate from the
 five required jobs. Check with:
 
@@ -188,9 +195,12 @@ not match across inline mark boundaries.
 
 ### Change search
 
-Search is derived from committed current revisions only. Update `application/search.rs`, keep the
-`search_blocks` FTS5 table rebuildable, and test stale-index recovery plus archived documents.
-The UI is `search-panel.tsx`; the browser mock scans committed revision content directly.
+Search is derived from committed revisions only and follows ADR 0022. Update `domain/search.rs`
+and `application/search.rs`, keep `search_blocks` and `search_indexed_revisions` rebuildable,
+compute literal matches from raw block text, and test stale-index recovery, archived documents,
+revision scopes, and linked-record filters. The UI is `search-panel.tsx` with
+`search-historical-dialog.tsx`; the browser mock lives in `src/lib/mock/search.ts` and scans
+committed revision content directly.
 
 ### Change import or export
 

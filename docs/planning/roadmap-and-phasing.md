@@ -70,11 +70,13 @@ visualization is Phase 5. AI style analysis is Phase 6.
 
 ## Phase 3 — Narrative extraction and retrieval
 
-Phases 3.1, 3.2, and 3.3 are delivered. Phase 3.1 adds deterministic name and alias mentions with
-a review queue, ADR 0019, and schema 9. Phase 3.2 adds deterministic scene and event proposals,
-ADR 0020, and schema 10. Phase 3.3 adds deterministic dialogue attribution with a review queue,
-ADR 0021, and schema 11. See [`phase-3.1-plan.md`](phase-3.1-plan.md),
-[`phase-3.2-plan.md`](phase-3.2-plan.md), [`phase-3.3-plan.md`](phase-3.3-plan.md), and the later
+Phases 3.1–3.4 are delivered. Phase 3.1 adds deterministic name and alias mentions with a review
+queue, ADR 0019, and schema 9. Phase 3.2 adds deterministic scene and event proposals, ADR 0020,
+and schema 10. Phase 3.3 adds deterministic dialogue attribution with a review queue, ADR 0021,
+and schema 11. Phase 3.4 adds source-grounded lexical search with revision scopes, linked-record
+filters, exact source jumps, and a read-only historical viewer, ADR 0022, and schema 12. See
+[`phase-3.1-plan.md`](phase-3.1-plan.md), [`phase-3.2-plan.md`](phase-3.2-plan.md),
+[`phase-3.3-plan.md`](phase-3.3-plan.md), [`phase-3.4-plan.md`](phase-3.4-plan.md), and the later
 outline in [`phase-3-rest-plan.md`](phase-3-rest-plan.md).
 
 - entity recognition and resolution candidates — 3.1 delivered: exact name and alias mentions,
@@ -82,7 +84,9 @@ outline in [`phase-3-rest-plan.md`](phase-3-rest-plan.md).
 - scene/event extraction — 3.2 delivered: structural scenes, cue-and-verb events, review queue
 - dialogue attribution — 3.3 delivered: quoted speech, explicit speech tags, speaker candidates,
   optional addressee, review queue, and exact source jump
-- source-grounded search — 3.4 outline
+- source-grounded search — 3.4 delivered: literal terms, phrase, whole-word and match-case
+  options; current, historical, and all revision scopes; linked-record filters; grouped
+  source-grounded results; exact source jump; read-only historical viewer
 - review queues — 3.5 outline
 - continuity analysis — 3.6 outline
 - narrative evaluation benchmark — ongoing quality gate, not a separate delivery slice

@@ -8,6 +8,39 @@ versioning once public releases begin.
 
 ### Added
 
+- Source-grounded lexical search with schema version 12. `search_blocks` indexes raw top-level
+  blocks for every committed revision of active documents, and `search_indexed_revisions` tracks
+  each indexed revision and block count, including empty revisions. Both tables are derived and
+  rebuildable; recovery drafts are never indexed. Migration `0012_source_grounded_search.sql`
+  replaces the M3 table and preserves the version 11 backup path.
+- Literal search rules in `domain/search.rs`: trimmed queries of 2–200 characters and at most 12
+  terms, all-terms matching, exact phrase, whole-word Unicode alphanumeric boundaries, optional
+  match case, protected expanded-lowercase boundaries, Unicode scalar offsets, bounded 500-char
+  excerpts snapped to nearby word boundaries, and relative highlight spans. SQL narrows candidates
+  by scope and filters; Rust computes exact matches from raw block text. No stemming, fuzzy
+  matching, synonyms, embeddings, or semantic search.
+- Grouped results ordered by book, document, revision (current first), block, and character.
+  Each group carries document, book, revision number, current flag, and current revision number;
+  each item carries anchor, excerpt, highlights, truncation flags, and linked records. Default
+  `current` scope returns current revisions only; `historical` and `all` scopes label earlier
+  revisions explicitly. Optional AND filters cover non-rejected mentions, non-archived scene
+  ranges, non-archived event evidence, and fact evidence. `SearchIndexStatus` adds
+  `indexedRevisions`, and the project health check reports documents, revisions, blocks, and lag.
+- Current result jump commits pending edits, checks the current revision, and selects the exact
+  block and scalar range through the editor selection request. A stale current result or any
+  historical result opens a read-only historical dialog with a warning, highlighted source block,
+  and back-to-search action instead of jumping into the wrong revision. The manuscript is never
+  changed. Related tests cover stale revisions, archived chapters, and exact selection.
+- Search dialog refresh: options for exact phrase, whole word, and match case; revision-scope
+  select; linked-record toggles; result counts; grouped result buttons; inline rebuild feedback;
+  and query/filter preservation across close, historical view, and source return. Dialogue review
+  and speaker metadata no longer use uppercase text.
+- Rust schema/domain/service tests, mock parity tests in `src/lib/mock/search.ts`, Vitest search
+  helpers, Playwright source-grounded search flow with three-window layout assertions, and axe
+  checks for search options, results, and the historical source dialog.
+- [ADR 0022](docs/adr/0022-source-grounded-search.md), the
+  [`phase-3.4-plan.md`](docs/planning/phase-3.4-plan.md) plan, and the
+  [`source-grounded-search.md`](docs/components/source-grounded-search.md) component specification.
 - Deterministic dialogue attribution with schema version 11. Separate `dialogue_attributions` and
   `dialogue_speaker_candidates` tables keep quoted-speech reading aids away from manuscript text
   and author-entered entities. Quote anchors store Unicode scalar ranges, excerpt offset, tag verb,

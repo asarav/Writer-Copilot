@@ -97,6 +97,16 @@ Scans skip archived documents, preserve reviewed decisions, replace only unrevie
 change manuscript text. Confirmed attributions may be corrected; rejection is terminal. See
 [ADR 0021](../adr/0021-dialogue-attribution.md).
 
+Phase 3.4 replaces the derived search index with `search_blocks` and
+`search_indexed_revisions`. `search_blocks` stores raw top-level block text for every committed
+revision of every active document, with document, revision, node ID, and the real top-level block
+position. `search_indexed_revisions` records each indexed revision with its block count, including
+empty revisions. Both tables are derived and rebuildable; drafts are never indexed. Search offsets
+are Unicode scalar values against raw block text. Result groups carry document and revision
+identity and an explicit current-revision flag, and passages link to mentions, scene ranges, event
+evidence, and fact evidence without copying or changing those records. No embedding or semantic
+data is stored. See [ADR 0022](../adr/0022-source-grounded-search.md).
+
 Phase 3.2 stores derived scene and event proposals in their own tables. A scene proposal keeps a
 committed block range; an event proposal keeps one block, a Unicode scalar range, a 500-character
 excerpt, and the excerpt's offset. Both store the title basis and a plain-language explanation.

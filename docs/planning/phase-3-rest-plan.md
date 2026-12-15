@@ -99,7 +99,8 @@ Later search can use narrative records, but the source stays primary.
 
 ### Dependencies
 
-- The existing search index and `document_search`.
+- The existing derived search index (`search_blocks`, `search_indexed_revisions`) and the
+  `search_project` command.
 - Phase 3.1 offset conversion helpers.
 - A query contract that can later add derived records without changing the result shape.
 

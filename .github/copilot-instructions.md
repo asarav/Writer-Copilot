@@ -10,7 +10,7 @@ repository. Tool-specific files under `.github/`, `.cline/`, `.cursor/`, `.kilo/
 ## Project
 
 Writer Copilot is a local-first, open-source creative environment for fiction writers. The current
-implementation covers milestones M0–M3 and Phases 2.1–2.6: engineering foundation, project
+implementation covers milestones M0–M3 and Phases 2.1–3.4: engineering foundation, project
 lifecycle, the writing core (editor, recovery drafts, append-only revisions, snapshots, restore,
 basic diff), document archival and ordering, in-editor find/replace, offline search, manuscript
 import/export, entities and aliases, facts and evidence, relationships, narrative frames and
@@ -18,7 +18,9 @@ timelines, scenes and events, static world profiles, and the project style profi
 delivered: deterministic entity mentions with a review queue and source jump, ADR 0019, and schema
 version 9. Phase 3.2 is delivered: deterministic scene and event proposals with a review queue,
 ADR 0020, and schema version 10. Phase 3.3 is delivered: deterministic dialogue attribution,
-speaker/addressee review, exact source jump, ADR 0021, and schema version 11. The long-term product
+speaker/addressee review, exact source jump, ADR 0021, and schema version 11. Phase 3.4 is
+delivered: source-grounded literal search, revision scopes, linked-record filters, exact source
+jump, a read-only historical viewer, ADR 0022, and schema version 12. The long-term product
 vision lives in
 [`MASTER-SPEC.md`](MASTER-SPEC.md) and the component specifications in
 [`docs/components/`](docs/components/).
@@ -233,7 +235,9 @@ Freebuff reads this file and `.agents/skills` directly.
 - The project tree supports books, chapters, and one level of nested documents. Archival,
   restore, and keyboard-accessible up/down ordering exist; drag-and-drop, multi-level nesting, and
   project rename/duplicate/relocation are not implemented.
-- Search indexes committed text only. It is lexical (FTS5), not semantic.
+- Search indexes committed text only. It is literal lexical search with optional phrase,
+  whole-word, and match-case rules, revision scopes, and linked-record filters; it is not
+  semantic.
 - Import supports TXT, Markdown, and DOCX locally; one file becomes one chapter. DOCX export, PDF,
   EPUB, project archive, and multi-document import are not implemented.
 - Revision diff is paragraph-level and bounded; it is a comprehension aid, not a merge tool.

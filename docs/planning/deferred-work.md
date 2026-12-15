@@ -35,15 +35,18 @@ this build. Phase 2 is complete. Phase 3.1 is delivered in
 ADR 0019, and schema 0009. Phase 3.2 is delivered in
 [`phase-3.2-plan.md`](phase-3.2-plan.md): deterministic scene and event proposals, ADR 0020, and
 schema 0010. Phase 3.3 is delivered in
-[`phase-3.3-plan.md`](phase-3.3-plan.md): deterministic dialogue attribution, ADR 0021, and schema 0011. The later Phase 3 slices are outlined in
+[`phase-3.3-plan.md`](phase-3.3-plan.md): deterministic dialogue attribution, ADR 0021, and schema 0011. Phase 3.4 is delivered in [`phase-3.4-plan.md`](phase-3.4-plan.md): source-grounded lexical
+search with revision scopes, linked-record filters, exact source jump, read-only historical
+viewer, ADR 0022, and schema 0012. The later Phase 3 slices are outlined in
 [`phase-3-rest-plan.md`](phase-3-rest-plan.md). The closed Phase 2 record is in
 [`phase-2-rest-plan.md`](phase-2-rest-plan.md).
 
 Phase 2.6 delivered one local project style profile with ADR 0018 and schema 0008. It does not
 analyze prose. Phase 3.1 delivers mention discovery. Phase 3.2 delivers deterministic scene and
-event proposals. Phase 3.3 delivers deterministic dialogue attribution only. Model-assisted
-extraction, pronoun resolution, voice generation, new entity creation from text, and automatic
-merge and split remain later work.
+event proposals. Phase 3.3 delivers deterministic dialogue attribution only. Phase 3.4 delivers
+literal source-grounded search only; semantic search, embeddings, saved searches, and search over
+notes or assets remain later work. Model-assisted extraction, pronoun resolution, voice
+generation, new entity creation from text, and automatic merge and split remain later work.
 
 Phases 2.4–2.6 deliberately leave these out:
 

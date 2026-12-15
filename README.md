@@ -4,7 +4,7 @@ A local-first, open-source creative environment for fiction writers. The product
 
 ## Implementation status
 
-The repository currently implements the **M0–M3 foundation and Phases 2.1–3.3**:
+The repository currently implements the **M0–M3 foundation and Phases 2.1–3.4**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -15,8 +15,10 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–3.
   comparison.
 - **Tree and editor basics:** document archival and restore, keyboard-accessible chapter and
   scene reordering, and in-editor find/replace.
-- **Search:** offline FTS5 lexical search over committed revisions, with a rebuildable derived
-  index and jump-to-passage results.
+- **Search:** source-grounded, offline literal search over committed revisions with optional
+  exact-phrase, whole-word, and match-case rules, current/historical/all revision scopes,
+  linked-record filters, stable grouped results, exact block and character-range jumps, a
+  read-only historical viewer, and a rebuildable derived index.
 - **Import/export:** TXT, Markdown, and DOCX import with original-source preservation and explicit
   conversion warnings; deterministic Markdown and TXT export from committed revisions.
 - **Narrative knowledge:** author-entered entities, aliases that preserve ambiguity, facts,
@@ -104,11 +106,13 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/planning/phase-3.1-plan.md`](docs/planning/phase-3.1-plan.md): delivered entity mention discovery and review.
 - [`docs/planning/phase-3.2-plan.md`](docs/planning/phase-3.2-plan.md): delivered scene and event extraction proposals.
 - [`docs/planning/phase-3.3-plan.md`](docs/planning/phase-3.3-plan.md): delivered dialogue attribution and review.
-- [`docs/planning/phase-3-rest-plan.md`](docs/planning/phase-3-rest-plan.md): outline for grounded search, review queues, and continuity.
+- [`docs/planning/phase-3.4-plan.md`](docs/planning/phase-3.4-plan.md): delivered source-grounded lexical search, revision scopes, and source history.
+- [`docs/planning/phase-3-rest-plan.md`](docs/planning/phase-3-rest-plan.md): outline for review queues and continuity.
 - [`docs/components/entity-relationships.md`](docs/components/entity-relationships.md): relationship model, review rules, evidence, and API.
 - [`docs/components/narrative-structure.md`](docs/components/narrative-structure.md): frame and timeline trees, default rules, and archive rules.
 - [`docs/components/scenes-and-events.md`](docs/components/scenes-and-events.md): scene and event records, source anchors, order, review, and API.
 - [`docs/components/dialogue-attribution.md`](docs/components/dialogue-attribution.md): quoted-speech anchors, local speaker rules, review, and API.
+- [`docs/components/source-grounded-search.md`](docs/components/source-grounded-search.md): literal match rules, revision scopes, linked-record filters, source jump, and result contract.
 - [`docs/components/world-records.md`](docs/components/world-records.md): static location and organization profiles, hierarchy, evidence, review, and API.
 - [`docs/planning/requirements-traceability.md`](docs/planning/requirements-traceability.md): requirement IDs and verification expectations.
 - [`docs/adr/README.md`](docs/adr/README.md): architecture decision record process and initial decisions to formalize.

@@ -4,6 +4,75 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-15 — Phase 3.4 source-grounded search delivered
+
+**Scope:** deliver source-grounded lexical search (schema 12, domain, service, contracts, mock,
+search dialog, historical viewer, tests, and docs), verify it in the browser at three desktop
+sizes, and clear the remaining UI and documentation gaps.
+
+### Delivery
+
+- Added ADR 0022, `phase-3.4-plan.md`, and `docs/components/source-grounded-search.md` before the
+  schema work. Migration `0012_source_grounded_search.sql` replaces the M3 `search_blocks` table
+  and adds `search_indexed_revisions`; schema version is 12. Version 11 upgrade and backup tests
+  pass.
+- `search_blocks` now stores raw top-level block text for every committed revision of active
+  documents, with the real top-level block position. `search_indexed_revisions` records every
+  indexed revision and block count, including empty revisions. Both tables are derived and
+  rebuildable; drafts are never indexed and archived documents are removed.
+- Added `domain/search.rs`: query validation (2–200 characters, at most 12 terms, punctuation-only
+  returns empty), all-terms matching, exact phrase, whole-word Unicode alphanumeric boundaries,
+  optional match case, protected expanded-lowercase boundaries, Unicode scalar offsets, bounded
+  500-character excerpts, word-boundary excerpt alignment, and relative highlight spans. SQL
+  narrows candidates by scope and filters; Rust computes exact matches from raw block text.
+- Rewrote `application/search.rs` for incremental indexing, archive/remove, title updates, rebuild,
+  lag detection, scoped and filtered queries, grouping, stable ordering, limits, totals, and stale
+  group flags. Added `application/search/tests.rs` with 27 focused service tests.
+- Moved search DTOs to `dto/search.rs`; regenerated contracts (135 types), deleted the obsolete
+  `SearchResult` binding, updated the command map and query keys, and extracted the browser mock to
+  `src/lib/mock/search.ts` with full parity and its own tests.
+- Rebuilt the search surface: `search-model.ts`, `search-result-group.tsx`,
+  `search-historical-dialog.tsx`, and `search-panel.tsx`, with exact-phrase, whole-word, and
+  match-case options; revision scope; linked-record filters; grouped results; inline rebuild
+  feedback; and query/filter preservation across close, historical view, and source return.
+- Current result jumps commit pending edits and select the exact block and scalar range. A stale
+  current result or any historical result opens the read-only historical dialog with a warning and
+  highlighted source block. Search never changes the manuscript.
+- Added Rust domain/service tests, mock parity tests, Vitest helper tests, Playwright coverage for
+  options, filters, keyboard open, exact selection, historical view, stale revision, and three
+  window sizes, plus axe coverage for search options, results, and the historical dialog.
+
+### Browser check
+
+- Chromium against `http://localhost:1420` at 1440×1000, 1280×800, and 760×900. Covered the search
+  dialog, a current result, a historical result, and a stale current result after pending edits.
+- No horizontal overflow, console errors, page errors, or external requests. Every dialog stayed
+  inside the viewport with visible footer actions. The smallest visible text was 10 px.
+- Screenshot review found one readability defect: excerpt windows cut words at the edges (for
+  example `…wn the coastline`). Excerpts now snap to nearby word boundaries when whitespace is
+  within 32 characters; the same stale dialog now starts at `…the coastline` and ends on a word.
+- Removed `uppercase` from the dialogue speaker line and the review “Matches:” line so names and
+  metadata read as text, not labels.
+- Screenshots are in the system temp folder under `writer-search-audit-2`:
+  `search-1440.png`, `search-1280.png`, `search-760.png`, `historical-760.png`, and
+  `stale-760.png`.
+
+### Verification
+
+- `pnpm check` passed: Prettier, ESLint, rustfmt, workspace clippy with `-D warnings`, TypeScript,
+  291 Rust tests passed with 1 ignored, 70 Vitest tests passed, and 39 agent adapters validated.
+- `pnpm contracts:check`: 135 types current.
+- `pnpm build`: passed; main 442.38 kB, editor 424.62 kB, mock 98.74 kB, no >500 kB warning.
+- `pnpm test:e2e`: 46 passed, 1 opt-in perf skip. `pnpm test:a11y`: 16 passed.
+- 130k-word baseline: 26 documents / 26 revisions / 1,300 blocks; rebuild 120.3 ms, query median
+  66.3 ms, worst 72.0 ms.
+- `git diff --check` passed before the commit slices.
+
+### Next action
+
+Start Phase 3.5 shared review queues from `phase-3-rest-plan.md`. Reuse the anchor, review, and
+source-return conventions. The entity drawer split remains deferred.
+
 ## 2026-12-15 — Phase 3.2 verification and Phase 3.3 dialogue attribution
 
 **Scope:** verify Phase 3.2 in the browser, fix confirmed defects with regression tests, clear the
