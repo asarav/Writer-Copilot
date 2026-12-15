@@ -80,6 +80,7 @@ id_type!(WorldProfileId, "world profile");
 id_type!(MentionId, "entity mention");
 id_type!(SceneProposalId, "scene proposal");
 id_type!(EventProposalId, "event proposal");
+id_type!(DialogueAttributionId, "dialogue attribution");
 
 #[cfg(test)]
 mod tests {

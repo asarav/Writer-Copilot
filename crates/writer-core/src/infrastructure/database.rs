@@ -11,7 +11,7 @@ use crate::domain::error::{CoreError, CoreResult};
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 const READ_POOL_SIZE: u32 = 4;
-pub const LATEST_SCHEMA_VERSION: u32 = 10;
+pub const LATEST_SCHEMA_VERSION: u32 = 11;
 
 pub fn read_schema_version(path: &Path) -> CoreResult<u32> {
     let connection = Connection::open(path)?;
@@ -49,6 +49,9 @@ fn migrations() -> Migrations<'static> {
         M::up(include_str!("../../migrations/0009_entity_mentions.sql")),
         M::up(include_str!(
             "../../migrations/0010_scene_event_extraction.sql"
+        )),
+        M::up(include_str!(
+            "../../migrations/0011_dialogue_attribution.sql"
         )),
     ])
 }
@@ -217,7 +220,7 @@ mod tests {
             })
             .expect("document count");
         assert_eq!(documents, 1);
-        assert_eq!(read_schema_version(&path).expect("version"), 10);
+        assert_eq!(read_schema_version(&path).expect("version"), 11);
     }
 
     #[test]
@@ -274,7 +277,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((documents, revisions, imports, entities), (1, 1, 1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 10);
+        assert_eq!(read_schema_version(&path).expect("version"), 11);
     }
 
     #[test]
@@ -321,7 +324,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((entities, relationships), (1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 10);
+        assert_eq!(read_schema_version(&path).expect("version"), 11);
     }
 
     #[test]
@@ -360,7 +363,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 10);
+        assert_eq!(read_schema_version(&path).expect("original version"), 11);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 3);
         let backup_entities: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -412,7 +415,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 10);
+        assert_eq!(read_schema_version(&path).expect("original version"), 11);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 4);
         let backup_facts: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -482,7 +485,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((facts, relationships, frames, timelines), (1, 1, 0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 10);
+        assert_eq!(read_schema_version(&path).expect("version"), 11);
     }
 
     #[test]
@@ -531,7 +534,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 10);
+        assert_eq!(read_schema_version(&path).expect("original version"), 11);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 5);
         let backup_frames: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -602,7 +605,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((frames, timelines, scenes, events), (1, 1, 0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 10);
+        assert_eq!(read_schema_version(&path).expect("version"), 11);
     }
 
     fn seed_version_six(connection: &Connection) {
@@ -739,7 +742,7 @@ mod tests {
             ),
             (1, 1, 1, 1, 1, 1, 1, 0)
         );
-        assert_eq!(read_schema_version(&path).expect("version"), 10);
+        assert_eq!(read_schema_version(&path).expect("version"), 11);
     }
 
     #[test]
@@ -755,7 +758,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 10);
+        assert_eq!(read_schema_version(&path).expect("original version"), 11);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 6);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let scenes: i64 = backup_connection
@@ -812,7 +815,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((profiles, styles), (1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 10);
+        assert_eq!(read_schema_version(&path).expect("version"), 11);
     }
 
     #[test]
@@ -828,7 +831,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 10);
+        assert_eq!(read_schema_version(&path).expect("original version"), 11);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 7);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let profiles: i64 = backup_connection
@@ -890,7 +893,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((styles, mentions, candidates), (1, 0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 10);
+        assert_eq!(read_schema_version(&path).expect("version"), 11);
     }
 
     #[test]
@@ -906,7 +909,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 10);
+        assert_eq!(read_schema_version(&path).expect("original version"), 11);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 8);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let styles: i64 = backup_connection
@@ -957,7 +960,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((mentions, proposals), (0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 10);
+        assert_eq!(read_schema_version(&path).expect("version"), 11);
     }
 
     #[test]
@@ -973,7 +976,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 10);
+        assert_eq!(read_schema_version(&path).expect("original version"), 11);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 9);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let tables: i64 = backup_connection
@@ -985,6 +988,208 @@ mod tests {
             )
             .expect("backup proposal tables");
         assert_eq!(tables, 0);
+    }
+
+    fn seed_version_ten(connection: &Connection) {
+        seed_version_nine(connection);
+        connection
+            .execute_batch(include_str!(
+                "../../migrations/0010_scene_event_extraction.sql"
+            ))
+            .expect("apply v10");
+        connection
+            .pragma_update(None, "user_version", 10)
+            .expect("set version");
+    }
+
+    #[test]
+    fn upgrades_a_version_ten_database_and_keeps_proposals() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("database.sqlite");
+        {
+            let connection = Connection::open(&path).expect("open v10");
+            seed_version_ten(&connection);
+        }
+
+        let database = Database::open(&path).expect("upgrade database");
+        let tables: i64 = database
+            .with_reader(|connection| {
+                Ok(connection.query_row(
+                    "SELECT COUNT(*) FROM sqlite_master
+                     WHERE type = 'table'
+                       AND name IN ('dialogue_attributions', 'dialogue_speaker_candidates');",
+                    [],
+                    |row| row.get(0),
+                )?)
+            })
+            .expect("dialogue tables");
+        assert_eq!(tables, 2);
+        assert_eq!(read_schema_version(&path).expect("version"), 11);
+    }
+
+    #[test]
+    fn backs_up_a_version_ten_database_before_upgrading_it() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("database.sqlite");
+        let backup = dir.path().join("backups/pre-migration-v10.sqlite");
+        {
+            let connection = Connection::open(&path).expect("open v10");
+            seed_version_ten(&connection);
+        }
+
+        backup_database(&path, &backup).expect("backup database");
+        Database::open(&path).expect("upgrade database");
+
+        assert_eq!(read_schema_version(&path).expect("original version"), 11);
+        assert_eq!(read_schema_version(&backup).expect("backup version"), 10);
+        let backup_connection = Connection::open(&backup).expect("open backup");
+        let tables: i64 = backup_connection
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master
+                 WHERE type = 'table'
+                   AND name IN ('dialogue_attributions', 'dialogue_speaker_candidates');",
+                [],
+                |row| row.get(0),
+            )
+            .expect("backup dialogue tables");
+        assert_eq!(tables, 0);
+    }
+
+    #[test]
+    fn rejects_invalid_dialogue_rows() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("database.sqlite");
+        let connection = Connection::open(&path).expect("open database");
+        for migration in [
+            include_str!("../../migrations/0001_initial.sql"),
+            include_str!("../../migrations/0002_archive_and_imports.sql"),
+            include_str!("../../migrations/0003_entities_and_evidence.sql"),
+            include_str!("../../migrations/0004_relationships.sql"),
+            include_str!("../../migrations/0005_narrative_structure.sql"),
+            include_str!("../../migrations/0006_scenes_and_events.sql"),
+            include_str!("../../migrations/0007_world_profiles.sql"),
+            include_str!("../../migrations/0008_project_style_profile.sql"),
+            include_str!("../../migrations/0009_entity_mentions.sql"),
+            include_str!("../../migrations/0010_scene_event_extraction.sql"),
+            include_str!("../../migrations/0011_dialogue_attribution.sql"),
+        ] {
+            connection
+                .execute_batch(migration)
+                .expect("apply migration");
+        }
+        connection
+            .execute_batch("PRAGMA foreign_keys = OFF;")
+            .expect("disable foreign keys");
+
+        let insert = |id: &str,
+                      status: &str,
+                      speaker: Option<&str>,
+                      addressee: Option<&str>,
+                      reviewed: Option<&str>,
+                      start: i64,
+                      end: i64,
+                      excerpt_start: i64| {
+            connection.execute(
+                "INSERT INTO dialogue_attributions
+                    (id, project_id, document_id, revision_id, block_index,
+                     quote_char_start, quote_char_end, quote_text, excerpt, excerpt_start,
+                     status, speaker_entity_id, addressee_entity_id, tag_verb, tag_position,
+                     basis, explanation, review_note, created_at, updated_at, reviewed_at)
+                 VALUES (?1, 'project-1', 'doc-1', 'rev-1', 0, ?2, ?3, '“Hello.”', '“Hello.”',
+                         ?4, ?5, ?6, ?7, 'said', 'after', 'explicit_tag', 'A tag.', '',
+                         'now', 'now', ?8);",
+                params![
+                    id,
+                    start,
+                    end,
+                    excerpt_start,
+                    status,
+                    speaker,
+                    addressee,
+                    reviewed
+                ],
+            )
+        };
+
+        insert(
+            "dialogue-1",
+            "candidate",
+            None,
+            Some("char-2"),
+            None,
+            0,
+            9,
+            0,
+        )
+        .expect("valid dialogue");
+        assert!(insert("dialogue-2", "bogus", None, None, None, 10, 19, 0).is_err());
+        assert!(
+            insert(
+                "dialogue-3",
+                "confirmed",
+                None,
+                None,
+                Some("now"),
+                20,
+                29,
+                0
+            )
+            .is_err()
+        );
+        assert!(
+            insert(
+                "dialogue-4",
+                "candidate",
+                None,
+                None,
+                Some("now"),
+                30,
+                39,
+                0
+            )
+            .is_err()
+        );
+        assert!(insert("dialogue-5", "candidate", None, None, None, 40, 40, 0).is_err());
+        assert!(insert("dialogue-6", "candidate", None, None, None, 41, 50, 99).is_err());
+        assert!(
+            insert(
+                "dialogue-7",
+                "rejected",
+                None,
+                Some("char-2"),
+                Some("now"),
+                51,
+                60,
+                0
+            )
+            .is_err()
+        );
+        assert!(
+            insert(
+                "dialogue-8",
+                "confirmed",
+                Some("char-1"),
+                Some("char-1"),
+                Some("now"),
+                61,
+                70,
+                0
+            )
+            .is_err()
+        );
+        assert!(
+            insert(
+                "dialogue-9",
+                "candidate",
+                None,
+                Some("char-2"),
+                None,
+                0,
+                9,
+                0
+            )
+            .is_err()
+        );
     }
 
     #[test]
