@@ -4,6 +4,61 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-15 — Phase 4.5 meaning records, canon review, and cleanup delivered
+
+### Delivered
+
+- Schema 18 with `0018_meaning_and_canon.sql`, v17 seed/backup/upgrade and constraint tests:
+  `meaning_records`, `meaning_record_targets`, and `meaning_record_evidence` with checks,
+  restrictive foreign keys, unique target/evidence pairs, cascading cleanup, and indexes.
+- Rust domain/DTO/application modules for meaning records and read-only canon review:
+  trimmed and bounded text/labels, control-character rejection, active frame/timeline and target
+  validation, same-project archived target labels on read, atomic target replacement, review reset
+  on edit, terminal `superseded`, archive locks, shared evidence cleanup/loaders, stable ordering,
+  audit events, project isolation, and no unrelated mutations. Canon summary/items reuse existing
+  review, stale-evidence, continuity, and knowledge-conflict calculations and never write records.
+- Eight IPC commands wired in Tauri, regenerated ts-rs contracts (217 types), API CommandMap and
+  query keys, browser mocks `meaning.ts` and `canon.ts` with schema 17 load migration and parity
+  tests.
+- UI: Project dialog single-row scrollable tablist with nine tabs, active/focused
+  `scrollIntoView`, roving Arrow/Home/End focus, visible focus, and panel scroll reset on tab
+  change; **Themes & tone** tab after **World rules** with kind/status filter chips and independent
+  counts, reset empty state, Add meaning, cards with certainty, frame/timeline/validity labels,
+  labels, target chips, provenance, review badge, evidence, and actions; meaning dialog with
+  staleTime 0, disabled selects until ready, first-field focus, `Ctrl/Cmd+Enter`, inline alerts,
+  focus return, read-only locks, and grouped chapter/scene/event target picker with filter and
+  selected chips; read-only **Canon overview** at the top of **Review** with issue chips, category
+  filter, grouped items, source jumps, surface navigation, Load more, and Back to canon toast.
+- Phase 4.4 cleanup from the browser audit: corrected rule-note wording in
+  `world-rules-and-social-response.md`; sticky World rules status filter bar; event record actions
+  moved before World consequences and Social responses; dialogs capped to viewport height with
+  internal scrolling; split `world-rules-view.tsx` into `world-rule-card.tsx` and
+  `world-rule-dialogs.tsx`, and `social-responses-section.tsx` into `social-response-card.tsx` and
+  `social-response-dialog.tsx`; navigation focus props for canon jumps into entities/scenes/events.
+- RTL tests for meaning CRUD/filters/targets/evidence/locks/focus, canon summary/items/filters/
+  navigation/source, and tab scroll behavior; Playwright `meaning.spec.ts`, `canon-review.spec.ts`,
+  sticky/dialog-fit regression, event-action order regression, and axe coverage for Themes & tone,
+  meaning dialog, and Canon overview at 1440×1000, 1280×800, and 760×900.
+- Docs: ADR 0029, Phase 4.5 plan, meaning-and-canon component spec, data model, ADR index,
+  README, AGENTS (synced), roadmap, phase-4 outline, traceability (SM-001/002/003, NI-008),
+  deferred work, handoff, CHANGELOG, and this worklog.
+
+### Verification
+
+- `pnpm format` and `pnpm agents:sync`: clean; 39 generated agent files current.
+- `pnpm check`: passed (format check, ESLint, cargo fmt/clippy, typecheck, Rust workspace tests,
+  web tests, agent validation). Rust `writer-core`: **432 passed, 0 failed, 1 ignored**; web:
+  **31 files / 131 tests passed**.
+- `pnpm contracts:check`: current, **217 types**; `pnpm build`: passed.
+- `pnpm test:e2e`: **72 passed, 1 skipped** (130k perf baseline) across 73 tests.
+- `pnpm test:a11y`: **23 passed**.
+- `git diff --check`: clean (only expected CRLF normalization warnings).
+- Browser audit rerun with Playwright Chromium at 1440×1000, 1280×800, and 760×900 and screenshots
+  viewed: no page/console errors, external requests, horizontal overflow, or text below 10 px;
+  nine tabs stay on one row; meaning and rule dialogs fit and scroll internally at 800 px height;
+  Canon overview opens at the top of Review after tab changes; sticky World rules filters remain
+  visible after nested saves; event actions render above consequence and response sections.
+
 ## 2026-12-15 — Browser author audit, polish, and cleanup
 
 **Audit:** ran the real browser UI with Playwright Chromium at 1440×1000, 1280×800, and 760×900
@@ -41,6 +96,36 @@ helpers were duplicated; handoff, deferred-work, traceability, and roadmap carri
   handoff, deferred-work, traceability, and roadmap statements; added RTL, Playwright, and axe
   regressions and reran the browser audit with no errors, external requests, overflow, or small
   text at all three sizes.
+
+## 2026-12-15 — Phase 4.4 browser QA and UX cleanup
+
+**Browser audit:** ran the running UI with Playwright Chromium at 1440×1000, 1280×800, and
+760×900 and viewed screenshots of the workspace, **World rules**, rule edit dialog, event **Social
+responses**, and entity social history. No page errors, console errors, external requests,
+horizontal overflow, or text below 10 px appeared. `pnpm check` passed at baseline.
+
+**Confirmed issues:**
+
+- Rule note copy in `docs/components/world-rules-and-social-response.md` did not match the
+  actual Rust/mock note text (“No active world rule matches this change.” and “Possible
+  exception: … has an active exception for this change.”).
+- Saving an exception or interpretation focused the nested trigger near the bottom of the rule
+  card, which scrolled the outer Project dialog and clipped the status filter chips at the top
+  of the World rules list. The filter bar should stay reachable while scanning long lists.
+- Event record actions (Edit, Confirm, Reject, Defer, Supersede, Archive) sat directly below the
+  last **Social responses** card with the same button set as the card actions, which read like a
+  duplicate action bar. Move the event record actions next to the event fields/footer before the
+  consequence and response sections.
+- The Project tab strip wraps to a second row at 760 and adding a ninth tab would wrap at 1280.
+  Convert it to a single-row horizontally scrollable tablist that scrolls the active/focused tab
+  into view.
+- `world-rules-view.tsx` (1,226 lines) and `social-responses-section.tsx` (910 lines) grew too
+  large for the next feature; split cards and dialogs into focused files.
+
+**Observed working behavior:** keyboard shortcut dialog lists the available shortcuts; rule,
+rule-exception, rule-interpretation, and social-response dialogs focus the expected first field
+and save with `Ctrl+Enter`; event social responses preselect the event and show all optional
+fields; archive/superseded read-only copy is clear; empty and error states are plain.
 
 ## 2026-12-15 — Phase 4.4 world rules and social responses delivered
 

@@ -9,15 +9,18 @@ and Rust, mock, Vitest, Playwright, and accessibility coverage.
 Phase 4.1 is delivered in [`phase-4.1-plan.md`](phase-4.1-plan.md): schema 14, ADR 0025,
 character profiles, and time-varying character states in the Entities drawer. Phase 4.2 is
 delivered in [`phase-4.2-plan.md`](phase-4.2-plan.md) with ADR 0026 and schema 15. Phase 4.3 is
-delivered in [`phase-4.3-plan.md`](phase-4.3-plan.md) with ADR 0027 and schema 16.
+delivered in [`phase-4.3-plan.md`](phase-4.3-plan.md) with ADR 0027 and schema 16. Phase 4.4 is
+delivered in [`phase-4.4-plan.md`](phase-4.4-plan.md) with ADR 0028 and schema 17. Phase 4.5 is
+delivered in [`phase-4.5-plan.md`](phase-4.5-plan.md) with ADR 0029 and schema 18. Phase 4 is
+complete.
 
 | Slice | Outcome                                                                                      | Requirements                      | Decision | Schema | Depends on     |
 | ----- | -------------------------------------------------------------------------------------------- | --------------------------------- | -------- | ------ | -------------- |
 | 4.1   | Enduring character profiles and time-varying states linked to events/frame/timeline/evidence | CH-001, CH-002, CH-003 foundation | ADR 0025 | 0014   | Phase 2.4, 2.5 |
 | 4.2   | Character knowledge, misconceptions, and reader reveal boundaries                            | NI-006, CH-001                    | ADR 0026 | 0015   | 4.1            |
 | 4.3   | World state transitions and event consequences with author review                            | WW-001, WW-002                    | ADR 0027 | 0016   | 4.1            |
-| 4.4   | Scoped world rules, exceptions, factions, and social response                                | WW-002, PR-006                    | ADR TBD  | TBD    | 4.3            |
-| 4.5   | Author-entered themes, messages, emotional architecture, and canon workflows                 | SM-001, SM-002, SM-003, NI-008    | ADR TBD  | TBD    | 4.1–4.4        |
+| 4.4   | Scoped world rules, exceptions, factions, and social response                                | WW-002, PR-006                    | ADR 0028 | 0017   | 4.3            |
+| 4.5   | Author-entered themes, messages, emotional architecture, and canon workflows                 | SM-001, SM-002, SM-003, NI-008    | ADR 0029 | 0018   | 4.1–4.4        |
 
 ## 4.1 Character profiles and states
 
@@ -155,6 +158,9 @@ without reducing groups to a single opinion.
 - Responses cite evidence or explicit author provenance.
 
 ## 4.5 Meaning, emotion, and canon workflows
+
+Delivered in [`phase-4.5-plan.md`](phase-4.5-plan.md) with [ADR 0029](../adr/0029-meaning-and-canon.md),
+schema version 18, and [meaning and canon review](../components/meaning-and-canon.md).
 
 ### Goal
 

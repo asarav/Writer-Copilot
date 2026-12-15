@@ -35,6 +35,7 @@ requirements affected, and migration implications.
 | [0026](0026-character-knowledge-and-reveal-boundaries.md) | Character knowledge and reader reveal boundaries               | accepted |
 | [0027](0027-world-state-transitions-and-consequences.md)  | Author-entered world state transitions and consequences        | accepted |
 | [0028](0028-world-rules-and-social-responses.md)          | Scoped world rules, exceptions, factions, and social responses | accepted |
+| [0029](0029-meaning-and-canon.md)                         | Author-entered meaning records and read-only canon review      | accepted |
 
 ## Still open
 

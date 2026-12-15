@@ -1,8 +1,9 @@
-import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { HardDrive } from "lucide-react";
 import { toast } from "sonner";
 import type {
+  CanonReviewNavigation,
   DocumentSummary,
   EntityMention,
   NarrativeFrame,
@@ -34,6 +35,7 @@ import { ReviewQueueView } from "@/features/workspace/review-queue-view";
 import { ContinuityView } from "@/features/workspace/continuity-view";
 import { ReaderRevealsView } from "@/features/workspace/reader-reveals-view";
 import { WorldRulesView } from "@/features/workspace/world-rules-view";
+import { MeaningView } from "@/features/workspace/meaning-view";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 interface ProjectDialogProps {
@@ -45,6 +47,10 @@ interface ProjectDialogProps {
   documents: DocumentSummary[];
   onMentionSource: (mention: EntityMention) => void;
   onReviewSource: SourceOpenHandler;
+  onRulesSource: SourceOpenHandler;
+  onMeaningSource: SourceOpenHandler;
+  onCanonSource: SourceOpenHandler;
+  onCanonNavigate: (navigation: CanonReviewNavigation) => void;
   onContinuitySource: SourceOpenHandler;
   onRevealSource: SourceOpenHandler;
   view: View;
@@ -52,12 +58,21 @@ interface ProjectDialogProps {
 }
 
 export type View =
-  "project" | "narrative" | "rules" | "reveals" | "style" | "mentions" | "review" | "continuity";
+  | "project"
+  | "narrative"
+  | "rules"
+  | "meaning"
+  | "reveals"
+  | "style"
+  | "mentions"
+  | "review"
+  | "continuity";
 
 const TAB_ORDER: View[] = [
   "project",
   "narrative",
   "rules",
+  "meaning",
   "reveals",
   "style",
   "mentions",
@@ -74,6 +89,10 @@ export function ProjectDialog({
   documents,
   onMentionSource,
   onReviewSource,
+  onRulesSource,
+  onMeaningSource,
+  onCanonSource,
+  onCanonNavigate,
   onContinuitySource,
   onRevealSource,
   view,
@@ -103,6 +122,17 @@ export function ProjectDialog({
     setTimelineEditor(null);
     setArchiveTarget(null);
   };
+
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    if (panelRef.current) panelRef.current.scrollTop = 0;
+    const tab = document.getElementById(`project-tab-${view}`);
+    if (tab && typeof tab.scrollIntoView === "function") {
+      tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, [open, view]);
 
   const handleOpenChange = (next: boolean) => {
     if (closing) return;
@@ -195,7 +225,7 @@ export function ProjectDialog({
           </DialogHeader>
 
           <div
-            className="mt-5 flex shrink-0 flex-wrap items-center gap-x-1 gap-y-1 border-b border-rule"
+            className="scroll-thin mt-5 flex shrink-0 flex-nowrap items-center gap-x-1 overflow-x-auto overflow-y-hidden border-b border-rule"
             role="tablist"
             aria-label="Project views"
             onKeyDown={handleTabKeyDown}
@@ -223,6 +253,14 @@ export function ProjectDialog({
               onClick={() => onViewChange("rules")}
             >
               World rules
+            </TabButton>
+            <TabButton
+              active={view === "meaning"}
+              tabId="project-tab-meaning"
+              panelId="project-panel-meaning"
+              onClick={() => onViewChange("meaning")}
+            >
+              Themes &amp; tone
             </TabButton>
             <TabButton
               active={view === "reveals"}
@@ -266,7 +304,7 @@ export function ProjectDialog({
             </TabButton>
           </div>
 
-          <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
+          <div ref={panelRef} className="scroll-thin min-h-0 flex-1 overflow-y-auto">
             {view === "project" ? (
               <ProjectHealthView project={project} health={health} />
             ) : view === "reveals" ? (
@@ -281,9 +319,16 @@ export function ProjectDialog({
                 onSource={onMentionSource}
               />
             ) : view === "rules" ? (
-              <WorldRulesView documents={documents} onOpenSource={onRevealSource} />
+              <WorldRulesView documents={documents} onOpenSource={onRulesSource} />
+            ) : view === "meaning" ? (
+              <MeaningView documents={documents} onOpenSource={onMeaningSource} />
             ) : view === "review" ? (
-              <ReviewQueueView documents={documents} onOpenSource={onReviewSource} />
+              <ReviewQueueView
+                documents={documents}
+                onOpenSource={onReviewSource}
+                onCanonSource={onCanonSource}
+                onCanonNavigate={onCanonNavigate}
+              />
             ) : view === "continuity" ? (
               <ContinuityView onOpenSource={onContinuitySource} />
             ) : (
@@ -403,7 +448,12 @@ function TabButton({
       aria-selected={active}
       tabIndex={active ? 0 : -1}
       onClick={onClick}
-      className={`whitespace-nowrap border-b-2 px-2 py-2 text-meta uppercase tracking-[0.12em] transition-colors focus-visible:outline-vermilion ${
+      onFocus={(event) => {
+        if (typeof event.currentTarget.scrollIntoView === "function") {
+          event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+      }}
+      className={`shrink-0 whitespace-nowrap border-b-2 px-2 py-2 text-meta uppercase tracking-[0.12em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion ${
         active ? "border-vermilion text-ink" : "border-transparent text-ink-faint hover:text-ink"
       }`}
     >

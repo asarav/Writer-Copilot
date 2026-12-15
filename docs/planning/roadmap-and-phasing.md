@@ -66,9 +66,9 @@ work.
   [`authorial-style-profile.md`](../components/authorial-style-profile.md).
 
 Extraction and automatic merge remain Phase 3. Dynamic world state begins in Phase 4 and is
-delivered through Phase 4.4, including scoped world rules, exceptions, interpretations, and
-social responses as author-entered records with advisory notes only. Graph and timeline
-visualization is Phase 5. AI style analysis is Phase 6.
+delivered through Phase 4.5, including scoped world rules, exceptions, interpretations,
+social responses, author-entered meaning records, and read-only canon review; Phase 4 is
+complete. Graph and timeline visualization is Phase 5. AI style analysis is Phase 6.
 
 ## Phase 3 — Narrative extraction and retrieval
 
@@ -92,7 +92,10 @@ deterministic conflict warnings, and reader reveal boundaries, ADR 0026, and sch
 and event consequences, ADR 0027, and schema 16 in
 [`phase-4.3-plan.md`](phase-4.3-plan.md). Phase 4.4 is delivered in
 [`phase-4.4-plan.md`](phase-4.4-plan.md): scoped world rules, exceptions, interpretations,
-faction and social responses, and advisory rule notes with ADR 0028 and schema 17.
+faction and social responses, and advisory rule notes with ADR 0028 and schema 17. Phase 4.5 is
+delivered in [`phase-4.5-plan.md`](phase-4.5-plan.md): author-entered meaning records, the
+**Themes & tone** tab, and read-only canon review with ADR 0029 and schema 18. Phase 4 is
+complete; Phase 5 visualization is next.
 
 Historical note: Phase 4.3 was the previous checkpoint (ADR 0027, schema 16).
 
@@ -114,7 +117,7 @@ Historical note: Phase 4.3 was the previous checkpoint (ADR 0027, schema 16).
 
 ## Phase 4 — Meaning and world understanding
 
-Phases 4.1–4.3 are delivered. The remaining slices are outlined in
+Phases 4.1–4.5 are delivered, so Phase 4 is complete. The closed outline is in
 [`phase-4-rest-plan.md`](phase-4-rest-plan.md).
 
 - character profiles and time-varying states — 4.1 delivered: one enduring profile per character,
@@ -131,7 +134,10 @@ Phases 4.1–4.3 are delivered. The remaining slices are outlined in
   surfaces; ADR 0027, schema 16
 - scoped world rules and social response — 4.4 delivered: author-entered scoped rules, exceptions, interpretations, and faction or social responses with shared evidence, review, archive, and advisory rule notes; ADR 0028, schema 17
 - author-entered themes, messages, tone, emotional architecture, and canon workflows — 4.5
-- plot and temporal visualization
+  delivered: themes, motifs, thematic statements, tonal intent, and emotional beats with targets
+  and evidence in the **Themes & tone** tab, plus read-only canon review in the **Review** tab;
+  ADR 0029, schema 18
+- plot and temporal visualization — Phase 5
 
 ## Phase 5 — Visualization foundation
 

@@ -80,11 +80,13 @@ test("scans, filters, reviews, jumps to both sides, and keeps decisions across r
     expect(metrics.minFont).toBeGreaterThanOrEqual(10);
 
     const tabs = dialog.getByRole("tab");
-    await expect(tabs).toHaveCount(8);
+    await expect(tabs).toHaveCount(9);
+    const tabTops: number[] = [];
     for (const name of [
       "Project",
       "Narrative structure",
       "World rules",
+      "Themes & tone",
       "Reveals",
       "Style profile",
       "Mentions",
@@ -92,12 +94,15 @@ test("scans, filters, reviews, jumps to both sides, and keeps decisions across r
       "Continuity",
     ]) {
       const tab = dialog.getByRole("tab", { name });
+      await tab.scrollIntoViewIfNeeded();
       await expect(tab).toBeVisible();
       const tabBox = await tab.boundingBox();
       expect(tabBox).not.toBeNull();
       expect(tabBox!.x).toBeGreaterThanOrEqual(0);
       expect(tabBox!.x + tabBox!.width).toBeLessThanOrEqual(viewport.width);
+      tabTops.push(Math.round(tabBox!.y));
     }
+    expect(new Set(tabTops).size).toBe(1);
   }
 
   await page.setViewportSize({ width: 760, height: 900 });

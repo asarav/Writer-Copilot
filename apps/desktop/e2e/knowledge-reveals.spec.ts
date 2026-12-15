@@ -192,15 +192,19 @@ test("writes knowledge, shows conflicts, annotates stale evidence, adds a matchi
   await page.getByRole("button", { name: "Project health and settings" }).click();
   let projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   const tabs = projectDialog.getByRole("tab");
-  await expect(tabs).toHaveCount(8);
+  await expect(tabs).toHaveCount(9);
   const revealsTab = projectDialog.getByRole("tab", { name: "Reveals" });
   const rulesTab = projectDialog.getByRole("tab", { name: "World rules" });
+  const meaningTab = projectDialog.getByRole("tab", { name: "Themes & tone" });
   const narrativeTab = projectDialog.getByRole("tab", { name: "Narrative structure" });
   await narrativeTab.click();
   await expect(narrativeTab).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowRight");
   await expect(rulesTab).toBeFocused();
   await expect(rulesTab).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(meaningTab).toBeFocused();
+  await expect(meaningTab).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowRight");
   await expect(revealsTab).toBeFocused();
   await expect(revealsTab).toHaveAttribute("aria-selected", "true");
@@ -367,11 +371,13 @@ test("lays out knowledge and reveals at three desktop sizes", async ({ page }) =
     expect(revealMetrics.minFont).toBeGreaterThanOrEqual(10);
 
     const tabs = dialog.getByRole("tab");
-    await expect(tabs).toHaveCount(8);
+    await expect(tabs).toHaveCount(9);
+    const tabTops: number[] = [];
     for (const name of [
       "Project",
       "Narrative structure",
       "World rules",
+      "Themes & tone",
       "Reveals",
       "Style profile",
       "Mentions",
@@ -379,12 +385,15 @@ test("lays out knowledge and reveals at three desktop sizes", async ({ page }) =
       "Continuity",
     ]) {
       const tab = dialog.getByRole("tab", { name });
+      await tab.scrollIntoViewIfNeeded();
       await expect(tab).toBeVisible();
       const tabBox = await tab.boundingBox();
       expect(tabBox).not.toBeNull();
       expect(tabBox!.x).toBeGreaterThanOrEqual(0);
       expect(tabBox!.x + tabBox!.width).toBeLessThanOrEqual(viewport.width);
+      tabTops.push(Math.round(tabBox!.y));
     }
+    expect(new Set(tabTops).size).toBe(1);
 
     const card = revealCard(dialog, CLAIM);
     await expect(card).toBeVisible();

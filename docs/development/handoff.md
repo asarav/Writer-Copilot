@@ -6,7 +6,7 @@ decisions live in [`docs/adr`](../adr/README.md).
 
 ## Current state
 
-Milestones M0–M3 and Phases 2.1–3.6, 4.1, 4.2, and 4.3 are implemented:
+Milestones M0–M3 and Phases 2.1–3.6 and 4.1–4.5 are implemented:
 
 - engineering foundation (Tauri 2, Rust, React, tooling, agent harness);
 - project lifecycle (manifest, lock, SQLite, create/open/close/recent, health, backup);
@@ -64,6 +64,16 @@ Milestones M0–M3 and Phases 2.1–3.6, 4.1, 4.2, and 4.3 are implemented:
   timing, category, directness, basis, certainty, validity labels, review reset, terminal
   supersede, archive, shared evidence, deterministic history ordering, and the World state
   history and World consequences surfaces, schema version 16);
+- Phase 4.4 world rules and social responses (author-entered scoped world rules with exceptions,
+  interpretations, and shared evidence; the Project dialog **World rules** tab with a sticky
+  status filter bar; faction and social responses on Event and
+  organization/location/group/institution records; and read-only advisory Rule notes on
+  rule-based world changes; ADR 0028, schema version 17);
+- Phase 4.5 meaning records and canon review (author-entered themes, motifs, thematic statements,
+  tonal intent, and emotional beats with grouped chapter/scene/event targets and shared evidence
+  in the **Themes & tone** Project tab; a read-only **Canon overview** at the top of the
+  **Review** tab with issue/category filters, grouped items, surface navigation, and source
+  jumps with **Back to canon**; ADR 0029, schema version 18);
 
 Writer Copilot is desktop-only for power-user writers. Phone-width layouts, touch-first or
 phone-specific UI, and mobile runtime support are out of scope and are not defects. A 760×900
@@ -92,18 +102,20 @@ evidence, and the World state history and World consequences surfaces. Phase 4.4
 ADR 0028 and schema version 17: author-entered scoped world rules with exceptions,
 interpretations, and evidence; the Project dialog **World rules** tab; faction and social
 responses on Event and organization/location/group/institution records; and read-only advisory
-rule notes on rule-based world changes. Phase 4 is in progress; the remaining slices follow
-[`phase-4-rest-plan.md`](../planning/phase-4-rest-plan.md). DOCX/PDF/EPUB export, project archive,
-AI, character arcs, simulations and automatic rule evaluation, visualization, and publication
-are later. Deferred work and its triggers live in
+rule notes on rule-based world changes. Phase 4.5 is delivered with ADR 0029 and schema version
+18: author-entered meaning records in the **Themes & tone** tab and read-only canon review in the
+**Review** tab with exact source jumps and surface navigation. Phase 4 is complete; the closed
+outline is in [`phase-4-rest-plan.md`](../planning/phase-4-rest-plan.md). Phase 5 visualization
+is next. DOCX/PDF/EPUB export, project archive, AI, character arcs, simulations and automatic
+rule evaluation, and publication are later. Deferred work and its triggers live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Next actions
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
-2. Plan and implement the next Phase 4 slice in
-   [`phase-4-rest-plan.md`](../planning/phase-4-rest-plan.md). Reuse the existing transition,
-   rule, anchor, review, audit, and continuity conventions; keep suggestions advisory.
+2. Plan and implement the first Phase 5 visualization slice from
+   [`roadmap-and-phasing.md`](../planning/roadmap-and-phasing.md), reusing existing structured
+   records, provenance, and review conventions.
 3. Keep mention, extraction, dialogue, and continuity scans explicit. They never run on open,
    typing, autosave, or commit.
 

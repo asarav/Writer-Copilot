@@ -941,3 +941,72 @@ test("the world rules tab, social response surfaces, and their dialogs have no d
     await expect(openEntities).toHaveCount(0);
   }
 });
+
+test("the themes & tone tab, meaning dialogs, and canon overview have no detectable accessibility violations at three desktop sizes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+
+  await page.getByRole("button", { name: "Project health and settings" }).click();
+  let projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
+  await projectDialog.getByRole("tab", { name: "Themes & tone" }).click();
+  await projectDialog.getByRole("button", { name: "Add meaning" }).click();
+  const setupDialog = page.getByRole("dialog", { name: "Add a meaning record." });
+  await setupDialog.getByLabel("Title").fill("Accessible tide theme");
+  await setupDialog.getByLabel("Statement").fill("Return changes what home means.");
+  await expect(setupDialog.getByLabel("Frame")).toBeEnabled();
+  await expect(setupDialog.getByRole("button", { name: "Add meaning" })).toBeEnabled();
+  await page.keyboard.press("Control+Enter");
+  await expect(setupDialog).toHaveCount(0);
+  await expect(projectDialog.getByText("Accessible tide theme")).toBeVisible();
+  await projectDialog.getByRole("button", { name: "Close dialog" }).click();
+  await expect(projectDialog).toHaveCount(0);
+
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 1280, height: 800 },
+    { width: 760, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.getByRole("button", { name: "Project health and settings" }).click();
+    projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
+    await projectDialog.getByRole("tab", { name: "Themes & tone" }).click();
+    await expect(projectDialog.getByText("Accessible tide theme")).toBeVisible();
+    const tabTops = await projectDialog
+      .locator('[role="tab"]')
+      .evaluateAll((tabs) => tabs.map((tab) => Math.round(tab.getBoundingClientRect().top)));
+    expect(new Set(tabTops).size).toBe(1);
+    await waitForAnimations(projectDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+
+    await projectDialog.getByRole("button", { name: "Edit" }).click();
+    const meaningDialog = page.getByRole("dialog", { name: "Edit meaning record." });
+    await expect(meaningDialog).toBeVisible();
+    const box = await meaningDialog.boundingBox();
+    if (!box) throw new Error("The meaning dialog should have a bounding box.");
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+    expect(await meaningDialog.evaluate((node) => getComputedStyle(node).overflowY)).toBe("auto");
+    await waitForAnimations(meaningDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await meaningDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(meaningDialog).toHaveCount(0);
+
+    await projectDialog.getByRole("tab", { name: "Review" }).click();
+    await expect(projectDialog.getByRole("heading", { name: "Canon overview" })).toBeVisible();
+    await expect(projectDialog.getByText("Accessible tide theme").first()).toBeVisible();
+    await waitForAnimations(projectDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await projectDialog.getByRole("button", { name: "Close dialog" }).click();
+    await expect(projectDialog).toHaveCount(0);
+  }
+});

@@ -166,6 +166,20 @@ non-rejected rules over active rule-based transitions and returns only `no_match
 `possible_exception` notes. No simulation, automatic canon change, or model call exists. See
 [ADR 0028](../adr/0028-world-rules-and-social-responses.md).
 
+**Phase 4.5 implementation (schema 18):** `meaning_records` stores author-entered themes, motifs,
+thematic statements, tonal intent, and emotional beats with kind, title, statement, bounded
+labels, required active frame, optional active timeline, validity labels, certainty, review, and
+archive timestamps. `meaning_record_targets` links a record to chapter documents, scenes, or
+events with a unique target pair and Rust-side same-project active-target validation on writes;
+reads resolve same-project archived targets with archived labels. `meaning_record_evidence` joins
+shared evidence with unique pairs, cascading cleanup, and an evidence index. Shared orphan-evidence
+cleanup and loaders include the new join table. Canon review is derived on read and never stored:
+`get_canon_review_summary` and `list_canon_review_items` reuse existing review states, fail-closed
+stale-anchor checks, open continuity findings, and deterministic knowledge conflicts to report
+unreviewed, deferred, stale evidence, open continuity, and knowledge-conflict items with source
+and navigation data. No model interpretation, automatic theme detection, second canon write path,
+or automatic canon change exists. See [ADR 0029](../adr/0029-meaning-and-canon.md).
+
 Phase 3.4 replaces the derived search index with `search_blocks` and
 `search_indexed_revisions`. `search_blocks` stores raw top-level block text for every committed
 revision of every active document, with document, revision, node ID, and the real top-level block

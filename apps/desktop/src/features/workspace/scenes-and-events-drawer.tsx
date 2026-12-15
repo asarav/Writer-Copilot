@@ -45,6 +45,9 @@ interface ScenesAndEventsDrawerProps {
   documents: DocumentSummary[];
   view?: View;
   onViewChange?: (view: View) => void;
+  focusSceneId?: string | null;
+  focusSceneDocumentId?: string | null;
+  focusEventId?: string | null;
   onOpenSource: SourceOpenHandler;
 }
 
@@ -56,17 +59,24 @@ export function ScenesAndEventsDrawer({
   documents,
   view: controlledView,
   onViewChange,
+  focusSceneId,
+  focusSceneDocumentId,
+  focusEventId,
   onOpenSource,
 }: ScenesAndEventsDrawerProps) {
   const queryClient = useQueryClient();
   const [internalView, setInternalView] = useState<View>("scenes");
   const view = controlledView ?? internalView;
   const setView = onViewChange ?? setInternalView;
-  const [documentFilter, setDocumentFilter] = useState(documents[0]?.id ?? "");
+  const [documentFilter, setDocumentFilter] = useState(
+    focusSceneDocumentId && documents.some((document) => document.id === focusSceneDocumentId)
+      ? focusSceneDocumentId
+      : (documents[0]?.id ?? ""),
+  );
   const [sceneQuery, setSceneQuery] = useState("");
   const [eventQuery, setEventQuery] = useState("");
-  const [selectedSceneId, setSelectedSceneId] = useState<string | null>(null);
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const [selectedSceneId, setSelectedSceneId] = useState<string | null>(focusSceneId ?? null);
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(focusEventId ?? null);
   const sceneFilterRef = useRef<HTMLInputElement>(null);
   const eventFilterRef = useRef<HTMLInputElement>(null);
   const [sceneDialog, setSceneDialog] = useState<{ scene?: Scene } | null>(null);

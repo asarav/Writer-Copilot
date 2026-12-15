@@ -45,6 +45,7 @@ interface EntitiesDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   documents: DocumentSummary[];
+  focusEntityId?: string | null;
   onOpenSource: SourceOpenHandler;
 }
 
@@ -52,12 +53,13 @@ export function EntitiesDrawer({
   open,
   onOpenChange,
   documents,
+  focusEntityId,
   onOpenSource,
 }: EntitiesDrawerProps) {
   const queryClient = useQueryClient();
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<EntityKind | "">("");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(focusEntityId ?? null);
   const [createOpen, setCreateOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [factTarget, setFactTarget] = useState<{ entityId: string; fact?: EntityFact } | null>(

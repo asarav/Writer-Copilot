@@ -14,6 +14,10 @@ function renderDialog(
   onReviewSource: (...args: unknown[]) => void = () => undefined,
   onContinuitySource: (...args: unknown[]) => void = () => undefined,
   onRevealSource: (...args: unknown[]) => void = () => undefined,
+  onRulesSource: (...args: unknown[]) => void = () => undefined,
+  onMeaningSource: (...args: unknown[]) => void = () => undefined,
+  onCanonSource: (...args: unknown[]) => void = () => undefined,
+  onCanonNavigate: (...args: unknown[]) => void = () => undefined,
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -35,6 +39,10 @@ function renderDialog(
           documents={documents}
           onMentionSource={onMentionSource}
           onReviewSource={onReviewSource}
+          onRulesSource={onRulesSource}
+          onMeaningSource={onMeaningSource}
+          onCanonSource={onCanonSource}
+          onCanonNavigate={onCanonNavigate}
           onContinuitySource={onContinuitySource}
           onRevealSource={onRevealSource}
           view={view}
@@ -58,6 +66,27 @@ beforeEach(async () => {
 });
 
 describe("ProjectDialog tabs", () => {
+  it("scrolls tabs into view and resets panel scroll when switching views", async () => {
+    const user = userEvent.setup();
+    const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;
+    const original = HTMLElement.prototype.scrollIntoView;
+    const scrollIntoView = vi.fn();
+    HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    try {
+      renderDialog(workspace.project);
+      await user.click(screen.getByRole("tab", { name: "Themes & tone" }));
+      await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+      const meaningPanel = await screen.findByRole("tabpanel", { name: "Themes & tone" });
+      const scroller = meaningPanel.parentElement!;
+      scroller.scrollTop = 240;
+      await user.click(screen.getByRole("tab", { name: "Review" }));
+      await waitFor(() => expect(scroller.scrollTop).toBe(0));
+      expect(await screen.findByRole("heading", { name: "Canon overview" })).toBeInTheDocument();
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
+  });
+
   it("links tabs to panels and moves with arrow, Home, and End keys", async () => {
     const user = userEvent.setup();
     const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;
@@ -89,6 +118,16 @@ describe("ProjectDialog tabs", () => {
       "project-panel-rules",
     );
     expect(await screen.findByRole("heading", { name: "World rules" })).toBeInTheDocument();
+
+    await user.keyboard("{ArrowRight}");
+    const meaningTab = screen.getByRole("tab", { name: "Themes & tone" });
+    expect(meaningTab).toHaveFocus();
+    expect(meaningTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel", { name: "Themes & tone" })).toHaveAttribute(
+      "id",
+      "project-panel-meaning",
+    );
+    expect(await screen.findByRole("heading", { name: "Themes & tone" })).toBeInTheDocument();
 
     await user.keyboard("{ArrowRight}");
     const revealsTab = screen.getByRole("tab", { name: "Reveals" });

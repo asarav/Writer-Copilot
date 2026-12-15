@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ExternalLink, Loader2 } from "lucide-react";
 import type {
+  CanonReviewNavigation,
   DocumentSummary,
   EntitySummary,
   ReviewQueueItem,
@@ -15,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { DialogueReviewDialog } from "@/features/workspace/dialogue-review-dialog";
 import { MentionReviewDialog } from "@/features/workspace/mention-review-dialog";
 import { ProposalReviewDialog } from "@/features/workspace/scene-event-proposals";
+import { CanonReviewSection } from "@/features/workspace/canon-review-section";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 const PAGE = 50;
@@ -41,9 +43,13 @@ type StatusFilter = "all" | ReviewQueueStatus;
 export function ReviewQueueView({
   documents,
   onOpenSource,
+  onCanonSource,
+  onCanonNavigate,
 }: {
   documents: DocumentSummary[];
   onOpenSource: SourceOpenHandler;
+  onCanonSource: SourceOpenHandler;
+  onCanonNavigate: (navigation: CanonReviewNavigation) => void;
 }) {
   const queryClient = useQueryClient();
   const [kind, setKind] = useState<KindFilter>("all");
@@ -84,6 +90,10 @@ export function ReviewQueueView({
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ["review-queue"] });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.canonReviewSummary }),
+      queryClient.invalidateQueries({ queryKey: ["canon-review-items"] }),
+    ]);
   };
 
   return (
@@ -93,6 +103,8 @@ export function ReviewQueueView({
       aria-labelledby="project-tab-review"
       className="mt-5"
     >
+      <CanonReviewSection onOpenRecord={onCanonNavigate} onOpenSource={onCanonSource} />
+      <hr className="my-5 border-rule/60" />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-xl">
           <h3 className="font-serif text-xl text-ink">Review queue</h3>

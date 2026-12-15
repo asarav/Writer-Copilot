@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type {
+  CanonReviewNavigation,
   DocumentContent,
   DocumentSummary,
   EntityMention,
@@ -117,6 +118,10 @@ export function WorkspaceScreen() {
   const [historicalSource, setHistoricalSource] = useState<HistoricalSourceRequest | null>(null);
   const [entitiesOpen, setEntitiesOpen] = useState(false);
   const [scenesOpen, setScenesOpen] = useState(false);
+  const [entityFocusId, setEntityFocusId] = useState<string | null>(null);
+  const [sceneFocusId, setSceneFocusId] = useState<string | null>(null);
+  const [sceneFocusDocumentId, setSceneFocusDocumentId] = useState<string | null>(null);
+  const [eventFocusId, setEventFocusId] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -538,6 +543,85 @@ export function WorkspaceScreen() {
     });
   };
 
+  const handleRulesSource: SourceOpenHandler = (target) => {
+    void openSource({
+      target,
+      close: () => setProjectOpen(false),
+      backLabel: "Back to world rules",
+      onBack: () => {
+        setProjectOpen(true);
+        setProjectView("rules");
+      },
+      description: sourceDescription(target),
+      staleMessage: "The chapter changed since this evidence was saved.",
+      staleHelp: "Edit the world rule to choose a current committed source.",
+    });
+  };
+
+  const handleMeaningSource: SourceOpenHandler = (target) => {
+    void openSource({
+      target,
+      close: () => setProjectOpen(false),
+      backLabel: "Back to themes & tone",
+      onBack: () => {
+        setProjectOpen(true);
+        setProjectView("meaning");
+      },
+      description: sourceDescription(target),
+      staleMessage: "The chapter changed since this evidence was saved.",
+      staleHelp: "Edit the meaning record to choose a current committed source.",
+    });
+  };
+
+  const handleCanonSource: SourceOpenHandler = (target) => {
+    void openSource({
+      target,
+      close: () => setProjectOpen(false),
+      backLabel: "Back to canon",
+      onBack: () => {
+        setProjectOpen(true);
+        setProjectView("review");
+      },
+      description: sourceDescription(target),
+      staleMessage: "The chapter changed since this source was saved.",
+      staleHelp: "Stale source jumps are disabled. Review the item again.",
+    });
+  };
+
+  const handleCanonNavigate = (navigation: CanonReviewNavigation) => {
+    if (navigation.surface === "entities") {
+      setProjectOpen(false);
+      setSceneFocusId(null);
+      setSceneFocusDocumentId(null);
+      setEventFocusId(null);
+      setEntityFocusId(navigation.entityId ?? null);
+      setEntitiesOpen(true);
+      return;
+    }
+    if (navigation.surface === "scenes_events") {
+      setProjectOpen(false);
+      setEntityFocusId(null);
+      if (navigation.eventId) {
+        setScenesView("events");
+        setEventFocusId(navigation.eventId);
+        setSceneFocusId(null);
+        setSceneFocusDocumentId(null);
+      } else {
+        setScenesView("scenes");
+        setSceneFocusId(navigation.sceneId ?? null);
+        setSceneFocusDocumentId(navigation.documentId ?? null);
+        setEventFocusId(null);
+      }
+      setScenesOpen(true);
+      return;
+    }
+    setProjectOpen(true);
+    if (navigation.surface === "project_rules") setProjectView("rules");
+    else if (navigation.surface === "project_meaning") setProjectView("meaning");
+    else if (navigation.surface === "project_continuity") setProjectView("continuity");
+    else setProjectView("review");
+  };
+
   const handleContinuitySource: SourceOpenHandler = (target) => {
     void openSource({
       target,
@@ -826,19 +910,39 @@ export function WorkspaceScreen() {
       />
       <Suspense fallback={null}>
         <EntitiesDrawer
+          key={entityFocusId ? `entity-focus-${entityFocusId}` : "entities"}
           open={entitiesOpen}
-          onOpenChange={setEntitiesOpen}
+          onOpenChange={(next) => {
+            setEntitiesOpen(next);
+            if (!next) setEntityFocusId(null);
+          }}
           documents={documents}
+          focusEntityId={entityFocusId}
           onOpenSource={handleEntitySource}
         />
       </Suspense>
       <Suspense fallback={null}>
         <ScenesAndEventsDrawer
+          key={
+            sceneFocusId || eventFocusId
+              ? `scenes-focus-${sceneFocusId ?? eventFocusId}`
+              : "scenes-events"
+          }
           open={scenesOpen}
-          onOpenChange={setScenesOpen}
+          onOpenChange={(next) => {
+            setScenesOpen(next);
+            if (!next) {
+              setSceneFocusId(null);
+              setSceneFocusDocumentId(null);
+              setEventFocusId(null);
+            }
+          }}
           documents={documents}
           view={scenesView}
           onViewChange={setScenesView}
+          focusSceneId={sceneFocusId}
+          focusSceneDocumentId={sceneFocusDocumentId}
+          focusEventId={eventFocusId}
           onOpenSource={handleScenesSource}
         />
       </Suspense>
@@ -876,6 +980,10 @@ export function WorkspaceScreen() {
           documents={documents}
           onMentionSource={handleMentionSource}
           onReviewSource={handleReviewSource}
+          onRulesSource={handleRulesSource}
+          onMeaningSource={handleMeaningSource}
+          onCanonSource={handleCanonSource}
+          onCanonNavigate={handleCanonNavigate}
           onContinuitySource={handleContinuitySource}
           onRevealSource={handleRevealSource}
           view={projectView}

@@ -8,6 +8,40 @@ versioning once public releases begin.
 
 ### Added
 
+- Phase 4.5 author-entered meaning records and read-only canon review with schema version 18.
+  Migration `0018_meaning_and_canon.sql` adds `meaning_records`, `meaning_record_targets`, and
+  `meaning_record_evidence`, with checks, restrictive foreign keys, unique target/evidence pairs,
+  cascading cleanup, indexes, and v17→v18 backup/upgrade and constraint coverage. Author-entered
+  themes, motifs, thematic statements, tonal intent, and emotional beats support kind, title,
+  statement, bounded labels, required active frame, optional active timeline, valid-from/to
+  labels, certainty, review/archive state, and shared evidence. Target replacement is atomic;
+  writes validate active same-project targets while reads keep same-project archived targets with
+  archived labels; edits reset review; `superseded` is terminal; archive locks. Eight IPC commands
+  (`list_meaning_records`, `save_meaning_record`, `review_meaning_record`,
+  `archive_meaning_record`, `link_meaning_record_evidence`, `unlink_meaning_record_evidence`,
+  `get_canon_review_summary`, `list_canon_review_items`) use regenerated contracts (217 types),
+  API bindings, invalidation, and mocks in `src/lib/mock/meaning.ts` and `canon.ts` with load
+  migration and parity tests. Canon review is computed on read and never writes records; it
+  reuses existing review, stale-evidence, continuity, and knowledge-conflict calculations.
+- **Themes & tone** Project tab after **World rules**, with kind and review-status filter chips
+  and independent counts, reset empty state, Add meaning, cards with kind, statement, certainty,
+  frame/timeline/validity labels, labels, target chips (including archived labels), author
+  provenance, review badge, evidence, and review/edit/supersede/archive actions. The meaning
+  dialog uses `staleTime: 0`, disables selects until ready, focuses the first field, supports
+  `Ctrl/Cmd+Enter`, inline alerts, focus return, read-only archived/superseded states, and a
+  grouped chapter/scene/event target picker with filter and selected chips. Read-only **Canon
+  overview** at the top of **Review** shows issue chips and category filter, groups items by
+  category with reason, provenance, source jumps, **Open** surface buttons, **Load more**, and
+  empty/error/no-match states; source jumps use a **Back to canon** toast action.
+- Project dialog tab strip is now a single-row horizontally scrollable tablist with roving
+  Arrow/Home/End focus, active/focused tab `scrollIntoView`, visible focus, and panel scroll reset
+  on view change, so nine tabs fit 1440, 1280, and 760 widths without wrapping.
+- Phase 4.4 browser-audit and UX cleanup: World rules status filter bar is sticky and reachable
+  after nested saves; event record actions moved before World consequences and Social responses;
+  shared dialogs cap height to the viewport and scroll internally at small desktop heights;
+  corrected the rule-note component-doc wording; split `world-rules-view.tsx` into card/dialog
+  modules and `social-responses-section.tsx` into card/dialog modules; added RTL, Playwright,
+  and axe regressions for the fixes.
 - Phase 4.4 scoped world rules and social responses with schema version 17. Migration
   `0017_world_rules_and_social_responses.sql` adds `world_rules`, `world_rule_exceptions`,
   `world_rule_interpretations`, `social_responses`, `world_rule_evidence`, and

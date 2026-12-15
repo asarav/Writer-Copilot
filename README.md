@@ -4,7 +4,7 @@ A local-first, open-source creative environment for fiction writers. The product
 
 ## Implementation status
 
-The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6 and 4.1–4.4**:
+The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6 and 4.1–4.5**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -59,8 +59,16 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–3.
   rule-based world changes only; and faction or social responses on Event records and
   organization/location/group/institution records. Rules are never evaluated automatically and
   suggestions never change records. ADR 0028 and schema 17 cover this slice.
+- **Meaning records and canon review:** author-entered themes, motifs, thematic statements, tonal
+  intent, and emotional beats with kind, statement, certainty, labels, frame/timeline/validity
+  context, grouped chapter/scene/event targets, review, archive, and shared evidence in the
+  **Themes & tone** Project tab. A read-only **Canon overview** at the top of the **Review** tab
+  summarizes unreviewed, deferred, stale-evidence, open-continuity, and knowledge-conflict items
+  and opens each item's existing surface or source passage. No model interpretation, automatic
+  theme detection, or second canon write path exists. ADR 0029 and schema 18 cover this slice.
 
-Simulations, automatic rule evaluation, publication, and AI capabilities are **not implemented yet**.
+Phase 4 is complete; Phase 5 visualization is next. Simulations, automatic rule evaluation,
+publication, and AI capabilities are **not implemented yet**.
 DOCX/PDF export and other deferred work are tracked in
 [`docs/planning/deferred-work.md`](docs/planning/deferred-work.md). See
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md) and

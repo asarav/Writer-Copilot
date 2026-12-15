@@ -32,8 +32,10 @@ anchors with fail-closed staleness, ADR 0026, and schema version 15. Phase 4.3 i
 author-entered world state transitions and event consequences with explicit review, evidence, and
 deterministic history ordering, ADR 0027, and schema version 16. Phase 4.4 is delivered:
 author-entered scoped world rules, exceptions, interpretations, faction and social responses,
-and read-only advisory rule notes with ADR 0028 and schema version 17. Phase 4 is in progress;
-the remaining slices are outlined in [`docs/planning/phase-4-rest-plan.md`](docs/planning/phase-4-rest-plan.md).
+and read-only advisory rule notes with ADR 0028 and schema version 17. Phase 4.5 is delivered:
+author-entered meaning records in the **Themes & tone** tab and read-only canon review in the
+**Review** tab with ADR 0029 and schema version 18. Phase 4 is complete. Phase 5 visualization is
+next; see [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md).
 The long-term product vision lives in
 [`MASTER-SPEC.md`](MASTER-SPEC.md) and the component specifications in
 [`docs/components/`](docs/components/).
