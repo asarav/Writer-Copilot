@@ -123,6 +123,20 @@ Archived states leave active lists and cannot be edited; profiles have no review
 slice. Writes never change manuscript text, facts, relationships, scenes, events, world profiles,
 frames, or timelines. See [ADR 0025](../adr/0025-character-profiles-and-states.md).
 
+Phase 4.2 adds `character_knowledge`, `character_knowledge_evidence`, and `reader_reveals` in schema
+version 15. Author-entered knowledge rows store an active character knower, trimmed claim and
+normalized claim (Unicode lowercase with collapsed whitespace and preserved punctuation), stance,
+accuracy, required active frame, optional active timeline and event, optional time and validity
+labels, review state and note, archive time, and timestamps. Shared evidence joins add duplicate
+protection and safe cleanup; edits reset review to `unreviewed`, `superseded` is terminal, and
+archived rows cannot change. Reader reveals store a claim with a committed revision, block, optional
+character range, snapshot excerpt, excerpt hash, and archive time; reads and edits fail closed on
+staleness and never re-anchor automatically. Conflict warnings are computed deterministically over
+active unresolved rows with the same character, normalized claim, frame, and timeline. Exact
+normalized-claim equality links reader reveals to knowledge as a visible aid. Nothing is inferred,
+propagated, or scored. See
+[ADR 0026](../adr/0026-character-knowledge-and-reveal-boundaries.md).
+
 Phase 3.4 replaces the derived search index with `search_blocks` and
 `search_indexed_revisions`. `search_blocks` stores raw top-level block text for every committed
 revision of every active document, with document, revision, node ID, and the real top-level block
@@ -233,6 +247,11 @@ dynamic state or event consequence is stored. See [ADR 0017](../adr/0017-world-r
 active character entity; `character_states` stores multiple time-varying states with a required
 active frame, optional active timeline and event, time and validity labels, and archive time.
 Shared evidence links cover both tables. See [ADR 0025](../adr/0025-character-profiles-and-states.md).
+
+**Phase 4.2 implementation:** `character_knowledge` stores author-entered stance, accuracy, frame,
+timeline, event, time, and validity labels per character claim; `reader_reveals` stores committed
+manuscript anchors and excerpts for what the reader has been shown. See
+[ADR 0026](../adr/0026-character-knowledge-and-reveal-boundaries.md).
 
 Represent time-varying state as versioned facts or state snapshots with explicit valid-time ranges and evidence. Keep enduring traits distinct from temporary states.
 

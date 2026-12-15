@@ -7,8 +7,8 @@ changes. Each slice needs its own execution plan, ADR, schema migration when it 
 and Rust, mock, Vitest, Playwright, and accessibility coverage.
 
 Phase 4.1 is delivered in [`phase-4.1-plan.md`](phase-4.1-plan.md): schema 14, ADR 0025,
-character profiles, and time-varying character states in the Entities drawer. Phase 4.2 is in
-progress in [`phase-4.2-plan.md`](phase-4.2-plan.md) with ADR 0026 and schema 15.
+character profiles, and time-varying character states in the Entities drawer. Phase 4.2 is
+delivered in [`phase-4.2-plan.md`](phase-4.2-plan.md) with ADR 0026 and schema 15.
 
 | Slice | Outcome                                                                                      | Requirements                      | Decision | Schema | Depends on     |
 | ----- | -------------------------------------------------------------------------------------------- | --------------------------------- | -------- | ------ | -------------- |
@@ -58,7 +58,7 @@ and continuity checks over states.
 
 ## 4.2 Character knowledge and reader reveal boundaries
 
-In progress in [`phase-4.2-plan.md`](phase-4.2-plan.md) with
+Delivered in [`phase-4.2-plan.md`](phase-4.2-plan.md) with
 [ADR 0026](../adr/0026-character-knowledge-and-reveal-boundaries.md) and the
 [character knowledge component](../components/character-knowledge-and-reveals.md).
 
@@ -70,11 +70,13 @@ point, and what the reader has been shown.
 ### Scope
 
 - author-entered knowledge states with knower, claim, stance (`knows`, `believes`, `suspects`,
-  `misunderstands`, `conceals`), accuracy marker, optional source event, frame, timeline,
-  validity labels, and evidence;
-- reveal boundaries keyed to committed block positions or revision anchors so analysis can tell
-  what the reader could know;
-- review and correction workflows; conflicting knowledge stays visible and author-confirmed;
+  `misunderstands`, `conceals`), accuracy marker, required active frame, optional active
+  timeline and source event, time and validity labels, review reset and terminal supersede,
+  archive, and shared evidence;
+- reader reveals keyed to committed block anchors with snapshot excerpts, fail-closed staleness,
+  explicit re-anchoring only through edit, and exact normalized-claim matching to knowledge;
+- review and correction workflows; deterministic conflicting knowledge stays visible and
+  reviewable;
 - no model inference, no spoiler detection scoring, and no automatic knowledge propagation.
 
 ### Dependencies
@@ -85,9 +87,11 @@ point, and what the reader has been shown.
 
 ### Exit criteria
 
-- Knowledge can differ by character and story point without contradiction.
+- Knowledge can differ by character and story point without contradiction, and conflicts stay
+  visible for author review.
 - Every knowledge record shows its evidence or explicit author provenance.
-- A stale source fails closed and never silently moves.
+- Reader reveals list in manuscript order and match knowledge only by exact normalized claim.
+- A stale source fails closed and never silently moves; editing requires explicit re-anchoring.
 
 ## 4.3 World state transitions and consequences
 

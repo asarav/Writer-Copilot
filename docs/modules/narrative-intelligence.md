@@ -151,6 +151,15 @@ Delivered:
 - stale detection and a visible stale warning that never moves the anchor;
 - project ownership checks on every read and write.
 
-Not delivered: extraction, automatic resolution, merge, split, character knowledge, reader reveal
-boundaries, plotlines, and the full temporal model. These remain later phases and need their own
-ADRs. Relationships, scenes, and events are delivered in Phases 2.2 and 2.4.
+Not delivered: extraction, automatic resolution, merge, split, plotlines, and the full temporal
+model. These remain later phases and need their own ADRs. Relationships, scenes, and events are
+delivered in Phases 2.2 and 2.4.
+
+## 11. Phase 4.2 implementation status
+
+Phase 4.2 delivers author-entered character knowledge and reader reveal boundaries with ADR 0026,
+schema version 15, and nine commands. Knowledge records keep stance, accuracy, frame, timeline,
+event, time, validity, review, archive, and shared evidence; same-claim conflicts stay visible for
+author review. Reader reveals anchor to committed manuscript blocks with snapshot excerpts and
+fail-closed staleness, never re-anchor automatically, and match character knowledge only by exact
+normalized wording. No model, inferred reveal, spoiler score, or automatic propagation is added.

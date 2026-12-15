@@ -97,6 +97,11 @@ Track reveal order and character knowledge to support:
 - retrospective reinterpretation
 - spoiler-aware summaries and editorial review
 
+Phase 4.2 makes this foundation explicit for authored knowledge and reader reveals: character
+knowledge records story-point beliefs and reader reveals anchor claims to committed manuscript
+blocks. Reveal order remains separate from story chronology, staleness fails closed, and no spoiler
+scoring or automatic propagation is added.
+
 ## 9. Visualizations
 
 Provide:

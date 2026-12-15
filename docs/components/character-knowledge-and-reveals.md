@@ -1,6 +1,6 @@
 # Character Knowledge and Reader Reveals
 
-- **Status:** in progress in Phase 4.2
+- **Status:** implemented in Phase 4.2
 - **Requirements:** NI-006, CH-001
 - **Decision:** [ADR 0026](../adr/0026-character-knowledge-and-reveal-boundaries.md)
 - **Schema:** version 15, migration `0015_character_knowledge_and_reveals.sql`
@@ -90,7 +90,9 @@ confirmation, and matching knowledge chips. Add/Edit mirrors the evidence block 
 Knowledge and reveal writes invalidate both query families because matching references cross them.
 
 All surfaces keep visible focus, labelled controls, keyboard access, named icon-only buttons, and
-layouts usable at 1440×1000, 1280×800, and 760×900.
+layouts usable at 1440×1000, 1280×800, and 760×900. Knowledge and reveal dialogs focus the claim
+field, submit with `Ctrl/Cmd+Enter`, and show a visible shortcut hint. The seven Project tabs use
+Left/Right/Home/End roving focus and wrap at small desktop widths.
 
 ## Out of scope
 

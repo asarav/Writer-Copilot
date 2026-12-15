@@ -1,6 +1,6 @@
 # Phase 4.2 plan: character knowledge and reader reveal boundaries
 
-- **Status:** in progress
+- **Status:** delivered
 - **Requirements:** NI-006, CH-001
 - **Depends on:** Phase 4.1 profiles and states, Phase 2.3 frames and timelines, Phase 3.4 anchors
 - **Decision:** [ADR 0026](../adr/0026-character-knowledge-and-reveal-boundaries.md)

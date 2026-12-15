@@ -6,7 +6,7 @@ decisions live in [`docs/adr`](../adr/README.md).
 
 ## Current state
 
-Milestones M0–M3 and Phases 2.1–3.6 and 4.1 are implemented:
+Milestones M0–M3 and Phases 2.1–3.6, 4.1, and 4.2 are implemented:
 
 - engineering foundation (Tauri 2, Rust, React, tooling, agent harness);
 - project lifecycle (manifest, lock, SQLite, create/open/close/recent, health, backup);
@@ -53,6 +53,12 @@ Milestones M0–M3 and Phases 2.1–3.6 and 4.1 are implemented:
   time-varying states with kind, label, details, active frame, optional active timeline and
   event, time and validity labels, archive, shared evidence, stale warnings, and the Character
   profile and States over time sections);
+- Phase 4.2 character knowledge and reader reveals (author-entered knowledge records with active
+  character knower, claim, stance, accuracy, required active frame, optional active timeline and
+  event, time and validity labels, review reset, terminal supersede, archive, shared evidence,
+  deterministic conflict warnings, and exact normalized-claim matching; reader reveals anchored
+  to committed blocks with snapshot excerpts, fail-closed staleness, explicit re-anchoring, and the
+  Knowledge and beliefs section and Reveals tab);
 
 Writer Copilot is desktop-only for power-user writers. Phone-width layouts, touch-first or
 phone-specific UI, and mobile runtime support are out of scope and are not defects. A 760×900
@@ -73,8 +79,10 @@ shared read-model review queue over mentions, proposals, and dialogue. Phase 3.6
 ADR 0024 and schema version 13: deterministic continuity analysis over confirmed facts, scenes,
 and events, with reviewed survival and stale sources. Phase 3 is complete. Phase 4.1 is delivered
 with ADR 0025 and schema version 14: author-entered character profiles and time-varying states
-in the Entities drawer. Phase 4 is in progress; next is Phase 4.2 character knowledge and reader
-reveal boundaries. DOCX/PDF/EPUB export, project archive, AI, character arcs, dynamic world
+in the Entities drawer. Phase 4.2 is delivered with ADR 0026 and schema version 15: author-entered
+character knowledge, deterministic conflict warnings, and reader reveals anchored to committed
+blocks in the Entities drawer and Project dialog. Phase 4 is in progress; next is Phase 4.3 world
+state transitions and consequences. DOCX/PDF/EPUB export, project archive, AI, character arcs, dynamic world
 state, visualization, and publication are later. Deferred work and its triggers
 live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
@@ -82,9 +90,8 @@ live in
 ## Next actions
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
-2. Plan and implement Phase 4.2 character knowledge and reader reveal boundaries. Reuse the
-   character profile/state patterns, anchors, review states, audit conventions, and continuity
-   findings.
+2. Plan and implement Phase 4.3 world state transitions and consequences. Reuse the character
+   knowledge/profile patterns, anchors, review states, audit conventions, and continuity findings.
 3. Keep mention, extraction, dialogue, and continuity scans explicit. They never run on open,
    typing, autosave, or commit.
 
@@ -111,10 +118,10 @@ The browser preview is a design and test harness. It uses `localStorage` and a m
 
 ```sh
 pnpm check               # format, lint, typecheck, Rust + web tests, agent config
-pnpm test:rust           # cargo test --workspace (349 pass, 1 ignored)
-pnpm test:web            # Vitest (86 tests)
-pnpm test:e2e            # Playwright flows (56 pass, 1 opt-in perf skip)
-pnpm test:a11y           # Playwright + axe (19 checks, reduced motion)
+pnpm test:rust           # cargo test --workspace (370 pass, 1 ignored)
+pnpm test:web            # Vitest (98 tests)
+pnpm test:e2e            # Playwright flows (60 pass, 1 opt-in perf skip)
+pnpm test:a11y           # Playwright + axe (20 checks, reduced motion)
 pnpm contracts:check     # generated DTO freshness
 pnpm agents:check        # generated agent adapter freshness and links
 pnpm perf:aggregate      # summarize the last five 130k baseline runs
@@ -132,7 +139,7 @@ pnpm perf:aggregate
 
 Phase 3.2 CI run `49439044865` passed on `main` for commit `d66f00a`; all five jobs succeeded (Web
 and tooling, Browser and accessibility, Rust core, Windows compile and tests, macOS build-only).
-Check the latest run on `main` after the Phase 4.1 push. The browser job installs Chromium, runs the
+Check the latest run on `main` after the Phase 4.2 push. The browser job installs Chromium, runs the
 full Playwright suite, and uploads the report on failure. `Nightly UI` remains separate from the
 five required jobs. Check with:
 
@@ -232,13 +239,26 @@ scenes, events, or manuscript text.
 
 Character profiles and states follow ADR 0025 and schema 14. Rules live in
 `domain/character_profiles.rs`, the service in `application/character_profiles.rs`, DTOs in
-`dto/character.rs`, and the browser mock in `src/lib/mock/mock-backend.ts`. The UI is
+`dto/character.rs`, and the browser mock in `src/lib/mock/characters.ts`. The UI is
 `character-profile-section.tsx` with `character-dialogs.tsx` and `character-model.ts`. Profiles
 are one per active character and have no review or archive yet. States require an active
 character, frame, and optional active timeline and event from the same project, list in stable
 time order, and become read-only when archived. Evidence uses the shared evidence table and
 fail-closed staleness rules. Writes never change manuscript text, facts, relationships, scenes,
 events, world profiles, frames, or timelines.
+
+### Change character knowledge and reveals
+
+Character knowledge and reader reveals follow ADR 0026 and schema 15. Rules live in
+`domain/knowledge.rs`, the service in `application/character_knowledge.rs`, DTOs in
+`dto/knowledge.rs`, and the browser mock in `src/lib/mock/knowledge.ts`. The UI is
+`character-knowledge-section.tsx`, `knowledge-dialogs.tsx`, `knowledge-model.ts`, and
+`reader-reveals-view.tsx`. Knowledge records require an active character knower and active frame,
+with optional active timeline and event; edits reset review, `superseded` is terminal, and
+deterministic same-claim conflicts stay visible. Reader reveals anchor to committed blocks with
+fail-closed staleness and never re-anchor on read; editing a stale reveal requires explicit
+current-block selection. Matching is exact normalized-claim equality only. Writes never change
+manuscript text or other narrative records.
 
 ### Change search
 

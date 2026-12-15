@@ -4,7 +4,7 @@ A local-first, open-source creative environment for fiction writers. The product
 
 ## Implementation status
 
-The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6 and 4.1**:
+The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6, 4.1, and 4.2**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -42,9 +42,14 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–3.
   physical expression, and social behavior) and multiple time-varying states with kind, details,
   active frame, optional active timeline and event, time and validity labels, archive, shared
   evidence, stale warnings, and exact source jumps.
+- **Character knowledge and reader reveals:** author-entered knowledge records with stance,
+  accuracy, frame, optional timeline and event, time and validity labels, review states, archive,
+  shared evidence, deterministic conflict warnings, and exact normalized-claim matching to reader
+  reveals; reveals anchored to committed manuscript blocks with snapshot excerpts, fail-closed
+  staleness, explicit re-anchoring, and a Project dialog **Reveals** tab. Knowledge lives in the
+  Entities drawer **Knowledge and beliefs** section for character entities only.
 
-Character knowledge and reader reveals, dynamic world state, publication, and AI capabilities are
-**not implemented yet**.
+Dynamic world state, publication, and AI capabilities are **not implemented yet**.
 DOCX/PDF export and other deferred work are tracked in
 [`docs/planning/deferred-work.md`](docs/planning/deferred-work.md). See
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md) and
@@ -124,7 +129,9 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/planning/phase-3-rest-plan.md`](docs/planning/phase-3-rest-plan.md): closed outline for the Phase 3 slices.
 - [`docs/planning/phase-4-rest-plan.md`](docs/planning/phase-4-rest-plan.md): Phase 4 outline for character, knowledge, and world state slices.
 - [`docs/planning/phase-4.1-plan.md`](docs/planning/phase-4.1-plan.md): delivered character profiles and time-varying states.
+- [`docs/planning/phase-4.2-plan.md`](docs/planning/phase-4.2-plan.md): delivered character knowledge and reader reveal boundaries.
 - [`docs/components/character-profiles.md`](docs/components/character-profiles.md): character profile and state model, evidence, and API.
+- [`docs/components/character-knowledge-and-reveals.md`](docs/components/character-knowledge-and-reveals.md): character knowledge, conflict rules, reader reveal anchors, and API.
 - [`docs/components/entity-relationships.md`](docs/components/entity-relationships.md): relationship model, review rules, evidence, and API.
 - [`docs/components/narrative-structure.md`](docs/components/narrative-structure.md): frame and timeline trees, default rules, and archive rules.
 - [`docs/components/scenes-and-events.md`](docs/components/scenes-and-events.md): scene and event records, source anchors, order, review, and API.

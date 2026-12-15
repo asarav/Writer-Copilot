@@ -8,6 +8,55 @@ versioning once public releases begin.
 
 ### Added
 
+- Author-entered character knowledge and reader reveal boundaries with schema version 15.
+  Migration `0015_character_knowledge_and_reveals.sql` adds `character_knowledge`,
+  `character_knowledge_evidence`, and `reader_reveals` with checked stance, accuracy, and review
+  values, required-field and ownership constraints, unique evidence joins, cascading cleanup,
+  indexes, and a v14→v15 upgrade with backup and invalid-row coverage. Knowledge rows store an
+  active character knower, trimmed claim and normalized claim (Unicode lowercase with collapsed
+  whitespace and preserved punctuation), stance, accuracy, required active frame, optional active
+  timeline and event, time and validity labels, review state and note, archive time, and
+  timestamps. Reader reveals store a claim with a committed revision, block, optional character
+  range, snapshot excerpt, hash, and archive time.
+- Knowledge and reveal rules in `domain/knowledge.rs` and `application/character_knowledge.rs`:
+  bounded text with control-character checks, active-target validation, review reset on edit,
+  terminal `superseded`, archive edit locks, duplicate evidence rejection, shared-evidence cleanup,
+  fail-closed stale anchors that never re-anchor, audit events, and project isolation. Conflicts
+  are deterministic over active unresolved rows with the same character, normalized claim, frame,
+  and timeline when non-unknown accuracy differs or stances are `knows` versus `misunderstands`,
+  with both rows kept visible and reviewable. Reader reveals match character knowledge only by
+  exact normalized-claim equality. Writes never change manuscript text or other narrative
+  records. No model is used.
+- Nine knowledge and reveal IPC commands (`list_character_knowledge`,
+  `save_character_knowledge`, `review_character_knowledge`, `archive_character_knowledge`,
+  `link_character_knowledge_evidence`, `unlink_character_knowledge_evidence`,
+  `list_reader_reveals`, `save_reader_reveal`, and `archive_reader_reveal`) with generated
+  contracts (171 types), query keys, and browser-mock parity in `src/lib/mock/knowledge.ts`.
+  Phase 4.1 character mock state, helpers, and handlers moved to `src/lib/mock/characters.ts` with
+  behavior-preserving tests.
+- Character knowledge and reader reveals UI in `character-knowledge-section.tsx`,
+  `knowledge-dialogs.tsx`, `knowledge-model.ts`, and `reader-reveals-view.tsx`. The Entities drawer
+  adds **Knowledge and beliefs** after States over time for character entities only, with stance,
+  accuracy, review and conflict badges, claim, author provenance, frame/timeline/event/time and
+  validity labels, matching reveal links or a clear none message, shared evidence cards, and
+  Confirm, Reject, Defer, Supersede confirmation, Archive confirmation, and Edit actions. The
+  Project dialog adds **Reveals** after Narrative as its seventh tab, with a document filter,
+  stale warnings, source jumps only for current anchors, Edit, Archive confirmation, and matching
+  knowledge chips. Claim dialogs focus the claim field, show inline errors, submit with
+  `Ctrl/Cmd+Enter`, show a visible hint, and restore focus on close. Knowledge queries and committed
+  block pickers refresh on open so stale records and explicit re-anchoring never use a previous
+  revision.
+- Rust migration, backup, constraint, domain, and service tests; mock parity tests in
+  `characters.test.ts` and `knowledge.test.ts`; RTL coverage in `knowledge-reveals.test.tsx` and
+  `project-dialog.test.tsx`; Playwright flow in `knowledge-reveals.spec.ts` for author flow,
+  conflict visibility, stale evidence, matching reveal, source jumps, stale reveal explicit
+  re-anchoring, archive, keyboard access, three desktop window sizes, errors, and external
+  requests; and axe coverage for the knowledge section, dialogs, and reveals tab/list/dialog at
+  1440×1000, 1280×800, and 760×900.
+- [ADR 0026](docs/adr/0026-character-knowledge-and-reveal-boundaries.md),
+  [`phase-4.2-plan.md`](docs/planning/phase-4.2-plan.md), and the
+  [`character-knowledge-and-reveals.md`](docs/components/character-knowledge-and-reveals.md)
+  component specification.
 - Author-entered character profiles and time-varying character states with schema version 14.
   Migration `0014_character_profiles_and_states.sql` adds `character_profiles`,
   `character_profile_evidence`, `character_states`, and `character_state_evidence`. One editable

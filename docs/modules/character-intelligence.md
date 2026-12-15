@@ -105,3 +105,25 @@ Compare dialogue with the character's established speech profile and current con
 - Relationship state can change over time.
 - Character knowledge is time- and frame-aware.
 - Analysis explains apparent inconsistencies and allows author confirmation or dismissal.
+
+## 9. Phase 4.2 implementation status
+
+Phase 4.2 delivers author-entered character knowledge and reader reveal boundaries in
+`domain/knowledge.rs`, `dto/knowledge.rs`, and `application/character_knowledge.rs`.
+
+Delivered:
+
+- knowledge records with active character knower, claim, normalized claim, stance, accuracy,
+  required active frame, optional active timeline and event, time and validity labels, review,
+  archive, and shared evidence;
+- deterministic conflicts that stay visible and reviewable, with no automatic resolution;
+- reader reveals anchored to committed blocks with snapshot excerpts, fail-closed staleness, and
+  explicit re-anchoring only through edit;
+- exact normalized-claim matching between reader reveals and character knowledge as a visible
+  author aid, with no semantic matching or spoiler scoring;
+- **Knowledge and beliefs** in the Entities drawer for character entities and **Reveals** in the
+  Project dialog, with keyboard focus, inline errors, and the supported small desktop window.
+
+Not delivered: character arcs, model inference, automatic knowledge propagation, semantic claim
+matching, spoiler scoring, narrator and author availability layers, knowledge graphs, and derived
+behavior or speech.

@@ -198,6 +198,16 @@ searches_130k_words_within_budget -- --ignored --nocapture`.
 - Matches do not span inline mark boundaries. This keeps replacement positions exact. A future
   rich find feature can add cross-mark matching if needed.
 
+### Narrative knowledge panels
+
+- Phase 4.2 adds **Knowledge and beliefs** to the Entities drawer for character entities and a
+  **Reveals** tab to the Project dialog. Both keep the editorial visual language, labelled
+  controls, inline errors, and visible focus at 1440×1000, 1280×800, and 760×900.
+- Knowledge and reveal dialogs focus the claim field, submit with `Ctrl/Cmd+Enter`, show a visible
+  shortcut hint, and restore focus after save, archive, or cancel. The seven Project tabs use
+  Left/Right/Home/End roving focus. Workspace `Ctrl/Cmd+Shift+F` and `Ctrl/Cmd+Shift+E` shortcuts
+  continue to work outside modals.
+
 ## 11. Acceptance criteria
 
 - A project can be created and reopened offline.

@@ -84,8 +84,10 @@ confirmed facts, scenes, and events, ADR 0024, and schema 13. See
 [`phase-3.6-plan.md`](phase-3.6-plan.md), and the closed outline in
 [`phase-3-rest-plan.md`](phase-3-rest-plan.md). Phase 4.1 adds author-entered character profiles
 and time-varying states, ADR 0025, and schema 14 in
-[`phase-4.1-plan.md`](phase-4.1-plan.md). The next step is Phase 4.2 character knowledge and
-reader reveal boundaries.
+[`phase-4.1-plan.md`](phase-4.1-plan.md). Phase 4.2 adds author-entered character knowledge,
+deterministic conflict warnings, and reader reveal boundaries, ADR 0026, and schema 15 in
+[`phase-4.2-plan.md`](phase-4.2-plan.md). The next step is Phase 4.3 world state transitions and
+consequences.
 
 - entity recognition and resolution candidates — 3.1 delivered: exact name and alias mentions,
   candidate review, and no automatic merge
@@ -105,13 +107,16 @@ reader reveal boundaries.
 
 ## Phase 4 — Meaning and world understanding
 
-Phase 4.1 is delivered. The remaining slices are outlined in
+Phases 4.1 and 4.2 are delivered. The remaining slices are outlined in
 [`phase-4-rest-plan.md`](phase-4-rest-plan.md).
 
 - character profiles and time-varying states — 4.1 delivered: one enduring profile per character,
   time-varying states with frame/event/timeline/time labels, shared evidence, archive, and stale
   warnings; ADR 0025, schema 14
-- character knowledge and reader reveal boundaries — 4.2 in progress: ADR 0026, schema 15
+- character knowledge and reader reveal boundaries — 4.2 delivered: author-entered knowledge with
+  stance, accuracy, frame/timeline/event/time labels, review, archive, shared evidence, visible
+  conflicts, and reader reveals anchored to committed blocks with fail-closed staleness; ADR 0026,
+  schema 15
 - world state transitions and consequences — 4.3
 - scoped world rules and social response — 4.4
 - author-entered themes, messages, tone, emotional architecture, and canon workflows — 4.5

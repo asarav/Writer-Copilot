@@ -14,7 +14,8 @@ implementation covers milestones M0–M3 and Phases 2.1–3.6 and 4.1: engineeri
 project lifecycle, the writing core (editor, recovery drafts, append-only revisions, snapshots,
 restore, basic diff), document archival and ordering, in-editor find/replace, offline search,
 manuscript import/export, entities and aliases, facts and evidence, relationships, narrative
-frames and timelines, scenes and events, static world profiles, and the project style profile.
+frames and timelines, scenes and events, static world profiles, the project style profile,
+character profiles and states, and author-entered character knowledge and reader reveals.
 Phase 3.1 is delivered: deterministic entity mentions with a review queue and source jump, ADR
 0019, and schema version 9. Phase 3.2 is delivered: deterministic scene and event proposals with a
 review queue, ADR 0020, and schema version 10. Phase 3.3 is delivered: deterministic dialogue
@@ -24,8 +25,10 @@ source jump, a read-only historical viewer, ADR 0022, and schema version 12. Pha
 delivered: a shared read-model review queue over mentions, proposals, and dialogue, ADR 0023,
 with no schema change. Phase 3.6 is delivered: deterministic continuity analysis over confirmed
 facts, scenes, and events with review survival and stale sources, ADR 0024, and schema version 13. Phase 3 is complete. Phase 4.1 is delivered: author-entered character profiles and
-time-varying character states with shared evidence, ADR 0025, and schema version 14. Phase 4 is
-in progress; next is Phase 4.2 character knowledge and reader reveal boundaries. The long-term product
+time-varying character states with shared evidence, ADR 0025, and schema version 14. Phase 4.2 is
+delivered: author-entered character knowledge, deterministic conflict warnings, and reader reveal
+anchors with fail-closed staleness, ADR 0026, and schema version 15. Phase 4 is in progress; next
+is Phase 4.3 world state transitions and consequences. The long-term product
 vision lives in
 [`MASTER-SPEC.md`](MASTER-SPEC.md) and the component specifications in
 [`docs/components/`](docs/components/).

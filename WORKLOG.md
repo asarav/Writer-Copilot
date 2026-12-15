@@ -4,6 +4,67 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-15 — Phase 4.2 character knowledge and reader reveals delivered
+
+**Scope:** deliver Phase 4.2 author-entered character knowledge, deterministic conflict warnings,
+and reader reveal boundaries end to end, with mock parity, tests, and docs.
+
+### Delivery
+
+- Planning artifacts written before code: `docs/planning/phase-4.2-plan.md`,
+  `docs/adr/0026-character-knowledge-and-reveal-boundaries.md`, and
+  `docs/components/character-knowledge-and-reveals.md`.
+- Extracted Phase 4.1 character profile and state mock state, helpers, and handlers from
+  `mock-backend.ts` into `lib/mock/characters.ts` with behavior-preserving tests.
+- Added schema version 15 with migration `0015_character_knowledge_and_reveals.sql` and tables
+  `character_knowledge`, `character_knowledge_evidence`, and `reader_reveals`, with checked
+  constraints, unique evidence joins, cascading cleanup, indexes, and v14→v15 upgrade,
+  pre-migration backup, and invalid-row coverage.
+- Added `domain/knowledge.rs`, `dto/knowledge.rs`, and `application/character_knowledge.rs` with
+  tests. Knowledge validates active character, frame, optional timeline and event, bounded text,
+  review reset on edit, terminal supersede, archive edit locks, deterministic conflicts, shared
+  evidence cleanup, and project isolation. Reader reveals validate committed anchors, store
+  snapshot excerpt and hash, fail closed on staleness, and never re-anchor automatically.
+- Added nine Tauri commands and registrations, regenerated contracts (171 exports), added
+  `CommandMap` entries and query keys, and added full browser-mock parity in
+  `lib/mock/knowledge.ts` with focused tests.
+- Added `knowledge-model.ts`, `knowledge-dialogs.tsx`, `character-knowledge-section.tsx`, and
+  `reader-reveals-view.tsx`. Knowledge appears after States over time for character entities only;
+  the Project dialog adds Reveals after Narrative as its seventh tab. Dialogs focus the claim,
+  show inline errors, submit with `Ctrl/Cmd+Enter`, and restore focus. Knowledge and reveal
+  mutations invalidate both query families.
+- Fixed stale cache behavior found by the browser flow: knowledge queries and committed block
+  pickers refresh on open (`staleTime: 0`), and evidence/reveal submit stays disabled while blocks
+  refetch so stale evidence and explicit re-anchoring never submit an old revision.
+- Added mock parity tests, RTL coverage in `knowledge-reveals.test.tsx`, updated
+  `project-dialog.test.tsx` and the continuity tab count, added Playwright coverage in
+  `e2e/knowledge-reveals.spec.ts`, and added axe coverage for the knowledge section, dialogs, and
+  reveals tab/list/dialog at all three desktop sizes.
+- Updated ADR index/data model, character and narrative intelligence modules, temporal and plot,
+  writing studio, roadmap, requirements traceability (NI-006 implemented), deferred work, handoff,
+  README, `AGENTS.md` with `pnpm agents:sync`, component and plan statuses, CHANGELOG, and
+  WORKLOG.
+
+### Verification
+
+- `cargo test --workspace`: 370 passed, 1 ignored (130k search baseline).
+- `pnpm test:web`: 98 Vitest tests passed (17 files).
+- `pnpm test:e2e`: 60 passed, 1 opt-in perf skip.
+- `pnpm test:a11y`: 20 Playwright + axe checks passed.
+- `pnpm contracts:check`: 171 contract exports current.
+- `pnpm build`: passed; main chunk 445.61 kB, editor chunk 424.66 kB, browser mock chunk
+  140.01 kB, entities drawer chunk 89.15 kB, no Vite >500 kB warning.
+- `pnpm check`: passed (Prettier, ESLint, rustfmt, workspace clippy with `-D warnings`,
+  TypeScript, Rust and web tests, agent adapter validation).
+- `git diff --check`: clean.
+
+**Working tree:** Phase 4.2 is committed on `main` in slices `b93aec2`, `d1b23ba`, `a362514`,
+`a20e23e`, `ff3766c`, and the delivery docs commit. No pull request or merge was made.
+
+**Next action:** plan and implement Phase 4.3 world state transitions and consequences (WW-001,
+WW-002), reusing the character knowledge/profile patterns, anchors, review states, and audit
+conventions.
+
 ## 2026-12-15 — Phase 4.1 author-style browser audit and interaction polish
 
 **Scope:** test the delivered Phase 4.1 character workflow in the real browser at 1440×1000,
