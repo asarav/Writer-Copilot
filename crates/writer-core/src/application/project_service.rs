@@ -203,8 +203,8 @@ impl ProjectSession {
             },
             detail: match index {
                 Ok(index) => Some(format!(
-                    "{} document(s), {} block(s), {} stale",
-                    index.indexed_documents, index.indexed_blocks, lag
+                    "{} document(s), {} revision(s), {} block(s), {} stale",
+                    index.indexed_documents, index.indexed_revisions, index.indexed_blocks, lag
                 )),
                 Err(error) => Some(error.to_string()),
             },
