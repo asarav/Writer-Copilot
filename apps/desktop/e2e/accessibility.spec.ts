@@ -281,6 +281,38 @@ test("the mentions tab, list, and review dialog have no detectable accessibility
   expect(reviewResults.violations).toEqual([]);
 });
 
+test("the shared review queue and its dialogs have no detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
+  await drawer.getByRole("tab", { name: "Proposals" }).click();
+  await drawer.getByRole("button", { name: "Scan chapters" }).click();
+  await expect(drawer.getByText("Scene proposal").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(drawer).not.toBeVisible();
+
+  await page.getByRole("button", { name: "Project health and settings" }).click();
+  const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
+  await dialog.getByRole("tab", { name: "Review" }).click();
+  await expect(dialog.getByRole("heading", { name: "Review queue" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Open source" }).first()).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
+
+  const queueResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(queueResults.violations).toEqual([]);
+
+  await dialog.getByRole("button", { name: "Review", exact: true }).first().click();
+  const review = page.getByRole("dialog", { name: "Review this scene." });
+  await expect(review).toBeVisible();
+  await waitForAnimations(review);
+  const reviewResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(reviewResults.violations).toEqual([]);
+});
+
 test("the scenes and events surfaces have no detectable accessibility violations", async ({
   page,
 }) => {
