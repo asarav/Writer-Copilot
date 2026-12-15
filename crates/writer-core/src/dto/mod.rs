@@ -26,6 +26,10 @@ pub use entity_mentions::*;
 mod knowledge;
 pub use knowledge::*;
 
+mod social_responses;
+pub use social_responses::*;
+mod world_rules;
+pub use world_rules::*;
 mod world_transitions;
 pub use world_transitions::*;
 

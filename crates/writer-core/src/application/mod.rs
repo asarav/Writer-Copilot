@@ -14,8 +14,10 @@ mod review_queue;
 mod scene_extraction;
 mod scenes_and_events;
 mod search;
+mod social_responses;
 mod style_profile;
 mod world_profiles;
+mod world_rules;
 mod world_transitions;
 
 pub use global_store::{GlobalStore, RecentProjectRecord};

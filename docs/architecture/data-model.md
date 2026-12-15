@@ -144,6 +144,28 @@ labels, review state and note, and archive time. `world_transition_evidence` lin
 Transitions stay separate from static world profiles and never simulate, cascade, or change other
 records. See [ADR 0027](../adr/0027-world-state-transitions-and-consequences.md).
 
+**Phase 4.4 implementation (schema 17):** `world_rules` stores author-entered scoped rules with
+title, statement, kind, scope (`global`, `entity`, `custom`), optional active scope entity or
+required custom scope text, required active frame, optional active timeline, validity labels,
+certainty, review, and archive timestamps. `world_rule_exceptions` stores rule-linked exceptions
+with description, optional active scope entity and event, validity labels, and archive time;
+`world_rule_interpretations` stores rule-linked interpretations with label, text, optional active
+source entity, certainty, and archive time. Both child mutations reset the parent rule review and
+refuse archived or superseded parents. `world_rule_evidence` links shared evidence with unique
+pairs, cascading cleanup, and an evidence index.
+
+`social_responses` stores author-entered faction or social responses with required active event
+and frame, optional active timeline, optional active responder entity plus required responder
+label, optional active parent organization/location/group/institution, stance, summary, optional
+affected population, incentives, information access, validity labels, certainty, review, archive,
+and timestamps. `social_response_evidence` mirrors the evidence join rules. Shared orphan-evidence
+cleanup and evidence loaders cover both new join tables; restrictive foreign keys protect parent
+records and indexes cover project, rule/scope, event, responder, and parent lookups. Advisory rule
+suggestions are read-only and never stored: `list_world_rule_suggestions` matches active
+non-rejected rules over active rule-based transitions and returns only `no_matching_rule` or
+`possible_exception` notes. No simulation, automatic canon change, or model call exists. See
+[ADR 0028](../adr/0028-world-rules-and-social-responses.md).
+
 Phase 3.4 replaces the derived search index with `search_blocks` and
 `search_indexed_revisions`. `search_blocks` stores raw top-level block text for every committed
 revision of every active document, with document, revision, node ID, and the real top-level block

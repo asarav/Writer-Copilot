@@ -13,6 +13,8 @@ pub mod project;
 pub mod scene_extraction;
 pub mod scenes_and_events;
 pub mod search;
+pub mod social_responses;
 pub mod style_profile;
 pub mod world_profiles;
+pub mod world_rules;
 pub mod world_transitions;

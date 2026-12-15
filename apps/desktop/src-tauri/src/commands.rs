@@ -17,23 +17,26 @@ use writer_core::dto::{
     LinkCharacterKnowledgeEvidenceInput, LinkCharacterProfileEvidenceInput,
     LinkCharacterStateEvidenceInput, LinkEventEvidenceInput, LinkEventParticipantInput,
     LinkEventSceneInput, LinkEvidenceInput, LinkRelationshipEvidenceInput,
-    LinkSceneParticipantInput, LinkWorldProfileEvidenceInput, LinkWorldTransitionEvidenceInput,
-    ListContinuityFindingsInput, ListDialogueAttributionsInput, ListEntityMentionsInput,
-    ListSceneEventProposalsInput, NarrativeEvent, NarrativeFrame, NarrativeStructure,
-    NarrativeTimeline, ProjectHealth, ProjectStyleProfile, ProjectSummary, ReaderReveal,
-    RecentProject, RenameDocumentInput, ReorderDocumentInput, ResolveContinuityFindingInput,
-    ResolveDialogueAttributionInput, ResolveEntityMentionInput, ResolveEventProposalInput,
-    ResolveSceneProposalInput, ReviewCharacterKnowledgeInput, ReviewEventInput, ReviewFactInput,
-    ReviewQueueInput, ReviewQueueResponse, ReviewRelationshipInput, ReviewSceneInput,
-    ReviewWorldProfileInput, ReviewWorldTransitionInput, RevisionContent, RevisionSummary,
-    SaveCharacterKnowledgeInput, SaveCharacterProfileInput, SaveCharacterStateInput,
-    SaveDraftInput, SaveDraftResult, SaveReaderRevealInput, SaveWorldTransitionInput,
-    ScanContinuityResult, ScanDialogueAttributionsResult, ScanEntityMentionsResult,
-    ScanSceneEventProposalsResult, Scene, SceneEventProposal, SceneEventProposalList,
-    SearchIndexStatus, SearchInput, SearchResponse, SnapshotSummary, UpdateEntityInput,
-    UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput,
-    UpdateProjectStyleProfileInput, UpdateRelationshipInput, UpdateSceneInput,
-    UpdateWorldProfileInput, WorkspaceSnapshot, WorldProfile, WorldTransition,
+    LinkSceneParticipantInput, LinkSocialResponseEvidenceInput, LinkWorldProfileEvidenceInput,
+    LinkWorldRuleEvidenceInput, LinkWorldTransitionEvidenceInput, ListContinuityFindingsInput,
+    ListDialogueAttributionsInput, ListEntityMentionsInput, ListSceneEventProposalsInput,
+    NarrativeEvent, NarrativeFrame, NarrativeStructure, NarrativeTimeline, ProjectHealth,
+    ProjectStyleProfile, ProjectSummary, ReaderReveal, RecentProject, RenameDocumentInput,
+    ReorderDocumentInput, ResolveContinuityFindingInput, ResolveDialogueAttributionInput,
+    ResolveEntityMentionInput, ResolveEventProposalInput, ResolveSceneProposalInput,
+    ReviewCharacterKnowledgeInput, ReviewEventInput, ReviewFactInput, ReviewQueueInput,
+    ReviewQueueResponse, ReviewRelationshipInput, ReviewSceneInput, ReviewSocialResponseInput,
+    ReviewWorldProfileInput, ReviewWorldRuleInput, ReviewWorldTransitionInput, RevisionContent,
+    RevisionSummary, SaveCharacterKnowledgeInput, SaveCharacterProfileInput,
+    SaveCharacterStateInput, SaveDraftInput, SaveDraftResult, SaveReaderRevealInput,
+    SaveSocialResponseInput, SaveWorldRuleExceptionInput, SaveWorldRuleInput,
+    SaveWorldRuleInterpretationInput, SaveWorldTransitionInput, ScanContinuityResult,
+    ScanDialogueAttributionsResult, ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene,
+    SceneEventProposal, SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResponse,
+    SnapshotSummary, SocialResponse, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
+    UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput,
+    UpdateRelationshipInput, UpdateSceneInput, UpdateWorldProfileInput, WorkspaceSnapshot,
+    WorldProfile, WorldRule, WorldRuleSuggestion, WorldTransition,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -1150,6 +1153,203 @@ pub async fn unlink_world_transition_evidence(
     run(service, move |service| {
         service.with_session(|session| {
             session.unlink_world_transition_evidence(&transition_id, &evidence_id)
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_world_rules(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<Vec<WorldRule>> {
+    run(service, move |service| {
+        service.with_session(|session| session.list_world_rules())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn save_world_rule(
+    service: State<'_, Arc<ProjectService>>,
+    input: SaveWorldRuleInput,
+) -> CommandResult<WorldRule> {
+    run(service, move |service| {
+        service.with_session(|session| session.save_world_rule(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn review_world_rule(
+    service: State<'_, Arc<ProjectService>>,
+    input: ReviewWorldRuleInput,
+) -> CommandResult<WorldRule> {
+    run(service, move |service| {
+        service.with_session(|session| session.review_world_rule(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_world_rule(
+    service: State<'_, Arc<ProjectService>>,
+    rule_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_world_rule(&rule_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn save_world_rule_exception(
+    service: State<'_, Arc<ProjectService>>,
+    input: SaveWorldRuleExceptionInput,
+) -> CommandResult<WorldRule> {
+    run(service, move |service| {
+        service.with_session(|session| session.save_world_rule_exception(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_world_rule_exception(
+    service: State<'_, Arc<ProjectService>>,
+    exception_id: String,
+) -> CommandResult<WorldRule> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_world_rule_exception(&exception_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn save_world_rule_interpretation(
+    service: State<'_, Arc<ProjectService>>,
+    input: SaveWorldRuleInterpretationInput,
+) -> CommandResult<WorldRule> {
+    run(service, move |service| {
+        service.with_session(|session| session.save_world_rule_interpretation(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_world_rule_interpretation(
+    service: State<'_, Arc<ProjectService>>,
+    interpretation_id: String,
+) -> CommandResult<WorldRule> {
+    run(service, move |service| {
+        service
+            .with_session(|session| session.archive_world_rule_interpretation(&interpretation_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn link_world_rule_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    input: LinkWorldRuleEvidenceInput,
+) -> CommandResult<WorldRule> {
+    run(service, move |service| {
+        service.with_session(|session| session.link_world_rule_evidence(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn unlink_world_rule_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    rule_id: String,
+    evidence_id: String,
+) -> CommandResult<WorldRule> {
+    run(service, move |service| {
+        service.with_session(|session| session.unlink_world_rule_evidence(&rule_id, &evidence_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_world_rule_suggestions(
+    service: State<'_, Arc<ProjectService>>,
+    entity_id: Option<String>,
+    event_id: Option<String>,
+) -> CommandResult<Vec<WorldRuleSuggestion>> {
+    run(service, move |service| {
+        service.with_session(|session| {
+            session.list_world_rule_suggestions(entity_id.as_deref(), event_id.as_deref())
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_social_responses(
+    service: State<'_, Arc<ProjectService>>,
+    event_id: Option<String>,
+    entity_id: Option<String>,
+) -> CommandResult<Vec<SocialResponse>> {
+    run(service, move |service| {
+        service.with_session(|session| {
+            session.list_social_responses(event_id.as_deref(), entity_id.as_deref())
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn save_social_response(
+    service: State<'_, Arc<ProjectService>>,
+    input: SaveSocialResponseInput,
+) -> CommandResult<SocialResponse> {
+    run(service, move |service| {
+        service.with_session(|session| session.save_social_response(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn review_social_response(
+    service: State<'_, Arc<ProjectService>>,
+    input: ReviewSocialResponseInput,
+) -> CommandResult<SocialResponse> {
+    run(service, move |service| {
+        service.with_session(|session| session.review_social_response(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_social_response(
+    service: State<'_, Arc<ProjectService>>,
+    response_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_social_response(&response_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn link_social_response_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    input: LinkSocialResponseEvidenceInput,
+) -> CommandResult<SocialResponse> {
+    run(service, move |service| {
+        service.with_session(|session| session.link_social_response_evidence(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn unlink_social_response_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    response_id: String,
+    evidence_id: String,
+) -> CommandResult<SocialResponse> {
+    run(service, move |service| {
+        service.with_session(|session| {
+            session.unlink_social_response_evidence(&response_id, &evidence_id)
         })
     })
     .await
