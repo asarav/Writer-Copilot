@@ -38,12 +38,16 @@ import type {
   ImportPreview,
   ImportResult,
   LinkCharacterKnowledgeEvidenceInput,
+  LinkMeaningRecordEvidenceInput,
   LinkSocialResponseEvidenceInput,
   LinkWorldRuleEvidenceInput,
   LinkWorldTransitionEvidenceInput,
+  ListCanonReviewItemsInput,
+  ReviewMeaningRecordInput,
   ReviewSocialResponseInput,
   ReviewWorldRuleInput,
   ReviewWorldTransitionInput,
+  SaveMeaningRecordInput,
   SaveSocialResponseInput,
   SaveWorldRuleExceptionInput,
   SaveWorldRuleInput,
@@ -178,6 +182,16 @@ import {
   type MockSocialResponse,
   unlinkMockSocialResponseEvidence,
 } from "@/lib/mock/social-responses";
+import {
+  archiveMockMeaningRecord,
+  linkMockMeaningRecordEvidence,
+  listMockMeaningRecords,
+  reviewMockMeaningRecord,
+  saveMockMeaningRecord,
+  type MockMeaningRecord,
+  unlinkMockMeaningRecordEvidence,
+} from "@/lib/mock/meaning";
+import { getMockCanonReviewSummary, listMockCanonReviewItems } from "@/lib/mock/canon";
 import {
   archiveMockWorldRule,
   archiveMockWorldRuleException,
@@ -433,6 +447,7 @@ interface MockProject {
   worldTransitions: MockWorldTransition[];
   worldRules: MockWorldRule[];
   socialResponses: MockSocialResponse[];
+  meaningRecords: MockMeaningRecord[];
   readerReveals: MockReaderReveal[];
   styleProfile: ProjectStyleProfile | null;
   mentions: MockMention[];
@@ -608,6 +623,7 @@ function seedProject(): MockProject {
     worldTransitions: [],
     worldRules: [],
     socialResponses: [],
+    meaningRecords: [],
     readerReveals: [],
     styleProfile: null,
     mentions: [],
@@ -699,6 +715,7 @@ function loadState(): MockState {
       project.worldTransitions ??= [];
       project.worldRules ??= [];
       project.socialResponses ??= [];
+      project.meaningRecords ??= [];
       project.readerReveals ??= [];
       project.styleProfile ??= null;
       project.mentions ??= [];
@@ -2087,6 +2104,7 @@ class MockBackend {
           worldTransitions: [],
           worldRules: [],
           socialResponses: [],
+          meaningRecords: [],
           readerReveals: [],
           styleProfile: null,
           mentions: [],
@@ -4130,6 +4148,70 @@ class MockBackend {
         );
         this.save();
         return result;
+      }
+      case "list_meaning_records": {
+        const project = this.currentProject;
+        return listMockMeaningRecords(project, (entry) => this.mockEvidence(project, entry));
+      }
+      case "save_meaning_record": {
+        const { input } = args as { input: SaveMeaningRecordInput };
+        const project = this.currentProject;
+        const result = saveMockMeaningRecord(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "review_meaning_record": {
+        const { input } = args as { input: ReviewMeaningRecordInput };
+        const project = this.currentProject;
+        const result = reviewMockMeaningRecord(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "archive_meaning_record": {
+        const { meaningRecordId } = args as { meaningRecordId: string };
+        const project = this.currentProject;
+        archiveMockMeaningRecord(project, meaningRecordId);
+        this.save();
+        return null;
+      }
+      case "link_meaning_record_evidence": {
+        const { input } = args as { input: LinkMeaningRecordEvidenceInput };
+        const project = this.currentProject;
+        const result = linkMockMeaningRecordEvidence(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "unlink_meaning_record_evidence": {
+        const { meaningRecordId, evidenceId } = args as {
+          meaningRecordId: string;
+          evidenceId: string;
+        };
+        const project = this.currentProject;
+        const result = unlinkMockMeaningRecordEvidence(
+          project,
+          meaningRecordId,
+          evidenceId,
+          (entry) => this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "get_canon_review_summary": {
+        const project = this.currentProject;
+        return getMockCanonReviewSummary(project, (entry) => this.mockEvidence(project, entry));
+      }
+      case "list_canon_review_items": {
+        const { input } = args as { input: ListCanonReviewItemsInput };
+        const project = this.currentProject;
+        return listMockCanonReviewItems(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
       }
       case "list_reader_reveals": {
         const project = this.currentProject;

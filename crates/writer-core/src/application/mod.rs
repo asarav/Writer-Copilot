@@ -1,3 +1,4 @@
+mod canon_review;
 mod character_knowledge;
 mod character_profiles;
 mod continuity;
@@ -7,6 +8,7 @@ mod entity_mentions;
 mod global_store;
 mod import_export;
 mod manuscript_service;
+mod meaning;
 mod narrative;
 mod narrative_structure;
 mod project_service;

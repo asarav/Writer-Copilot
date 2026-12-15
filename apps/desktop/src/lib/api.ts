@@ -3,6 +3,8 @@ import type {
   AddEntityAliasInput,
   AppInfo,
   BookSummary,
+  CanonReviewItemList,
+  CanonReviewSummary,
   CharacterKnowledge,
   CharacterProfile,
   CharacterState,
@@ -47,6 +49,7 @@ import type {
   LinkEventParticipantInput,
   LinkEventSceneInput,
   LinkEvidenceInput,
+  LinkMeaningRecordEvidenceInput,
   LinkRelationshipEvidenceInput,
   LinkSceneParticipantInput,
   LinkWorldProfileEvidenceInput,
@@ -54,9 +57,11 @@ import type {
   LinkWorldRuleEvidenceInput,
   LinkWorldTransitionEvidenceInput,
   ListContinuityFindingsInput,
+  ListCanonReviewItemsInput,
   ListDialogueAttributionsInput,
   ListEntityMentionsInput,
   ListSceneEventProposalsInput,
+  MeaningRecord,
   NarrativeEvent,
   NarrativeFrame,
   NarrativeStructure,
@@ -70,6 +75,7 @@ import type {
   ReviewCharacterKnowledgeInput,
   ReviewEventInput,
   ReviewFactInput,
+  ReviewMeaningRecordInput,
   ReviewQueueInput,
   ReviewQueueResponse,
   ReviewRelationshipInput,
@@ -87,6 +93,7 @@ import type {
   SaveCharacterKnowledgeInput,
   SaveCharacterProfileInput,
   SaveCharacterStateInput,
+  SaveMeaningRecordInput,
   SaveReaderRevealInput,
   SaveSocialResponseInput,
   SaveWorldRuleExceptionInput,
@@ -385,6 +392,23 @@ interface CommandMap {
     args: { responseId: string; evidenceId: string };
     result: SocialResponse;
   };
+  list_meaning_records: { args: undefined; result: MeaningRecord[] };
+  save_meaning_record: { args: { input: SaveMeaningRecordInput }; result: MeaningRecord };
+  review_meaning_record: { args: { input: ReviewMeaningRecordInput }; result: MeaningRecord };
+  archive_meaning_record: { args: { meaningRecordId: string }; result: null };
+  link_meaning_record_evidence: {
+    args: { input: LinkMeaningRecordEvidenceInput };
+    result: MeaningRecord;
+  };
+  unlink_meaning_record_evidence: {
+    args: { meaningRecordId: string; evidenceId: string };
+    result: MeaningRecord;
+  };
+  get_canon_review_summary: { args: undefined; result: CanonReviewSummary };
+  list_canon_review_items: {
+    args: { input: ListCanonReviewItemsInput };
+    result: CanonReviewItemList;
+  };
   list_reader_reveals: { args: undefined; result: ReaderReveal[] };
   save_reader_reveal: { args: { input: SaveReaderRevealInput }; result: ReaderReveal };
   archive_reader_reveal: { args: { revealId: string }; result: null };
@@ -481,6 +505,14 @@ export const queryKeys = {
   worldTransitions: (entityId: string | null, eventId: string | null) =>
     ["world-transitions", entityId, eventId] as const,
   worldRules: ["world-rules"] as const,
+  meaningRecords: ["meaning-records"] as const,
+  canonReviewSummary: ["canon-review-summary"] as const,
+  canonReviewItems: (
+    filter: string | null,
+    category: string | null,
+    limit: number,
+    offset: number,
+  ) => ["canon-review-items", filter, category, limit, offset] as const,
   worldRuleSuggestions: (entityId: string | null, eventId: string | null) =>
     ["world-rule-suggestions", entityId, eventId] as const,
   socialResponses: (eventId: string | null, entityId: string | null) =>

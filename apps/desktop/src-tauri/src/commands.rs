@@ -5,35 +5,37 @@ use tauri::State;
 use writer_core::application::ProjectService;
 use writer_core::domain::error::CoreResult;
 use writer_core::dto::{
-    AddEntityAliasInput, AppInfo, BookSummary, CharacterKnowledge, CharacterProfile,
-    CharacterState, CommandError, CommandResult, CommitRevisionInput, CommittedBlocks,
-    ContinuityFinding, ContinuityFindingList, CreateBookInput, CreateDocumentInput,
-    CreateEntityInput, CreateEventInput, CreateFactInput, CreateNarrativeFrameInput,
-    CreateNarrativeTimelineInput, CreateProjectInput, CreateRelationshipInput, CreateSceneInput,
-    CreateSnapshotInput, CreateWorldProfileInput, DialogueAttribution, DialogueAttributionList,
-    DocumentContent, DocumentSummary, EntityDetail, EntityFact, EntityFilter, EntityMention,
-    EntityMentionList, EntityRelationship, EntityRelationships, EntitySummary, ExportProjectInput,
-    ExportResult, ImportManuscriptInput, ImportPreview, ImportResult,
-    LinkCharacterKnowledgeEvidenceInput, LinkCharacterProfileEvidenceInput,
-    LinkCharacterStateEvidenceInput, LinkEventEvidenceInput, LinkEventParticipantInput,
-    LinkEventSceneInput, LinkEvidenceInput, LinkRelationshipEvidenceInput,
-    LinkSceneParticipantInput, LinkSocialResponseEvidenceInput, LinkWorldProfileEvidenceInput,
-    LinkWorldRuleEvidenceInput, LinkWorldTransitionEvidenceInput, ListContinuityFindingsInput,
+    AddEntityAliasInput, AppInfo, BookSummary, CanonReviewItemList, CanonReviewSummary,
+    CharacterKnowledge, CharacterProfile, CharacterState, CommandError, CommandResult,
+    CommitRevisionInput, CommittedBlocks, ContinuityFinding, ContinuityFindingList,
+    CreateBookInput, CreateDocumentInput, CreateEntityInput, CreateEventInput, CreateFactInput,
+    CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
+    CreateRelationshipInput, CreateSceneInput, CreateSnapshotInput, CreateWorldProfileInput,
+    DialogueAttribution, DialogueAttributionList, DocumentContent, DocumentSummary, EntityDetail,
+    EntityFact, EntityFilter, EntityMention, EntityMentionList, EntityRelationship,
+    EntityRelationships, EntitySummary, ExportProjectInput, ExportResult, ImportManuscriptInput,
+    ImportPreview, ImportResult, LinkCharacterKnowledgeEvidenceInput,
+    LinkCharacterProfileEvidenceInput, LinkCharacterStateEvidenceInput, LinkEventEvidenceInput,
+    LinkEventParticipantInput, LinkEventSceneInput, LinkEvidenceInput,
+    LinkMeaningRecordEvidenceInput, LinkRelationshipEvidenceInput, LinkSceneParticipantInput,
+    LinkSocialResponseEvidenceInput, LinkWorldProfileEvidenceInput, LinkWorldRuleEvidenceInput,
+    LinkWorldTransitionEvidenceInput, ListCanonReviewItemsInput, ListContinuityFindingsInput,
     ListDialogueAttributionsInput, ListEntityMentionsInput, ListSceneEventProposalsInput,
-    NarrativeEvent, NarrativeFrame, NarrativeStructure, NarrativeTimeline, ProjectHealth,
-    ProjectStyleProfile, ProjectSummary, ReaderReveal, RecentProject, RenameDocumentInput,
-    ReorderDocumentInput, ResolveContinuityFindingInput, ResolveDialogueAttributionInput,
-    ResolveEntityMentionInput, ResolveEventProposalInput, ResolveSceneProposalInput,
-    ReviewCharacterKnowledgeInput, ReviewEventInput, ReviewFactInput, ReviewQueueInput,
-    ReviewQueueResponse, ReviewRelationshipInput, ReviewSceneInput, ReviewSocialResponseInput,
-    ReviewWorldProfileInput, ReviewWorldRuleInput, ReviewWorldTransitionInput, RevisionContent,
-    RevisionSummary, SaveCharacterKnowledgeInput, SaveCharacterProfileInput,
-    SaveCharacterStateInput, SaveDraftInput, SaveDraftResult, SaveReaderRevealInput,
-    SaveSocialResponseInput, SaveWorldRuleExceptionInput, SaveWorldRuleInput,
-    SaveWorldRuleInterpretationInput, SaveWorldTransitionInput, ScanContinuityResult,
-    ScanDialogueAttributionsResult, ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene,
-    SceneEventProposal, SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResponse,
-    SnapshotSummary, SocialResponse, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
+    MeaningRecord, NarrativeEvent, NarrativeFrame, NarrativeStructure, NarrativeTimeline,
+    ProjectHealth, ProjectStyleProfile, ProjectSummary, ReaderReveal, RecentProject,
+    RenameDocumentInput, ReorderDocumentInput, ResolveContinuityFindingInput,
+    ResolveDialogueAttributionInput, ResolveEntityMentionInput, ResolveEventProposalInput,
+    ResolveSceneProposalInput, ReviewCharacterKnowledgeInput, ReviewEventInput, ReviewFactInput,
+    ReviewMeaningRecordInput, ReviewQueueInput, ReviewQueueResponse, ReviewRelationshipInput,
+    ReviewSceneInput, ReviewSocialResponseInput, ReviewWorldProfileInput, ReviewWorldRuleInput,
+    ReviewWorldTransitionInput, RevisionContent, RevisionSummary, SaveCharacterKnowledgeInput,
+    SaveCharacterProfileInput, SaveCharacterStateInput, SaveDraftInput, SaveDraftResult,
+    SaveMeaningRecordInput, SaveReaderRevealInput, SaveSocialResponseInput,
+    SaveWorldRuleExceptionInput, SaveWorldRuleInput, SaveWorldRuleInterpretationInput,
+    SaveWorldTransitionInput, ScanContinuityResult, ScanDialogueAttributionsResult,
+    ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene, SceneEventProposal,
+    SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResponse, SnapshotSummary,
+    SocialResponse, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
     UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput,
     UpdateRelationshipInput, UpdateSceneInput, UpdateWorldProfileInput, WorkspaceSnapshot,
     WorldProfile, WorldRule, WorldRuleSuggestion, WorldTransition,
@@ -1584,6 +1586,95 @@ pub async fn unlink_event_evidence(
 ) -> CommandResult<NarrativeEvent> {
     run(service, move |service| {
         service.with_session(|session| session.unlink_event_evidence(&event_id, &evidence_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_meaning_records(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<Vec<MeaningRecord>> {
+    run(service, |service| {
+        service.with_session(|session| session.list_meaning_records())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn save_meaning_record(
+    service: State<'_, Arc<ProjectService>>,
+    input: SaveMeaningRecordInput,
+) -> CommandResult<MeaningRecord> {
+    run(service, move |service| {
+        service.with_session(|session| session.save_meaning_record(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn review_meaning_record(
+    service: State<'_, Arc<ProjectService>>,
+    input: ReviewMeaningRecordInput,
+) -> CommandResult<MeaningRecord> {
+    run(service, move |service| {
+        service.with_session(|session| session.review_meaning_record(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_meaning_record(
+    service: State<'_, Arc<ProjectService>>,
+    meaning_record_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_meaning_record(&meaning_record_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn link_meaning_record_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    input: LinkMeaningRecordEvidenceInput,
+) -> CommandResult<MeaningRecord> {
+    run(service, move |service| {
+        service.with_session(|session| session.link_meaning_record_evidence(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn unlink_meaning_record_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    meaning_record_id: String,
+    evidence_id: String,
+) -> CommandResult<MeaningRecord> {
+    run(service, move |service| {
+        service.with_session(|session| {
+            session.unlink_meaning_record_evidence(&meaning_record_id, &evidence_id)
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_canon_review_summary(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<CanonReviewSummary> {
+    run(service, |service| {
+        service.with_session(|session| session.get_canon_review_summary())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_canon_review_items(
+    service: State<'_, Arc<ProjectService>>,
+    input: ListCanonReviewItemsInput,
+) -> CommandResult<CanonReviewItemList> {
+    run(service, move |service| {
+        service.with_session(|session| session.list_canon_review_items(input))
     })
     .await
 }

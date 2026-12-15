@@ -14,6 +14,9 @@ use crate::domain::world_profiles::WorldProfileKind;
 mod character;
 pub use character::*;
 
+mod canon_review;
+pub use canon_review::*;
+
 mod continuity;
 pub use continuity::*;
 
@@ -25,6 +28,9 @@ pub use entity_mentions::*;
 
 mod knowledge;
 pub use knowledge::*;
+
+mod meaning;
+pub use meaning::*;
 
 mod social_responses;
 pub use social_responses::*;

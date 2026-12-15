@@ -775,6 +775,8 @@ impl ProjectSession {
                       + (SELECT COUNT(*) FROM world_rule_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2)
                       + (SELECT COUNT(*) FROM social_response_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM meaning_record_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2);",
                 params![project_id, evidence_id],
                 |row| row.get(0),
@@ -1191,6 +1193,8 @@ impl ProjectSession {
                       + (SELECT COUNT(*) FROM world_rule_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2)
                       + (SELECT COUNT(*) FROM social_response_evidence
+                         WHERE project_id = ?1 AND evidence_id = ?2)
+                      + (SELECT COUNT(*) FROM meaning_record_evidence
                          WHERE project_id = ?1 AND evidence_id = ?2);",
                 params![project_id, evidence_id],
                 |row| row.get(0),
@@ -1396,6 +1400,8 @@ impl ProjectSession {
         owner_id: &str,
     ) -> CoreResult<Vec<EntityEvidence>> {
         let (join_table, owner_column) = match join_table {
+            "fact_evidence" => ("fact_evidence", "fact_id"),
+            "relationship_evidence" => ("relationship_evidence", "relationship_id"),
             "event_evidence" => ("event_evidence", "event_id"),
             "world_profile_evidence" => ("world_profile_evidence", "profile_id"),
             "character_profile_evidence" => ("character_profile_evidence", "profile_id"),
@@ -1404,6 +1410,7 @@ impl ProjectSession {
             "world_transition_evidence" => ("world_transition_evidence", "transition_id"),
             "world_rule_evidence" => ("world_rule_evidence", "rule_id"),
             "social_response_evidence" => ("social_response_evidence", "response_id"),
+            "meaning_record_evidence" => ("meaning_record_evidence", "meaning_record_id"),
             _ => {
                 return Err(CoreError::Internal(
                     "Unknown evidence link table.".to_string(),

@@ -89,6 +89,7 @@ id_type!(ReaderRevealId, "reader reveal");
 id_type!(WorldTransitionId, "world state transition");
 id_type!(WorldRuleId, "world rule");
 id_type!(SocialResponseId, "social response");
+id_type!(MeaningRecordId, "meaning record");
 
 #[cfg(test)]
 mod tests {
