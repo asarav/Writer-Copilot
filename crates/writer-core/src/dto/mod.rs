@@ -23,6 +23,9 @@ pub use dialogue_attribution::*;
 mod entity_mentions;
 pub use entity_mentions::*;
 
+mod knowledge;
+pub use knowledge::*;
+
 mod scene_extraction;
 pub use scene_extraction::*;
 

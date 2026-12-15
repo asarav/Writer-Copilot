@@ -5,6 +5,7 @@ pub mod document_formats;
 pub mod entity_mentions;
 pub mod error;
 pub mod ids;
+pub mod knowledge;
 pub mod manuscript;
 pub mod narrative;
 pub mod narrative_structure;

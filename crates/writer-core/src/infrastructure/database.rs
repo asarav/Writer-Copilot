@@ -11,7 +11,7 @@ use crate::domain::error::{CoreError, CoreResult};
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 const READ_POOL_SIZE: u32 = 4;
-pub const LATEST_SCHEMA_VERSION: u32 = 14;
+pub const LATEST_SCHEMA_VERSION: u32 = 15;
 
 pub fn read_schema_version(path: &Path) -> CoreResult<u32> {
     let connection = Connection::open(path)?;
@@ -61,6 +61,9 @@ fn migrations() -> Migrations<'static> {
         )),
         M::up(include_str!(
             "../../migrations/0014_character_profiles_and_states.sql"
+        )),
+        M::up(include_str!(
+            "../../migrations/0015_character_knowledge_and_reveals.sql"
         )),
     ])
 }
@@ -229,7 +232,7 @@ mod tests {
             })
             .expect("document count");
         assert_eq!(documents, 1);
-        assert_eq!(read_schema_version(&path).expect("version"), 14);
+        assert_eq!(read_schema_version(&path).expect("version"), 15);
     }
 
     #[test]
@@ -286,7 +289,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((documents, revisions, imports, entities), (1, 1, 1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 14);
+        assert_eq!(read_schema_version(&path).expect("version"), 15);
     }
 
     #[test]
@@ -333,7 +336,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((entities, relationships), (1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 14);
+        assert_eq!(read_schema_version(&path).expect("version"), 15);
     }
 
     #[test]
@@ -372,7 +375,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 14);
+        assert_eq!(read_schema_version(&path).expect("original version"), 15);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 3);
         let backup_entities: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -424,7 +427,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 14);
+        assert_eq!(read_schema_version(&path).expect("original version"), 15);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 4);
         let backup_facts: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -494,7 +497,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((facts, relationships, frames, timelines), (1, 1, 0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 14);
+        assert_eq!(read_schema_version(&path).expect("version"), 15);
     }
 
     #[test]
@@ -543,7 +546,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 14);
+        assert_eq!(read_schema_version(&path).expect("original version"), 15);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 5);
         let backup_frames: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -614,7 +617,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((frames, timelines, scenes, events), (1, 1, 0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 14);
+        assert_eq!(read_schema_version(&path).expect("version"), 15);
     }
 
     fn seed_version_six(connection: &Connection) {
@@ -751,7 +754,7 @@ mod tests {
             ),
             (1, 1, 1, 1, 1, 1, 1, 0)
         );
-        assert_eq!(read_schema_version(&path).expect("version"), 14);
+        assert_eq!(read_schema_version(&path).expect("version"), 15);
     }
 
     #[test]
@@ -767,7 +770,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 14);
+        assert_eq!(read_schema_version(&path).expect("original version"), 15);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 6);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let scenes: i64 = backup_connection
@@ -824,7 +827,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((profiles, styles), (1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 14);
+        assert_eq!(read_schema_version(&path).expect("version"), 15);
     }
 
     #[test]
@@ -840,7 +843,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 14);
+        assert_eq!(read_schema_version(&path).expect("original version"), 15);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 7);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let profiles: i64 = backup_connection
@@ -902,7 +905,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((styles, mentions, candidates), (1, 0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 14);
+        assert_eq!(read_schema_version(&path).expect("version"), 15);
     }
 
     #[test]
@@ -918,7 +921,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 14);
+        assert_eq!(read_schema_version(&path).expect("original version"), 15);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 8);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let styles: i64 = backup_connection
@@ -969,7 +972,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((mentions, proposals), (0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 14);
+        assert_eq!(read_schema_version(&path).expect("version"), 15);
     }
 
     #[test]
@@ -985,7 +988,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 14);
+        assert_eq!(read_schema_version(&path).expect("original version"), 15);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 9);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let tables: i64 = backup_connection
@@ -1033,7 +1036,7 @@ mod tests {
             })
             .expect("dialogue tables");
         assert_eq!(tables, 2);
-        assert_eq!(read_schema_version(&path).expect("version"), 14);
+        assert_eq!(read_schema_version(&path).expect("version"), 15);
     }
 
     #[test]
@@ -1049,7 +1052,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 14);
+        assert_eq!(read_schema_version(&path).expect("original version"), 15);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 10);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let tables: i64 = backup_connection
@@ -1116,7 +1119,7 @@ mod tests {
             (audit, block_index_column, indexed_table, legacy_rows),
             (1, 1, 1, 0)
         );
-        assert_eq!(read_schema_version(&path).expect("version"), 14);
+        assert_eq!(read_schema_version(&path).expect("version"), 15);
     }
 
     #[test]
@@ -1132,7 +1135,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 14);
+        assert_eq!(read_schema_version(&path).expect("original version"), 15);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 11);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let tables: i64 = backup_connection
@@ -1197,7 +1200,7 @@ mod tests {
             (audit, indexed_table, continuity_table, findings),
             (1, 1, 1, 0)
         );
-        assert_eq!(read_schema_version(&path).expect("version"), 14);
+        assert_eq!(read_schema_version(&path).expect("version"), 15);
     }
 
     #[test]
@@ -1213,7 +1216,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 14);
+        assert_eq!(read_schema_version(&path).expect("original version"), 15);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 12);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let backup_continuity_table: i64 = backup_connection
@@ -1301,7 +1304,7 @@ mod tests {
             ),
             (0, 1, 1, 1, 1)
         );
-        assert_eq!(read_schema_version(&path).expect("version"), 14);
+        assert_eq!(read_schema_version(&path).expect("version"), 15);
     }
 
     #[test]
@@ -1317,7 +1320,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 14);
+        assert_eq!(read_schema_version(&path).expect("original version"), 15);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 13);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let backup_table: i64 = backup_connection
@@ -1962,5 +1965,122 @@ mod tests {
             })
             .expect("continuity tables");
         assert_eq!(continuity_tables, 1);
+    }
+
+    fn seed_version_fourteen(connection: &Connection) {
+        seed_version_thirteen(connection);
+        connection
+            .execute_batch(include_str!(
+                "../../migrations/0014_character_profiles_and_states.sql"
+            ))
+            .expect("apply v14");
+        connection
+            .pragma_update(None, "user_version", 14)
+            .expect("set version");
+    }
+
+    #[test]
+    fn upgrades_a_version_fourteen_database_and_adds_knowledge_and_reveal_tables() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("database.sqlite");
+        let backup = dir.path().join("backups/pre-migration-v14.sqlite");
+        {
+            let connection = Connection::open(&path).expect("open v14");
+            seed_version_fourteen(&connection);
+        }
+
+        backup_database(&path, &backup).expect("backup database");
+        let database = Database::open(&path).expect("upgrade database");
+        let (knowledge, evidence, reveals, indexes): (i64, i64, i64, i64) = database
+            .with_reader(|connection| {
+                Ok(connection.query_row(
+                    "SELECT
+                        (SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'character_knowledge'),
+                        (SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'character_knowledge_evidence'),
+                        (SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'reader_reveals'),
+                        (SELECT COUNT(*) FROM sqlite_master WHERE type = 'index'
+                         AND name IN (
+                           'idx_character_knowledge_project_character',
+                           'idx_character_knowledge_project_claim',
+                           'idx_character_knowledge_project_frame',
+                           'idx_character_knowledge_project_event',
+                           'idx_character_knowledge_evidence_evidence',
+                           'idx_reader_reveals_project_claim',
+                           'idx_reader_reveals_project_document'
+                         ));",
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+                )?)
+            })
+            .expect("knowledge tables");
+        assert_eq!((knowledge, evidence, reveals, indexes), (1, 1, 1, 7));
+        assert_eq!(read_schema_version(&path).expect("original version"), 15);
+        assert_eq!(read_schema_version(&backup).expect("backup version"), 14);
+    }
+
+    #[test]
+    fn rejects_invalid_knowledge_and_reveal_rows() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("database.sqlite");
+        let database = Database::open(&path).expect("open database");
+        database
+            .with_writer(|connection| {
+                connection.execute_batch("PRAGMA foreign_keys = OFF;")?;
+                let insert_knowledge = |id: &str,
+                                        stance: &str,
+                                        accuracy: &str,
+                                        status: &str|
+                 -> rusqlite::Result<usize> {
+                    connection.execute(
+                        "INSERT INTO character_knowledge
+                            (id, project_id, character_entity_id, claim, normalized_claim,
+                             stance, accuracy, frame_id, review_status, created_at, updated_at)
+                         VALUES (?1, 'project-1', 'character-1', 'A claim', 'a claim',
+                                 ?2, ?3, 'frame-1', ?4, 'now', 'now');",
+                        params![id, stance, accuracy, status],
+                    )
+                };
+                insert_knowledge("k-1", "knows", "accurate", "unreviewed")
+                    .expect("valid knowledge");
+                assert!(insert_knowledge("k-2", "bogus", "accurate", "unreviewed").is_err());
+                assert!(insert_knowledge("k-3", "knows", "bogus", "unreviewed").is_err());
+                assert!(insert_knowledge("k-4", "knows", "accurate", "bogus").is_err());
+                connection.execute(
+                    "INSERT INTO character_knowledge_evidence
+                        (project_id, knowledge_id, evidence_id, created_at)
+                     VALUES ('project-1', 'k-1', 'evidence-1', 'now');",
+                    [],
+                )?;
+                assert!(
+                    connection
+                        .execute(
+                            "INSERT INTO character_knowledge_evidence
+                                (project_id, knowledge_id, evidence_id, created_at)
+                             VALUES ('project-1', 'k-1', 'evidence-1', 'now');",
+                            [],
+                        )
+                        .is_err()
+                );
+                let insert_reveal = |id: &str,
+                                     block: i64,
+                                     start: Option<i64>,
+                                     end: Option<i64>|
+                 -> rusqlite::Result<usize> {
+                    connection.execute(
+                        "INSERT INTO reader_reveals
+                            (id, project_id, claim, normalized_claim, document_id, revision_id,
+                             block_index, char_start, char_end, excerpt, excerpt_hash,
+                             created_at, updated_at)
+                         VALUES (?1, 'project-1', 'A claim', 'a claim', 'doc-1', 'rev-1',
+                                 ?2, ?3, ?4, 'A claim', 'hash', 'now', 'now');",
+                        params![id, block, start, end],
+                    )
+                };
+                insert_reveal("r-1", 0, Some(0), Some(3)).expect("valid reveal");
+                assert!(insert_reveal("r-2", -1, None, None).is_err());
+                assert!(insert_reveal("r-3", 0, Some(5), Some(2)).is_err());
+                Ok(())
+            })
+            .expect("constraint checks");
     }
 }

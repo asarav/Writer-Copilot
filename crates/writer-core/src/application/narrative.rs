@@ -1384,6 +1384,7 @@ impl ProjectSession {
             "world_profile_evidence" => ("world_profile_evidence", "profile_id"),
             "character_profile_evidence" => ("character_profile_evidence", "profile_id"),
             "character_state_evidence" => ("character_state_evidence", "state_id"),
+            "character_knowledge_evidence" => ("character_knowledge_evidence", "knowledge_id"),
             _ => {
                 return Err(CoreError::Internal(
                     "Unknown evidence link table.".to_string(),

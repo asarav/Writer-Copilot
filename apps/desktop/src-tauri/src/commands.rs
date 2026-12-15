@@ -5,32 +5,34 @@ use tauri::State;
 use writer_core::application::ProjectService;
 use writer_core::domain::error::CoreResult;
 use writer_core::dto::{
-    AddEntityAliasInput, AppInfo, BookSummary, CharacterProfile, CharacterState, CommandError,
-    CommandResult, CommitRevisionInput, CommittedBlocks, ContinuityFinding, ContinuityFindingList,
-    CreateBookInput, CreateDocumentInput, CreateEntityInput, CreateEventInput, CreateFactInput,
-    CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
-    CreateRelationshipInput, CreateSceneInput, CreateSnapshotInput, CreateWorldProfileInput,
-    DialogueAttribution, DialogueAttributionList, DocumentContent, DocumentSummary, EntityDetail,
-    EntityFact, EntityFilter, EntityMention, EntityMentionList, EntityRelationship,
-    EntityRelationships, EntitySummary, ExportProjectInput, ExportResult, ImportManuscriptInput,
-    ImportPreview, ImportResult, LinkCharacterProfileEvidenceInput,
+    AddEntityAliasInput, AppInfo, BookSummary, CharacterKnowledge, CharacterProfile,
+    CharacterState, CommandError, CommandResult, CommitRevisionInput, CommittedBlocks,
+    ContinuityFinding, ContinuityFindingList, CreateBookInput, CreateDocumentInput,
+    CreateEntityInput, CreateEventInput, CreateFactInput, CreateNarrativeFrameInput,
+    CreateNarrativeTimelineInput, CreateProjectInput, CreateRelationshipInput, CreateSceneInput,
+    CreateSnapshotInput, CreateWorldProfileInput, DialogueAttribution, DialogueAttributionList,
+    DocumentContent, DocumentSummary, EntityDetail, EntityFact, EntityFilter, EntityMention,
+    EntityMentionList, EntityRelationship, EntityRelationships, EntitySummary, ExportProjectInput,
+    ExportResult, ImportManuscriptInput, ImportPreview, ImportResult,
+    LinkCharacterKnowledgeEvidenceInput, LinkCharacterProfileEvidenceInput,
     LinkCharacterStateEvidenceInput, LinkEventEvidenceInput, LinkEventParticipantInput,
     LinkEventSceneInput, LinkEvidenceInput, LinkRelationshipEvidenceInput,
     LinkSceneParticipantInput, LinkWorldProfileEvidenceInput, ListContinuityFindingsInput,
     ListDialogueAttributionsInput, ListEntityMentionsInput, ListSceneEventProposalsInput,
     NarrativeEvent, NarrativeFrame, NarrativeStructure, NarrativeTimeline, ProjectHealth,
-    ProjectStyleProfile, ProjectSummary, RecentProject, RenameDocumentInput, ReorderDocumentInput,
-    ResolveContinuityFindingInput, ResolveDialogueAttributionInput, ResolveEntityMentionInput,
-    ResolveEventProposalInput, ResolveSceneProposalInput, ReviewEventInput, ReviewFactInput,
-    ReviewQueueInput, ReviewQueueResponse, ReviewRelationshipInput, ReviewSceneInput,
-    ReviewWorldProfileInput, RevisionContent, RevisionSummary, SaveCharacterProfileInput,
-    SaveCharacterStateInput, SaveDraftInput, SaveDraftResult, ScanContinuityResult,
-    ScanDialogueAttributionsResult, ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene,
-    SceneEventProposal, SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResponse,
-    SnapshotSummary, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
-    UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput,
-    UpdateRelationshipInput, UpdateSceneInput, UpdateWorldProfileInput, WorkspaceSnapshot,
-    WorldProfile,
+    ProjectStyleProfile, ProjectSummary, ReaderReveal, RecentProject, RenameDocumentInput,
+    ReorderDocumentInput, ResolveContinuityFindingInput, ResolveDialogueAttributionInput,
+    ResolveEntityMentionInput, ResolveEventProposalInput, ResolveSceneProposalInput,
+    ReviewCharacterKnowledgeInput, ReviewEventInput, ReviewFactInput, ReviewQueueInput,
+    ReviewQueueResponse, ReviewRelationshipInput, ReviewSceneInput, ReviewWorldProfileInput,
+    RevisionContent, RevisionSummary, SaveCharacterKnowledgeInput, SaveCharacterProfileInput,
+    SaveCharacterStateInput, SaveDraftInput, SaveDraftResult, SaveReaderRevealInput,
+    ScanContinuityResult, ScanDialogueAttributionsResult, ScanEntityMentionsResult,
+    ScanSceneEventProposalsResult, Scene, SceneEventProposal, SceneEventProposalList,
+    SearchIndexStatus, SearchInput, SearchResponse, SnapshotSummary, UpdateEntityInput,
+    UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput,
+    UpdateProjectStyleProfileInput, UpdateRelationshipInput, UpdateSceneInput,
+    UpdateWorldProfileInput, WorkspaceSnapshot, WorldProfile,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -1007,6 +1009,107 @@ pub async fn unlink_character_state_evidence(
         service.with_session(|session| {
             session.unlink_character_state_evidence(&state_id, &evidence_id)
         })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_character_knowledge(
+    service: State<'_, Arc<ProjectService>>,
+    entity_id: String,
+) -> CommandResult<Vec<CharacterKnowledge>> {
+    run(service, move |service| {
+        service.with_session(|session| session.list_character_knowledge(&entity_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn save_character_knowledge(
+    service: State<'_, Arc<ProjectService>>,
+    input: SaveCharacterKnowledgeInput,
+) -> CommandResult<CharacterKnowledge> {
+    run(service, move |service| {
+        service.with_session(|session| session.save_character_knowledge(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn review_character_knowledge(
+    service: State<'_, Arc<ProjectService>>,
+    input: ReviewCharacterKnowledgeInput,
+) -> CommandResult<CharacterKnowledge> {
+    run(service, move |service| {
+        service.with_session(|session| session.review_character_knowledge(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_character_knowledge(
+    service: State<'_, Arc<ProjectService>>,
+    knowledge_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_character_knowledge(&knowledge_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn link_character_knowledge_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    input: LinkCharacterKnowledgeEvidenceInput,
+) -> CommandResult<CharacterKnowledge> {
+    run(service, move |service| {
+        service.with_session(|session| session.link_character_knowledge_evidence(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn unlink_character_knowledge_evidence(
+    service: State<'_, Arc<ProjectService>>,
+    knowledge_id: String,
+    evidence_id: String,
+) -> CommandResult<CharacterKnowledge> {
+    run(service, move |service| {
+        service.with_session(|session| {
+            session.unlink_character_knowledge_evidence(&knowledge_id, &evidence_id)
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_reader_reveals(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<Vec<ReaderReveal>> {
+    run(service, move |service| {
+        service.with_session(|session| session.list_reader_reveals())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn save_reader_reveal(
+    service: State<'_, Arc<ProjectService>>,
+    input: SaveReaderRevealInput,
+) -> CommandResult<ReaderReveal> {
+    run(service, move |service| {
+        service.with_session(|session| session.save_reader_reveal(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_reader_reveal(
+    service: State<'_, Arc<ProjectService>>,
+    reveal_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_reader_reveal(&reveal_id))
     })
     .await
 }

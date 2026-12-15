@@ -37,6 +37,7 @@ import type {
   ExportResult,
   ImportPreview,
   ImportResult,
+  LinkCharacterKnowledgeEvidenceInput,
   LinkCharacterProfileEvidenceInput,
   LinkCharacterStateEvidenceInput,
   LinkEventEvidenceInput,
@@ -62,6 +63,7 @@ import type {
   ProjectSummary,
   RecentProject,
   RenameDocumentInput,
+  ReviewCharacterKnowledgeInput,
   ReviewEventInput,
   ReviewFactInput,
   ReviewQueueInput,
@@ -77,10 +79,12 @@ import type {
   ReorderDocumentInput,
   RevisionContent,
   RevisionSummary,
+  SaveCharacterKnowledgeInput,
   SaveCharacterProfileInput,
   SaveCharacterStateInput,
   SaveDraftInput,
   SaveDraftResult,
+  SaveReaderRevealInput,
   ScanContinuityResult,
   ScanDialogueAttributionsResult,
   ScanEntityMentionsResult,
@@ -132,6 +136,19 @@ import {
   type MockCharacterProfile,
   type MockCharacterState,
 } from "@/lib/mock/characters";
+import {
+  archiveMockCharacterKnowledge,
+  archiveMockReaderReveal,
+  linkMockCharacterKnowledgeEvidence,
+  listMockCharacterKnowledge,
+  listMockReaderReveals,
+  reviewMockCharacterKnowledge,
+  saveMockCharacterKnowledge,
+  saveMockReaderReveal,
+  unlinkMockCharacterKnowledgeEvidence,
+  type MockCharacterKnowledge,
+  type MockReaderReveal,
+} from "@/lib/mock/knowledge";
 import {
   EMPTY_DOCUMENT_JSON,
   countWordsInDocument,
@@ -369,6 +386,8 @@ interface MockProject {
   worldProfiles: MockWorldProfile[];
   characterProfiles: MockCharacterProfile[];
   characterStates: MockCharacterState[];
+  characterKnowledge: MockCharacterKnowledge[];
+  readerReveals: MockReaderReveal[];
   styleProfile: ProjectStyleProfile | null;
   mentions: MockMention[];
   sceneProposals: SceneEventProposal[];
@@ -539,6 +558,8 @@ function seedProject(): MockProject {
     worldProfiles: [],
     characterProfiles: [],
     characterStates: [],
+    characterKnowledge: [],
+    readerReveals: [],
     styleProfile: null,
     mentions: [],
     sceneProposals: [],
@@ -625,6 +646,8 @@ function loadState(): MockState {
       project.worldProfiles ??= [];
       project.characterProfiles ??= [];
       project.characterStates ??= [];
+      project.characterKnowledge ??= [];
+      project.readerReveals ??= [];
       project.styleProfile ??= null;
       project.mentions ??= [];
       project.sceneProposals ??= [];
@@ -2008,6 +2031,8 @@ class MockBackend {
           worldProfiles: [],
           characterProfiles: [],
           characterStates: [],
+          characterKnowledge: [],
+          readerReveals: [],
           styleProfile: null,
           mentions: [],
           sceneProposals: [],
@@ -3792,6 +3817,77 @@ class MockBackend {
         );
         this.save();
         return state;
+      }
+      case "list_character_knowledge": {
+        const { entityId } = args as { entityId: string };
+        const project = this.currentProject;
+        return listMockCharacterKnowledge(project, entityId, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+      }
+      case "save_character_knowledge": {
+        const { input } = args as { input: SaveCharacterKnowledgeInput };
+        const project = this.currentProject;
+        const result = saveMockCharacterKnowledge(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "review_character_knowledge": {
+        const { input } = args as { input: ReviewCharacterKnowledgeInput };
+        const project = this.currentProject;
+        const result = reviewMockCharacterKnowledge(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "archive_character_knowledge": {
+        const { knowledgeId } = args as { knowledgeId: string };
+        const project = this.currentProject;
+        const result = archiveMockCharacterKnowledge(project, knowledgeId);
+        this.save();
+        return result;
+      }
+      case "link_character_knowledge_evidence": {
+        const { input } = args as { input: LinkCharacterKnowledgeEvidenceInput };
+        const project = this.currentProject;
+        const result = linkMockCharacterKnowledgeEvidence(project, input, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "unlink_character_knowledge_evidence": {
+        const { knowledgeId, evidenceId } = args as { knowledgeId: string; evidenceId: string };
+        const project = this.currentProject;
+        const result = unlinkMockCharacterKnowledgeEvidence(
+          project,
+          knowledgeId,
+          evidenceId,
+          (entry) => this.mockEvidence(project, entry),
+        );
+        this.save();
+        return result;
+      }
+      case "list_reader_reveals": {
+        const project = this.currentProject;
+        return listMockReaderReveals(project);
+      }
+      case "save_reader_reveal": {
+        const { input } = args as { input: SaveReaderRevealInput };
+        const project = this.currentProject;
+        const result = saveMockReaderReveal(project, input);
+        this.save();
+        return result;
+      }
+      case "archive_reader_reveal": {
+        const { revealId } = args as { revealId: string };
+        const project = this.currentProject;
+        const result = archiveMockReaderReveal(project, revealId);
+        this.save();
+        return result;
       }
       case "list_scenes": {
         const { documentId } = args as { documentId: string | null };

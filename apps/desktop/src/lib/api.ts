@@ -3,6 +3,7 @@ import type {
   AddEntityAliasInput,
   AppInfo,
   BookSummary,
+  CharacterKnowledge,
   CharacterProfile,
   CharacterState,
   CommitRevisionInput,
@@ -39,6 +40,7 @@ import type {
   ImportManuscriptInput,
   ImportPreview,
   ImportResult,
+  LinkCharacterKnowledgeEvidenceInput,
   LinkCharacterProfileEvidenceInput,
   LinkCharacterStateEvidenceInput,
   LinkEventEvidenceInput,
@@ -61,6 +63,8 @@ import type {
   ProjectSummary,
   RecentProject,
   RenameDocumentInput,
+  ReaderReveal,
+  ReviewCharacterKnowledgeInput,
   ReviewEventInput,
   ReviewFactInput,
   ReviewQueueInput,
@@ -74,8 +78,10 @@ import type {
   ResolveSceneProposalInput,
   ReviewWorldProfileInput,
   ReorderDocumentInput,
+  SaveCharacterKnowledgeInput,
   SaveCharacterProfileInput,
   SaveCharacterStateInput,
+  SaveReaderRevealInput,
   RevisionContent,
   RevisionSummary,
   SaveDraftInput,
@@ -269,6 +275,27 @@ interface CommandMap {
     result: CharacterProfile;
   };
   list_character_states: { args: { entityId: string }; result: CharacterState[] };
+  list_character_knowledge: { args: { entityId: string }; result: CharacterKnowledge[] };
+  save_character_knowledge: {
+    args: { input: SaveCharacterKnowledgeInput };
+    result: CharacterKnowledge;
+  };
+  review_character_knowledge: {
+    args: { input: ReviewCharacterKnowledgeInput };
+    result: CharacterKnowledge;
+  };
+  archive_character_knowledge: { args: { knowledgeId: string }; result: null };
+  link_character_knowledge_evidence: {
+    args: { input: LinkCharacterKnowledgeEvidenceInput };
+    result: CharacterKnowledge;
+  };
+  unlink_character_knowledge_evidence: {
+    args: { knowledgeId: string; evidenceId: string };
+    result: CharacterKnowledge;
+  };
+  list_reader_reveals: { args: undefined; result: ReaderReveal[] };
+  save_reader_reveal: { args: { input: SaveReaderRevealInput }; result: ReaderReveal };
+  archive_reader_reveal: { args: { revealId: string }; result: null };
   save_character_state: {
     args: { input: SaveCharacterStateInput };
     result: CharacterState;
@@ -357,6 +384,8 @@ export const queryKeys = {
   worldProfile: (entityId: string) => ["world-profile", entityId] as const,
   characterProfile: (entityId: string) => ["character-profile", entityId] as const,
   characterStates: (entityId: string) => ["character-states", entityId] as const,
+  characterKnowledge: (entityId: string) => ["character-knowledge", entityId] as const,
+  readerReveals: ["reader-reveals"] as const,
   scenes: (documentId: string | null) => ["scenes", documentId] as const,
   events: ["events"] as const,
   committedBlocks: (documentId: string, revisionId: string) =>

@@ -84,6 +84,8 @@ id_type!(DialogueAttributionId, "dialogue attribution");
 id_type!(ContinuityFindingId, "continuity finding");
 id_type!(CharacterProfileId, "character profile");
 id_type!(CharacterStateId, "character state");
+id_type!(CharacterKnowledgeId, "character knowledge");
+id_type!(ReaderRevealId, "reader reveal");
 
 #[cfg(test)]
 mod tests {
