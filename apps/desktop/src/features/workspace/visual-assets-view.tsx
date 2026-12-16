@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ImageIcon, Loader2, Plus, RotateCcw, Search } from "lucide-react";
 import { toast } from "sonner";
@@ -11,7 +11,7 @@ import type {
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";
-import { isEditableTarget } from "@/lib/keyboard";
+import { useSlashShortcut } from "@/lib/keyboard";
 import { Button } from "@/components/ui/button";
 import { VisualAssetCard } from "@/features/workspace/visual-asset-card";
 import {
@@ -68,17 +68,7 @@ export function VisualAssetsView() {
   });
   const assets = assetsQuery.data ?? [];
 
-  useEffect(() => {
-    const handleShortcut = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key !== "/" || isEditableTarget(event.target)) return;
-      if (document.querySelectorAll('[role="dialog"]').length > 1) return;
-      event.preventDefault();
-      searchRef.current?.focus();
-    };
-    window.addEventListener("keydown", handleShortcut);
-    return () => window.removeEventListener("keydown", handleShortcut);
-  }, []);
+  useSlashShortcut(true, () => searchRef.current);
 
   const applyUpdated = async (updated: VisualAsset) => {
     queryClient.setQueryData<VisualAsset[]>(queryKeys.visualAssets, (current) =>

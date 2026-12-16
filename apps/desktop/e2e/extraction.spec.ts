@@ -4,7 +4,7 @@ test("scans, reviews, confirms, rejects, and opens proposal sources", async ({ p
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
 
   await drawer.getByRole("tab", { name: "Proposals" }).click();
@@ -15,7 +15,7 @@ test("scans, reviews, confirms, rejects, and opens proposal sources", async ({ p
   await drawer.getByRole("button", { name: "Open source" }).first().click();
   await expect(drawer).not.toBeVisible();
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const reopened = page.getByRole("dialog", { name: /Scenes & events/i });
   await reopened.getByRole("tab", { name: "Proposals" }).click();
   await reopened.getByRole("button", { name: "Review", exact: true }).first().click();
@@ -51,7 +51,7 @@ test("opens an event proposal at the exact sentence", async ({ page }) => {
     timeout: 10_000,
   });
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
   await drawer.getByRole("tab", { name: "Proposals" }).click();
   await drawer.getByRole("button", { name: "Scan chapters" }).click();
@@ -71,7 +71,7 @@ test("opens an event proposal at the exact sentence", async ({ page }) => {
 test("the proposals queue fits every reviewed window size", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
   await drawer.getByRole("tab", { name: "Proposals" }).click();
   await drawer.getByRole("button", { name: "Scan chapters" }).click();

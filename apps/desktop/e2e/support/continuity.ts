@@ -1,7 +1,7 @@
 import { createEntity, expect, type Locator, type Page } from "./fixtures";
 
 export async function openContinuity(page: Page): Promise<Locator> {
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("tab", { name: "Continuity" }).click();
@@ -13,7 +13,7 @@ export async function seedContinuityFixtures(
   page: Page,
   options: { doubleBooking?: boolean } = {},
 ): Promise<void> {
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const drawer = page.getByRole("dialog", { name: "Entities" });
   await expect(drawer).toBeVisible();
   await createEntity(page, drawer, "Mara", { kind: "character" });
@@ -50,7 +50,7 @@ export async function seedContinuityFixtures(
 
   if (options.doubleBooking === false) return;
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const scenes = page.getByRole("dialog", { name: /Scenes & events/i });
   await expect(scenes).toBeVisible();
   await scenes.getByRole("tab", { name: "Events" }).click();

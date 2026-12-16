@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { StoryMap } from "@writer-copilot/contracts";
 import { CalendarClock, Loader2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/errors";
+import { useSlashShortcut } from "@/lib/keyboard";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 import {
   EMPTY_GRAPH_FILTERS,
@@ -43,29 +44,9 @@ export function StoryMapView({
   const graphSearchRef = useRef<HTMLInputElement>(null);
   const timelineSearchRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    const handleShortcut = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key !== "/") return;
-      const target = event.target instanceof HTMLElement ? event.target : null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
-      if (document.querySelectorAll('[role="dialog"]').length > 1) return;
-      const input = section === "graph" ? graphSearchRef.current : timelineSearchRef.current;
-      if (!input) return;
-      event.preventDefault();
-      input.focus();
-    };
-    window.addEventListener("keydown", handleShortcut);
-    return () => window.removeEventListener("keydown", handleShortcut);
-  }, [section]);
+  useSlashShortcut(true, () =>
+    section === "graph" ? graphSearchRef.current : timelineSearchRef.current,
+  );
 
   if (storyMap.isPending) {
     return (
@@ -105,7 +86,7 @@ export function StoryMapView({
           to see the story graph.
         </p>
         <Button size="sm" variant="outline" className="mt-4" onClick={() => onOpenEntity(null)}>
-          Open story entities
+          Open Entities
         </Button>
       </div>
     );

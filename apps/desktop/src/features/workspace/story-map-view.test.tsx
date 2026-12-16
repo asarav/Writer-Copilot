@@ -267,7 +267,7 @@ describe("Story map in Narrative structure", () => {
     await user.click(screen.getByRole("tab", { name: "Narrative structure" }));
     const panel = await screen.findByRole("tabpanel", { name: "Narrative structure" });
     expect(await within(panel).findByText("No story entities yet.")).toBeInTheDocument();
-    await user.click(within(panel).getByRole("button", { name: "Open story entities" }));
+    await user.click(within(panel).getByRole("button", { name: "Open Entities" }));
     expect(onOpenEntity).toHaveBeenCalledWith(null);
 
     await user.click(within(panel).getByRole("button", { name: "Timeline" }));

@@ -5,42 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-const SHORTCUT_GROUPS: Array<{
-  title: string;
-  items: Array<{ keys: string[]; description: string }>;
-}> = [
-  {
-    title: "Writing",
-    items: [
-      { keys: ["Ctrl/Cmd", "S"], description: "Commit a revision of the open chapter" },
-      { keys: ["Ctrl/Cmd", "F"], description: "Find in the open chapter" },
-    ],
-  },
-  {
-    title: "Navigation",
-    items: [
-      { keys: ["Ctrl/Cmd", "Shift", "F"], description: "Search the manuscript" },
-      { keys: ["Ctrl/Cmd", "Shift", "E"], description: "Open story entities" },
-      {
-        keys: ["/"],
-        description: "Focus search or filters in the open list or board view",
-      },
-      {
-        keys: ["Arrow keys", "Home", "End"],
-        description: "Move through lists, story graph nodes, and Project tabs",
-      },
-    ],
-  },
-  {
-    title: "Dialogs",
-    items: [
-      { keys: ["Ctrl/Cmd", "Enter"], description: "Save the open dialog" },
-      { keys: ["Esc"], description: "Close the top dialog" },
-      { keys: ["?"], description: "Show this shortcut guide" },
-    ],
-  },
-];
+import { SHORTCUT_GROUPS } from "@/lib/shortcuts";
 
 export function KeyboardShortcutsDialog({
   open,

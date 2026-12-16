@@ -1,0 +1,39 @@
+import type { StoryMapSection } from "@/features/workspace/story-map-model";
+
+export type ProjectView =
+  | "project"
+  | "narrative"
+  | "rules"
+  | "meaning"
+  | "visuals"
+  | "reveals"
+  | "style"
+  | "mentions"
+  | "review"
+  | "continuity";
+
+export const PROJECT_TABS: Array<{ view: ProjectView; label: string }> = [
+  { view: "project", label: "Overview" },
+  { view: "narrative", label: "Narrative structure" },
+  { view: "rules", label: "World rules" },
+  { view: "meaning", label: "Themes & tone" },
+  { view: "visuals", label: "Visuals" },
+  { view: "reveals", label: "Reveals" },
+  { view: "style", label: "Style profile" },
+  { view: "mentions", label: "Mentions" },
+  { view: "review", label: "Review" },
+  { view: "continuity", label: "Continuity" },
+];
+
+export const NARRATIVE_SECTIONS: Array<{ value: StoryMapSection; label: string }> = [
+  { value: "graph", label: "Story graph" },
+  { value: "timeline", label: "Timeline" },
+  { value: "structure", label: "Frames & timelines" },
+];
+
+export type VisualsSection = "library" | "boards";
+
+export const VISUALS_SECTIONS: Array<{ value: VisualsSection; label: string }> = [
+  { value: "library", label: "Library" },
+  { value: "boards", label: "Boards" },
+];

@@ -14,7 +14,7 @@ for (const viewport of [
     await expect(tablist).toBeVisible();
     await expect(dialog.getByRole("tab")).toHaveCount(10);
     await expect(dialog.getByRole("tab")).toHaveText([
-      "Project",
+      "Overview",
       "Narrative structure",
       "World rules",
       "Themes & tone",

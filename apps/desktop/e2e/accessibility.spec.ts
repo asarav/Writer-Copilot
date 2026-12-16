@@ -38,6 +38,18 @@ test("the writing workspace has no automatically detectable accessibility violat
   expect(results.violations).toEqual([]);
 });
 
+test("the Go-to palette has no detectable accessibility violations", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog", { name: "Go to" });
+  await expect(palette).toBeVisible();
+  await waitForAnimations(palette);
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(results.violations).toEqual([]);
+});
+
 test("the search dialog options and results have no detectable accessibility violations", async ({
   page,
 }) => {
@@ -105,7 +117,7 @@ test("the entity drawer and create dialog have no detectable accessibility viola
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const drawer = page.getByRole("dialog", { name: "Entities" });
   await expect(drawer).toBeVisible();
   await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
@@ -123,7 +135,7 @@ test("the supersede confirmation has no detectable accessibility violations", as
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const drawer = page.getByRole("dialog", { name: "Entities" });
 
   await drawer.getByRole("button", { name: "New entity" }).click();
@@ -154,7 +166,7 @@ test("the relationship dialog and supersede confirmation have no detectable acce
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const drawer = page.getByRole("dialog", { name: "Entities" });
 
   for (const description of ["Returns home.", "A different Mara."]) {
@@ -195,7 +207,7 @@ test("the narrative structure dialogs have no detectable accessibility violation
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await dialog.getByRole("tab", { name: "Narrative structure" }).click();
   await dialog.getByRole("button", { name: "Frames & timelines" }).click();
@@ -240,7 +252,7 @@ test("the story graph, timeline, and relationship table have no detectable acces
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await dialog.getByRole("tab", { name: "Narrative structure" }).click();
   await expect(dialog.getByText(/Only saved relationships are drawn/)).toBeVisible();
@@ -282,7 +294,7 @@ test("the style profile tab and form have no detectable accessibility violations
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await dialog.getByRole("tab", { name: "Style profile" }).click();
   await expect(dialog.getByText("No style profile yet")).toBeVisible();
@@ -303,7 +315,7 @@ test("the mentions tab, list, and review dialog have no detectable accessibility
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const drawer = page.getByRole("dialog", { name: "Entities" });
   await drawer.getByRole("button", { name: "New entity" }).click();
   const entityDialog = page.getByRole("dialog", { name: /Name a new entity/i });
@@ -312,7 +324,7 @@ test("the mentions tab, list, and review dialog have no detectable accessibility
   await expect(drawer.getByRole("heading", { name: "Mara" })).toBeVisible();
   await drawer.getByRole("button", { name: "Close dialog" }).click();
 
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await dialog.getByRole("tab", { name: "Mentions" }).click();
   await dialog.getByRole("button", { name: "Scan project" }).click();
@@ -336,7 +348,7 @@ test("the shared review queue and its dialogs have no detectable accessibility v
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
   await drawer.getByRole("tab", { name: "Proposals" }).click();
   await drawer.getByRole("button", { name: "Scan chapters" }).click();
@@ -344,7 +356,7 @@ test("the shared review queue and its dialogs have no detectable accessibility v
   await page.keyboard.press("Escape");
   await expect(drawer).not.toBeVisible();
 
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await dialog.getByRole("tab", { name: "Review" }).click();
   await expect(dialog.getByRole("heading", { name: "Review queue" })).toBeVisible();
@@ -368,7 +380,7 @@ test("the scenes and events surfaces have no detectable accessibility violations
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
   await expect(drawer).toBeVisible();
   await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
@@ -431,7 +443,7 @@ test("the world profile dialogs have no detectable accessibility violations", as
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const drawer = page.getByRole("dialog", { name: "Entities" });
 
   await drawer.getByRole("button", { name: "New entity" }).click();
@@ -474,7 +486,7 @@ test("the extraction proposals queue has no detectable accessibility violations"
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
   await drawer.getByRole("tab", { name: "Proposals" }).click();
   await drawer.getByRole("button", { name: "Scan chapters" }).click();
@@ -526,7 +538,7 @@ test("the dialogue attribution queue and review dialog have no detectable access
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const entities = page.getByRole("dialog", { name: "Entities" });
   await entities.getByRole("button", { name: "New entity" }).click();
   const entityDialog = page.getByRole("dialog", { name: /Name a new entity/i });
@@ -545,7 +557,7 @@ test("the dialogue attribution queue and review dialog have no detectable access
     timeout: 10_000,
   });
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
   await drawer.getByRole("tab", { name: "Dialogue" }).click();
   await drawer.getByRole("button", { name: "Scan dialogue" }).click();
@@ -612,7 +624,7 @@ test("the character profile section, dialogs, stale evidence, and archived state
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const drawer = page.getByRole("dialog", { name: "Entities" });
   await drawer.getByRole("button", { name: "New entity" }).click();
   const entityDialog = page.getByRole("dialog", { name: /Name a new entity/i });
@@ -668,7 +680,7 @@ test("the character profile section, dialogs, stale evidence, and archived state
     timeout: 10_000,
   });
 
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const reopened = page.getByRole("dialog", { name: "Entities" });
   await reopened.getByRole("button", { name: /Mara/ }).first().click();
   await expect(reopened.getByText(/Stale anchor/)).toBeVisible();
@@ -698,7 +710,7 @@ test("the knowledge section, dialogs, and reveals surfaces have no detectable ac
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
 
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const drawer = page.getByRole("dialog", { name: "Entities" });
   await drawer.getByRole("button", { name: "New entity" }).click();
   const entityDialog = page.getByRole("dialog", { name: /Name a new entity/i });
@@ -717,7 +729,7 @@ test("the knowledge section, dialogs, and reveals surfaces have no detectable ac
   await expect(knowledgeDialog).toHaveCount(0);
   await drawer.getByRole("button", { name: "Close dialog" }).click();
 
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   let projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await projectDialog.getByRole("tab", { name: "Reveals" }).click();
   await projectDialog.getByRole("button", { name: "Add reveal" }).click();
@@ -736,7 +748,7 @@ test("the knowledge section, dialogs, and reveals surfaces have no detectable ac
   ]) {
     await page.setViewportSize(viewport);
 
-    await page.getByRole("button", { name: "Open story entities" }).click();
+    await page.getByRole("button", { name: "Open Entities" }).click();
     const openDrawer = page.getByRole("dialog", { name: "Entities" });
     await openDrawer.getByRole("button", { name: /Mara/ }).first().click();
     const openSection = openDrawer.locator(
@@ -760,7 +772,7 @@ test("the knowledge section, dialogs, and reveals surfaces have no detectable ac
     await openDrawer.getByRole("button", { name: "Close dialog" }).click();
     await expect(openDrawer).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Project health and settings" }).click();
+    await page.getByRole("button", { name: "Project desk" }).click();
     projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
     await projectDialog.getByRole("tab", { name: "Reveals" }).click();
     await expect(projectDialog.getByText(claim).first()).toBeVisible();
@@ -790,7 +802,7 @@ test("the world state history and event consequences surfaces have no detectable
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
 
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const drawer = page.getByRole("dialog", { name: "Entities" });
   await createEntity(page, drawer, "Harbour", { kind: "location" });
   const section = drawer.locator("section[aria-labelledby='world-history-heading']");
@@ -816,7 +828,7 @@ test("the world state history and event consequences surfaces have no detectable
   ]) {
     await page.setViewportSize(viewport);
 
-    await page.getByRole("button", { name: "Open story entities" }).click();
+    await page.getByRole("button", { name: "Open Entities" }).click();
     const openDrawer = page.getByRole("dialog", { name: "Entities" });
     await openDrawer
       .getByRole("button", { name: /^Harbour/ })
@@ -841,7 +853,7 @@ test("the world state history and event consequences surfaces have no detectable
     await openDrawer.getByRole("button", { name: "Close dialog" }).click();
     await expect(openDrawer).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Open scenes and events" }).click();
+    await page.getByRole("button", { name: "Open Scenes & events" }).click();
     const eventDrawer = page.getByRole("dialog", { name: /Scenes & events/i });
     await eventDrawer.getByRole("tab", { name: "Events" }).click();
     const eventSection = eventDrawer.locator(
@@ -875,13 +887,13 @@ test("the world rules tab, social response surfaces, and their dialogs have no d
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
 
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const entities = page.getByRole("dialog", { name: "Entities" });
   await createEntity(page, entities, "Harbour Guild", { kind: "organization" });
   await entities.getByRole("button", { name: "Close dialog" }).click();
   await expect(entities).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await projectDialog.getByRole("tab", { name: "World rules" }).click();
   await projectDialog.getByRole("button", { name: "Add rule" }).click();
@@ -894,7 +906,7 @@ test("the world rules tab, social response surfaces, and their dialogs have no d
   await projectDialog.getByRole("button", { name: "Close dialog" }).click();
   await expect(projectDialog).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const eventDrawer = page.getByRole("dialog", { name: /Scenes & events/i });
   await eventDrawer.getByRole("tab", { name: "Events" }).click();
   await eventDrawer
@@ -920,7 +932,7 @@ test("the world rules tab, social response surfaces, and their dialogs have no d
   ]) {
     await page.setViewportSize(viewport);
 
-    await page.getByRole("button", { name: "Project health and settings" }).click();
+    await page.getByRole("button", { name: "Project desk" }).click();
     const openProject = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
     await openProject.getByRole("tab", { name: "World rules" }).click();
     await expect(openProject.getByText("Accessible tide law")).toBeVisible();
@@ -941,7 +953,7 @@ test("the world rules tab, social response surfaces, and their dialogs have no d
     await openProject.getByRole("button", { name: "Close dialog" }).click();
     await expect(openProject).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Open scenes and events" }).click();
+    await page.getByRole("button", { name: "Open Scenes & events" }).click();
     const openEventDrawer = page.getByRole("dialog", { name: /Scenes & events/i });
     await openEventDrawer.getByRole("tab", { name: "Events" }).click();
     await openEventDrawer
@@ -969,7 +981,7 @@ test("the world rules tab, social response surfaces, and their dialogs have no d
     await openEventDrawer.getByRole("button", { name: "Close dialog" }).click();
     await expect(openEventDrawer).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Open story entities" }).click();
+    await page.getByRole("button", { name: "Open Entities" }).click();
     const openEntities = page.getByRole("dialog", { name: "Entities" });
     await openEntities
       .getByRole("button", { name: /^Harbour Guild/ })
@@ -996,7 +1008,7 @@ test("the themes & tone tab, meaning dialogs, and canon overview have no detecta
   await page.getByRole("button", { name: /open demo project/i }).click();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
 
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   let projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await projectDialog.getByRole("tab", { name: "Themes & tone" }).click();
   await projectDialog.getByRole("button", { name: "Add meaning" }).click();
@@ -1017,7 +1029,7 @@ test("the themes & tone tab, meaning dialogs, and canon overview have no detecta
     { width: 760, height: 900 },
   ]) {
     await page.setViewportSize(viewport);
-    await page.getByRole("button", { name: "Project health and settings" }).click();
+    await page.getByRole("button", { name: "Project desk" }).click();
     projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
     await projectDialog.getByRole("tab", { name: "Themes & tone" }).click();
     await expect(projectDialog.getByText("Accessible tide theme")).toBeVisible();

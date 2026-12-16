@@ -83,7 +83,7 @@ test("scans, filters, reviews, jumps to both sides, and keeps decisions across r
     await expect(tabs).toHaveCount(10);
     const tabTops: number[] = [];
     for (const name of [
-      "Project",
+      "Overview",
       "Narrative structure",
       "World rules",
       "Themes & tone",

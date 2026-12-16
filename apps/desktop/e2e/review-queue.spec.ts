@@ -3,7 +3,7 @@ import { expect, openDemo, test } from "./support/fixtures";
 test("reviews derived records from one queue and returns to it", async ({ page }) => {
   await openDemo(page);
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
   await drawer.getByRole("tab", { name: "Proposals" }).click();
   await drawer.getByRole("button", { name: "Scan chapters" }).click();
@@ -13,7 +13,7 @@ test("reviews derived records from one queue and returns to it", async ({ page }
   await page.keyboard.press("Escape");
   await expect(drawer).not.toBeVisible();
 
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const project = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await project.getByRole("tab", { name: "Review" }).click();
   await expect(project.getByRole("heading", { name: "Review queue" })).toBeVisible();

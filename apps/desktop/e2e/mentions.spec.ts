@@ -13,7 +13,7 @@ test("scans, confirms, rejects, jumps to the source, and returns to mentions", a
   await createEntity(page, drawer, "Mara");
   await drawer.getByRole("button", { name: "Close dialog" }).click();
 
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("tab", { name: "Mentions" }).click();

@@ -16,7 +16,7 @@ test("saves the style profile and reopens it without an external request", async
   await page.setViewportSize({ width: 1440, height: 1000 });
   const dialog = await openProjectDialog(page);
   const widths: number[] = [];
-  for (const tab of ["Project", "Narrative structure", "Style profile"]) {
+  for (const tab of ["Overview", "Narrative structure", "Style profile"]) {
     await dialog.getByRole("tab", { name: tab }).click();
     await page.waitForTimeout(200);
     const shell = await dialog.boundingBox();
@@ -61,8 +61,8 @@ test("saves the style profile and reopens it without an external request", async
   await page.screenshot({ path: "test-results/style-profile-760.png", fullPage: true });
 
   await dialog.getByRole("button", { name: "Keep writing" }).click();
-  await expect(page.getByRole("button", { name: "Project health and settings" })).toBeFocused();
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await expect(page.getByRole("button", { name: "Project desk" })).toBeFocused();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const reopened = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await expect(reopened.getByRole("tab", { name: "Style profile" })).toHaveAttribute(
     "aria-selected",

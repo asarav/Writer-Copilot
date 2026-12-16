@@ -32,7 +32,7 @@ function monitorErrors(page: Page) {
 async function openVisualsFromWorkspace(page: Page) {
   const projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   if ((await projectDialog.count()) === 0) {
-    await page.getByRole("button", { name: "Project health and settings" }).click();
+    await page.getByRole("button", { name: "Project desk" }).click();
   }
   await expect(projectDialog).toBeVisible();
   await projectDialog.getByRole("tab", { name: "Visuals" }).click();

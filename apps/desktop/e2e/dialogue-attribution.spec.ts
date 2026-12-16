@@ -35,7 +35,7 @@ test("scans, reviews, corrects, rejects, and opens Austen dialogue sources", asy
     timeout: 10_000,
   });
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
   await drawer.getByRole("tab", { name: "Dialogue" }).click();
   await expect(drawer.getByText("No dialogue in this view.")).toBeVisible();
@@ -139,7 +139,7 @@ test("rejects stale dialogue review and skips an archived chapter", async ({ pag
     timeout: 10_000,
   });
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
   await drawer.getByRole("tab", { name: "Dialogue" }).click();
   await drawer.getByRole("button", { name: "Scan dialogue" }).click();
@@ -156,7 +156,7 @@ test("rejects stale dialogue review and skips an archived chapter", async ({ pag
     timeout: 10_000,
   });
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const reopened = page.getByRole("dialog", { name: /Scenes & events/i });
   await reopened.getByRole("tab", { name: "Dialogue" }).click();
   const staleRow = reopened.locator("li").filter({ hasText: "Wait." }).first();
@@ -176,7 +176,7 @@ test("rejects stale dialogue review and skips an archived chapter", async ({ pag
   await page.getByRole("button", { name: "Archive The Salt Road" }).click();
   const archiveDialog = page.getByRole("dialog");
   await archiveDialog.getByRole("button", { name: "Archive chapter" }).click();
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const archivedDrawer = page.getByRole("dialog", { name: /Scenes & events/i });
   await archivedDrawer.getByRole("tab", { name: "Dialogue" }).click();
   await archivedDrawer.getByRole("button", { name: "Scan dialogue" }).click();

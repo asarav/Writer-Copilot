@@ -45,6 +45,12 @@ import { WorldRulesView } from "@/features/workspace/world-rules-view";
 import { MeaningView } from "@/features/workspace/meaning-view";
 import { VisualsStudioView } from "@/features/workspace/visual-studio-view";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
+import type { StoryMapSection } from "@/features/workspace/story-map-model";
+import {
+  PROJECT_TABS,
+  type ProjectView,
+  type VisualsSection,
+} from "@/features/workspace/workspace-navigation";
 
 interface ProjectDialogProps {
   open: boolean;
@@ -67,32 +73,13 @@ interface ProjectDialogProps {
   onStoryMapSource: SourceOpenHandler;
   view: View;
   onViewChange: (view: View) => void;
+  narrativeSection?: StoryMapSection;
+  onNarrativeSectionChange?: (section: StoryMapSection) => void;
+  visualsSection?: VisualsSection;
+  onVisualsSectionChange?: (section: VisualsSection) => void;
 }
 
-export type View =
-  | "project"
-  | "narrative"
-  | "rules"
-  | "meaning"
-  | "visuals"
-  | "reveals"
-  | "style"
-  | "mentions"
-  | "review"
-  | "continuity";
-
-const PROJECT_TABS: Array<{ view: View; label: string }> = [
-  { view: "project", label: "Project" },
-  { view: "narrative", label: "Narrative structure" },
-  { view: "rules", label: "World rules" },
-  { view: "meaning", label: "Themes & tone" },
-  { view: "visuals", label: "Visuals" },
-  { view: "reveals", label: "Reveals" },
-  { view: "style", label: "Style profile" },
-  { view: "mentions", label: "Mentions" },
-  { view: "review", label: "Review" },
-  { view: "continuity", label: "Continuity" },
-];
+export type View = ProjectView;
 
 const TAB_ORDER: View[] = PROJECT_TABS.map((tab) => tab.view);
 
@@ -117,6 +104,10 @@ export function ProjectDialog({
   onStoryMapSource,
   view,
   onViewChange,
+  narrativeSection,
+  onNarrativeSectionChange,
+  visualsSection,
+  onVisualsSectionChange,
 }: ProjectDialogProps) {
   const [mentionFilters, setMentionFilters] = useState<MentionFilters>({
     status: null,
@@ -136,6 +127,13 @@ export function ProjectDialog({
     id: string;
     label: string;
   } | null>(null);
+  const [internalNarrativeSection, setInternalNarrativeSection] =
+    useState<StoryMapSection>("graph");
+  const [internalVisualsSection, setInternalVisualsSection] = useState<VisualsSection>("library");
+  const activeNarrativeSection = narrativeSection ?? internalNarrativeSection;
+  const setActiveNarrativeSection = onNarrativeSectionChange ?? setInternalNarrativeSection;
+  const activeVisualsSection = visualsSection ?? internalVisualsSection;
+  const setActiveVisualsSection = onVisualsSectionChange ?? setInternalVisualsSection;
 
   const resetEditors = () => {
     setFrameEditor(null);
@@ -299,8 +297,7 @@ export function ProjectDialog({
             <p className="eyebrow text-vermilion">Project desk</p>
             <DialogTitle>{project.name}</DialogTitle>
             <DialogDescription id="project-dialog-description">
-              Local project settings and health, plus narrative structure, world rules, themes and
-              tone, visuals, reader reveals, style, mentions, canon review, and continuity.
+              Local project health and settings, plus the story record, review, and continuity.
             </DialogDescription>
           </DialogHeader>
 
@@ -368,7 +365,10 @@ export function ProjectDialog({
             ) : view === "meaning" ? (
               <MeaningView documents={documents} onOpenSource={onMeaningSource} />
             ) : view === "visuals" ? (
-              <VisualsStudioView />
+              <VisualsStudioView
+                section={activeVisualsSection}
+                onSectionChange={setActiveVisualsSection}
+              />
             ) : view === "review" ? (
               <ReviewQueueView
                 documents={documents}
@@ -406,6 +406,8 @@ export function ProjectDialog({
                   setArchiveTarget({ kind: "timeline", id: timeline.id, label: timeline.label })
                 }
                 settingDefault={setDefaultFrame.isPending}
+                section={activeNarrativeSection}
+                onSectionChange={setActiveNarrativeSection}
               />
             )}
           </div>

@@ -3,11 +3,20 @@ import { Loader2 } from "lucide-react";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { BrandMark } from "@/components/brand-mark";
+import { ErrorBoundary } from "@/components/error-boundary";
 import { Button } from "@/components/ui/button";
 import { HomeScreen } from "@/features/projects/home-screen";
 import { WorkspaceScreen } from "@/features/workspace/workspace-screen";
 
 export function App() {
+  return (
+    <ErrorBoundary>
+      <AppContent />
+    </ErrorBoundary>
+  );
+}
+
+function AppContent() {
   const currentProject = useQuery({
     queryKey: queryKeys.currentProject,
     queryFn: () => command("current_project"),

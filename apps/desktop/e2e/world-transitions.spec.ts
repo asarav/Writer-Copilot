@@ -103,7 +103,7 @@ test("records entity world history with review, stale evidence, source jump, sup
 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await openDemo(page);
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const drawer = page.getByRole("dialog", { name: "Entities" });
   await createEntity(page, drawer, "Harbour", { kind: "location" });
   await drawer
@@ -173,7 +173,7 @@ test("records entity world history with review, stale evidence, source jump, sup
 
   await sourceDrawer.getByRole("button", { name: "Close dialog" }).click();
   await appendParagraphAndCommit(page, "The lighthouse keeper was waiting.", 2);
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const staleDrawer = page.getByRole("dialog", { name: "Entities" });
   await staleDrawer
     .getByRole("button", { name: /^Harbour/ })
@@ -235,12 +235,12 @@ test("adds multiple immediate and delayed event consequences from the event reco
 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await openDemo(page);
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const entities = page.getByRole("dialog", { name: "Entities" });
   await createEntity(page, entities, "Quay", { kind: "location" });
   await entities.getByRole("button", { name: "Close dialog" }).click();
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
   await drawer.getByRole("tab", { name: "Events" }).click();
   await expect(drawer.getByRole("heading", { name: "World consequences" })).toBeVisible();
@@ -293,7 +293,7 @@ test("adds multiple immediate and delayed event consequences from the event reco
 
 test("world transition sections and dialogs fit at three desktop sizes", async ({ page }) => {
   await openDemo(page);
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const drawer = page.getByRole("dialog", { name: "Entities" });
   await createEntity(page, drawer, "Harbour", { kind: "location" });
   await drawer
@@ -310,7 +310,7 @@ test("world transition sections and dialogs fit at three desktop sizes", async (
   for (const viewport of VIEWPORTS) {
     await page.setViewportSize(viewport);
     if ((await page.getByRole("dialog", { name: "Entities" }).count()) === 0) {
-      await page.getByRole("button", { name: "Open story entities" }).click();
+      await page.getByRole("button", { name: "Open Entities" }).click();
     }
     const openDrawer = page.getByRole("dialog", { name: "Entities" });
     await openDrawer
@@ -330,7 +330,7 @@ test("world transition sections and dialogs fit at three desktop sizes", async (
     await openDrawer.getByRole("button", { name: "Close dialog" }).click();
     await expect(openDrawer).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Open scenes and events" }).click();
+    await page.getByRole("button", { name: "Open Scenes & events" }).click();
     const eventDrawer = page.getByRole("dialog", { name: /Scenes & events/i });
     await eventDrawer.getByRole("tab", { name: "Events" }).click();
     const eventSection = eventDrawer.locator(

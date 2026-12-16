@@ -19,13 +19,13 @@ test("authors, reviews, edits, supersedes, and archives social responses on an e
   await page.setViewportSize({ width: 1440, height: 1000 });
   await openDemo(page);
 
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const entities = page.getByRole("dialog", { name: "Entities" });
   await createEntity(page, entities, "Harbour Guild", { kind: "organization" });
   await createEntity(page, entities, "Quay Town", { kind: "location" });
   await entities.getByRole("button", { name: "Close dialog" }).click();
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
   await drawer.getByRole("tab", { name: "Events" }).click();
   await drawer
@@ -131,7 +131,7 @@ test("authors, reviews, edits, supersedes, and archives social responses on an e
   await expect(section.getByRole("button", { name: "Add response" })).toBeFocused();
 
   await drawer.getByRole("button", { name: "Close dialog" }).click();
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const reopened = page.getByRole("dialog", { name: "Entities" });
   await reopened
     .getByRole("button", { name: /^Harbour Guild/ })

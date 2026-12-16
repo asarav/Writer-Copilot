@@ -6,6 +6,7 @@ import {
   ArrowUp,
   BookOpen,
   ChevronDown,
+  Compass,
   CornerDownRight,
   HardDrive,
   History,
@@ -32,6 +33,7 @@ interface ManuscriptSidebarProps {
   onSelect: (documentId: string) => void;
   onCreateChapter: () => void;
   creatingChapter: boolean;
+  onOpenGoTo: () => void;
   onOpenHistory: () => void;
   onOpenSearch: () => void;
   onOpenShortcuts: () => void;
@@ -51,6 +53,7 @@ export function ManuscriptSidebar({
   onSelect,
   onCreateChapter,
   creatingChapter,
+  onOpenGoTo,
   onOpenHistory,
   onOpenSearch,
   onOpenShortcuts,
@@ -216,6 +219,17 @@ export function ManuscriptSidebar({
           variant="sidebar"
           size="sm"
           className="w-full justify-start border border-white/10 px-3"
+          onClick={onOpenGoTo}
+          aria-keyshortcuts="Control+K Meta+K"
+          title="Go to a chapter, tool, or view (Ctrl+K)"
+        >
+          <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+          Go to…
+        </Button>
+        <Button
+          variant="sidebar"
+          size="sm"
+          className="w-full justify-start border border-white/10 px-3"
           onClick={onOpenSearch}
           aria-keyshortcuts="Control+Shift+F Meta+Shift+F"
           title="Search manuscript (Ctrl+Shift+F)"
@@ -301,7 +315,7 @@ function SidebarDocument({
           </span>
         ) : null}
       </button>
-      <div className="flex shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+      <div className="flex shrink-0 items-center opacity-55 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
         <button
           type="button"
           onClick={() => onMove(document.id, "up")}

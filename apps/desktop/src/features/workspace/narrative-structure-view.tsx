@@ -15,6 +15,7 @@ import { errorMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 import type { StoryMapSection } from "@/features/workspace/story-map-model";
+import { NARRATIVE_SECTIONS } from "@/features/workspace/workspace-navigation";
 import { StoryMapView } from "@/features/workspace/story-map-view";
 import {
   Dialog,
@@ -45,12 +46,6 @@ const TIMELINE_KIND_LABELS: Record<TimelineKind, string> = {
   branch: "Branch",
 };
 
-const NARRATIVE_SECTIONS: Array<{ value: StoryMapSection; label: string }> = [
-  { value: "graph", label: "Story graph" },
-  { value: "timeline", label: "Timeline" },
-  { value: "structure", label: "Frames & timelines" },
-];
-
 export function NarrativeView({
   structure,
   storyMap,
@@ -68,6 +63,8 @@ export function NarrativeView({
   onEditTimeline,
   onArchiveTimeline,
   settingDefault,
+  section: controlledSection,
+  onSectionChange,
 }: {
   structure: UseQueryResult<NarrativeStructure>;
   storyMap: UseQueryResult<StoryMap>;
@@ -85,8 +82,12 @@ export function NarrativeView({
   onEditTimeline: (timeline: NarrativeTimeline) => void;
   onArchiveTimeline: (timeline: NarrativeTimeline) => void;
   settingDefault: boolean;
+  section?: StoryMapSection;
+  onSectionChange?: (section: StoryMapSection) => void;
 }) {
-  const [section, setSection] = useState<StoryMapSection>("graph");
+  const [internalSection, setInternalSection] = useState<StoryMapSection>("graph");
+  const section = controlledSection ?? internalSection;
+  const setSection = onSectionChange ?? setInternalSection;
   return (
     <div
       role="tabpanel"

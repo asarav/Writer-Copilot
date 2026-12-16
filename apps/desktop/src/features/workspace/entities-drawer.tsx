@@ -20,7 +20,7 @@ import type {
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";
-import { isEditableTarget } from "@/lib/keyboard";
+import { useSlashShortcut } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
@@ -74,18 +74,7 @@ export function EntitiesDrawer({
   const [worldEvidence, setWorldEvidence] = useState<WorldProfile | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const handleShortcut = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key !== "/" || isEditableTarget(event.target)) return;
-      if (document.querySelectorAll('[role="dialog"]').length > 1) return;
-      event.preventDefault();
-      searchRef.current?.focus();
-    };
-    window.addEventListener("keydown", handleShortcut);
-    return () => window.removeEventListener("keydown", handleShortcut);
-  }, [open]);
+  useSlashShortcut(open, () => searchRef.current);
 
   useEffect(() => {
     if (!open) return;

@@ -1,0 +1,211 @@
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { CornerDownLeft, Search } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+export interface GoToDestination {
+  id: string;
+  group: string;
+  label: string;
+  hint?: string;
+  keywords?: string[];
+  run: () => void;
+}
+
+export function GoToPalette({
+  open,
+  onOpenChange,
+  destinations,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  destinations: GoToDestination[];
+}) {
+  const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase();
+    if (!needle) return destinations;
+    return destinations.filter((destination) =>
+      [
+        destination.label,
+        destination.group,
+        destination.hint ?? "",
+        ...(destination.keywords ?? []),
+      ]
+        .join(" ")
+        .toLocaleLowerCase()
+        .includes(needle),
+    );
+  }, [destinations, query]);
+
+  const safeActiveIndex = filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1);
+
+  useEffect(() => {
+    if (!open) return;
+    const option = listRef.current?.querySelector<HTMLElement>(
+      `[data-go-to-index="${safeActiveIndex}"]`,
+    );
+    if (option && typeof option.scrollIntoView === "function") {
+      option.scrollIntoView({ block: "nearest" });
+    }
+  }, [safeActiveIndex, open]);
+
+  const handleOpenChange = (next: boolean) => {
+    if (!next) {
+      setQuery("");
+      setActiveIndex(0);
+    }
+    onOpenChange(next);
+  };
+
+  const choose = (destination: GoToDestination) => {
+    handleOpenChange(false);
+    window.setTimeout(() => destination.run(), 0);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (filtered.length === 0) return;
+    let next: number;
+    if (event.key === "ArrowDown") next = (safeActiveIndex + 1) % filtered.length;
+    else if (event.key === "ArrowUp")
+      next = (safeActiveIndex - 1 + filtered.length) % filtered.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = filtered.length - 1;
+    else if (event.key === "Enter") {
+      event.preventDefault();
+      const destination = filtered[safeActiveIndex];
+      if (destination) choose(destination);
+      return;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    setActiveIndex(next);
+  };
+
+  const activeId =
+    filtered.length > 0
+      ? `go-to-option-${filtered[safeActiveIndex]?.id ?? safeActiveIndex}`
+      : undefined;
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent
+        className="max-w-xl p-0"
+        aria-describedby="go-to-description"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          inputRef.current?.focus();
+        }}
+      >
+        <DialogHeader className="border-b border-rule px-6 pb-4 pt-6">
+          <p className="eyebrow text-vermilion">Navigate</p>
+          <DialogTitle>Go to</DialogTitle>
+          <DialogDescription id="go-to-description">
+            Jump to a chapter, tool, or Project desk view. Type to filter the list.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="px-6 pt-4">
+          <label htmlFor="go-to-search" className="eyebrow block text-ink-soft">
+            Find a destination
+          </label>
+          <div className="relative mt-1.5">
+            <Search
+              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-faint"
+              aria-hidden="true"
+            />
+            <input
+              ref={inputRef}
+              id="go-to-search"
+              type="text"
+              role="combobox"
+              aria-expanded="true"
+              aria-controls="go-to-list"
+              aria-autocomplete="list"
+              aria-activedescendant={activeId}
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setActiveIndex(0);
+              }}
+              onKeyDown={handleKeyDown}
+              placeholder="Type a chapter, tool, or view…"
+              autoComplete="off"
+              spellCheck={false}
+              className="h-10 w-full border border-rule bg-paper pl-8 pr-3 text-sm text-ink placeholder:text-ink-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion"
+            />
+          </div>
+        </div>
+        <div
+          className="scroll-thin mt-3 max-h-[52vh] overflow-y-auto px-3 pb-3"
+          tabIndex={0}
+          aria-label="Destination list"
+        >
+          {filtered.length === 0 ? (
+            <p role="status" className="px-3 py-8 text-center text-sm text-ink-soft">
+              No destinations match.
+            </p>
+          ) : (
+            <ul ref={listRef} id="go-to-list" role="listbox" aria-label="Destinations">
+              {filtered.map((destination, index) => {
+                const active = index === safeActiveIndex;
+                return (
+                  <li
+                    key={destination.id}
+                    id={`go-to-option-${destination.id}`}
+                    data-go-to-index={index}
+                    role="option"
+                    aria-selected={active}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onMouseDown={(event) => {
+                      event.preventDefault();
+                      choose(destination);
+                    }}
+                    className={`flex cursor-pointer items-center justify-between gap-3 border-l-2 px-3 py-2 ${
+                      active
+                        ? "border-vermilion bg-vermilion/[0.06]"
+                        : "border-transparent hover:bg-paper-deep/30"
+                    }`}
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-mono text-micro uppercase tracking-[0.1em] text-ink-faint">
+                        {destination.group}
+                      </span>
+                      <span className="mt-0.5 block truncate text-sm text-ink">
+                        {destination.label}
+                      </span>
+                      {destination.hint ? (
+                        <span className="mt-0.5 block truncate text-meta text-ink-soft">
+                          {destination.hint}
+                        </span>
+                      ) : null}
+                    </span>
+                    {active ? (
+                      <CornerDownLeft
+                        className="h-3.5 w-3.5 shrink-0 text-vermilion"
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule px-6 py-3 text-meta text-ink-faint">
+          <span>Arrow keys move · Enter opens</span>
+          <span>Esc closes</span>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

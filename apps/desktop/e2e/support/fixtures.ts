@@ -27,7 +27,7 @@ export async function openDemo(page: Page): Promise<void> {
 
 export async function openEntities(page: Page): Promise<Locator> {
   await openDemo(page);
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const drawer = page.getByRole("dialog", { name: "Entities" });
   await expect(drawer).toBeVisible();
   return drawer;
@@ -35,7 +35,7 @@ export async function openEntities(page: Page): Promise<Locator> {
 
 export async function openProjectDialog(page: Page): Promise<Locator> {
   await openDemo(page);
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await expect(dialog).toBeVisible();
   return dialog;

@@ -35,7 +35,7 @@ test("shows read-only canon overview, filters items, opens the record surface, a
   await projectDialog.getByRole("button", { name: "Close dialog" }).click();
   await expect(projectDialog).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await expect(projectDialog).toBeVisible();
   await projectDialog.getByRole("tab", { name: "Review" }).click();

@@ -69,7 +69,7 @@ test("shows a stale relationship anchor after the chapter changes", async ({ pag
     timeout: 10_000,
   });
 
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const reopened = page.getByRole("dialog", { name: "Entities" });
   await expect(reopened.getByText(/Stale anchor/)).toBeVisible();
   await expect(reopened.getByText(/The quoted passage stays here/)).toBeVisible();

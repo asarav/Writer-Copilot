@@ -46,7 +46,7 @@ test("writes, edits, persists, and archives a character profile with ordered sta
   page,
 }) => {
   await openDemo(page);
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await projectDialog.getByRole("tab", { name: "Narrative structure" }).click();
   await projectDialog.getByRole("button", { name: "Frames & timelines" }).click();
@@ -56,7 +56,7 @@ test("writes, edits, persists, and archives a character profile with ordered sta
   await timelineDialog.getByRole("button", { name: "Add timeline" }).click();
   await expect(projectDialog.getByText("Main line")).toBeVisible();
   await projectDialog.getByRole("button", { name: "Close dialog" }).click();
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const drawer = page.getByRole("dialog", { name: "Entities" });
   await createEntity(page, drawer, "Mara", { kind: "character" });
   const profile = sectionFor(drawer, "Character profile");
@@ -135,7 +135,7 @@ test("writes, edits, persists, and archives a character profile with ordered sta
 
   await page.reload();
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const reloadedDrawer = page.getByRole("dialog", { name: "Entities" });
   await reloadedDrawer.getByRole("button", { name: /Mara/ }).first().click();
   await expect(reloadedDrawer.getByText("A cartographer who came home.")).toBeVisible();
@@ -265,7 +265,7 @@ test("marks character evidence stale after the source revision changes", async (
     timeout: 10_000,
   });
 
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const reopened = page.getByRole("dialog", { name: "Entities" });
   await reopened.getByRole("button", { name: /Mara/ }).first().click();
   const staleProfile = sectionFor(reopened, "Character profile");

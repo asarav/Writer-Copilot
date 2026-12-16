@@ -118,7 +118,7 @@ test("curates canon and mood boards with keyboard controls, validation, persiste
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
   const reloaded = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   if ((await reloaded.count()) === 0) {
-    await page.getByRole("button", { name: "Project health and settings" }).click();
+    await page.getByRole("button", { name: "Project desk" }).click();
   }
   await expect(reloaded).toBeVisible();
   await reloaded.getByRole("tab", { name: "Visuals" }).click();

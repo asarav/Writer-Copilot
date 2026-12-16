@@ -103,7 +103,7 @@ test("writes knowledge, shows conflicts, annotates stale evidence, adds a matchi
 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await openDemo(page);
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const drawer = page.getByRole("dialog", { name: "Entities" });
   await createEntity(page, drawer, "Mara", { kind: "character" });
   const section = knowledgeSection(drawer);
@@ -176,7 +176,7 @@ test("writes knowledge, shows conflicts, annotates stale evidence, adds a matchi
   await drawer.getByRole("button", { name: "Close dialog" }).click();
   await appendParagraphAndCommit(page, "The lighthouse keeper was waiting.", 2);
 
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const reopened = page.getByRole("dialog", { name: "Entities" });
   await reopened.getByRole("button", { name: /^Mara/ }).first().click();
   const reopenedSection = knowledgeSection(reopened);
@@ -189,7 +189,7 @@ test("writes knowledge, shows conflicts, annotates stale evidence, adds a matchi
   await expect(reopenedCard.getByRole("button", { name: /Open source/ })).toHaveCount(0);
 
   await reopened.getByRole("button", { name: "Close dialog" }).click();
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   let projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   const tabs = projectDialog.getByRole("tab");
   await expect(tabs).toHaveCount(10);
@@ -246,7 +246,7 @@ test("writes knowledge, shows conflicts, annotates stale evidence, adds a matchi
     "The tide went out at dawn and did not come back.",
   );
 
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const sourceDrawer = page.getByRole("dialog", { name: "Entities" });
   await sourceDrawer.getByRole("button", { name: /^Mara/ }).first().click();
   const sourceCard = knowledgeCard(knowledgeSection(sourceDrawer), CLAIM);
@@ -263,7 +263,7 @@ test("writes knowledge, shows conflicts, annotates stale evidence, adds a matchi
   await expect(returnedDrawer).toHaveCount(0);
 
   await appendParagraphAndCommit(page, "By morning the gate stood open.", 3);
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await expect(projectDialog.getByRole("tab", { name: "Reveals" })).toHaveAttribute(
     "aria-selected",
@@ -338,7 +338,7 @@ test("lays out knowledge and reveals at three desktop sizes", async ({ page }) =
   });
   await drawer.getByRole("button", { name: "Close dialog" }).click();
 
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const seedDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await seedDialog.getByRole("tab", { name: "Reveals" }).click();
   await addReveal(page, seedDialog, CLAIM);
@@ -351,7 +351,7 @@ test("lays out knowledge and reveals at three desktop sizes", async ({ page }) =
     { width: 760, height: 900 },
   ]) {
     await page.setViewportSize(viewport);
-    await page.getByRole("button", { name: "Project health and settings" }).click();
+    await page.getByRole("button", { name: "Project desk" }).click();
     const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
     await dialog.getByRole("tab", { name: "Reveals" }).click();
 
@@ -378,7 +378,7 @@ test("lays out knowledge and reveals at three desktop sizes", async ({ page }) =
     await expect(tabs).toHaveCount(10);
     const tabTops: number[] = [];
     for (const name of [
-      "Project",
+      "Overview",
       "Narrative structure",
       "World rules",
       "Themes & tone",
@@ -426,7 +426,7 @@ test("lays out knowledge and reveals at three desktop sizes", async ({ page }) =
     await dialog.getByRole("button", { name: "Close dialog" }).click();
     await expect(dialog).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Open story entities" }).click();
+    await page.getByRole("button", { name: "Open Entities" }).click();
     const openDrawer = page.getByRole("dialog", { name: "Entities" });
     await openDrawer.getByRole("button", { name: /^Mara/ }).first().click();
     const openSection = knowledgeSection(openDrawer);

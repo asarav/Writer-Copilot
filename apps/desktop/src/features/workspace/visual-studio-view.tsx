@@ -2,11 +2,20 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { VisualAssetsView } from "@/features/workspace/visual-assets-view";
 import { VisualBoardsView } from "@/features/workspace/visual-boards-view";
+import { VISUALS_SECTIONS, type VisualsSection } from "@/features/workspace/workspace-navigation";
 
-type VisualsSection = "library" | "boards";
+export type { VisualsSection };
 
-export function VisualsStudioView() {
-  const [section, setSection] = useState<VisualsSection>("library");
+export function VisualsStudioView({
+  section: controlledSection,
+  onSectionChange,
+}: {
+  section?: VisualsSection;
+  onSectionChange?: (section: VisualsSection) => void;
+} = {}) {
+  const [internalSection, setInternalSection] = useState<VisualsSection>("library");
+  const section = controlledSection ?? internalSection;
+  const setSection = onSectionChange ?? setInternalSection;
   return (
     <div
       role="tabpanel"
@@ -21,12 +30,7 @@ export function VisualsStudioView() {
           aria-label="Visuals sections"
           className="inline-flex shrink-0 border border-rule bg-paper-raised/60 p-0.5"
         >
-          {(
-            [
-              ["library", "Library"],
-              ["boards", "Boards"],
-            ] as Array<[VisualsSection, string]>
-          ).map(([value, label]) => (
+          {VISUALS_SECTIONS.map(({ value, label }) => (
             <button
               key={value}
               type="button"

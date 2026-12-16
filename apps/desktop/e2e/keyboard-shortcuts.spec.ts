@@ -26,8 +26,9 @@ test("shows keyboard shortcuts and filters entity, scene, and event lists", asyn
     shortcuts.getByText("Focus search or filters in the open list or board view"),
   ).toBeVisible();
   await expect(
-    shortcuts.getByText("Move through lists, story graph nodes, and Project tabs"),
+    shortcuts.getByText("Move through lists, story graph nodes, map locations, and Project tabs"),
   ).toBeVisible();
+  await expect(shortcuts.getByText("Open the Go-to palette")).toBeVisible();
   await expect(shortcuts.getByText("Show this shortcut guide")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(shortcuts).toHaveCount(0);
@@ -37,7 +38,7 @@ test("shows keyboard shortcuts and filters entity, scene, and event lists", asyn
   await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeVisible();
   await page.keyboard.press("Escape");
 
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const entities = page.getByRole("dialog", { name: "Entities" });
   await expect(entities).toBeVisible();
   await entities.getByRole("heading", { name: "Entities" }).click();
@@ -49,7 +50,7 @@ test("shows keyboard shortcuts and filters entity, scene, and event lists", asyn
   await entityFilter.fill("");
   await entities.getByRole("button", { name: "Close dialog" }).click();
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const scenes = page.getByRole("dialog", { name: /Scenes & events/i });
   await expect(scenes).toBeVisible();
   await scenes.getByRole("heading", { name: "Scenes & events" }).click();
@@ -74,4 +75,48 @@ test("shows keyboard shortcuts and filters entity, scene, and event lists", asyn
   await expect(scenes).toHaveCount(0);
   expect(pageErrors).toEqual([]);
   expect(externalRequests).toEqual([]);
+});
+
+test("opens the Go-to palette with Ctrl+K, filters, navigates, and stays out of dialogs", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openDemo(page);
+
+  const goToButton = page.getByRole("button", { name: "Go to…" });
+  await goToButton.click();
+  const palette = page.getByRole("dialog", { name: "Go to" });
+  await expect(palette).toBeVisible();
+  const input = palette.getByRole("combobox", { name: "Find a destination" });
+  await expect(input).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(palette).toHaveCount(0);
+  await expect(goToButton).toBeFocused();
+
+  await page.keyboard.press("Control+k");
+  await expect(palette).toBeVisible();
+  await input.fill("timeline");
+  await expect(palette.getByRole("option", { name: /Timeline/ })).toBeVisible();
+  await page.keyboard.press("Enter");
+  const project = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
+  await expect(project).toBeVisible();
+  await expect(project.getByRole("tab", { name: "Narrative structure" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(project.getByRole("button", { name: "Timeline", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  await page.keyboard.press("Control+k");
+  await expect(palette).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(project).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Open Entities" }).click();
+  const entities = page.getByRole("dialog", { name: "Entities" });
+  await expect(entities).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await expect(palette).toHaveCount(0);
 });

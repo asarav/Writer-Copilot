@@ -3,7 +3,7 @@ import { createEntity, expect, openDemo, test } from "./support/fixtures";
 test("writes location and organization profiles and marks evidence stale", async ({ page }) => {
   await openDemo(page);
 
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const entities = page.getByRole("dialog", { name: "Entities" });
   await createEntity(page, entities, "The coast", { kind: "location" });
   await createEntity(page, entities, "The harbour", { kind: "location" });
@@ -58,7 +58,7 @@ test("writes location and organization profiles and marks evidence stale", async
     timeout: 10_000,
   });
 
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const reopened = page.getByRole("dialog", { name: "Entities" });
   const reopenedList = reopened.getByRole("complementary", { name: "Entity list" });
   await reopenedList.getByRole("button", { name: /^The harbour/ }).click();

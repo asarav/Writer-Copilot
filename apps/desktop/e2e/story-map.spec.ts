@@ -23,7 +23,7 @@ function monitorErrors(page: Page) {
 }
 
 async function openNarrative(page: Page): Promise<Locator> {
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("tab", { name: "Narrative structure" }).click();
@@ -38,7 +38,7 @@ test("creates story records, explores graph and timeline orders, jumps to an ent
   await openDemo(page);
 
   const entities = page.getByRole("dialog", { name: "Entities" });
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   await expect(entities).toBeVisible();
   await createEntity(page, entities, "Mara Venn", {
     kind: "character",
@@ -54,7 +54,7 @@ test("creates story records, explores graph and timeline orders, jumps to an ent
   await entities.getByRole("button", { name: "Close dialog" }).click();
   await expect(entities).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const scenes = page.getByRole("dialog", { name: /Scenes & events/i });
   await expect(scenes).toBeVisible();
   await scenes.getByRole("button", { name: "New scene" }).click();

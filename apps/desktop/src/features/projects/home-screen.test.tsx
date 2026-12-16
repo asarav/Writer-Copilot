@@ -21,6 +21,7 @@ describe("HomeScreen", () => {
 
     expect(screen.getByRole("heading", { name: /Write the thing/i })).toBeInTheDocument();
     expect(await screen.findByText("The Cartographer's Daughter")).toBeInTheDocument();
+    expect(screen.queryByText("1 project")).not.toBeInTheDocument();
     expect(screen.getByText(/Offline by default/i)).toBeInTheDocument();
     expect(screen.getByText(/History that stays/i)).toBeInTheDocument();
   });

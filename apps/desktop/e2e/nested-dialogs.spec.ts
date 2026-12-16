@@ -5,7 +5,7 @@ test("Escape closes only the nested review dialog and restores focus inside the 
 }) => {
   await openDemo(page);
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
   await drawer.getByRole("tab", { name: "Proposals" }).click();
   await drawer.getByRole("button", { name: "Scan chapters" }).click();
@@ -13,7 +13,7 @@ test("Escape closes only the nested review dialog and restores focus inside the 
   await page.keyboard.press("Escape");
   await expect(drawer).not.toBeVisible();
 
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const project = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await project.getByRole("tab", { name: "Review" }).click();
   const reviewButton = project.getByRole("button", { name: "Review", exact: true }).first();
@@ -34,13 +34,13 @@ test("Escape closes only the nested review dialog and restores focus inside the 
 
   await page.keyboard.press("Escape");
   await expect(project).not.toBeVisible();
-  await expect(page.getByRole("button", { name: "Project health and settings" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Project desk" })).toBeFocused();
 });
 
 test("Escape closes only the topmost reusable nested dialog", async ({ page }) => {
   await openDemo(page);
 
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const entities = page.getByRole("dialog", { name: "Entities" });
   const newEntity = entities.getByRole("button", { name: "New entity" });
   await newEntity.focus();
@@ -54,7 +54,7 @@ test("Escape closes only the topmost reusable nested dialog", async ({ page }) =
   await page.keyboard.press("Escape");
   await expect(entities).not.toBeVisible();
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const scenes = page.getByRole("dialog", { name: /Scenes & events/i });
   const newScene = scenes.getByRole("button", { name: "New scene" });
   await expect(newScene).toBeVisible();
@@ -69,7 +69,7 @@ test("Escape closes only the topmost reusable nested dialog", async ({ page }) =
   await page.keyboard.press("Escape");
   await expect(scenes).not.toBeVisible();
 
-  await page.getByRole("button", { name: "Project health and settings" }).click();
+  await page.getByRole("button", { name: "Project desk" }).click();
   const project = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await project.getByRole("tab", { name: "Narrative structure" }).click();
   await project.getByRole("button", { name: "Frames & timelines" }).click();

@@ -13,7 +13,7 @@ import {
 import { toast } from "sonner";
 import { command, isDesktop, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
-import { formatRelative, pluralize, truncateMiddle } from "@/lib/format";
+import { formatRelative, truncateMiddle } from "@/lib/format";
 import { chooseProjectFolder } from "@/lib/platform";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -246,13 +246,8 @@ export function HomeScreen() {
                           <span className="mt-1.5 block truncate font-mono text-meta text-ink-faint">
                             {truncateMiddle(project.path, 52)}
                           </span>
-                          <span className="mt-2 flex items-center gap-3 text-[0.72rem] text-ink-soft">
-                            <span>{formatRelative(project.lastOpenedAt)}</span>
-                            <span
-                              className="h-0.5 w-0.5 rounded-full bg-ink-faint"
-                              aria-hidden="true"
-                            />
-                            <span>{pluralize(1, "project")}</span>
+                          <span className="mt-2 block text-[0.72rem] text-ink-soft">
+                            {formatRelative(project.lastOpenedAt)}
                           </span>
                         </span>
                         <ArrowRight
@@ -262,7 +257,7 @@ export function HomeScreen() {
                       </button>
                       <button
                         type="button"
-                        className="my-auto mr-1 flex h-8 w-8 items-center justify-center text-ink-faint opacity-0 transition-opacity hover:text-vermilion focus-visible:opacity-100 focus-visible:outline-vermilion group-hover:opacity-100"
+                        className="my-auto mr-1 flex h-8 w-8 items-center justify-center text-ink-faint/70 transition-colors hover:text-vermilion focus-visible:text-vermilion focus-visible:outline-vermilion"
                         onClick={() => removeRecent.mutate(project.path)}
                         aria-label={`Remove ${project.name} from recent projects`}
                         title="Remove from recent list"

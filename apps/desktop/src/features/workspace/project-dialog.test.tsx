@@ -101,7 +101,7 @@ describe("ProjectDialog tabs", () => {
     renderDialog(workspace.project);
 
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
-      "Project",
+      "Overview",
       "Narrative structure",
       "World rules",
       "Themes & tone",
@@ -112,9 +112,9 @@ describe("ProjectDialog tabs", () => {
       "Review",
       "Continuity",
     ]);
-    const projectTab = screen.getByRole("tab", { name: "Project" });
+    const projectTab = screen.getByRole("tab", { name: "Overview" });
     expect(projectTab).toHaveAttribute("aria-controls", "project-panel-project");
-    expect(screen.getByRole("tabpanel", { name: "Project" })).toHaveAttribute(
+    expect(screen.getByRole("tabpanel", { name: "Overview" })).toHaveAttribute(
       "id",
       "project-panel-project",
     );
@@ -350,6 +350,23 @@ describe("ProjectDialog mentions", () => {
 });
 
 describe("ProjectDialog narrative structure", () => {
+  it("keeps the selected narrative section after closing and reopening", async () => {
+    const user = userEvent.setup();
+    const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;
+    renderDialog(workspace.project);
+
+    await user.click(screen.getByRole("tab", { name: "Narrative structure" }));
+    await user.click(await screen.findByRole("button", { name: "Timeline" }));
+    expect(await screen.findByText(/Showing 2 of 2 items by story order/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Keep writing" }));
+    await user.click(screen.getByRole("button", { name: "Reopen project" }));
+    expect(await screen.findByRole("button", { name: "Timeline" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(await screen.findByText(/Showing 2 of 2 items by story order/)).toBeInTheDocument();
+  });
+
   it("creates a nested frame, changes the default, and archives a frame", async () => {
     const user = userEvent.setup();
     const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;

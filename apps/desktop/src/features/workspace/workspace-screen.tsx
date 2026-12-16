@@ -41,6 +41,14 @@ import { ImportDialog } from "@/features/workspace/import-dialog";
 import { ExportDialog } from "@/features/workspace/export-dialog";
 import { ArchiveDocumentDialog } from "@/features/workspace/archive-document-dialog";
 import { KeyboardShortcutsDialog } from "@/features/workspace/keyboard-shortcuts-dialog";
+import { GoToPalette, type GoToDestination } from "@/features/workspace/go-to-palette";
+import type { StoryMapSection } from "@/features/workspace/story-map-model";
+import {
+  NARRATIVE_SECTIONS,
+  PROJECT_TABS,
+  VISUALS_SECTIONS,
+  type VisualsSection,
+} from "@/features/workspace/workspace-navigation";
 import {
   findQueryForExcerpt,
   resolveSourceRevision,
@@ -90,6 +98,12 @@ const CHAPTER_NUMBERS = [
 const EMPTY_DOCUMENTS: WorkspaceSnapshot["documents"] = [];
 const EMPTY_ARCHIVED: WorkspaceSnapshot["archivedDocuments"] = [];
 
+let requestToken = 0;
+function nextRequestToken(): number {
+  requestToken += 1;
+  return requestToken;
+}
+
 interface FindRequest {
   query: string;
   token: number;
@@ -125,32 +139,35 @@ export function WorkspaceScreen() {
   const [importOpen, setImportOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [goToOpen, setGoToOpen] = useState(false);
   const [archiveTarget, setArchiveTarget] = useState<DocumentSummary | null>(null);
   const [findRequest, setFindRequest] = useState<FindRequest | null>(null);
   const [selectionRequest, setSelectionRequest] = useState<EditorSelectionRequest | null>(null);
   const [projectView, setProjectView] = useState<ProjectView>("project");
+  const [narrativeSection, setNarrativeSection] = useState<StoryMapSection>("graph");
+  const [visualsSection, setVisualsSection] = useState<VisualsSection>("library");
   const [scenesView, setScenesView] = useState<ScenesView>("scenes");
   const [switching, setSwitching] = useState(false);
   const editorActions = useRef<EditorActions | null>(null);
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        !(event.ctrlKey || event.metaKey) ||
-        !event.shiftKey ||
-        event.altKey
-      ) {
-        return;
-      }
+      if (event.defaultPrevented || !(event.ctrlKey || event.metaKey) || event.altKey) return;
       if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
       const key = event.key.toLowerCase();
-      if (key === "f") {
+      if (event.shiftKey) {
+        if (key === "f") {
+          event.preventDefault();
+          setSearchOpen(true);
+        } else if (key === "e") {
+          event.preventDefault();
+          setEntitiesOpen(true);
+        }
+        return;
+      }
+      if (key === "k") {
         event.preventDefault();
-        setSearchOpen(true);
-      } else if (key === "e") {
-        event.preventDefault();
-        setEntitiesOpen(true);
+        setGoToOpen(true);
       }
     };
     window.addEventListener("keydown", handleShortcut);
@@ -408,7 +425,7 @@ export function WorkspaceScreen() {
       charStart: item.charStart,
       charEnd: item.charEnd,
       surface: item.surface,
-      token: Date.now(),
+      token: nextRequestToken(),
     });
     const title = group.documentTitle;
     return {
@@ -473,13 +490,13 @@ export function WorkspaceScreen() {
             charStart,
             charEnd,
             surface,
-            token: Date.now(),
+            token: nextRequestToken(),
           });
         } else {
           setSelectionRequest(null);
           setFindRequest({
             query: findQueryForExcerpt(excerpt),
-            token: Date.now(),
+            token: nextRequestToken(),
             blockId: `block-${blockIndex}`,
           });
         }
@@ -488,7 +505,7 @@ export function WorkspaceScreen() {
         setSelectionRequest(null);
         setFindRequest({
           query: findQueryForExcerpt(excerpt),
-          token: Date.now(),
+          token: nextRequestToken(),
           blockId: `block-${blockIndex}`,
         });
       }
@@ -529,15 +546,18 @@ export function WorkspaceScreen() {
     });
   };
 
+  const openProjectAt = (view: ProjectView, section?: StoryMapSection) => {
+    setProjectOpen(true);
+    setProjectView(view);
+    if (section) setNarrativeSection(section);
+  };
+
   const handleReviewSource: SourceOpenHandler = (target) => {
     void openSource({
       target,
       close: () => setProjectOpen(false),
       backLabel: "Back to review",
-      onBack: () => {
-        setProjectOpen(true);
-        setProjectView("review");
-      },
+      onBack: () => openProjectAt("review"),
       description: sourceDescription(target),
       staleMessage: "The chapter changed since this record was found.",
     });
@@ -548,10 +568,7 @@ export function WorkspaceScreen() {
       target,
       close: () => setProjectOpen(false),
       backLabel: "Back to world rules",
-      onBack: () => {
-        setProjectOpen(true);
-        setProjectView("rules");
-      },
+      onBack: () => openProjectAt("rules"),
       description: sourceDescription(target),
       staleMessage: "The chapter changed since this evidence was saved.",
       staleHelp: "Edit the world rule to choose a current committed source.",
@@ -563,10 +580,7 @@ export function WorkspaceScreen() {
       target,
       close: () => setProjectOpen(false),
       backLabel: "Back to themes & tone",
-      onBack: () => {
-        setProjectOpen(true);
-        setProjectView("meaning");
-      },
+      onBack: () => openProjectAt("meaning"),
       description: sourceDescription(target),
       staleMessage: "The chapter changed since this evidence was saved.",
       staleHelp: "Edit the meaning record to choose a current committed source.",
@@ -578,10 +592,7 @@ export function WorkspaceScreen() {
       target,
       close: () => setProjectOpen(false),
       backLabel: "Back to canon",
-      onBack: () => {
-        setProjectOpen(true);
-        setProjectView("review");
-      },
+      onBack: () => openProjectAt("review"),
       description: sourceDescription(target),
       staleMessage: "The chapter changed since this source was saved.",
       staleHelp: "Stale source jumps are disabled. Review the item again.",
@@ -662,14 +673,18 @@ export function WorkspaceScreen() {
   };
 
   const handleStoryMapSource: SourceOpenHandler = (target) => {
+    const returnSection = narrativeSection;
+    const sectionLabel =
+      returnSection === "timeline"
+        ? "timeline"
+        : returnSection === "structure"
+          ? "frames & timelines"
+          : "story graph";
     void openSource({
       target,
       close: () => setProjectOpen(false),
-      backLabel: "Back to story map",
-      onBack: () => {
-        setProjectOpen(true);
-        setProjectView("narrative");
-      },
+      backLabel: `Back to ${sectionLabel}`,
+      onBack: () => openProjectAt("narrative", returnSection),
       description: sourceDescription(target),
       staleMessage: "The chapter changed since this evidence was saved.",
       staleHelp: "Review the record and choose a current committed source.",
@@ -681,10 +696,7 @@ export function WorkspaceScreen() {
       target,
       close: () => setProjectOpen(false),
       backLabel: "Back to continuity",
-      onBack: () => {
-        setProjectOpen(true);
-        setProjectView("continuity");
-      },
+      onBack: () => openProjectAt("continuity"),
       description: sourceDescription(target),
       staleMessage: "The chapter changed since this passage was found.",
       staleHelp: "Scan continuity again to refresh its findings.",
@@ -696,10 +708,7 @@ export function WorkspaceScreen() {
       target,
       close: () => setProjectOpen(false),
       backLabel: "Back to reveals",
-      onBack: () => {
-        setProjectOpen(true);
-        setProjectView("reveals");
-      },
+      onBack: () => openProjectAt("reveals"),
       description: sourceDescription(target),
       staleMessage: "The chapter changed since this reveal was saved.",
       staleHelp: "Edit the reveal to choose a current committed block.",
@@ -719,10 +728,7 @@ export function WorkspaceScreen() {
       },
       close: () => setProjectOpen(false),
       backLabel: "Back to mentions",
-      onBack: () => {
-        setProjectOpen(true);
-        setProjectView("mentions");
-      },
+      onBack: () => openProjectAt("mentions"),
       description: `${mention.documentTitle}, block ${mention.blockIndex + 1}.`,
       staleMessage: "The chapter changed since this mention was found.",
       staleHelp: "Scan the project again to refresh its mentions.",
@@ -769,6 +775,101 @@ export function WorkspaceScreen() {
 
   const hasDocuments = documents.length > 0;
 
+  const goToDestinations: GoToDestination[] = [
+    ...documents.map((document) => ({
+      id: `chapter-${document.id}`,
+      group: "Chapters",
+      label: document.title,
+      hint: "Open chapter",
+      keywords: ["chapter", "manuscript"],
+      run: () => void handleSelect(document.id),
+    })),
+    {
+      id: "tool-search",
+      group: "Tools",
+      label: "Search manuscript",
+      hint: "Ctrl/Cmd+Shift+F",
+      keywords: ["find", "search"],
+      run: () => setSearchOpen(true),
+    },
+    {
+      id: "tool-entities",
+      group: "Tools",
+      label: "Entities",
+      hint: "Ctrl/Cmd+Shift+E",
+      keywords: ["characters", "places", "things", "story knowledge"],
+      run: () => setEntitiesOpen(true),
+    },
+    {
+      id: "tool-scenes",
+      group: "Tools",
+      label: "Scenes & events",
+      hint: "Narrative record",
+      keywords: ["scenes", "events", "dialogue", "proposals"],
+      run: () => setScenesOpen(true),
+    },
+    {
+      id: "tool-history",
+      group: "Tools",
+      label: "History & snapshots",
+      keywords: ["revisions", "restore"],
+      run: () => setHistoryOpen(true),
+    },
+    {
+      id: "tool-import",
+      group: "Tools",
+      label: "Import manuscript",
+      keywords: ["docx", "markdown", "text"],
+      run: () => setImportOpen(true),
+    },
+    {
+      id: "tool-export",
+      group: "Tools",
+      label: "Export project",
+      keywords: ["backup", "markdown", "json"],
+      run: () => setExportOpen(true),
+    },
+    {
+      id: "tool-shortcuts",
+      group: "Tools",
+      label: "Keyboard shortcuts",
+      hint: "?",
+      keywords: ["keys", "help"],
+      run: () => setShortcutsOpen(true),
+    },
+    ...PROJECT_TABS.map((tab) => ({
+      id: `project-${tab.view}`,
+      group: "Project desk",
+      label: tab.label,
+      hint: "Project desk view",
+      keywords: ["project", "desk", tab.view],
+      run: () => {
+        setProjectOpen(true);
+        setProjectView(tab.view);
+      },
+    })),
+    ...NARRATIVE_SECTIONS.map((section) => ({
+      id: `narrative-${section.value}`,
+      group: "Narrative structure",
+      label: section.label,
+      hint: "Narrative structure section",
+      keywords: ["narrative", "story", "structure", section.value],
+      run: () => openProjectAt("narrative", section.value),
+    })),
+    ...VISUALS_SECTIONS.map((section) => ({
+      id: `visuals-${section.value}`,
+      group: "Visuals",
+      label: section.label,
+      hint: "Visuals section",
+      keywords: ["visuals", "images", "boards", section.value],
+      run: () => {
+        setProjectOpen(true);
+        setProjectView("visuals");
+        setVisualsSection(section.value);
+      },
+    })),
+  ];
+
   return (
     <div className="flex h-screen overflow-hidden bg-paper text-ink">
       <ManuscriptSidebar
@@ -780,6 +881,7 @@ export function WorkspaceScreen() {
         onSelect={(documentId) => void handleSelect(documentId)}
         onCreateChapter={() => createChapter.mutate()}
         creatingChapter={createChapter.isPending}
+        onOpenGoTo={() => setGoToOpen(true)}
         onOpenHistory={() => setHistoryOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenShortcuts={() => setShortcutsOpen(true)}
@@ -827,19 +929,19 @@ export function WorkspaceScreen() {
               variant="ghost"
               size="sm"
               onClick={() => setScenesOpen(true)}
-              aria-label="Open scenes and events"
-              title="Open scenes and events"
+              aria-label="Open Scenes & events"
+              title="Open Scenes & events"
             >
               <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden xl:inline">Scenes</span>
+              <span className="hidden xl:inline">Scenes &amp; events</span>
             </Button>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setEntitiesOpen(true)}
-              aria-label="Open story entities"
+              aria-label="Open Entities"
               aria-keyshortcuts="Control+Shift+E Meta+Shift+E"
-              title="Open story entities (Ctrl+Shift+E)"
+              title="Open Entities (Ctrl+Shift+E)"
             >
               <Users className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Entities</span>
@@ -879,11 +981,11 @@ export function WorkspaceScreen() {
               variant="ghost"
               size="sm"
               onClick={() => setProjectOpen(true)}
-              aria-label="Project health and settings"
-              title="Project health and settings"
+              aria-label="Project desk"
+              title="Project desk"
             >
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden md:inline">Project</span>
+              <span className="hidden md:inline">Project desk</span>
             </Button>
           </div>
         </header>
@@ -1015,6 +1117,7 @@ export function WorkspaceScreen() {
         onOpenChange={setExportOpen}
       />
       <KeyboardShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+      <GoToPalette open={goToOpen} onOpenChange={setGoToOpen} destinations={goToDestinations} />
       <ArchiveDocumentDialog
         document={archiveTarget}
         busy={archive.isPending}
@@ -1046,6 +1149,10 @@ export function WorkspaceScreen() {
           onStoryMapSource={handleStoryMapSource}
           view={projectView}
           onViewChange={setProjectView}
+          narrativeSection={narrativeSection}
+          onNarrativeSectionChange={setNarrativeSection}
+          visualsSection={visualsSection}
+          onVisualsSectionChange={setVisualsSection}
         />
       </Suspense>
     </div>

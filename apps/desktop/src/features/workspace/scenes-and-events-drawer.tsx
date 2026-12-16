@@ -16,7 +16,7 @@ import type {
 } from "@writer-copilot/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
-import { isEditableTarget } from "@/lib/keyboard";
+import { useSlashShortcut } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -99,25 +99,9 @@ export function ScenesAndEventsDrawer({
     void queryClient.invalidateQueries({ queryKey: ["world-transitions"] });
   }, [open, queryClient]);
 
-  useEffect(() => {
-    if (!open) return;
-    const handleShortcut = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key !== "/" || isEditableTarget(event.target)) return;
-      if (document.querySelectorAll('[role="dialog"]').length > 1) return;
-      const target =
-        view === "scenes"
-          ? sceneFilterRef.current
-          : view === "events"
-            ? eventFilterRef.current
-            : null;
-      if (!target) return;
-      event.preventDefault();
-      target.focus();
-    };
-    window.addEventListener("keydown", handleShortcut);
-    return () => window.removeEventListener("keydown", handleShortcut);
-  }, [open, view]);
+  useSlashShortcut(open, () =>
+    view === "scenes" ? sceneFilterRef.current : view === "events" ? eventFilterRef.current : null,
+  );
 
   const activeDocumentFilter = documents.some((document) => document.id === documentFilter)
     ? documentFilter

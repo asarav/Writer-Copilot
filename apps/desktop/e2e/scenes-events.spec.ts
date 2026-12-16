@@ -5,13 +5,13 @@ test("creates a scene and event, links story records, and marks event evidence s
 }) => {
   await openDemo(page);
 
-  await page.getByRole("button", { name: "Open story entities" }).click();
+  await page.getByRole("button", { name: "Open Entities" }).click();
   const entities = page.getByRole("dialog", { name: "Entities" });
   await createEntity(page, entities, "Mara", { kind: "character" });
   await createEntity(page, entities, "The harbour", { kind: "location" });
   await entities.getByRole("button", { name: "Close dialog" }).click();
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const drawer = page.getByRole("dialog", { name: /Scenes & events/i });
 
   await drawer.getByRole("button", { name: "New scene" }).click();
@@ -57,7 +57,7 @@ test("creates a scene and event, links story records, and marks event evidence s
     timeout: 10_000,
   });
 
-  await page.getByRole("button", { name: "Open scenes and events" }).click();
+  await page.getByRole("button", { name: "Open Scenes & events" }).click();
   const reopened = page.getByRole("dialog", { name: /Scenes & events/i });
   await reopened.getByRole("tab", { name: "Events" }).click();
   await reopened.getByRole("button", { name: /The lamp is lit/ }).click();
