@@ -10,7 +10,7 @@ import type {
 } from "@writer-copilot/contracts";
 import { FRAME_LABELS, KIND_LABELS, REVIEW_LABELS } from "@/features/workspace/entity-model";
 
-export type StoryMapSection = "graph" | "timeline" | "structure";
+export type StoryMapSection = "graph" | "timeline" | "structure" | "map";
 export type StoryMapAxis = "storyOrder" | "revealOrder" | "manuscriptOrder";
 export type StoryMapItemScope = "all" | "scenes" | "events";
 

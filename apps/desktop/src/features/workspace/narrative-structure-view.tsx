@@ -6,6 +6,7 @@ import type {
   NarrativeFrame,
   NarrativeStructure,
   NarrativeTimeline,
+  LocationMap,
   StoryMap,
   TimelineKind,
 } from "@writer-copilot/contracts";
@@ -17,6 +18,7 @@ import type { SourceOpenHandler } from "@/features/workspace/source-target";
 import type { StoryMapSection } from "@/features/workspace/story-map-model";
 import { NARRATIVE_SECTIONS } from "@/features/workspace/workspace-navigation";
 import { StoryMapView } from "@/features/workspace/story-map-view";
+import { LocationMapView } from "@/features/workspace/location-map-view";
 import {
   Dialog,
   DialogContent,
@@ -49,6 +51,7 @@ const TIMELINE_KIND_LABELS: Record<TimelineKind, string> = {
 export function NarrativeView({
   structure,
   storyMap,
+  locationMap,
   onOpenStoryEntity,
   onOpenStoryScene,
   onOpenStoryEvent,
@@ -68,6 +71,7 @@ export function NarrativeView({
 }: {
   structure: UseQueryResult<NarrativeStructure>;
   storyMap: UseQueryResult<StoryMap>;
+  locationMap: UseQueryResult<LocationMap>;
   onOpenStoryEntity: (entityId: string | null) => void;
   onOpenStoryScene: (sceneId: string | null, documentId: string | null) => void;
   onOpenStoryEvent: (eventId: string | null) => void;
@@ -118,7 +122,15 @@ export function NarrativeView({
       </div>
 
       <div className="mt-4">
-        {section !== "structure" ? (
+        {section === "map" ? (
+          <LocationMapView
+            locationMap={locationMap}
+            onOpenEntity={onOpenStoryEntity}
+            onOpenScene={onOpenStoryScene}
+            onOpenEvent={onOpenStoryEvent}
+            onOpenSource={onOpenStorySource}
+          />
+        ) : section !== "structure" ? (
           <StoryMapView
             section={section}
             storyMap={storyMap}

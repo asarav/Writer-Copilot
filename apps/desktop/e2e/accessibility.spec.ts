@@ -256,7 +256,7 @@ test("the story graph, timeline, and relationship table have no detectable acces
   const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await dialog.getByRole("tab", { name: "Narrative structure" }).click();
   await expect(dialog.getByText(/Only saved relationships are drawn/)).toBeVisible();
-  await expect(dialog.getByText("Showing 4 of 4 entities · 4 of 4 relationships")).toBeVisible();
+  await expect(dialog.getByText("Showing 5 of 5 entities · 4 of 4 relationships")).toBeVisible();
   await waitForAnimations(dialog);
   expect(
     (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
@@ -1198,5 +1198,67 @@ test("the visual boards view, dialogs, and item dialogs have no detectable acces
     ).toEqual([]);
     await itemDialog.getByRole("button", { name: "Cancel" }).click();
     await expect(itemDialog).toHaveCount(0);
+  }
+});
+
+test("the location map, table, and region dialog have no detectable accessibility violations", async ({
+  page,
+}) => {
+  const projectDialog = await openProjectDialog(page);
+  await projectDialog.getByRole("tab", { name: "Narrative structure" }).click();
+  await projectDialog.getByRole("button", { name: "Map", exact: true }).click();
+  await expect(
+    projectDialog.getByText(
+      "Schematic from parent locations and regions; not real-world geography.",
+    ),
+  ).toBeVisible();
+
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 1280, height: 800 },
+    { width: 760, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(projectDialog.getByRole("region", { name: "Saltmere" })).toBeVisible();
+    expect(
+      await projectDialog.evaluate((node) => {
+        const dialog = node.closest('[role="dialog"]') ?? node;
+        return dialog.scrollWidth > dialog.clientWidth + 1;
+      }),
+    ).toBe(false);
+    await waitForAnimations(projectDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+
+    await projectDialog.getByRole("button", { name: "Saltmere, Saltmere region" }).click();
+    await expect(
+      projectDialog.getByRole("complementary").getByRole("heading", { name: "Saltmere" }),
+    ).toBeVisible();
+    await waitForAnimations(projectDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+
+    await projectDialog.getByRole("button", { name: "Edit region" }).click();
+    const regionDialog = page.getByRole("dialog", { name: "Edit region for Saltmere." });
+    await expect(regionDialog.getByLabel("Region")).toBeFocused();
+    await waitForAnimations(regionDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(regionDialog).toHaveCount(0);
+
+    await projectDialog.getByRole("button", { name: "Table view" }).click();
+    await expect(projectDialog.getByRole("region", { name: "Locations table" })).toBeVisible();
+    await waitForAnimations(projectDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await projectDialog.getByRole("button", { name: "Show schematic" }).click();
+    await expect(
+      projectDialog.getByRole("group", { name: "Saltmere region schematic" }),
+    ).toBeVisible();
   }
 });

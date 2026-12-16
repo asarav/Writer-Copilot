@@ -252,8 +252,20 @@ export function ProjectDialog({
     staleTime: 0,
   });
 
+  const locationMap = useQuery({
+    queryKey: queryKeys.locationMap,
+    queryFn: () => command("get_location_map"),
+    enabled: open && view === "narrative" && activeNarrativeSection === "map",
+    staleTime: 0,
+  });
+
   const refresh = async () => {
-    await Promise.all([structure.refetch(), storyMap.refetch(), health.refetch()]);
+    await Promise.all([
+      structure.refetch(),
+      storyMap.refetch(),
+      locationMap.refetch(),
+      health.refetch(),
+    ]);
   };
 
   const setDefaultFrame = useMutation({
@@ -382,6 +394,7 @@ export function ProjectDialog({
               <NarrativeView
                 structure={structure}
                 storyMap={storyMap}
+                locationMap={locationMap}
                 onOpenStoryEntity={onOpenStoryEntity}
                 onOpenStoryScene={onOpenStoryScene}
                 onOpenStoryEvent={onOpenStoryEvent}

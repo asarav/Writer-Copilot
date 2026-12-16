@@ -55,7 +55,12 @@ test("reviews derived records from one queue and returns to it", async ({ page }
   await expect(review).not.toBeVisible();
   await expect(project).toBeVisible();
 
-  await project.getByRole("button", { name: "Open source" }).first().click();
+  await project
+    .locator("article")
+    .filter({ hasText: "Scene proposal" })
+    .first()
+    .getByRole("button", { name: "Open source" })
+    .click();
   await expect(project).not.toBeVisible();
   await expect(page.getByText("Source opened.")).toBeVisible();
   await page.getByRole("button", { name: "Back to review" }).click();

@@ -679,7 +679,9 @@ export function WorkspaceScreen() {
         ? "timeline"
         : returnSection === "structure"
           ? "frames & timelines"
-          : "story graph";
+          : returnSection === "map"
+            ? "map"
+            : "story graph";
     void openSource({
       target,
       close: () => setProjectOpen(false),

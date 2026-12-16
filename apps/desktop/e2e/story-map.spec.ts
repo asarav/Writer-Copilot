@@ -78,7 +78,7 @@ test("creates story records, explores graph and timeline orders, jumps to an ent
 
   let dialog = await openNarrative(page);
   await expect(dialog.getByText(/Only saved relationships are drawn/)).toBeVisible();
-  await expect(dialog.getByText("Showing 5 of 5 entities · 5 of 5 relationships")).toBeVisible();
+  await expect(dialog.getByText("Showing 6 of 6 entities · 5 of 5 relationships")).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Story graph" })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -88,14 +88,14 @@ test("creates story records, explores graph and timeline orders, jumps to an ent
   await page.keyboard.press("/");
   await expect(dialog.getByLabel("Search graph")).toBeFocused();
   await dialog.getByLabel("Search graph").fill("Saltmere");
-  await expect(dialog.getByText("Showing 1 of 5 entities · 0 of 5 relationships")).toBeVisible();
+  await expect(dialog.getByText("Showing 1 of 6 entities · 0 of 5 relationships")).toBeVisible();
   await dialog.getByRole("button", { name: "Reset filters" }).click();
   await dialog.getByLabel("Search graph").fill("");
-  await dialog.getByLabel("Entity kind").selectOption("institution");
-  await expect(dialog.getByText("Showing 1 of 5 entities · 0 of 5 relationships")).toBeVisible();
+  await dialog.getByLabel("Entity kind").selectOption("organization");
+  await expect(dialog.getByText("Showing 1 of 6 entities · 0 of 5 relationships")).toBeVisible();
   await dialog.getByRole("button", { name: "Reset filters" }).click();
   await dialog.getByLabel("Relationship kind").selectOption("keeper");
-  await expect(dialog.getByText("Showing 5 of 5 entities · 1 of 5 relationships")).toBeVisible();
+  await expect(dialog.getByText("Showing 6 of 6 entities · 1 of 5 relationships")).toBeVisible();
   await dialog.getByRole("button", { name: "Reset filters" }).click();
 
   const graph = dialog.getByRole("group", { name: "Story graph" });

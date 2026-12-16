@@ -29,6 +29,7 @@ export const NARRATIVE_SECTIONS: Array<{ value: StoryMapSection; label: string }
   { value: "graph", label: "Story graph" },
   { value: "timeline", label: "Timeline" },
   { value: "structure", label: "Frames & timelines" },
+  { value: "map", label: "Map" },
 ];
 
 export type VisualsSection = "library" | "boards";

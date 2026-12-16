@@ -85,7 +85,7 @@ describe("Story map in Narrative structure", () => {
       await within(panel).findByText(/Only saved relationships are drawn/),
     ).toBeInTheDocument();
     expect(
-      within(panel).getByText("Showing 4 of 4 entities · 4 of 4 relationships"),
+      within(panel).getByText("Showing 5 of 5 entities · 4 of 4 relationships"),
     ).toBeInTheDocument();
     const graph = within(panel).getByRole("group", { name: "Story graph" });
     expect(within(graph).getByRole("button", { name: /Ivo Marrow/ })).toBeInTheDocument();
@@ -93,7 +93,7 @@ describe("Story map in Narrative structure", () => {
     const search = within(panel).getByLabelText("Search graph");
     await user.type(search, "Saltmere");
     expect(
-      within(panel).getByText("Showing 1 of 4 entities · 0 of 4 relationships"),
+      within(panel).getByText("Showing 1 of 5 entities · 0 of 4 relationships"),
     ).toBeInTheDocument();
     expect(
       within(panel).getByText(/No saved relationships match these filters/),
@@ -101,22 +101,22 @@ describe("Story map in Narrative structure", () => {
     await user.click(within(panel).getByRole("button", { name: "Reset filters" }));
     await waitFor(() =>
       expect(
-        within(panel).getByText("Showing 4 of 4 entities · 4 of 4 relationships"),
+        within(panel).getByText("Showing 5 of 5 entities · 4 of 4 relationships"),
       ).toBeInTheDocument(),
     );
 
     const selects = within(panel).getAllByRole("combobox");
-    await user.selectOptions(selects[0]!, "institution");
+    await user.selectOptions(selects[0]!, "organization");
     await waitFor(() =>
       expect(
-        within(panel).getByText("Showing 1 of 4 entities · 0 of 4 relationships"),
+        within(panel).getByText("Showing 1 of 5 entities · 0 of 4 relationships"),
       ).toBeInTheDocument(),
     );
     await user.click(within(panel).getByRole("button", { name: "Reset filters" }));
     await user.selectOptions(selects[1]!, "authority");
     await waitFor(() =>
       expect(
-        within(panel).getByText("Showing 4 of 4 entities · 1 of 4 relationships"),
+        within(panel).getByText("Showing 5 of 5 entities · 1 of 4 relationships"),
       ).toBeInTheDocument(),
     );
     await user.click(within(panel).getByRole("button", { name: "Reset filters" }));
@@ -127,7 +127,7 @@ describe("Story map in Narrative structure", () => {
     await waitFor(() => expect(searchBox).toHaveFocus());
 
     const nodeButtons = within(graph).getAllByRole("button");
-    expect(nodeButtons).toHaveLength(4);
+    expect(nodeButtons).toHaveLength(5);
     expect(nodeButtons[0]).toHaveAttribute("tabindex", "0");
     expect(nodeButtons[1]).toHaveAttribute("tabindex", "-1");
     act(() => nodeButtons[0]!.focus());

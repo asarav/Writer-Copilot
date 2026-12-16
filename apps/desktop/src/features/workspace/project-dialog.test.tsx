@@ -219,9 +219,12 @@ describe("ProjectDialog review queue", () => {
       (await screen.findAllByText("Scene proposal", { selector: ".eyebrow" })).length,
     ).toBeGreaterThan(0);
 
-    const source = screen.getAllByRole("button", { name: "Open source" })[0];
-    expect(source).toBeDefined();
-    await user.click(source!);
+    const proposalArticle = screen
+      .getAllByText("Scene proposal", { selector: ".eyebrow" })[0]
+      ?.closest("article");
+    expect(proposalArticle).toBeTruthy();
+    const source = within(proposalArticle!).getByRole("button", { name: "Open source" });
+    await user.click(source);
     expect(onReviewSource).toHaveBeenCalled();
 
     const review = screen.getAllByRole("button", { name: "Review" })[0];
