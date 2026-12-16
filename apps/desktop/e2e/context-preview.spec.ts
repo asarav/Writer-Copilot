@@ -72,6 +72,37 @@ test("previews scoped context locally and updates scope without external request
   expect(pageErrors).toEqual([]);
 });
 
+test("keeps the Review section switcher and preview inside the pane at narrow width", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 760, height: 900 });
+  await openDemo(page);
+  const project = await openContextPreview(page);
+  const layout = await project.evaluate((dialog) => {
+    const panel = dialog.querySelector("#project-panel-review")
+      ?.parentElement as HTMLElement | null;
+    const section = dialog.querySelector(
+      'section[aria-labelledby="context-preview-heading"]',
+    ) as HTMLElement | null;
+    if (!panel || !section) throw new Error("Review panel and context preview should exist.");
+    const panelRect = panel.getBoundingClientRect();
+    const sectionRect = section.getBoundingClientRect();
+    return {
+      panelOverflowX: panel.scrollWidth - panel.clientWidth,
+      panelScrollLeft: panel.scrollLeft,
+      sectionOverflowX: section.scrollWidth - section.clientWidth,
+      sectionInsidePanel:
+        sectionRect.left >= panelRect.left - 1 && sectionRect.right <= panelRect.right + 1,
+    };
+  });
+  expect(layout).toEqual({
+    panelOverflowX: 0,
+    panelScrollLeft: 0,
+    sectionOverflowX: 0,
+    sectionInsidePanel: true,
+  });
+});
+
 test("shows a large-scope warning from committed text without console errors", async ({ page }) => {
   const { externalRequests, pageErrors } = monitorErrors(page);
   await openDemo(page);

@@ -198,10 +198,10 @@ ADR 0007 provider boundary, and no schema change (still 22).
 
 - Rust domain and persistence: `cargo test --workspace` (547 passed, 1 ignored 130k search baseline).
 - Client logic and mock: `pnpm test:web` (233 tests across 52 files).
-- User flows and accessibility: `pnpm test:e2e` (104 pass, 1 opt-in perf skip); `pnpm test:a11y` (32 checks).
+- User flows and accessibility: `pnpm test:e2e` (105 pass, 1 opt-in perf skip); `pnpm test:a11y` (32 checks).
 - Contract bindings: `pnpm contracts:check` (287 types current).
 - Production build: main chunk 472.90 kB, editor chunk 425.43 kB, browser mock chunk
-  254.00 kB, entities drawer chunk 66.42 kB, Project dialog chunk 326.06 kB, no Vite >500 kB
+  254.00 kB, entities drawer chunk 66.42 kB, Project dialog chunk 326.07 kB, no Vite >500 kB
   warning.
 - Performance method: `apps/desktop/e2e/perf.spec.ts`; aggregate with `pnpm perf:aggregate`.
 - Current commands, results, and limitations: `WORKLOG.md`.

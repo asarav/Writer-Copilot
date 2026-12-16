@@ -139,7 +139,7 @@ export function ReviewQueueView({
         <div
           role="group"
           aria-label="Review sections"
-          className="inline-flex shrink-0 border border-rule bg-paper-raised/60 p-0.5"
+          className="flex min-w-0 max-w-full flex-wrap border border-rule bg-paper-raised/60 p-0.5"
         >
           {REVIEW_SECTIONS.map(({ value, label }) => (
             <button

@@ -4,6 +4,44 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-16 — Phase 6.2 post-delivery Context preview browser audit
+
+### Findings and fix
+
+- Re-audited the shipped preview after the default-selection refactor at 1440×1000 and
+  760×900 in the Chromium preview against the mock backend. At 760, the Review section
+  switcher (`inline-flex shrink-0`, 747 px wide) overflowed the 654 px Project desk content
+  pane by 93 px and produced an internal horizontal scrollbar, clipping **Context preview** and
+  shifting the whole preview left when focused. Changed the switcher to
+  `flex min-w-0 max-w-full flex-wrap` so its buttons wrap within the pane.
+- Added a Playwright regression in `context-preview.spec.ts` that asserts at 760×900 that the
+  Review panel has no horizontal overflow, `scrollLeft` stays 0, and the preview stays inside the
+  pane.
+- Confirmed at both widths: default scope is the active chapter with style profile and brief
+  metrics on and all other flags off; switching the active chapter updates the default scope;
+  Tab moves through all 3 chapter checkboxes, 3 selects, 12 record flags, and 3 provenance
+  disclosures in DOM order with visible focus and no trap; Enter toggles every disclosure;
+  frame/reveal/record controls update the preview; budget, exclusion, 2,500-token warning, and
+  12,500-token oversized-error copy is readable; no page/console errors, no external requests,
+  no overflow at page, dialog, pane, or section level, and minimum visible text is 11.2 px.
+
+### Verification
+
+- `pnpm check`: passed (Prettier, ESLint, cargo fmt/clippy, typecheck, Rust and web tests,
+  agents). Rust: **547 passed, 1 ignored**. Web: **233 tests across 52 files passed**.
+- `pnpm contracts:check`: current, **287 types**.
+- `pnpm build`: passed; main chunk 472.90 kB, editor chunk 425.43 kB, browser mock chunk
+  254.00 kB, entities drawer chunk 66.42 kB, Project dialog chunk 326.07 kB; no Vite >500 kB
+  warning.
+- `pnpm test:e2e`: **105 passed, 1 skipped** (opt-in 130k perf baseline).
+- `pnpm test:a11y`: **32 passed** with reduced motion.
+- Temporary audit spec/screenshots and gate logs removed; preview server stopped.
+
+### Delivery
+
+- Committed as a conventional follow-up fix with docs and the Playwright regression, then pushed
+  to `origin/main` after all gates passed.
+
 ## 2026-12-16 — Phase 6.2 scoped deterministic context preview
 
 ### Delivered

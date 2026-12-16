@@ -16,7 +16,9 @@ versioning once public releases begin.
   scope digest; **Review** → **Context preview** with "No content leaves this device.", native
   controls and disclosure lists, and budget/scope cards; mock parity, Rust/mock/RTL/Playwright/axe
   coverage; ADR 0039 and `phase-6.2-plan.md`; no schema change, no provider or network call, and
-  no manuscript writes.
+  no manuscript writes. A post-delivery browser audit fixed the Review section switcher
+  overflowing the Project desk content pane at 760 px by letting its buttons wrap, and added
+  Playwright regression coverage.
 
 - Phase 6.1 deterministic editorial brief (2026-12-16): read-only `get_editorial_brief` in Project
   desk **Overview** with committed chapter metrics (words, paragraphs, sentences, average

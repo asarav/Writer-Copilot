@@ -80,7 +80,9 @@ queue**, **Editorial signals**, and **Canon overview**.
 - Native `<details>` lists show each included section (manuscript open by default), entries
   with provenance, and every exclusion count/reason.
 - Loading, error with retry, empty-project guidance, warning, and oversized-error states are
-  explicit. The section uses native form controls and no modal or focus trap.
+  explicit. The section uses native form controls and no modal or focus trap. At narrow desktop
+  widths the Review section switcher wraps so the Project desk content pane never scrolls
+  horizontally.
 
 ## Accessibility and testing
 
@@ -93,8 +95,8 @@ queue**, **Editorial signals**, and **Canon overview**.
 - Browser-mock parity tests mirror determinism, read-only behaviour, exclusions, validation,
   warning, and oversized errors. RTL tests cover privacy copy, scope and flag changes, chapter
   switching, empty guidance, exclusions, warning, and error states. Playwright covers scope
-  changes, no console errors/external requests, and the large-scope warning. Axe scans the
-  Context preview at 1440×1000, 1024×768, and 760×900.
+  changes, no console errors/external requests, the large-scope warning, and no narrow-width
+  pane overflow. Axe scans the Context preview at 1440×1000, 1024×768, and 760×900.
 
 ## Non-goals
 

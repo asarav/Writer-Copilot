@@ -41,7 +41,9 @@ and can be tested without network or model code.
      a budget card, a scope card with the full digest, native `<details>` lists of included
      sections with provenance, and exclusions/warnings.
    - Loading, error with retry, empty-project, warning, and oversized-error states are explicit.
-     Selection-range support exists in the command, mock, and tests but is not exposed in UI.
+     Selection-range support exists in the command, mock, and tests but is not exposed in UI. At
+     narrow desktop widths the Review section switcher wraps so the Project desk content pane
+     never scrolls horizontally.
 
 3. **Contract and mock parity**
    - Eleven DTOs add generated contract types (287 total). The Tauri command is registered in
@@ -67,10 +69,14 @@ and can be tested without network or model code.
 - RTL: privacy/scope/toggles/exclusions, chapter scope and empty prompt, warning and oversized
   error.
 - Playwright: scope/privacy/no external requests/no console errors; large-scope warning after a
-  large committed chapter.
+  large committed chapter; no narrow-width pane overflow.
 - Axe: Context preview at 1440×1000, 1024×768, and 760×900.
 - Browser audit at 1440×1000 and 760×900: no overflow, no external requests, no console/page
-  errors, minimum visible text 11.2 px, keyboard focus through controls.
+  errors, minimum visible text 11.2 px, keyboard focus through controls. A post-delivery re-audit
+  covered the refactored default selection, every scope control and provenance disclosure,
+  chapter switching, and warning/oversized states; it fixed the Review section switcher
+  overflowing the 760 px pane by letting its buttons wrap and added Playwright regression
+  coverage.
 - Full gates, counts, and build sizes are recorded in `WORKLOG.md` and
   `requirements-traceability.md`.
 
