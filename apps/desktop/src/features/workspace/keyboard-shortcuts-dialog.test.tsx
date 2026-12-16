@@ -6,6 +6,8 @@ describe("KeyboardShortcutsDialog", () => {
   it("lists writing, navigation, and dialog shortcuts", () => {
     render(<KeyboardShortcutsDialog open onOpenChange={() => undefined} />);
     expect(screen.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeInTheDocument();
+    const shortcutList = screen.getByRole("region", { name: "Shortcut list" });
+    expect(shortcutList).toHaveAttribute("tabindex", "0");
     expect(screen.getByText("Commit a revision of the open chapter")).toBeInTheDocument();
     expect(
       screen.getByText("Focus search or filters in the open list or board view"),

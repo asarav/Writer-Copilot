@@ -25,7 +25,12 @@ export function KeyboardShortcutsDialog({
             write in the editor.
           </DialogDescription>
         </DialogHeader>
-        <div className="scroll-thin mt-6 max-h-[60vh] space-y-5 overflow-y-auto pr-1">
+        <div
+          role="region"
+          aria-label="Shortcut list"
+          tabIndex={0}
+          className="scroll-thin mt-6 max-h-[60vh] space-y-5 overflow-y-auto pr-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+        >
           {SHORTCUT_GROUPS.map((group) => (
             <section key={group.title} aria-labelledby={`shortcut-group-${group.title}`}>
               <h3 id={`shortcut-group-${group.title}`} className="eyebrow text-ink-faint">

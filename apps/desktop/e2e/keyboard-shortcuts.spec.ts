@@ -30,6 +30,13 @@ test("shows keyboard shortcuts and filters entity, scene, and event lists", asyn
   ).toBeVisible();
   await expect(shortcuts.getByText("Open the Go-to palette")).toBeVisible();
   await expect(shortcuts.getByText("Show this shortcut guide")).toBeVisible();
+  const shortcutList = shortcuts.getByRole("region", { name: "Shortcut list" });
+  await shortcutList.focus();
+  const scrollBefore = await shortcutList.evaluate((node) => node.scrollTop);
+  await page.keyboard.press("PageDown");
+  await expect
+    .poll(() => shortcutList.evaluate((node) => node.scrollTop))
+    .toBeGreaterThan(scrollBefore);
   await page.keyboard.press("Escape");
   await expect(shortcuts).toHaveCount(0);
 

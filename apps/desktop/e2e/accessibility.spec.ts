@@ -1372,6 +1372,29 @@ test("Advisory notes has no detectable accessibility violations at three desktop
   }
 });
 
+test("the Keyboard shortcuts dialog has no detectable accessibility violations at three desktop sizes", async ({
+  page,
+}) => {
+  const project = await openProjectDialog(page);
+  await page.keyboard.press("Escape");
+  await expect(project).toBeHidden();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.type("?");
+  const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  await expect(dialog).toBeVisible();
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 1280, height: 800 },
+    { width: 760, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await waitForAnimations(dialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+  }
+});
+
 test("the Context preview has no detectable accessibility violations at three desktop sizes", async ({
   page,
 }) => {
