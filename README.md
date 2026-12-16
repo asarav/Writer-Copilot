@@ -2,10 +2,22 @@
 
 A local-first, open-source creative environment for fiction writers. The product supports the complete creative lifecycle: developing an idea, writing and revising a manuscript, understanding and visualizing a fictional world, evaluating creative and literary execution, preparing a book for publication, and eventually supporting marketing and series development.
 
+## Screenshots
+
+Screenshots use the seeded demo project in the browser preview.
+
+| Writing workspace                                                                                                         | Story graph                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| ![Writing workspace with the manuscript sidebar, chapter editor, and save status](docs/screenshots/writing-workspace.png) | ![Story graph in Narrative structure with a selected location and its connections](docs/screenshots/story-graph.png)    |
+| **Timeline**                                                                                                              | **Visuals library**                                                                                                     |
+| ![Timeline in Narrative structure with ordered rows and selected scene details](docs/screenshots/timeline.png)            | ![Visuals library showing local assets with separate canon and publication-rights states](docs/screenshots/visuals.png) |
+| **Visual canon board**                                                                                                    | **Mood board**                                                                                                          |
+| ![Visual canon board with grouped cards and a selected asset preview](docs/screenshots/boards.png)                        | ![Mood board with an exploratory marker and a selected asset preview](docs/screenshots/boards-mood.png)                 |
+
 ## Implementation status
 
 The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6, 4.1–4.5, and
-5.1–5.2**:
+5.1–5.3**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -83,12 +95,24 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–3.
   story/reveal/manuscript axes, scope/frame/timeline/search filters, ordered rows, an explicit
   **No order set** group, and scene/event tables; inspector details with record navigation and
   evidence source jumps. Only saved relationships are drawn; chronology is not treated as cause.
-  ADR 0031 covers this slice with schema unchanged at 19; boards, maps, causal/plotline models, and
-  retrieved providers remain later Phase 5 work.
+  ADR 0031 covers this slice with schema unchanged at 19.
+- **Visual canon and mood boards:** author-curated boards in the **Visuals** studio, which now
+  switches between **Library** (default) and **Boards** without adding an eleventh Project tab.
+  Boards arrange local visual assets and entity, scene, event, or meaning-record cards into
+  optional named groups with ordered slots, Standard/Wide/Tall sizes, and item notes. Visual canon
+  boards accept only canon-approved assets; mood boards accept exploratory assets and mark every
+  non-approved one **Exploratory · Not canon approved**. Archived and missing targets stay labeled,
+  card actions are keyboard accessible (Move earlier/later, Edit item, Remove, View asset), and
+  board deletion is confirmed and never changes referenced records. Library filters use compact
+  **Type**, **Rights**, and **Canon** selects with counts. ADR 0032 and schema 20 cover this slice;
+  maps, causal/plotline models, and retrieved providers remain later Phase 5 work.
+- **Visual library filter cleanup:** the Visuals library filters are compact labeled Type, Rights,
+  and Canon selects with counts, keeping search, reset, and result summary without pushing the
+  gallery below the fold.
 
-Phase 4 is complete. Phase 5.1 visual library foundation and Phase 5.2 derived story graph and
-timeline are delivered; the remaining Phase 5 slices are planned in
-[`docs/planning/phase-5-rest-plan.md`](docs/planning/phase-5-rest-plan.md).
+Phase 4 is complete. Phase 5.1 visual library foundation, Phase 5.2 derived story graph and
+timeline, and Phase 5.3 visual canon and mood boards are delivered; the remaining Phase 5 slice
+(maps) is planned in [`docs/planning/phase-5-rest-plan.md`](docs/planning/phase-5-rest-plan.md).
 Simulations, automatic rule evaluation, publication, and AI capabilities are **not implemented
 yet**.
 DOCX/PDF export and other deferred work are tracked in
@@ -141,6 +165,7 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/architecture/data-model.md`](docs/architecture/data-model.md): shared domain model, identity, time, provenance, and persistence principles.
 - [`docs/architecture/intelligence-and-agents.md`](docs/architecture/intelligence-and-agents.md): intelligence layers, context assembly, agent contracts, permissions, and model strategy.
 - [`docs/components/visual-asset-lifecycle.md`](docs/components/visual-asset-lifecycle.md): asset storage, image provenance, visual canon, and generation providers.
+- [`docs/components/visual-boards.md`](docs/components/visual-boards.md): author-curated visual canon and mood boards, layout, rules, and accessibility.
 - [`docs/modules/writing-studio.md`](docs/modules/writing-studio.md): manuscript editing, project organization, imports, revisions, and exports.
 - [`docs/modules/narrative-intelligence.md`](docs/modules/narrative-intelligence.md): evidence-backed narrative representation.
 - [`docs/modules/story-meaning.md`](docs/modules/story-meaning.md): themes, message, emotional architecture, tone, and narrative identity.
