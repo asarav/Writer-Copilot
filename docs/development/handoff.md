@@ -6,7 +6,7 @@ decisions live in [`docs/adr`](../adr/README.md).
 
 ## Current state
 
-Milestones M0–M3 and Phases 2.1–3.6, 4.1–4.5, and 5.1–5.3 are implemented:
+Milestones M0–M3 and Phases 2.1–3.6, 4.1–4.5, and 5.1–5.4 are implemented:
 
 - engineering foundation (Tauri 2, Rust, React, tooling, agent harness);
 - project lifecycle (manifest, lock, SQLite, create/open/close/recent, health, backup);
@@ -92,8 +92,14 @@ Milestones M0–M3 and Phases 2.1–3.6, 4.1–4.5, and 5.1–5.3 are implemente
   studio with ordered group sections, Standard/Wide/Tall sizes, item notes, explicit
   **Exploratory · Not canon approved** markers, canon approval warnings, archived/unavailable
   labels, keyboard actions, confirmed deletion, and create/edit/add dialogs; compact Visuals
-  filter selects and updated shortcut guide wording; ADR 0032, schema version 20, boards
-  delivered and Phase 5.4 maps next);
+  filter selects and updated shortcut guide wording; ADR 0032, schema version 20);
+- Phase 5.4 structured-data location maps (schema 21 `location_map_placements` for optional region
+  overrides; three typed commands; mock parity, schema 20→21 migration, and seeded profiles for
+  Saltmere, The Harbour Office, and the added child location **The Inland Road**; **Map** as the
+  fourth **Narrative structure** section with derived or author-overridden regions, roving
+  keyboard focus, within-region connectors, inspector with linked organizations, scenes, events,
+  transitions, and evidence, table fallback, region dialog, source return to Map, and list-first
+  760×900 layout; ADR 0033, VZ-003 completes);
 
 Writer Copilot is desktop-only for power-user writers. Phone-width layouts, touch-first or
 phone-specific UI, and mobile runtime support are out of scope and are not defects. A 760×900
@@ -133,19 +139,24 @@ Frames & timelines switcher, accessible tables, and navigation back to existing 
 is in progress and TP-004/TP-005 remain deferred. Phase 5.3 is delivered with ADR 0032 and schema
 version 20: visual canon and mood boards in the **Visuals** Library/Boards studio, eight commands,
 mock parity, explicit exploratory markers, accessible ordered layout, and confirmed audited
-deletion; boards delivered, and maps are next in
-[`phase-5-rest-plan.md`](../planning/phase-5-rest-plan.md). DOCX/PDF/EPUB export, project
-archive, AI, character arcs, simulations and automatic rule evaluation, and publication are
-later. Deferred work and its triggers live in
+deletion. Phase 5.4 is delivered with ADR 0033 and schema version 21: structured-data location
+maps in the **Narrative structure** **Map** section, three commands, mock parity and demo seed,
+region inheritance and overrides, accessible schematic/table/inspector/dialog, and source return;
+VZ-003 completes and Phase 5.5 retrieved image providers remain deferred. See
+[`phase-5.4-plan.md`](../planning/phase-5.4-plan.md) and
+[`docs/planning/product-assessment.md`](../planning/product-assessment.md). DOCX/PDF/EPUB export,
+project archive, AI, character arcs, simulations and automatic rule evaluation, and publication
+are later. Deferred work and its triggers live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Next actions
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
-2. Plan and implement Phase 5.4 maps from structured data from
-   [`phase-5-rest-plan.md`](../planning/phase-5-rest-plan.md), reusing existing structured
-   records, provenance, accessibility, and review conventions. Keep VZ-004/VZ-005 deferred until
-   their triggers.
+2. Follow the recommended order in
+   [`docs/planning/product-assessment.md`](../planning/product-assessment.md): full project
+   archive export/import with asset reconciliation first, then Phase 6 consent-gated editorial
+   intelligence, then batch review, cross-tab record search, and lifecycle work. Keep Phase 5.5
+   retrieved image providers and VZ-004/VZ-005 deferred until their triggers.
 3. Keep mention, extraction, dialogue, and continuity scans explicit. They never run on open,
    typing, autosave, or commit.
 
@@ -172,11 +183,11 @@ The browser preview is a design and test harness. It uses `localStorage` and a m
 
 ```sh
 pnpm check               # format, lint, typecheck, Rust + web tests, agent config
-pnpm test:rust           # cargo test --workspace (473 pass, 1 ignored)
-pnpm test:web            # Vitest (187 tests across 40 files)
-pnpm test:e2e            # Playwright flows (83 pass, 1 opt-in perf skip)
-pnpm test:a11y           # Playwright + axe (26 checks, reduced motion)
-pnpm contracts:check     # generated DTO freshness
+pnpm test:rust           # cargo test --workspace (486 pass)
+pnpm test:web            # Vitest (204 tests across 45 files)
+pnpm test:e2e            # Playwright flows (89 pass, 1 opt-in perf skip)
+pnpm test:a11y           # Playwright + axe (28 checks, reduced motion)
+pnpm contracts:check     # generated DTO freshness (246 types)
 pnpm agents:check        # generated agent adapter freshness and links
 pnpm perf:aggregate      # summarize the last five 130k baseline runs
 ```
@@ -300,6 +311,18 @@ character, frame, and optional active timeline and event from the same project, 
 time order, and become read-only when archived. Evidence uses the shared evidence table and
 fail-closed staleness rules. Writes never change manuscript text, facts, relationships, scenes,
 events, world profiles, frames, or timelines.
+
+### Change location maps
+
+Location maps follow ADR 0033 and schema 21. Rules live in `domain/location_maps.rs`, the service
+in `application/location_maps.rs`, DTOs in `dto/location_maps.rs`, and the browser mock in
+`src/lib/mock/location-map.ts`. `location_map_placements` stores optional region overrides only;
+effective regions derive from the explicit override, nearest ancestor, or root location name,
+and clearing restores derivation. Reads include active profiles, hierarchy, seated
+organizations, scenes, events, transitions, and evidence. Writes never change source records,
+fetch map tiles, geocode, or store coordinates. The UI is `location-map-view.tsx` with its
+schematic, inspector, table, region dialog, and model under `features/workspace/`. Keep the
+**Map** section inside **Narrative structure** so the Project desk stays at ten tabs.
 
 ### Change character knowledge and reveals
 

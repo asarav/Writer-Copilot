@@ -4,6 +4,78 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-16 — Phase 5.4 structured-data maps, author UX cleanup, and product assessment
+
+### Delivered
+
+- **Author UX cleanup (commit `a04be5f`):** renamed the header action to **Project desk** and the
+  first tab to **Overview**; standardized **Open Entities** and **Open Scenes & events** labels;
+  removed the misleading recent-project count; kept home remove and sidebar chapter actions
+  visible at low contrast; centralized shortcut metadata and scoped handlers so the guide matches
+  the implementation; added the keyboard-first **Go to** palette (`Ctrl/Cmd+K`) for chapters,
+  overlays, Project tabs, and Narrative/Visuals sections; added a top-level error boundary with
+  recovery; lifted Narrative and Visuals section state so source jumps return to the exact
+  section; raised the smallest functional metadata to 11 px.
+- **Schema 21 (`0021_location_map_placements.sql`):** optional author region override per active
+  location (`project_id`, `entity_id`, `region_label` ≤80, timestamps, unique project/entity,
+  restrictive entity delete, project index); `LATEST_SCHEMA_VERSION` is 21 while the manifest
+  schema stays 1. Migration tests cover fresh databases, pre-migration backup, v20→v21 upgrade,
+  placement constraints, and restrictive entity delete.
+- **Rust domain, DTO, and application modules:** region label validation; effective region equals
+  explicit region, else nearest ancestor effective region, else root location name; descendants
+  inherit unless they override; **No region** sorts last; deterministic order; active same-project
+  locations only; linked profiles, children, seated organizations, scenes, events, transitions,
+  and evidence; `get_location_map`, `save_location_map_placement`, and
+  `clear_location_map_placement`; audited writes that never edit source records or manuscript.
+  Contracts regenerate to 246 types.
+- **Browser mock:** `src/lib/mock/location-map.ts` owns parity rules, schema 20→21 migration, and
+  demo seed for Saltmere, The Harbour Office (seated at Saltmere; now an organization), and the
+  added child location **The Inland Road**; router wiring stays thin in `mock-backend.ts`.
+- **UI:** **Map** is the fourth **Narrative structure** section beside **Story graph** (default),
+  **Timeline**, and **Frames & timelines**, keeping ten Project tabs. The view states “Schematic
+  from parent locations and regions; not real-world geography.” and includes region groups,
+  roving keyboard location buttons, within-region SVG connectors, search (`/`), Region and
+  profile/review filters, counts/reset/no-match, inspector with region source, hierarchy,
+  profile review, summary/details, seated organizations, scenes, events, transitions, evidence
+  source jumps, **Edit region**, **Open location**, **Open scene**, **Open event**, table view,
+  region dialog with suggestions and `Ctrl/Cmd+Enter`/Escape/focus return, empty/loading/error
+  states, source return to Map, and list-first 760×900 layout with no overflow.
+- **Tests and docs:** Rust location-map service and database tests; mock parity tests; RTL model
+  and view/dialog/focus/keyboard/navigation tests; Playwright `location-map.spec.ts`; updated
+  story-map, review-queue, accessibility, and fixtures for five demo entities and schema 21; axe
+  coverage for map, table, and region dialog at 1440×1000, 1280×800, and 760×900; ADR 0033,
+  `phase-5.4-plan.md`, `location-maps.md`, and updated roadmap, traceability (VZ-003 completes),
+  data model, narrative structure, visualization studio, deferred work, README, handoff, AGENTS,
+  and screenshot table.
+- **Product assessment:** recorded in
+  [`docs/planning/product-assessment.md`](docs/planning/product-assessment.md). Strengths are the
+  offline writing core, revision/search, provenance and evidence, continuity, accessible
+  editorial UI, and test/docs discipline. Gaps are full project archive/import and DOCX/PDF/EPUB
+  export; deterministic-only intelligence and the overpromising “Copilot” name; ten-tab
+  navigation, dense terms, and no global record search/onboarding; one-at-a-time review; and
+  project/chapter lifecycle gaps. Recommended order after 5.4: full project archive export/import
+  with asset reconciliation, then Phase 6 consent-gated editorial intelligence, then batch
+  review, cross-tab search, and lifecycle work; keep Phase 5.5 image providers deferred.
+
+### Verification
+
+- `pnpm format`, `pnpm check`: passed (format, ESLint, cargo fmt/clippy, typecheck, Rust + web
+  tests, agent validation). Rust: **486 passed**. Web: **204 tests across 45 files passed**.
+- `pnpm contracts:check`: current, **246 types**. `pnpm build`: passed.
+- `pnpm test:e2e`: **89 passed, 1 skipped** (90 total; opt-in 130k perf baseline skipped).
+- `pnpm test:a11y`: **28 passed**.
+- Refreshed README screenshots at 1440×1000 under `docs/screenshots/`, including `map.png`;
+  inspected the map capture and the 1280×800 and 760×900 temporary captures: no console or page
+  errors, no horizontal overflow, list-first layout retained. Documented no-external-requests
+  checks pass in the Playwright specs.
+- Preview server stopped; temporary screenshot script and captures removed.
+
+### Delivery
+
+- Committed separately as `a6d128e` (docs plan and specifications), `ae04674` (backend, contracts,
+  and mock parity), `6636986` (Map UI, tests, and README-owned code changes), and the final
+  docs/screenshots commit.
+
 ## 2026-12-16 — Phase 5.3 live browser verification
 
 ### Evidence

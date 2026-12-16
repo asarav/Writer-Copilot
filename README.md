@@ -6,18 +6,20 @@ A local-first, open-source creative environment for fiction writers. The product
 
 Screenshots use the seeded demo project in the browser preview.
 
-| Writing workspace                                                                                                         | Story graph                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| ![Writing workspace with the manuscript sidebar, chapter editor, and save status](docs/screenshots/writing-workspace.png) | ![Story graph in Narrative structure with a selected location and its connections](docs/screenshots/story-graph.png)    |
-| **Timeline**                                                                                                              | **Visuals library**                                                                                                     |
-| ![Timeline in Narrative structure with ordered rows and selected scene details](docs/screenshots/timeline.png)            | ![Visuals library showing local assets with separate canon and publication-rights states](docs/screenshots/visuals.png) |
-| **Visual canon board**                                                                                                    | **Mood board**                                                                                                          |
-| ![Visual canon board with grouped cards and a selected asset preview](docs/screenshots/boards.png)                        | ![Mood board with an exploratory marker and a selected asset preview](docs/screenshots/boards-mood.png)                 |
+| Writing workspace                                                                                                         | Story graph                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| ![Writing workspace with the manuscript sidebar, chapter editor, and save status](docs/screenshots/writing-workspace.png) | ![Story graph in Narrative structure with a selected location and its connections](docs/screenshots/story-graph.png) |
+| **Timeline**                                                                                                              | **Map**                                                                                                              |
+| ![Timeline in Narrative structure with ordered rows and selected scene details](docs/screenshots/timeline.png)            | ![Location map grouped by region with a selected location and linked records](docs/screenshots/map.png)              |
+| **Visuals library**                                                                                                       | **Visual canon board**                                                                                               |
+| ![Visuals library showing local assets with separate canon and publication-rights states](docs/screenshots/visuals.png)   | ![Visual canon board with grouped cards and a selected asset preview](docs/screenshots/boards.png)                   |
+| **Mood board**                                                                                                            |                                                                                                                      |
+| ![Mood board with an exploratory marker and a selected asset preview](docs/screenshots/boards-mood.png)                   |                                                                                                                      |
 
 ## Implementation status
 
 The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6, 4.1–4.5, and
-5.1–5.3**:
+5.1–5.4**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -105,16 +107,32 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–3.
   card actions are keyboard accessible (Move earlier/later, Edit item, Remove, View asset), and
   board deletion is confirmed and never changes referenced records. Library filters use compact
   **Type**, **Rights**, and **Canon** selects with counts. ADR 0032 and schema 20 cover this slice;
-  maps, causal/plotline models, and retrieved providers remain later Phase 5 work.
+  causal/plotline models and retrieved providers remain later Phase 5 work.
+- **Structured-data location maps:** **Map** is the fourth **Narrative structure** section beside
+  **Story graph**, **Timeline**, and **Frames & timelines**, keeping ten Project tabs. Active
+  locations are grouped into regions derived from explicit author overrides, nearest ancestor
+  regions, or the root location name; descendants inherit unless they override, and clearing an
+  override restores derivation. The schematic uses focusable location buttons with roving
+  arrow/Home/End focus and Enter selection, within-region parent connectors, search (`/`), Region
+  and profile/review filters, an inspector with parent/children, seated organizations, scenes,
+  events, transitions, evidence source jumps, **Edit region**, **Open location**, **Open scene**,
+  and **Open event**, and a full table fallback. The region dialog offers existing-region
+  suggestions, inline validation, `Ctrl/Cmd+Enter`, Escape, and focus return. Source jumps return
+  to **Map**. Schema 21 `location_map_placements` stores optional region overrides only; three
+  typed commands are audited and never edit entities, profiles, scenes, events, transitions, or
+  the manuscript. No map tiles, geocoding, coordinates, drag placement, or external requests
+  exist. ADR 0033 and [`phase-5.4-plan.md`](docs/planning/phase-5.4-plan.md) cover this slice.
 - **Visual library filter cleanup:** the Visuals library filters are compact labeled Type, Rights,
   and Canon selects with counts, keeping search, reset, and result summary without pushing the
   gallery below the fold.
 
 Phase 4 is complete. Phase 5.1 visual library foundation, Phase 5.2 derived story graph and
-timeline, and Phase 5.3 visual canon and mood boards are delivered; the remaining Phase 5 slice
-(maps) is planned in [`docs/planning/phase-5-rest-plan.md`](docs/planning/phase-5-rest-plan.md).
-Simulations, automatic rule evaluation, publication, and AI capabilities are **not implemented
-yet**.
+timeline, Phase 5.3 visual canon and mood boards, and Phase 5.4 structured-data location maps are
+delivered, completing VZ-003. Phase 5.5 retrieved image providers remain deferred in
+[`docs/planning/phase-5-rest-plan.md`](docs/planning/phase-5-rest-plan.md). The current product
+assessment and recommended next order are in
+[`docs/planning/product-assessment.md`](docs/planning/product-assessment.md). Simulations,
+automatic rule evaluation, publication, and AI capabilities are **not implemented yet**.
 DOCX/PDF export and other deferred work are tracked in
 [`docs/planning/deferred-work.md`](docs/planning/deferred-work.md). See
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md) and
@@ -166,6 +184,8 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/architecture/intelligence-and-agents.md`](docs/architecture/intelligence-and-agents.md): intelligence layers, context assembly, agent contracts, permissions, and model strategy.
 - [`docs/components/visual-asset-lifecycle.md`](docs/components/visual-asset-lifecycle.md): asset storage, image provenance, visual canon, and generation providers.
 - [`docs/components/visual-boards.md`](docs/components/visual-boards.md): author-curated visual canon and mood boards, layout, rules, and accessibility.
+- [`docs/components/location-maps.md`](docs/components/location-maps.md): region-based location maps, inheritance, commands, UI, and accessibility.
+- [`docs/planning/product-assessment.md`](docs/planning/product-assessment.md): strengths, gaps, and recommended next order after Phase 5.4.
 - [`docs/modules/writing-studio.md`](docs/modules/writing-studio.md): manuscript editing, project organization, imports, revisions, and exports.
 - [`docs/modules/narrative-intelligence.md`](docs/modules/narrative-intelligence.md): evidence-backed narrative representation.
 - [`docs/modules/story-meaning.md`](docs/modules/story-meaning.md): themes, message, emotional architecture, tone, and narrative identity.
@@ -197,6 +217,7 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/planning/phase-4.1-plan.md`](docs/planning/phase-4.1-plan.md): delivered character profiles and time-varying states.
 - [`docs/planning/phase-4.2-plan.md`](docs/planning/phase-4.2-plan.md): delivered character knowledge and reader reveal boundaries.
 - [`docs/planning/phase-4.3-plan.md`](docs/planning/phase-4.3-plan.md): delivered world state transitions and event consequences.
+- [`docs/planning/phase-5.4-plan.md`](docs/planning/phase-5.4-plan.md): delivered structured-data location maps.
 - [`docs/components/character-profiles.md`](docs/components/character-profiles.md): character profile and state model, evidence, and API.
 - [`docs/components/character-knowledge-and-reveals.md`](docs/components/character-knowledge-and-reveals.md): character knowledge, conflict rules, reader reveal anchors, and API.
 - [`docs/components/entity-relationships.md`](docs/components/entity-relationships.md): relationship model, review rules, evidence, and API.

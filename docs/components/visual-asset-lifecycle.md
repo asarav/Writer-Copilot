@@ -124,7 +124,6 @@ The **Visuals** Project tab after **Themes & tone** provides:
 - Visual canon boards and mood boards are delivered in Phase 5.3; see
   [visual-boards.md](visual-boards.md). Freeform board coordinates and board image/PDF export
   remain deferred.
-- Structured-data maps (Phase 5.4), where VZ-003 continues after the Phase 5.2 derived story
-  graph and timeline delivered in [ADR 0031](../adr/0031-derived-story-graph-and-timeline.md);
-  remains planned.
+- Structured-data location maps are delivered in Phase 5.4 (schema 21, ADR 0033); see
+  [location-maps.md](location-maps.md). VZ-003 completes.
 - Retrieved image providers and generation with consent (Phase 5.5; VZ-004 and VZ-005 deferred).

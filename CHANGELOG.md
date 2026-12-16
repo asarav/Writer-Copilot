@@ -8,6 +8,35 @@ versioning once public releases begin.
 
 ### Added
 
+- Phase 5.4 structured-data location maps with schema version 21. Migration
+  `0021_location_map_placements.sql` adds `location_map_placements` with one optional region
+  override per active location (region label ≤80, unique project/entity, restrictive entity
+  delete, timestamps, project index), pre-migration backup, and v20→v21 upgrade coverage.
+  Effective region is the explicit override, else the nearest ancestor effective region, else
+  the root location name; descendants inherit unless they override, clearing restores derivation,
+  and **No region** sorts last. Three typed commands (`get_location_map`,
+  `save_location_map_placement`, `clear_location_map_placement`) return active locations with
+  profiles, hierarchy, seated organizations, scenes, events, transitions, and evidence; writes
+  validate region labels and active same-project locations, are audited as
+  `location_map.placement_saved` or `location_map.placement_cleared`, and never edit entities,
+  profiles, scenes, events, transitions, or the manuscript. Contracts regenerate to 246 types.
+  The browser mock mirrors the rules with schema 20→21 migration and demo profiles for Saltmere,
+  The Harbour Office, and the added child location **The Inland Road**. **Map** is the fourth
+  **Narrative structure** section: region-grouped schematic with focusable location buttons,
+  roving arrow/Home/End focus, Enter selection, within-region SVG connectors, search (`/`),
+  Region and profile/review filters, counts, reset, no-match, inspector with evidence source
+  jumps and **Edit region**, **Open location**, **Open scene**, **Open event**, table fallback,
+  region dialog with existing-region suggestions, `Ctrl/Cmd+Enter`, Escape, focus return, and
+  source return to **Map**. No x/y coordinates, drag placement, map tiles, geocoding, or external
+  requests. ADR 0033, `phase-5.4-plan.md`, `location-maps.md`, and Rust/mock/RTL/Playwright/axe
+  coverage.
+- Author UX and navigation cleanup: **Project desk** header and **Overview** tab labels,
+  standardized **Open Entities** and **Open Scenes & events** actions, removed the misleading
+  recent-project count, visible low-contrast hover actions, a keyboard-first **Go to** palette
+  (`Ctrl/Cmd+K`) for chapters, overlays, Project tabs, and Narrative/Visuals sections, centralized
+  shortcut metadata and scoped handlers with a matching guide, a top-level error boundary with
+  recovery, lifted Narrative and Visuals section state so source jumps return to the exact
+  section, and 11 px smallest functional metadata.
 - Phase 5.3 visual canon boards and mood boards with schema version 20. Migration
   `0020_visual_boards.sql` adds `visual_boards` and `visual_board_items` with immutable board
   kinds, polymorphic item targets, three size presets, optional groups and notes, unique per-board
