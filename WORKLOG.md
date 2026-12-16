@@ -4,6 +4,50 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-16 — Phase 5.3 plan audit and coverage closure
+
+### Delivered
+
+- Audited current HEAD against ADR 0032, `docs/planning/phase-5.3-plan.md`,
+  `docs/components/visual-boards.md`, and the approved plan: schema 20 migration with
+  `LATEST_SCHEMA_VERSION` 20; `visual_boards` and `visual_board_items` columns, constraints,
+  unique target, cascade delete, and indexes; polymorphic target validation with archived
+  labels, unavailable items for missing targets, canon/mood asset rules, superseded rejection,
+  duplicate checks, item cap, and project isolation; eight Tauri commands; 241 generated
+  contracts; mock logic isolated in `lib/mock/boards.ts` behind a thin router; board writes
+  leaving assets, story records, and manuscript revisions unchanged; Visuals Library/Boards
+  studio; compact Type/Rights/Canon library selects; shortcut guide wording and `/` scoping;
+  Project tab scroll-into-view; and the README screenshot table with current 1440×1000
+  captures.
+- Gaps fixed: added the planned `visual-boards-model.test.ts` (9 tests for grouping and
+  heading order, size classes, exploratory and approval warnings, canon/mood asset
+  eligibility, approved lifecycle checks, and distinct group labels) and removed the
+  duplicate model case from `visual-boards.test.tsx`; extended `visual-boards.test.tsx` with
+  scene, event, and meaning-record cards, picker no-match and already-on-board states, and the
+  boards load error with Retry; reused `assetLifecycleIsApproved` and `boardGroupLabels` in
+  `visual-board-dialogs.tsx` and removed the unused item-count helper; extended
+  `project-dialog-tabs.spec.ts` to click Review and Continuity and move between them with
+  ArrowLeft/ArrowRight at 1440×1000, 1280×800, and 760×900; added Rust assertions for all
+  seven `visual_board.*` audit events, cross-project target rejection, and unchanged
+  manuscript revisions after board layout and delete operations.
+
+### Verification
+
+- `pnpm format`, `pnpm check`: passed (format, ESLint, cargo fmt/clippy, typecheck, agent
+  validation). Rust: **473 passed, 0 failed, 1 ignored**. Web: **187 tests across 40 files
+  passed**.
+- `pnpm contracts:check`: current, 241 types; `pnpm build`: passed.
+- `pnpm test:e2e`: **83 passed, 1 skipped** (130k perf baseline).
+- `pnpm test:a11y`: **26 passed**.
+- Re-checked `docs/screenshots/visuals.png`, `boards.png`, and `boards-mood.png`: the
+  1440×1000 captures show the compact Type/Rights/Canon selects and the canon and mood board
+  views with previews, badges, and exploratory markers.
+
+### Delivery
+
+- Committed as `d289d15` (model test, RTL/e2e/Rust coverage, shared helper reuse) and pushed
+  to `origin/main` with this worklog and handoff update.
+
 ## 2026-12-16 — Phase 5.3 visual canon boards, mood boards, and Visuals UX cleanup
 
 ### Delivered
