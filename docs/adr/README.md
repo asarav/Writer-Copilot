@@ -40,6 +40,10 @@ requirements affected, and migration implications.
 | [0031](0031-derived-story-graph-and-timeline.md)          | Derived read-only story graph and timeline; no stored layout   | accepted |
 | [0032](0032-visual-boards.md)                             | Author-curated visual canon boards and mood boards             | accepted |
 | [0033](0033-location-maps.md)                             | Structured-data location maps with author region overrides     | accepted |
+| [0034](0034-project-archive-export-import.md)             | Project archive export, import, and reconciliation             | accepted |
+| [0035](0035-deterministic-editorial-signals.md)           | Deterministic editorial signals and provider boundary          | accepted |
+| [0036](0036-batch-review-actions.md)                      | Batch review actions with per-item outcomes                    | accepted |
+| [0037](0037-project-lifecycle-and-chapter-split.md)       | Project lifecycle operations and chapter split                 | accepted |
 
 ## Still open
 

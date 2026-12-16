@@ -9,7 +9,7 @@ This roadmap is dependency-aware, not a promise of fixed dates. Each phase requi
 - Benchmark editor with a 130k-word manuscript.
 - Validate DOCX import fidelity.
 - Test SQLite document and metadata strategy.
-- Establish project archive and recovery design.
+- Establish project archive and recovery design (delivered in `product-gap-plan.md` with ADR 0034).
 - Verify licenses for selected dependencies and models.
 
 ## Phase 1 — Writing foundation
@@ -25,6 +25,10 @@ Status at 2026-12-13: delivered except where marked.
 - FTS5 search (delivered in M3)
 - DOCX/Markdown/TXT/PDF export (Markdown/TXT delivered; DOCX and PDF deferred)
 - local asset storage (delivered in Phase 5.1: local PNG/JPEG/WebP imports, provenance, independent publication rights, entity links, and the Visuals gallery; derived story graph and timeline delivered in Phase 5.2; visual canon and mood boards delivered in Phase 5.3; maps remain later)
+
+The post-5.4 product-gap plan is in [`product-gap-plan.md`](product-gap-plan.md): project archive
+and DOCX export (ADR 0034), deterministic editorial signals (ADR 0035), global record search and
+learning, batch review (ADR 0036), and project lifecycle plus chapter split (ADR 0037).
 
 Deferred items and their triggers are tracked in [`deferred-work.md`](deferred-work.md). Native
 Windows smoke automation is also deferred; the current user-flow gate runs Playwright against the
