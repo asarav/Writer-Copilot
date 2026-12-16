@@ -165,7 +165,7 @@ test("runs a streamed local draft, copies and dismisses it, and never inserts it
   await project.getByRole("button", { name: "Run local draft" }).click();
   await expect(project.getByRole("heading", { name: "Untrusted draft" })).toBeVisible();
   await expect(project.getByRole("region", { name: "Local draft text" })).toContainText(
-    "Scope summary (preview draft)",
+    "NOTE: Summarize scope",
   );
   await expect(project.getByRole("button", { name: "Dismiss" })).toBeVisible();
   await expect(project.getByRole("button", { name: /apply|insert/i })).toHaveCount(0);
@@ -178,6 +178,53 @@ test("runs a streamed local draft, copies and dismisses it, and never inserts it
   await expect(
     project.getByRole("region", { name: "Recent local drafts" }).getByText("Dismissed"),
   ).toBeVisible();
+
+  expect(externalRequests).toEqual([]);
+  expect(pageErrors).toEqual([]);
+});
+
+test("turns a cited local draft into an advisory note and opens its source passage", async ({
+  page,
+  context,
+}) => {
+  const { externalRequests, pageErrors } = monitorErrors(page);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => {
+    window.localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+  });
+  const { project, dialog } = await openSettingsFromOverview(page);
+  await fillAssistantSettings(dialog, { allow: true });
+  await dialog.getByRole("button", { name: "Save settings" }).click();
+  await expect(dialog).toBeHidden();
+
+  await showContextPreview(project);
+  await project.getByRole("button", { name: "Run local draft" }).click();
+  await expect(project.getByRole("region", { name: "Local draft text" })).toContainText(
+    "NOTE: Summarize scope",
+  );
+  await project.getByRole("button", { name: "View advisory notes" }).click();
+  await expect(project.getByRole("heading", { name: "Advisory notes", level: 3 })).toBeVisible();
+  await expect(project.getByText("Observation").first()).toBeVisible();
+  await expect(project.getByText("Suggestion").first()).toBeVisible();
+  await expect(project.getByRole("button", { name: /apply|insert/i })).toHaveCount(0);
+
+  const openPassage = project.getByRole("button", { name: "Open passage" }).first();
+  await expect(openPassage).toBeVisible();
+  await openPassage.click();
+  await expect(project).toBeHidden();
+  await expect(page.getByRole("button", { name: "Back to review" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to review" }).click();
+  await expect(project).toBeVisible();
+  await project.getByRole("button", { name: "Advisory notes" }).click();
+
+  const firstNote = project.locator("li[aria-labelledby^='advisory-note-']").first();
+  await firstNote.getByRole("button", { name: "Mark intentional" }).click();
+  await expect(project.getByRole("button", { name: /Intentional \(1\)/ })).toBeVisible();
+  await project.getByRole("button", { name: /Intentional \(1\)/ }).click();
+  const decided = project.locator("li[aria-labelledby^='advisory-note-']").first();
+  await expect(decided.getByText("Intentional")).toBeVisible();
+  await decided.getByRole("button", { name: "Reopen" }).click();
+  await expect(project.getByRole("button", { name: /Open \([1-9]/ })).toBeVisible();
 
   expect(externalRequests).toEqual([]);
   expect(pageErrors).toEqual([]);
@@ -224,7 +271,7 @@ test("shows endpoint errors and digest changes with retry", async ({ page }) => 
   await expect(endpointAlert).toContainText("Could not reach the local endpoint");
   await endpointAlert.getByRole("button", { name: "Retry" }).click();
   await expect(project.getByRole("region", { name: "Local draft text" })).toContainText(
-    "Scope summary (preview draft)",
+    "NOTE: Summarize scope",
   );
   await expect(project.getByRole("button", { name: "Dismiss" })).toBeVisible();
   await expect(

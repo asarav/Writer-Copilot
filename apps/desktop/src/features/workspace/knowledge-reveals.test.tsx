@@ -9,6 +9,7 @@ import type {
   WorkspaceSnapshot,
 } from "@writer-copilot/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
+import { modShortcut } from "@/lib/shortcuts";
 import { EntitiesDrawer } from "@/features/workspace/entities-drawer";
 import { ReaderRevealsView } from "@/features/workspace/reader-reveals-view";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
@@ -100,7 +101,7 @@ describe("Character knowledge section", () => {
     let dialog = screen.getByRole("dialog", { name: "Add character knowledge." });
     const claimField = within(dialog).getByLabelText("Claim");
     expect(claimField).toHaveFocus();
-    expect(within(dialog).getByText("Ctrl/Cmd+Enter to save")).toBeInTheDocument();
+    expect(within(dialog).getByText(`${modShortcut("Enter")} to save`)).toBeInTheDocument();
     const submit = within(dialog).getByRole("button", { name: "Add knowledge" });
     expect(submit).toBeDisabled();
     await user.type(claimField, CLAIM);
@@ -282,7 +283,7 @@ describe("ReaderRevealsView", () => {
     let dialog = screen.getByRole("dialog", { name: "Add a reader reveal." });
     const claimField = within(dialog).getByLabelText("Claim");
     expect(claimField).toHaveFocus();
-    expect(within(dialog).getByText("Ctrl/Cmd+Enter to save")).toBeInTheDocument();
+    expect(within(dialog).getByText(`${modShortcut("Enter")} to save`)).toBeInTheDocument();
     await user.type(claimField, CLAIM);
     const addButton = within(dialog).getByRole("button", { name: "Add reveal" });
     expect(addButton).toBeDisabled();

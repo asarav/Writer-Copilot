@@ -41,6 +41,16 @@ const TERMS: Array<{ term: string; definition: string }> = [
     definition:
       "A fixed, local writing observation from simple rules. It is not a quality score, and no AI or network service is used.",
   },
+  {
+    term: "Local draft",
+    definition:
+      "Optional advice from a model on this computer. Nothing runs until you click Run local draft, and the raw draft never edits the manuscript or canon by itself.",
+  },
+  {
+    term: "Advisory note",
+    definition:
+      "A cited suggestion extracted from a local draft. Each note points to a committed passage or record. Changed sources are marked stale, and you decide whether to act on the note.",
+  },
 ];
 
 export function StartHereCard({

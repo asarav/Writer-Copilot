@@ -32,6 +32,7 @@ import type {
 } from "@writer-copilot/contracts";
 import { command, isDesktop, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
+import { modShortcut } from "@/lib/shortcuts";
 import { chooseVisualImageFile } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 import { VISUAL_SAMPLE_IMAGES, type VisualSampleImage } from "@/lib/visual-sample-images";
@@ -716,7 +717,7 @@ function VisualAssetFormDialog({ asset, onClose, onSaved }: VisualAssetFormProps
 
             <DialogFooter>
               <span className="mr-auto hidden self-center text-meta text-ink-faint sm:block">
-                Ctrl/Cmd+Enter to save
+                {modShortcut("Enter")} to save
               </span>
               <Button type="button" variant="ghost" onClick={onClose} disabled={save.isPending}>
                 Cancel

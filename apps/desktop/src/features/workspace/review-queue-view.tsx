@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ExternalLink, Loader2 } from "lucide-react";
 import type {
+  AdvisoryNoteAnchor,
   CanonReviewNavigation,
   DocumentSummary,
   EntitySummary,
@@ -19,6 +20,7 @@ import { ProposalReviewDialog } from "@/features/workspace/scene-event-proposals
 import { CanonReviewSection } from "@/features/workspace/canon-review-section";
 import { EditorialSignalsSection } from "@/features/workspace/editorial-signals-section";
 import { ContextPreviewSection } from "@/features/workspace/context-preview-section";
+import { AdvisoryNotesSection } from "@/features/workspace/advisory-notes-section";
 import { BatchReviewDialog } from "@/features/workspace/batch-review-dialog";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 import { REVIEW_SECTIONS, type ReviewSection } from "@/features/workspace/workspace-navigation";
@@ -160,8 +162,8 @@ export function ReviewQueueView({
         </div>
       </div>
       <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-        Review derived records, writing signals, canon items, and a local context preview. Nothing
-        is accepted or rewritten automatically.
+        Review derived records, writing signals, canon items, a local context preview, and cited
+        advisory notes. Nothing is accepted or rewritten automatically.
       </p>
       {section === "canon" ? (
         <div className="mt-4">
@@ -177,6 +179,43 @@ export function ReviewQueueView({
             projectId={projectId}
             documents={documents}
             activeDocumentId={activeDocumentId}
+            onOpenAdvisoryNotes={() => setSection("notes")}
+          />
+        </div>
+      ) : section === "notes" ? (
+        <div className="mt-4">
+          <AdvisoryNotesSection
+            projectId={projectId}
+            onOpenSource={onOpenSource}
+            onOpenContextPreview={() => setSection("context")}
+            onOpenRecord={(anchor: AdvisoryNoteAnchor) => {
+              if (!anchor.recordId) return;
+              if (anchor.recordKind === "entity") {
+                onCanonNavigate({
+                  surface: "entities",
+                  entityId: anchor.recordId,
+                  eventId: null,
+                  sceneId: null,
+                  documentId: null,
+                });
+              } else if (anchor.recordKind === "scene") {
+                onCanonNavigate({
+                  surface: "scenes_events",
+                  entityId: null,
+                  eventId: null,
+                  sceneId: anchor.recordId,
+                  documentId: null,
+                });
+              } else if (anchor.recordKind === "event") {
+                onCanonNavigate({
+                  surface: "scenes_events",
+                  entityId: null,
+                  eventId: anchor.recordId,
+                  sceneId: null,
+                  documentId: null,
+                });
+              }
+            }}
           />
         </div>
       ) : (

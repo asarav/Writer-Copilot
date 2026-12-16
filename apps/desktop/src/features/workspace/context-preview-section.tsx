@@ -21,6 +21,7 @@ interface ContextPreviewSectionProps {
   projectId: string;
   documents: DocumentSummary[];
   activeDocumentId?: string | null;
+  onOpenAdvisoryNotes?: () => void;
 }
 
 function provenance(entry: ContextPackageEntry): string {
@@ -48,6 +49,7 @@ export function ContextPreviewSection({
   projectId,
   documents,
   activeDocumentId,
+  onOpenAdvisoryNotes,
 }: ContextPreviewSectionProps) {
   const [selectedChapterIds, setSelectedChapterIds] = useState<string[] | null>(null);
   const defaultChapterId = defaultContextChapterId(documents, activeDocumentId);
@@ -117,7 +119,9 @@ export function ContextPreviewSection({
           <p className="text-[0.8rem] font-medium text-ink">No content leaves this device.</p>
           <p className="mt-0.5 text-[0.7rem] leading-relaxed text-ink-soft">
             This preview runs locally from saved revisions and saved records. It makes no network
-            request, does not call an AI model, and does not change the manuscript or canon.
+            request, does not call an AI model, and does not change the manuscript or canon. The
+            optional Local draft panel below sends nothing until you run it, and then only to a
+            loopback address on this computer.
           </p>
         </div>
       </div>
@@ -471,6 +475,7 @@ export function ContextPreviewSection({
             projectId={projectId}
             packageInput={input}
             contextPackage={preview.data}
+            onOpenAdvisoryNotes={onOpenAdvisoryNotes}
           />
         </div>
       ) : null}

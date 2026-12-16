@@ -12,6 +12,7 @@ import type {
 } from "@writer-copilot/contracts";
 import { command } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
+import { modShortcut } from "@/lib/shortcuts";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -307,7 +308,7 @@ export function WorldRuleDialog({
           ) : null}
           <DialogFooter>
             <span className="mr-auto self-center text-meta text-ink-faint">
-              Ctrl/Cmd+Enter to save
+              {modShortcut("Enter")} to save
             </span>
             <Button type="button" variant="ghost" onClick={onClose} disabled={save.isPending}>
               Cancel
@@ -472,7 +473,7 @@ export function RuleExceptionDialog({
           ) : null}
           <DialogFooter>
             <span className="mr-auto self-center text-meta text-ink-faint">
-              Ctrl/Cmd+Enter to save
+              {modShortcut("Enter")} to save
             </span>
             <Button type="button" variant="ghost" onClick={onClose} disabled={save.isPending}>
               Cancel
@@ -621,7 +622,7 @@ export function RuleInterpretationDialog({
           ) : null}
           <DialogFooter>
             <span className="mr-auto self-center text-meta text-ink-faint">
-              Ctrl/Cmd+Enter to save
+              {modShortcut("Enter")} to save
             </span>
             <Button type="button" variant="ghost" onClick={onClose} disabled={save.isPending}>
               Cancel

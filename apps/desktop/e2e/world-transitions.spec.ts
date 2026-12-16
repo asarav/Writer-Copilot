@@ -64,7 +64,7 @@ async function createTransition(
   await section.getByRole("button", { name: /Record a world change|Add consequence/ }).click();
   const dialog = page.getByRole("dialog", { name: "Record a world change." });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByText("Ctrl/Cmd+Enter to save")).toBeVisible();
+  await expect(dialog.getByText(/(Ctrl|Cmd)\+Enter to save/)).toBeVisible();
   if (options.entityLabel) {
     await dialog.getByLabel("Affected place or organization").selectOption({
       label: options.entityLabel,

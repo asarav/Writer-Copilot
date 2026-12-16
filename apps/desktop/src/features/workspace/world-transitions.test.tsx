@@ -9,6 +9,7 @@ import type {
   WorkspaceSnapshot,
 } from "@writer-copilot/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
+import { modShortcut } from "@/lib/shortcuts";
 import { EntitiesDrawer } from "@/features/workspace/entities-drawer";
 import {
   EntityWorldHistorySection,
@@ -92,7 +93,7 @@ describe("World state transitions", () => {
     await user.click(addButton);
     let dialog = screen.getByRole("dialog", { name: "Record a world change." });
     await waitFor(() => expect(within(dialog).getByLabelText("Triggered by event")).toHaveFocus());
-    expect(within(dialog).getByText("Ctrl/Cmd+Enter to save")).toBeInTheDocument();
+    expect(within(dialog).getByText(`${modShortcut("Enter")} to save`)).toBeInTheDocument();
     const submit = within(dialog).getByRole("button", { name: "Record world change" });
     expect(submit).toBeDisabled();
     await user.selectOptions(within(dialog).getByLabelText("Triggered by event"), event.id);

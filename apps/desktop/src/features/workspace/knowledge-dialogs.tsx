@@ -12,6 +12,7 @@ import type {
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { submitOnModEnter } from "@/lib/keyboard";
+import { modShortcut } from "@/lib/shortcuts";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -367,7 +368,7 @@ export function CharacterKnowledgeDialog({
           </div>
           <DialogFooter className="mt-6 shrink-0 border-t border-rule pt-4">
             <p className="mr-auto self-center text-[0.72rem] text-ink-faint">
-              Ctrl/Cmd+Enter to save
+              {modShortcut("Enter")} to save
             </p>
             <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={save.isPending}>
               Cancel
@@ -590,7 +591,7 @@ export function ReaderRevealDialog({
           </div>
           <DialogFooter className="mt-6 shrink-0 border-t border-rule pt-4">
             <p className="mr-auto self-center text-[0.72rem] text-ink-faint">
-              Ctrl/Cmd+Enter to save
+              {modShortcut("Enter")} to save
             </p>
             <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={save.isPending}>
               Cancel

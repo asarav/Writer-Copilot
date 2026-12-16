@@ -144,15 +144,13 @@ describe("LocalDraftPanel", () => {
     expect(await screen.findByRole("heading", { name: "Untrusted draft" })).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByRole("region", { name: "Local draft text" })).toHaveTextContent(
-        "Scope summary (preview draft)",
+        "NOTE: Summarize scope",
       ),
     );
     await screen.findByRole("button", { name: "Dismiss" });
     expect(screen.queryByRole("button", { name: /apply|insert/i })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Copy" }));
-    expect(writeText).toHaveBeenCalledWith(
-      expect.stringContaining("Scope summary (preview draft)"),
-    );
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("NOTE: Summarize scope"));
     expect(await screen.findByText(/Draft copied to the clipboard/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Dismiss" }));
@@ -197,7 +195,7 @@ describe("LocalDraftPanel", () => {
     await user.click(within(alert).getByRole("button", { name: "Retry" }));
     await waitFor(() =>
       expect(screen.getByRole("region", { name: "Local draft text" })).toHaveTextContent(
-        "Scope summary (preview draft)",
+        "NOTE: Summarize scope",
       ),
     );
     await screen.findByRole("button", { name: "Dismiss" });
@@ -218,7 +216,7 @@ describe("LocalDraftPanel", () => {
     await user.click(within(alert).getByRole("button", { name: "Retry" }));
     await waitFor(() =>
       expect(screen.getByRole("region", { name: "Local draft text" })).toHaveTextContent(
-        "Scope summary (preview draft)",
+        "NOTE: Summarize scope",
       ),
     );
     const settings = (await mockInvoke("get_local_assistant_settings")) as LocalAssistantSettings;

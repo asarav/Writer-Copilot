@@ -37,7 +37,7 @@ async function addKnowledge(
   await section.getByRole("button", { name: "Add knowledge" }).click();
   const dialog = page.getByRole("dialog", { name: "Add character knowledge." });
   await expect(dialog.getByLabel("Claim")).toBeFocused();
-  await expect(dialog.getByText("Ctrl/Cmd+Enter to save")).toBeVisible();
+  await expect(dialog.getByText(/(Ctrl|Cmd)\+Enter to save/)).toBeVisible();
   const submit = dialog.getByRole("button", { name: "Add knowledge" });
   await expect(submit).toBeDisabled();
   await dialog.getByLabel("Claim").fill(options.claim);
@@ -58,7 +58,7 @@ async function addReveal(page: Page, dialog: Locator, claim: string): Promise<vo
   await dialog.getByRole("button", { name: "Add reveal" }).click();
   const revealDialog = page.getByRole("dialog", { name: "Add a reader reveal." });
   await expect(revealDialog.getByLabel("Claim")).toBeFocused();
-  await expect(revealDialog.getByText("Ctrl/Cmd+Enter to save")).toBeVisible();
+  await expect(revealDialog.getByText(/(Ctrl|Cmd)\+Enter to save/)).toBeVisible();
   await revealDialog.getByLabel("Claim").fill(claim);
   const submit = revealDialog.getByRole("button", { name: "Add reveal" });
   await expect(submit).toBeDisabled();

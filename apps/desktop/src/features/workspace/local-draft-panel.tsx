@@ -23,6 +23,7 @@ interface LocalDraftPanelProps {
   projectId: string;
   packageInput: ContextPackageInput;
   contextPackage: ContextPackage;
+  onOpenAdvisoryNotes?: () => void;
 }
 
 function runStatusLabel(status: string, suggestionStatus: string | undefined): string {
@@ -33,7 +34,12 @@ function runStatusLabel(status: string, suggestionStatus: string | undefined): s
   return "Running";
 }
 
-export function LocalDraftPanel({ projectId, packageInput, contextPackage }: LocalDraftPanelProps) {
+export function LocalDraftPanel({
+  projectId,
+  packageInput,
+  contextPackage,
+  onOpenAdvisoryNotes,
+}: LocalDraftPanelProps) {
   const queryClient = useQueryClient();
   const [templateId, setTemplateId] = useState<LocalAssistantTemplateId>("summarize_scope");
   const [draft, setDraft] = useState("");
@@ -79,6 +85,7 @@ export function LocalDraftPanel({ projectId, packageInput, contextPackage }: Loc
     void queryClient.invalidateQueries({
       queryKey: queryKeys.localAssistantSuggestions(projectId),
     });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.advisoryNotes(projectId) });
   };
 
   const applyEvent = (event: LocalAssistantStreamEvent) => {
@@ -417,6 +424,34 @@ export function LocalDraftPanel({ projectId, packageInput, contextPackage }: Loc
                 >
                   {draft}
                 </div>
+                {suggestion && suggestion.status === "ready" ? (
+                  <div className="mt-2.5 border-t border-rule/60 pt-2.5">
+                    {suggestion.advisoryNoteCount > 0 ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-[0.72rem] leading-relaxed text-ink-soft">
+                          {suggestion.advisoryNoteCount} cited note
+                          {suggestion.advisoryNoteCount === 1 ? "" : "s"} saved to Review → Advisory
+                          notes.
+                        </p>
+                        {onOpenAdvisoryNotes ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={onOpenAdvisoryNotes}
+                          >
+                            View advisory notes
+                          </Button>
+                        ) : null}
+                      </div>
+                    ) : (
+                      <p className="text-[0.72rem] leading-relaxed text-ink-soft">
+                        No cited notes were extracted from this draft. You can still copy the raw
+                        draft or run again with source citations.
+                      </p>
+                    )}
+                  </div>
+                ) : null}
               </section>
             ) : null}
 

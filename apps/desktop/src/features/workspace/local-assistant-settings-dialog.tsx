@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import type { LocalAssistantSettings } from "@writer-copilot/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
+import { modShortcut } from "@/lib/shortcuts";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -288,7 +289,7 @@ function SettingsForm({
         </Button>
       </DialogFooter>
       <p className="text-right text-[0.66rem] text-ink-faint">
-        Press Ctrl/Cmd+Enter to save. Escape closes this dialog.
+        Press {modShortcut("Enter")} to save. Escape closes this dialog.
       </p>
     </form>
   );

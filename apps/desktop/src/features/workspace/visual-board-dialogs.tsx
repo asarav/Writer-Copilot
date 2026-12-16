@@ -15,6 +15,7 @@ import type {
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { submitOnModEnter } from "@/lib/keyboard";
+import { modShortcut } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -212,7 +213,7 @@ export function BoardFormDialog({
           )}
           <DialogFooter>
             <span className="mr-auto hidden self-center text-meta text-ink-faint sm:block">
-              Ctrl/Cmd+Enter to save
+              {modShortcut("Enter")} to save
             </span>
             <Button type="button" variant="ghost" onClick={close} disabled={save.isPending}>
               Cancel
@@ -703,7 +704,7 @@ export function BoardItemFormDialog({
           </div>
           <DialogFooter>
             <span className="mr-auto hidden self-center text-meta text-ink-faint sm:block">
-              Ctrl/Cmd+Enter to save
+              {modShortcut("Enter")} to save
             </span>
             <Button type="button" variant="ghost" onClick={close} disabled={save.isPending}>
               Cancel

@@ -201,7 +201,7 @@ test("supports workspace shortcuts, dialog submit, focus return, and entity list
   await drawer.getByRole("button", { name: "Write profile" }).click();
   const profileDialog = page.getByRole("dialog", { name: "Write a character profile." });
   await profileDialog.getByLabel("Summary").fill("A watchful cartographer.");
-  await expect(profileDialog.getByText("Ctrl/Cmd+Enter to save")).toBeVisible();
+  await expect(profileDialog.getByText(/(Ctrl|Cmd)\+Enter to save/)).toBeVisible();
   await page.keyboard.press("Control+Enter");
   await expect(profileDialog).toHaveCount(0);
   await expect(drawer.getByText("A watchful cartographer.")).toBeVisible();
@@ -210,7 +210,7 @@ test("supports workspace shortcuts, dialog submit, focus return, and entity list
   await drawer.getByRole("button", { name: "Add state" }).click();
   const stateDialog = page.getByRole("dialog", { name: "Add a character state." });
   await stateDialog.getByLabel("Label", { exact: true }).fill("Grieving");
-  await expect(stateDialog.getByText("Ctrl/Cmd+Enter to save")).toBeVisible();
+  await expect(stateDialog.getByText(/(Ctrl|Cmd)\+Enter to save/)).toBeVisible();
   await page.keyboard.press("Control+Enter");
   await expect(stateDialog).toHaveCount(0);
   const states = sectionFor(drawer, "States over time");
