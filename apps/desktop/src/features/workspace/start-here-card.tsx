@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { modShortcut } from "@/lib/shortcuts";
 import {
   Dialog,
   DialogContent,
@@ -38,7 +39,7 @@ const TERMS: Array<{ term: string; definition: string }> = [
   {
     term: "Signal",
     definition:
-      "A deterministic, advisory writing observation from fixed rules. It is not a quality score, and no AI or network service is used.",
+      "A fixed, local writing observation from simple rules. It is not a quality score, and no AI or network service is used.",
   },
 ];
 
@@ -77,12 +78,11 @@ export function StartHereCard({
         <div>
           <p className="eyebrow text-vermilion">Start here</p>
           <h3 id="start-here-heading" className="mt-1 font-serif text-lg text-ink">
-            A local deterministic writing workspace
+            A local writing workspace
           </h3>
           <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-soft">
-            No AI runs by default. Writer Copilot stores your manuscript and story records locally.
-            Rules, checks, and suggestions are deterministic, and nothing edits your manuscript
-            automatically.
+            No AI runs by default. Writer Copilot keeps your manuscript and story records in local
+            files. Checks use fixed local rules, and nothing edits your manuscript automatically.
           </p>
         </div>
         {!dismissed ? (
@@ -99,8 +99,8 @@ export function StartHereCard({
       {!dismissed ? (
         <ol className="mt-3 grid gap-2 text-[0.72rem] text-ink-soft sm:grid-cols-2">
           <li>
-            <span className="font-medium text-ink">1. Open Go to.</span> Press Ctrl/Cmd+K to jump
-            between chapters, project views, and stored records.
+            <span className="font-medium text-ink">1. Open Go to.</span> Press {modShortcut("K")} to
+            jump between chapters, project views, and stored records.
           </li>
           <li>
             <span className="font-medium text-ink">2. Add entities.</span> Create characters,

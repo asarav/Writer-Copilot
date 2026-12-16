@@ -6,9 +6,7 @@ test("shows honest local copy, the Start here card, and Terms in Overview", asyn
   const project = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await expect(project).toBeVisible();
   await project.getByRole("tab", { name: "Overview" }).click();
-  await expect(
-    project.getByRole("heading", { name: "A local deterministic writing workspace" }),
-  ).toBeVisible();
+  await expect(project.getByRole("heading", { name: "A local writing workspace" })).toBeVisible();
   await expect(project.getByText(/No AI runs by default/i)).toBeVisible();
 
   await project.getByRole("button", { name: "Terms" }).click();
@@ -138,6 +136,54 @@ test("exports DOCX and a project archive, then restores an archive from Overview
   await expect(importDialog).toBeHidden();
   await page.getByRole("button", { name: "Project desk" }).click();
   await expect(page.getByRole("dialog", { name: "restored book" })).toBeVisible();
+});
+
+test("creates a chapter and splits the active chapter from Go to with pending edits saved first", async ({
+  page,
+}) => {
+  await openDemo(page);
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog", { name: "Go to" });
+  const input = palette.getByRole("combobox", { name: "Find a destination" });
+  await input.fill("New chapter");
+  await expect(palette.getByRole("option", { name: /New chapter/i })).toBeVisible();
+  await input.press("Enter");
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("Chapter Four");
+
+  await page
+    .locator("aside")
+    .getByRole("button", { name: /^The Salt Road \d+$/ })
+    .click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  const editor = page.locator(".tiptap");
+  await editor.click();
+  await editor.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("A line to keep with the split.");
+
+  await page.keyboard.press("Control+k");
+  await palette.getByRole("combobox", { name: "Find a destination" }).fill("Split current chapter");
+  await expect(palette.getByRole("option", { name: /Split current chapter/i })).toBeVisible();
+  await palette.getByRole("combobox", { name: "Find a destination" }).press("Enter");
+  const split = page.getByRole("dialog", { name: "Split chapter" });
+  await expect(split).toBeVisible();
+  await expect(split.getByLabel("Chapter").locator("option:checked")).toHaveText("The Salt Road");
+  await expect(split.getByLabel("Split before block")).toContainText(
+    "A line to keep with the split.",
+  );
+  await split.getByLabel("New chapter title").fill("Split Harbour");
+  await split.getByRole("button", { name: "Split chapter" }).click();
+  await expect(split.getByRole("status")).toContainText(/Created “Split Harbour”/);
+  await split.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(split).toBeHidden();
+
+  await expect(page.locator(".tiptap")).not.toContainText("A line to keep with the split.");
+  await page
+    .locator("aside")
+    .getByRole("button", { name: /^Split Harbour \d+$/ })
+    .click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("Split Harbour");
+  await expect(page.locator(".tiptap")).toContainText("A line to keep with the split.");
 });
 
 test("splits a chapter, renames, duplicates, and archives from the lifecycle actions", async ({

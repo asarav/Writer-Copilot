@@ -60,7 +60,7 @@ describe("ContextPreviewSection", () => {
     expect(screen.getByRole("heading", { name: "Context preview" })).toBeInTheDocument();
     expect(screen.getByText("No content leaves this device.")).toBeInTheDocument();
     expect(
-      screen.getByText(/It makes no network request, provider call, or model call/),
+      screen.getByText(/It makes no network request, does not call an AI model/),
     ).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Size and budget" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Selected scope" })).toBeInTheDocument();

@@ -90,8 +90,8 @@ export function EditorialSignalsSection({ onOpenSource }: { onOpenSource: Source
             Editorial signals
           </h3>
           <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-soft">
-            Deterministic writing checks from committed revisions. Signals are suggestions, not
-            quality scores, and no AI runs. Scanning never edits the manuscript.
+            Local checks from saved revisions. Signals are suggestions, not scores, and no AI runs.
+            Scanning never edits the manuscript.
           </p>
         </div>
         <Button type="button" size="sm" onClick={() => void scan()} disabled={scanning}>

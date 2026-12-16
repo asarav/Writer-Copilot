@@ -18,5 +18,7 @@ describe("KeyboardShortcutsDialog", () => {
     expect(screen.getByText("Save the open dialog")).toBeInTheDocument();
     expect(screen.getByText("Show this shortcut guide")).toBeInTheDocument();
     expect(screen.getAllByText("Esc").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Ctrl/Cmd")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Ctrl").length).toBeGreaterThan(0);
   });
 });

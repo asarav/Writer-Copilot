@@ -17,7 +17,7 @@ test("opens the demo project, autosaves, commits, and shows history", async ({ p
   await page.getByRole("button", { name: /open demo project/i }).click();
 
   await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
-  await expect(page.getByText("52 words · edits are drafted locally")).toBeVisible();
+  await expect(page.getByText("52 words · edits save as a local recovery draft")).toBeVisible();
 
   const editor = page.locator(".tiptap");
   await editor.click();

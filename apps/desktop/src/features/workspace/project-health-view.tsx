@@ -1,38 +1,30 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { CheckCircle2, CircleAlert, XCircle } from "lucide-react";
-import { useState } from "react";
-import type {
-  DocumentSummary,
-  HealthStatus,
-  ProjectHealth,
-  ProjectSummary,
-} from "@writer-copilot/contracts";
+import type { HealthStatus, ProjectHealth, ProjectSummary } from "@writer-copilot/contracts";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber, formatRelative, truncateMiddle } from "@/lib/format";
 import { EditorialBriefSection } from "@/features/workspace/editorial-brief-section";
 import { ProjectArchiveActions } from "@/features/workspace/project-archive-dialog";
 import { ProjectLifecycleActions } from "@/features/workspace/project-lifecycle-dialog";
 import { StartHereCard } from "@/features/workspace/start-here-card";
-import { SplitChapterDialog } from "@/features/workspace/split-chapter-dialog";
 import type { ReviewSection } from "@/features/workspace/workspace-navigation";
 import { Button } from "@/components/ui/button";
 
 export function ProjectHealthView({
   project,
   health,
-  documents = [],
   onOpenChapter,
+  onOpenSplitChapter,
   onOpenReviewSection,
   onOpenContinuity,
 }: {
   project: ProjectSummary;
   health: UseQueryResult<ProjectHealth>;
-  documents?: DocumentSummary[];
   onOpenChapter: (documentId: string) => void;
+  onOpenSplitChapter: () => void;
   onOpenReviewSection: (section: ReviewSection) => void;
   onOpenContinuity: () => void;
 }) {
-  const [splitOpen, setSplitOpen] = useState(false);
   return (
     <div role="tabpanel" id="project-panel-project" aria-labelledby="project-tab-project">
       <StartHereCard projectId={project.id} documentCount={project.documentCount} />
@@ -99,12 +91,11 @@ export function ProjectHealthView({
           size="sm"
           variant="outline"
           className="mt-3"
-          onClick={() => setSplitOpen(true)}
+          onClick={onOpenSplitChapter}
         >
           Split chapter…
         </Button>
       </section>
-      <SplitChapterDialog open={splitOpen} onOpenChange={setSplitOpen} documents={documents} />
     </div>
   );
 }

@@ -26,6 +26,7 @@ import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";
 import { isEditableTarget } from "@/lib/keyboard";
+import { modShortcut } from "@/lib/shortcuts";
 import { Button } from "@/components/ui/button";
 import type { EditorActions, EditorSelectionRequest } from "@/features/workspace/editor-pane";
 import type { View as ProjectView } from "@/features/workspace/project-dialog";
@@ -42,6 +43,7 @@ import { ExportDialog } from "@/features/workspace/export-dialog";
 import { ArchiveDocumentDialog } from "@/features/workspace/archive-document-dialog";
 import { KeyboardShortcutsDialog } from "@/features/workspace/keyboard-shortcuts-dialog";
 import { GoToPalette, type GoToDestination } from "@/features/workspace/go-to-palette";
+import { SplitChapterDialog } from "@/features/workspace/split-chapter-dialog";
 import type { StoryMapSection } from "@/features/workspace/story-map-model";
 import {
   NARRATIVE_SECTIONS,
@@ -142,6 +144,8 @@ export function WorkspaceScreen() {
   const [exportOpen, setExportOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [goToOpen, setGoToOpen] = useState(false);
+  const [splitOpen, setSplitOpen] = useState(false);
+  const [splitSession, setSplitSession] = useState(0);
   const [archiveTarget, setArchiveTarget] = useState<DocumentSummary | null>(null);
   const [findRequest, setFindRequest] = useState<FindRequest | null>(null);
   const [selectionRequest, setSelectionRequest] = useState<EditorSelectionRequest | null>(null);
@@ -353,6 +357,25 @@ export function WorkspaceScreen() {
   const handleBriefChapter = (documentId: string) => {
     setProjectOpen(false);
     void handleSelect(documentId);
+  };
+
+  const openSplitChapter = async () => {
+    try {
+      await editorActions.current?.commit("manual");
+      setSplitSession((session) => session + 1);
+      setSplitOpen(true);
+    } catch {
+      // commit() already showed the failure; keep the author in the editor.
+    }
+  };
+
+  const handleChapterSplit = async (result: {
+    sourceDocumentId: string;
+    newDocumentId: string;
+  }) => {
+    if (result.sourceDocumentId === activeId) {
+      await reloadDocument();
+    }
   };
 
   const clearFindRequest = useCallback(() => setFindRequest(null), []);
@@ -844,10 +867,30 @@ export function WorkspaceScreen() {
       run: () => void handleSelect(document.id),
     })),
     {
+      id: "action-new-chapter",
+      group: "Actions",
+      label: "New chapter",
+      hint: "Create a chapter",
+      keywords: ["add", "create", "chapter", "manuscript"],
+      run: () => createChapter.mutate(),
+    },
+    ...(activeId
+      ? [
+          {
+            id: "action-split-chapter",
+            group: "Actions",
+            label: "Split current chapter",
+            hint: "Split at a block boundary",
+            keywords: ["split", "chapter", "divide"],
+            run: () => void openSplitChapter(),
+          },
+        ]
+      : []),
+    {
       id: "tool-search",
       group: "Tools",
       label: "Search manuscript",
-      hint: "Ctrl/Cmd+Shift+F",
+      hint: modShortcut("Shift+F"),
       keywords: ["find", "search"],
       run: () => setSearchOpen(true),
     },
@@ -855,7 +898,7 @@ export function WorkspaceScreen() {
       id: "tool-entities",
       group: "Tools",
       label: "Entities",
-      hint: "Ctrl/Cmd+Shift+E",
+      hint: modShortcut("Shift+E"),
       keywords: ["characters", "places", "things", "story knowledge"],
       run: () => setEntitiesOpen(true),
     },
@@ -991,7 +1034,7 @@ export function WorkspaceScreen() {
               onClick={() => setSearchOpen(true)}
               aria-label="Search manuscript"
               aria-keyshortcuts="Control+Shift+F Meta+Shift+F"
-              title="Search manuscript (Ctrl+Shift+F)"
+              title={`Search manuscript (${modShortcut("Shift+F")})`}
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Search</span>
@@ -1012,7 +1055,7 @@ export function WorkspaceScreen() {
               onClick={() => setEntitiesOpen(true)}
               aria-label="Open Entities"
               aria-keyshortcuts="Control+Shift+E Meta+Shift+E"
-              title="Open Entities (Ctrl+Shift+E)"
+              title={`Open Entities (${modShortcut("Shift+E")})`}
             >
               <Users className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Entities</span>
@@ -1203,6 +1246,17 @@ export function WorkspaceScreen() {
           if (archiveTarget) archive.mutate(archiveTarget);
         }}
       />
+      <SplitChapterDialog
+        key={splitSession}
+        open={splitOpen}
+        onOpenChange={setSplitOpen}
+        documents={documents}
+        initialDocumentId={activeId}
+        onBeforeSplit={async () => {
+          await editorActions.current?.commit("manual");
+        }}
+        onSplit={handleChapterSplit}
+      />
 
       <Suspense fallback={null}>
         <ProjectDialog
@@ -1214,6 +1268,7 @@ export function WorkspaceScreen() {
           documents={documents}
           activeDocumentId={activeId}
           onOpenChapter={handleBriefChapter}
+          onOpenSplitChapter={() => void openSplitChapter()}
           onMentionSource={handleMentionSource}
           onReviewSource={handleReviewSource}
           onRulesSource={handleRulesSource}

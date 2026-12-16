@@ -5,7 +5,7 @@ for (const viewport of [
   { width: 1280, height: 800 },
   { width: 760, height: 900 },
 ]) {
-  test(`keeps project tabs in one row with discoverable scroll controls at ${viewport.width}px`, async ({
+  test(`keeps project tabs in one row with a direct view picker at ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -26,18 +26,20 @@ for (const viewport of [
       "Continuity",
     ]);
 
-    const overflow = await tablist.evaluate((node) => node.scrollWidth - node.clientWidth);
-    expect(overflow).toBeGreaterThan(1);
-    const right = dialog.getByRole("button", { name: "Scroll project tabs right" });
-    const left = dialog.getByRole("button", { name: "Scroll project tabs left" });
-    await expect(right).toBeVisible();
-    await expect(left).toBeDisabled();
-    const before = await tablist.evaluate((node) => node.scrollLeft);
-    await right.click();
-    await expect.poll(() => tablist.evaluate((node) => node.scrollLeft)).toBeGreaterThan(before);
-    await expect(left).toBeEnabled();
-    await left.click();
-    await expect.poll(() => tablist.evaluate((node) => node.scrollLeft)).toBe(0);
+    const picker = dialog.getByLabel("Jump to project view");
+    await expect(picker).toBeVisible();
+    await expect(picker).toHaveValue("project");
+    await picker.selectOption("review");
+    await expect(dialog.getByRole("tab", { name: "Review" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(dialog.getByRole("heading", { name: "Review queue" })).toBeVisible();
+    await picker.selectOption("continuity");
+    await expect(dialog.getByRole("tab", { name: "Continuity" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
 
     const expectActiveTabInView = async (name: string) => {
       const tab = dialog.getByRole("tab", { name });
@@ -49,16 +51,16 @@ for (const viewport of [
     };
 
     await dialog.getByRole("tab", { name: "Review" }).click();
-    await expectActiveTabInView("Review");
-    await dialog.getByRole("tab", { name: "Continuity" }).click();
+    await expect(picker).toHaveValue("review");
+    const box = await dialog.getByRole("tab", { name: "Review" }).boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width);
+    await dialog.getByRole("tab", { name: "Review" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(dialog.getByRole("tab", { name: "Continuity" })).toBeFocused();
     await expectActiveTabInView("Continuity");
 
-    await page.keyboard.press("ArrowLeft");
-    await expectActiveTabInView("Review");
-    await expect(dialog.getByRole("tab", { name: "Review" })).toBeFocused();
-    await page.keyboard.press("ArrowRight");
-    await expectActiveTabInView("Continuity");
-    await expect(dialog.getByRole("tab", { name: "Continuity" })).toBeFocused();
     const tops = await dialog
       .getByRole("tab")
       .evaluateAll((tabs) => tabs.map((tab) => Math.round(tab.getBoundingClientRect().y)));

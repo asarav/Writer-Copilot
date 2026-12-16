@@ -37,6 +37,7 @@ import {
 } from "@/lib/editor-content";
 import { errorMessage, toIpcError } from "@/lib/errors";
 import { formatClock, formatNumber } from "@/lib/format";
+import { modShortcut } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 import { SaveIndicator, type SaveTone } from "@/components/save-indicator";
 import { Button } from "@/components/ui/button";
@@ -128,7 +129,11 @@ export function EditorPane({
       });
     } catch (error) {
       if (sequence !== sequenceRef.current) return;
-      setSave({ tone: "error", label: "Autosave failed", detail: "Ctrl+S to retry" });
+      setSave({
+        tone: "error",
+        label: "Autosave failed",
+        detail: `${modShortcut("S")} to retry`,
+      });
       toast.error("Could not save the recovery draft.", {
         description: errorMessage(error),
       });
@@ -491,7 +496,8 @@ export function EditorPane({
           />
 
           <p className="mt-4 text-[0.78rem] text-ink-faint">
-            {formatNumber(words)} {words === 1 ? "word" : "words"} · edits are drafted locally
+            {formatNumber(words)} {words === 1 ? "word" : "words"} · edits save as a local recovery
+            draft
           </p>
 
           <div className="hairline mt-8" aria-hidden="true" />
@@ -511,7 +517,7 @@ export function EditorPane({
               size="sm"
               onClick={() => void commit("manual").catch(() => undefined)}
               disabled={save.label === "Committing revision…"}
-              title="Save this draft as a revision in history (Ctrl+S)"
+              title={`Save this draft as a revision in history (${modShortcut("S")})`}
               aria-keyshortcuts="Control+S Meta+S"
             >
               <SaveIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -522,7 +528,7 @@ export function EditorPane({
             {formatNumber(words)} words
           </span>
           <span className="hidden font-mono uppercase tracking-[0.12em] lg:inline">
-            Ctrl+S save revision · Ctrl+F find
+            {modShortcut("S")} save revision · {modShortcut("F")} find
           </span>
         </div>
       </footer>

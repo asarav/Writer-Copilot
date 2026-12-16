@@ -34,6 +34,7 @@ function renderProject(
           closing={false}
           documents={workspace.documents}
           onOpenChapter={() => undefined}
+          onOpenSplitChapter={() => undefined}
           onMentionSource={() => undefined}
           onReviewSource={() => undefined}
           onRulesSource={() => undefined}

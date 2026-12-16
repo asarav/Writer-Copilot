@@ -1335,9 +1335,7 @@ test("the Start here card, Terms, split dialog, and record search have no detect
 }) => {
   const project = await openProjectDialog(page);
   await project.getByRole("tab", { name: "Overview" }).click();
-  await expect(
-    project.getByRole("heading", { name: "A local deterministic writing workspace" }),
-  ).toBeVisible();
+  await expect(project.getByRole("heading", { name: "A local writing workspace" })).toBeVisible();
   await waitForAnimations(project);
   expect(
     (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,

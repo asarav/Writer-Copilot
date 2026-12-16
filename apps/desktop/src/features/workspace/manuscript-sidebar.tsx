@@ -20,6 +20,7 @@ import type {
   DocumentSummary,
 } from "@writer-copilot/contracts";
 import { formatNumber } from "@/lib/format";
+import { modShortcut } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -221,7 +222,7 @@ export function ManuscriptSidebar({
           className="w-full justify-start border border-white/10 px-3"
           onClick={onOpenGoTo}
           aria-keyshortcuts="Control+K Meta+K"
-          title="Go to a chapter, tool, or view (Ctrl+K)"
+          title={`Go to a chapter, tool, or view (${modShortcut("K")})`}
         >
           <Compass className="h-3.5 w-3.5" aria-hidden="true" />
           Go to…
@@ -232,7 +233,7 @@ export function ManuscriptSidebar({
           className="w-full justify-start border border-white/10 px-3"
           onClick={onOpenSearch}
           aria-keyshortcuts="Control+Shift+F Meta+Shift+F"
-          title="Search manuscript (Ctrl+Shift+F)"
+          title={`Search manuscript (${modShortcut("Shift+F")})`}
         >
           <Search className="h-3.5 w-3.5" aria-hidden="true" />
           Search manuscript

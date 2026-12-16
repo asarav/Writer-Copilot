@@ -5,7 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { SHORTCUT_GROUPS } from "@/lib/shortcuts";
+import { SHORTCUT_GROUPS, shortcutKeyLabel } from "@/lib/shortcuts";
 
 export function KeyboardShortcutsDialog({
   open,
@@ -44,7 +44,7 @@ export function KeyboardShortcutsDialog({
                           key={key}
                           className="border border-rule bg-paper-raised px-1.5 py-0.5 font-mono text-micro text-ink"
                         >
-                          {key}
+                          {shortcutKeyLabel(key)}
                         </kbd>
                       ))}
                     </span>

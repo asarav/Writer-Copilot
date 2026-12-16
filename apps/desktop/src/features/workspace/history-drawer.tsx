@@ -7,6 +7,7 @@ import { command, queryKeys } from "@/lib/api";
 import { diffParagraphs, parseEditorDocument, textBlocks } from "@/lib/editor-content";
 import { errorMessage } from "@/lib/errors";
 import { formatRelative, formatNumber, pluralize } from "@/lib/format";
+import { modShortcut } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -331,8 +332,8 @@ export function HistoryDrawer({
               </ul>
             ) : (
               <p className="mt-3 text-[0.78rem] leading-relaxed text-ink-soft">
-                No revisions yet. Autosave keeps a recovery draft; press Ctrl+S to commit a revision
-                to history.
+                No revisions yet. Autosave keeps a recovery draft; press {modShortcut("S")} to
+                commit a revision to history.
               </p>
             )}
           </section>

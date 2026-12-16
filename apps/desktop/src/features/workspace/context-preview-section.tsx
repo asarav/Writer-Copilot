@@ -101,9 +101,9 @@ export function ContextPreviewSection({
           Context preview
         </h3>
         <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-soft">
-          Choose the scope you would consider sharing with a future editorial provider. This
-          read-only preview shows every passage and record that would be included, every exclusion,
-          and a deterministic size estimate.
+          Choose what you would consider sharing with a writing assistant. This read-only preview
+          shows every passage and record that would be included, every exclusion, and a fixed local
+          size estimate.
         </p>
       </div>
 
@@ -115,9 +115,8 @@ export function ContextPreviewSection({
         <div>
           <p className="text-[0.8rem] font-medium text-ink">No content leaves this device.</p>
           <p className="mt-0.5 text-[0.7rem] leading-relaxed text-ink-soft">
-            This preview runs locally from committed revisions and saved records. It makes no
-            network request, provider call, or model call, and it does not change the manuscript or
-            canon.
+            This preview runs locally from saved revisions and saved records. It makes no network
+            request, does not call an AI model, and does not change the manuscript or canon.
           </p>
         </div>
       </div>
@@ -333,8 +332,8 @@ export function ContextPreviewSection({
               </dl>
               <p className="mt-2 text-[0.7rem] leading-relaxed text-ink-faint">
                 Estimate: {preview.data.tokenCharacterRatio} characters per token, rounded up per
-                entry. This is a deterministic local estimate, not a model tokenizer. Scopes above
-                the preview limit are rejected, never truncated.
+                entry. This is a fixed local estimate, not a model tokenizer. Scopes above the
+                preview limit are rejected, never truncated.
               </p>
             </section>
 

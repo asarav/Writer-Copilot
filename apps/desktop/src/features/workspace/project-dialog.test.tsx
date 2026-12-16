@@ -42,6 +42,7 @@ function renderDialog(
           closing={false}
           documents={documents}
           onOpenChapter={() => undefined}
+          onOpenSplitChapter={() => undefined}
           onMentionSource={onMentionSource}
           onReviewSource={onReviewSource}
           onRulesSource={onRulesSource}

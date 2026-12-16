@@ -17,14 +17,20 @@ export function SplitChapterDialog({
   open,
   onOpenChange,
   documents,
+  initialDocumentId,
+  onBeforeSplit,
+  onSplit,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   documents: DocumentSummary[];
+  initialDocumentId?: string | null;
+  onBeforeSplit?: () => Promise<void>;
+  onSplit?: (result: { sourceDocumentId: string; newDocumentId: string }) => Promise<void> | void;
 }) {
   const queryClient = useQueryClient();
   const chapters = documents.filter((document) => document.kind === "chapter");
-  const [documentId, setDocumentId] = useState("");
+  const [documentId, setDocumentId] = useState(initialDocumentId ?? "");
   const [blockIndex, setBlockIndex] = useState(1);
   const [newTitle, setNewTitle] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -69,6 +75,7 @@ export function SplitChapterDialog({
     setBusy(true);
     setError(null);
     try {
+      await onBeforeSplit?.();
       const split = await command("split_chapter", {
         input: {
           documentId: selectedDocumentId,
@@ -83,7 +90,12 @@ export function SplitChapterDialog({
         queryClient.invalidateQueries({ queryKey: ["workspace"] }),
         queryClient.invalidateQueries({ queryKey: ["split-document"] }),
         queryClient.invalidateQueries({ queryKey: ["project-health"] }),
+        queryClient.invalidateQueries({ queryKey: ["document"] }),
       ]);
+      await onSplit?.({
+        sourceDocumentId: split.sourceDocument.id,
+        newDocumentId: split.newDocument.id,
+      });
     } catch (cause) {
       setError(errorMessage(cause));
     } finally {
@@ -97,8 +109,8 @@ export function SplitChapterDialog({
         <DialogHeader>
           <DialogTitle>Split chapter</DialogTitle>
           <DialogDescription>
-            Split after the latest committed revision. The new chapter is created after the source,
-            block IDs are preserved, and the source gets an appended revision. Both sides need text.
+            Split the saved version of this chapter at a block boundary. The new chapter goes after
+            it, old versions stay in history, and both parts need text.
           </DialogDescription>
         </DialogHeader>
         {result ? (

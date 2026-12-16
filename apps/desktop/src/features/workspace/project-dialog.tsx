@@ -1,13 +1,6 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, HardDrive } from "lucide-react";
+import { HardDrive } from "lucide-react";
 import { toast } from "sonner";
 import type {
   CanonReviewNavigation,
@@ -62,6 +55,7 @@ interface ProjectDialogProps {
   documents: DocumentSummary[];
   activeDocumentId?: string | null;
   onOpenChapter: (documentId: string) => void;
+  onOpenSplitChapter: () => void;
   onMentionSource: (mention: EntityMention) => void;
   onReviewSource: SourceOpenHandler;
   onRulesSource: SourceOpenHandler;
@@ -97,6 +91,7 @@ export function ProjectDialog({
   documents,
   activeDocumentId,
   onOpenChapter,
+  onOpenSplitChapter,
   onMentionSource,
   onReviewSource,
   onRulesSource,
@@ -154,69 +149,25 @@ export function ProjectDialog({
   };
 
   const panelRef = useRef<HTMLDivElement>(null);
-  const tablistRef = useRef<HTMLDivElement>(null);
-  const [tabScroll, setTabScroll] = useState({ overflow: false, left: false, right: false });
-
-  const updateTabScroll = useCallback(() => {
-    const node = tablistRef.current;
-    if (!node) return;
-    const max = node.scrollWidth - node.clientWidth;
-    const next = {
-      overflow: max > 1,
-      left: node.scrollLeft > 1,
-      right: node.scrollLeft < max - 1,
-    };
-    setTabScroll((previous) =>
-      previous.overflow === next.overflow &&
-      previous.left === next.left &&
-      previous.right === next.right
-        ? previous
-        : next,
-    );
-  }, []);
 
   useEffect(() => {
     if (!open) return;
     if (panelRef.current) panelRef.current.scrollTop = 0;
-    const tab = document.getElementById(`project-tab-${view}`);
-    if (tab && typeof tab.scrollIntoView === "function") {
-      tab.scrollIntoView({ block: "nearest", inline: "nearest" });
-    }
-    let observer: ResizeObserver | null = null;
-    let cancelled = false;
-    const connect = () => {
-      if (cancelled) return;
-      updateTabScroll();
-      const node = tablistRef.current;
-      if (node && !observer && typeof ResizeObserver !== "undefined") {
-        observer = new ResizeObserver(updateTabScroll);
-        observer.observe(node);
-      }
-    };
-    connect();
     const frame =
-      typeof requestAnimationFrame === "function" ? requestAnimationFrame(connect) : undefined;
-    const timer = window.setTimeout(connect, 80);
-    if (typeof document.fonts?.ready?.then === "function") {
-      void document.fonts.ready.then(connect);
-    }
-    window.addEventListener("resize", connect);
+      typeof requestAnimationFrame === "function"
+        ? requestAnimationFrame(() => {
+            const tab = document.getElementById(`project-tab-${view}`);
+            if (tab && typeof tab.scrollIntoView === "function") {
+              tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+            }
+          })
+        : undefined;
     return () => {
-      cancelled = true;
       if (frame !== undefined && typeof cancelAnimationFrame === "function") {
         cancelAnimationFrame(frame);
       }
-      window.clearTimeout(timer);
-      observer?.disconnect();
-      window.removeEventListener("resize", connect);
     };
-  }, [open, view, updateTabScroll]);
-
-  const scrollTabs = (direction: -1 | 1) => {
-    const node = tablistRef.current;
-    if (!node) return;
-    node.scrollLeft += direction * Math.max(180, node.clientWidth * 0.5);
-  };
+  }, [open, view]);
 
   const handleOpenChange = (next: boolean) => {
     if (closing) return;
@@ -321,29 +272,16 @@ export function ProjectDialog({
             <p className="eyebrow text-vermilion">Project desk</p>
             <DialogTitle>{project.name}</DialogTitle>
             <DialogDescription id="project-dialog-description">
-              Local project health and settings, plus the story record, review, and continuity.
+              Project health, story records, review, and continuity.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="mt-5 flex shrink-0 items-center gap-1 border-b border-rule">
-            {tabScroll.overflow ? (
-              <button
-                type="button"
-                aria-label="Scroll project tabs left"
-                disabled={!tabScroll.left}
-                onClick={() => scrollTabs(-1)}
-                className="flex h-7 w-6 shrink-0 items-center justify-center border border-rule bg-paper-raised text-ink-soft transition-colors hover:text-ink disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            ) : null}
+          <div className="mt-5 flex shrink-0 items-center gap-2 border-b border-rule">
             <div
-              ref={tablistRef}
               className="scroll-thin flex min-w-0 flex-1 flex-nowrap items-center gap-x-1 overflow-x-auto overflow-y-hidden"
               role="tablist"
               aria-label="Project views"
               onKeyDown={handleTabKeyDown}
-              onScroll={updateTabScroll}
             >
               {PROJECT_TABS.map((tab) => (
                 <TabButton
@@ -357,17 +295,21 @@ export function ProjectDialog({
                 </TabButton>
               ))}
             </div>
-            {tabScroll.overflow ? (
-              <button
-                type="button"
-                aria-label="Scroll project tabs right"
-                disabled={!tabScroll.right}
-                onClick={() => scrollTabs(1)}
-                className="flex h-7 w-6 shrink-0 items-center justify-center border border-rule bg-paper-raised text-ink-soft transition-colors hover:text-ink disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion"
+            <label className="flex shrink-0 items-center gap-1.5 text-meta text-ink-faint">
+              <span className="hidden xl:inline">View</span>
+              <select
+                aria-label="Jump to project view"
+                value={view}
+                onChange={(event) => onViewChange(event.target.value as View)}
+                className="h-7 max-w-[9.5rem] rounded-sm border border-rule bg-paper-raised px-2 text-meta text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion"
               >
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            ) : null}
+                {PROJECT_TABS.map((tab) => (
+                  <option key={tab.view} value={tab.view}>
+                    {tab.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
 
           <div ref={panelRef} className="scroll-thin min-h-0 flex-1 overflow-y-auto">
@@ -375,8 +317,8 @@ export function ProjectDialog({
               <ProjectHealthView
                 project={project}
                 health={health}
-                documents={documents}
                 onOpenChapter={onOpenChapter}
+                onOpenSplitChapter={onOpenSplitChapter}
                 onOpenReviewSection={(section) => {
                   setActiveReviewSection(section);
                   onViewChange("review");
@@ -453,8 +395,8 @@ export function ProjectDialog({
 
           <p className="mt-5 flex shrink-0 items-start gap-2 text-[0.72rem] leading-relaxed text-ink-soft">
             <HardDrive className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            Closing commits the open chapter first. Recovery drafts remain available if the app is
-            interrupted.
+            Closing saves a revision of the open chapter first. Recovery drafts stay available if
+            the app is interrupted.
           </p>
 
           <DialogFooter>

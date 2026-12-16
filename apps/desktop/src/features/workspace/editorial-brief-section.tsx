@@ -48,7 +48,7 @@ export function EditorialBriefSection({
           Editorial brief
         </h3>
         <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-soft">
-          Computed locally from committed revisions and saved records. No AI is used, and nothing is
+          Computed locally from saved revisions and saved records. No AI is used, and nothing is
           rewritten.
         </p>
       </div>
@@ -181,8 +181,8 @@ export function EditorialBriefSection({
           </div>
 
           <p className="mt-3 text-[0.68rem] leading-relaxed text-ink-faint">
-            Reading time uses 200 words per minute. Metrics come from committed revisions; open
-            counts use current revisions only.
+            Reading time uses 200 words per minute. Metrics come from saved revisions; open counts
+            use the current revision only.
           </p>
         </>
       ) : null}
