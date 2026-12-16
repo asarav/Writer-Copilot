@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { DocumentContent, WorkspaceSnapshot } from "@writer-copilot/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { EditorialBriefSection } from "@/features/workspace/editorial-brief-section";
+import type { ReviewSection } from "@/features/workspace/workspace-navigation";
 
 const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
 
@@ -39,7 +40,7 @@ function renderSection(
   workspace: WorkspaceSnapshot,
   callbacks: {
     onOpenChapter?: (documentId: string) => void;
-    onOpenReviewSection?: (section: "queue" | "signals" | "canon") => void;
+    onOpenReviewSection?: (section: ReviewSection) => void;
     onOpenContinuity?: () => void;
   } = {},
 ) {

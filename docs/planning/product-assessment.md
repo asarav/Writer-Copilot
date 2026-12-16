@@ -1,8 +1,8 @@
 # Product Assessment
 
 - **Date:** 2026-12-16
-- **Scope:** State after the product-gap slices, author browser audit, and Phase 6.1 deterministic
-  editorial brief
+- **Scope:** State after the product-gap slices, author browser audit, Phase 6.1 deterministic
+  editorial brief, and Phase 6.2 scoped context preview
 - **Status:** Advisory; not a commitment to a sequence without a plan and ADR
 
 ## Strengths
@@ -20,9 +20,11 @@
   decisions, terminal states are explicit, batch review reports per-item outcomes, and nothing is
   accepted or rewritten automatically.
 - **Author-facing clarity:** the Review tab is split into **Review queue**, **Editorial signals**,
-  and **Canon overview**; the Overview **Editorial brief** summarizes committed chapter metrics
-  and open work with next-step actions and **Open chapter**; Start here and Terms explain core
-  vocabulary; desktop pickers and validation reduce dead ends.
+  **Canon overview**, and **Context preview**; the Overview **Editorial brief** summarizes
+  committed chapter metrics and open work with next-step actions and **Open chapter**; the
+  context preview shows the exact scope, provenance, exclusions, budget, and digest before any
+  provider exists; Start here and Terms explain core vocabulary; desktop pickers and validation
+  reduce dead ends.
 - **Accessible editorial UI:** keyboard-first navigation, visible focus, accessible table
   fallbacks, reduced-motion support, dialog sizing, and axe coverage at three desktop sizes are
   consistent across the app.
@@ -32,10 +34,11 @@
 ## Remaining gaps
 
 1. **Intelligence depth.** The product is still deterministic only. The editorial brief answers
-   "what is the state of the manuscript?" but there is no scoped context preview, local model
-   runtime, citation-backed advisory note, contextual cliché/trope guidance, or creative
-   exploration. The name "Copilot" still overpromises relative to the current capability set.
-   ADR 0007 now fixes the provider and consent boundary, but no provider or consent UI exists.
+   "what is the state of the manuscript?" and the scoped context preview shows exactly which
+   committed passages and records could be shared, but there is no local model runtime,
+   citation-backed advisory note, contextual cliché/trope guidance, or creative exploration.
+   The name "Copilot" still overpromises relative to the current capability set. ADR 0007 fixes
+   the provider and consent boundary, but no provider or consent UI exists.
 2. **Publication Studio.** PDF and EPUB export, TOC/glossary/summary/synopsis/blurb generation,
    front/back matter, cover composition, and print preflight remain unimplemented. Export is
    Markdown, TXT, DOCX, and `.wcparchive`.
@@ -56,20 +59,18 @@
 
 ## Recommended next order
 
-1. **Phase 6.2 scoped context preview (no provider).** Build the read-only context package with
-   explicit scope, provenance, exclusions, and token estimate. It is the consent and scope
-   foundation for every later intelligence slice and stays deterministic. See
-   [`phase-6-rest-plan.md`](phase-6-rest-plan.md).
-2. **Phase 6.3 opt-in local model runtime and cited advisory notes.** Add a replaceable local
+1. **Phase 6.3 opt-in local model runtime and cited advisory notes.** Add a replaceable local
    runtime, cancellable requests, provenance tables, and revision-anchored suggestions that never
-   edit manuscript or canon automatically. External providers stay optional and consent-gated.
-3. **Publication export slice.** Add PDF/EPUB generation with explicit layout/font/preflight
+   edit manuscript or canon automatically. Build on the delivered Phase 6.2 preview contract;
+   external providers stay optional and consent-gated. See
+   [`phase-6-rest-plan.md`](phase-6-rest-plan.md).
+2. **Publication export slice.** Add PDF/EPUB generation with explicit layout/font/preflight
    constraints after the intelligence boundary is stable, or in parallel if a publication-focused
    milestone is chosen.
-4. **Workflow polish.** Add project-wide replace, Go-to actions for new/split chapter, batch
+3. **Workflow polish.** Add project-wide replace, Go-to actions for new/split chapter, batch
    review for signals/canon, and clearer tab grouping or contextual help. Keep the ten-tab
    Project desk unless a measured usability problem justifies restructuring.
-5. **Platform verification.** Add native Windows smoke/performance CI on a dedicated runner and
+4. **Platform verification.** Add native Windows smoke/performance CI on a dedicated runner and
    keep the browser gates green.
 
 Keep Phase 5.5 retrieved image providers deferred until license review and a consent-gated

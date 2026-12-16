@@ -18,6 +18,7 @@ import { MentionReviewDialog } from "@/features/workspace/mention-review-dialog"
 import { ProposalReviewDialog } from "@/features/workspace/scene-event-proposals";
 import { CanonReviewSection } from "@/features/workspace/canon-review-section";
 import { EditorialSignalsSection } from "@/features/workspace/editorial-signals-section";
+import { ContextPreviewSection } from "@/features/workspace/context-preview-section";
 import { BatchReviewDialog } from "@/features/workspace/batch-review-dialog";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 import { REVIEW_SECTIONS, type ReviewSection } from "@/features/workspace/workspace-navigation";
@@ -44,14 +45,18 @@ type KindFilter = "all" | ReviewQueueKind;
 type StatusFilter = "all" | ReviewQueueStatus;
 
 export function ReviewQueueView({
+  projectId,
   documents,
+  activeDocumentId,
   section: controlledSection,
   onSectionChange,
   onOpenSource,
   onCanonSource,
   onCanonNavigate,
 }: {
+  projectId: string;
   documents: DocumentSummary[];
+  activeDocumentId?: string | null;
   section?: ReviewSection;
   onSectionChange?: (section: ReviewSection) => void;
   onOpenSource: SourceOpenHandler;
@@ -155,8 +160,8 @@ export function ReviewQueueView({
         </div>
       </div>
       <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-        Review derived records, writing signals, and canon items. Nothing is accepted or rewritten
-        automatically.
+        Review derived records, writing signals, canon items, and a local context preview. Nothing
+        is accepted or rewritten automatically.
       </p>
       {section === "canon" ? (
         <div className="mt-4">
@@ -165,6 +170,14 @@ export function ReviewQueueView({
       ) : section === "signals" ? (
         <div className="mt-4">
           <EditorialSignalsSection onOpenSource={onOpenSource} />
+        </div>
+      ) : section === "context" ? (
+        <div className="mt-4">
+          <ContextPreviewSection
+            projectId={projectId}
+            documents={documents}
+            activeDocumentId={activeDocumentId}
+          />
         </div>
       ) : (
         <>

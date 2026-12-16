@@ -1212,6 +1212,7 @@ export function WorkspaceScreen() {
           onCloseProject={() => closeProject.mutate()}
           closing={closeProject.isPending}
           documents={documents}
+          activeDocumentId={activeId}
           onOpenChapter={handleBriefChapter}
           onMentionSource={handleMentionSource}
           onReviewSource={handleReviewSource}

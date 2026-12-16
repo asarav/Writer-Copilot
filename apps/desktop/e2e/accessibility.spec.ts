@@ -1308,6 +1308,28 @@ test("the Overview editorial brief has no detectable accessibility violations at
   }
 });
 
+test("the Context preview has no detectable accessibility violations at three desktop sizes", async ({
+  page,
+}) => {
+  const project = await openProjectDialog(page);
+  await project.getByRole("tab", { name: "Review" }).click();
+  await project.getByRole("button", { name: "Context preview" }).click();
+  await expect(project.getByRole("heading", { name: "Context preview" })).toBeVisible();
+  await expect(project.getByText("No content leaves this device.")).toBeVisible();
+  await expect(project.getByRole("heading", { name: "Size and budget" })).toBeVisible();
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 1024, height: 768 },
+    { width: 760, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await waitForAnimations(project);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+  }
+});
+
 test("the Start here card, Terms, split dialog, and record search have no detectable accessibility violations", async ({
   page,
 }) => {

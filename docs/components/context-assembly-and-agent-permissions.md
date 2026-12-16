@@ -59,6 +59,9 @@ An agent cannot access beyond its declared scope, cannot silently transmit manus
 ## Current status
 
 ADR 0007 fixes this boundary but enables no provider. The deterministic editorial brief
-([editorial-brief.md](editorial-brief.md), ADR 0038) is the only current context read model;
-no agent, model runtime, or external transfer exists. Phase 6.2 plans a scoped context preview
-before any provider is enabled (see [`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md)).
+([editorial-brief.md](editorial-brief.md), ADR 0038) and the scoped deterministic context
+preview ([context-preview.md](context-preview.md), ADR 0039) are read-only and make no
+provider call. The preview shows selected committed passages and saved records with provenance,
+exclusions, token estimates, warnings, and a scope digest; no agent, model runtime, or external
+transfer exists. Local runtime and later provider work are planned in
+[`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md).

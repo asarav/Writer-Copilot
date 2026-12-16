@@ -21,7 +21,8 @@ Screenshots use the seeded demo project in the browser preview.
 ## Implementation status
 
 The repository currently implements the **M0–M3 foundation, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4,
-the 2026-12-16 product gap slices, and Phase 6.1 deterministic editorial brief**:
+the 2026-12-16 product gap slices, Phase 6.1 deterministic editorial brief, and Phase 6.2
+scoped context preview**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -143,6 +144,12 @@ the 2026-12-16 product gap slices, and Phase 6.1 deterministic editorial brief**
   sections and Continuity, and chapter rows with metrics, attention badges, and **Open chapter**.
   No schema change, no model or network call, and no manuscript writes; ADR 0038 and
   [`phase-6.1-plan.md`](docs/planning/phase-6.1-plan.md).
+- **Context preview (Phase 6.2):** **Review** → **Context preview** shows a read-only,
+  deterministic scope of committed passages and saved records a future provider could receive:
+  chapter or selection scope, frame/timeline/reveal filters, include flags, ordered sections
+  with provenance, exclusions and reasons, token estimate, warning and oversized error, digest,
+  and "No content leaves this device." No schema change, no provider or network call, and no
+  manuscript writes; ADR 0039 and [`phase-6.2-plan.md`](docs/planning/phase-6.2-plan.md).
 - **Visual library filter cleanup:** the Visuals library filters are compact labeled Type, Rights,
   and Canon selects with counts, keeping search, reset, and result summary without pushing the
   gallery below the fold.
@@ -151,8 +158,9 @@ Phase 4 is complete. Phase 5.1 visual library foundation, Phase 5.2 derived stor
 timeline, Phase 5.3 visual canon and mood boards, and Phase 5.4 structured-data location maps are
 delivered, completing VZ-003. Phase 5.5 retrieved image providers remain deferred in
 [`docs/planning/phase-5-rest-plan.md`](docs/planning/phase-5-rest-plan.md). Phase 6.1 delivers
-the deterministic editorial brief; Phase 6.2+ context assembly and optional providers are planned
-in [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md) under the ADR 0007
+the deterministic editorial brief; Phase 6.2 delivers the scoped deterministic context preview;
+Phase 6.3+ local runtime and optional providers are planned in
+[`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md) under the ADR 0007
 consent boundary, and no provider is implemented. The current product assessment and recommended
 next order are in [`docs/planning/product-assessment.md`](docs/planning/product-assessment.md).
 Simulations, automatic rule evaluation, publication, and AI capabilities are **not implemented
@@ -214,7 +222,9 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/components/editorial-signals.md`](docs/components/editorial-signals.md): deterministic rules, schema 22, stale detection, and provider boundary.
 - [`docs/components/editorial-brief.md`](docs/components/editorial-brief.md): read-only editorial brief metrics, Overview surface, actions, and accessibility.
 - [`docs/planning/phase-6.1-plan.md`](docs/planning/phase-6.1-plan.md): delivered deterministic editorial brief plan and verification.
-- [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md): planned Phase 6.2–6.8 context, local runtime, consent, and advisory intelligence slices.
+- [`docs/components/context-preview.md`](docs/components/context-preview.md): scoped deterministic context preview rules, UI, and accessibility.
+- [`docs/planning/phase-6.2-plan.md`](docs/planning/phase-6.2-plan.md): delivered scoped context preview plan and verification.
+- [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md): planned Phase 6.3–6.8 local runtime, consent, and advisory intelligence slices.
 - [`docs/components/record-search-and-learning.md`](docs/components/record-search-and-learning.md): record search bounds, Start here card, and Terms glossary.
 - [`docs/components/batch-review.md`](docs/components/batch-review.md): batch outcomes, skip reasons, and audit behavior.
 - [`docs/modules/writing-studio.md`](docs/modules/writing-studio.md): manuscript editing, project organization, imports, revisions, and exports.

@@ -67,9 +67,10 @@ calls (ADR 0035), read-only global record search with Start here and Terms, batc
 per-item outcomes (ADR 0036), and project rename/duplicate/archive/relocation plus chapter split
 (ADR 0037); see [`product-gap-plan.md`](docs/planning/product-gap-plan.md). Phase 6.1 delivers
 the deterministic read-only editorial brief in Project desk Overview (ADR 0038, no schema
-change, no provider calls); ADR 0007 fixes the provider/consent boundary and enables no provider.
-Phase 6.2+ context assembly and optional providers are planned in
-[`phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md). See
+change, no provider calls). Phase 6.2 delivers the scoped deterministic context preview in
+**Review** → **Context preview** (ADR 0039, no schema change, no provider calls). ADR 0007 fixes
+the provider/consent boundary and enables no provider. Phase 6.3+ local runtime and optional
+providers are planned in [`phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md). See
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md)
 and [`docs/planning/product-assessment.md`](docs/planning/product-assessment.md).
 The long-term product vision lives in
@@ -283,7 +284,8 @@ Freebuff reads this file and `.agents/skills` directly.
 - One project per window; no multi-window or multi-project workspace.
 - PDF/EPUB export, character arcs, automatic world rules or simulations, freeform board layout,
   and model or generative AI features remain deferred. ADR 0007 fixes the provider/consent
-  boundary and enables no provider; Phase 6.1's deterministic editorial brief is delivered.
+  boundary and enables no provider; Phase 6.1's deterministic editorial brief and Phase 6.2's
+  scoped context preview are delivered. No provider or network call exists.
 - The project tree supports books, chapters, and one level of nested documents. Archival,
   restore, chapter split, and keyboard-accessible up/down ordering exist; drag-and-drop and
   multi-level nesting are not implemented. Project rename, duplicate, archive/restore, and

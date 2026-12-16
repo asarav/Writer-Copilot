@@ -2,6 +2,7 @@ mod batch_review;
 mod canon_review;
 mod character_knowledge;
 mod character_profiles;
+mod context_package;
 mod continuity;
 mod dialogue_attribution;
 mod document_tree;

@@ -426,6 +426,21 @@ provider or network call exists; ADR 0035 defines the provider boundary. Project
 (`.wcparchive`, DOCX export), record search, batch review, lifecycle operations, and chapter
 split add no schema change beyond 22 and are documented in ADR 0034, ADR 0036, and ADR 0037.
 
+**Phase 6.2 scoped context preview (read model, no schema change):** `get_context_package`
+returns a deterministic, read-only `ContextPackage` for an author-selected scope of active
+chapters or one inclusive committed block range, with optional narrative frame, timeline, and
+reveal limit, and include flags for style profile, brief metrics, entities, facts,
+relationships, scenes, events, character states, knowledge boundaries, continuity, meaning
+records, and signals. It adds no table, column, migration, cache, or stored output. Sections
+follow fixed order with per-entry document/revision/block/character or record provenance;
+exclusions carry category, label, count, and reason; character and token estimates use a fixed
+4 characters per token; scopes above 2,000 tokens warn and above 12,000 tokens fail without
+truncation; and a deterministic SHA-256 digest covers canonical scope, entries, exclusions, and
+warnings. Unsaved recovery drafts, archived chapters, rejected/superseded/stale records, decided
+signals, and out-of-scope records are excluded with reasons. The read records no audit event and
+never changes manuscript or canon. Schema remains 22 and manifest schema stays 1. ADR 0039 and
+[`context-preview.md`](../components/context-preview.md) document the rules.
+
 **Phase 6.1 editorial brief (read model, no schema change):** `get_editorial_brief` derives an
 `EditorialBrief` with reading-order `EditorialChapterBrief` rows from active documents, current
 committed revisions, and saved review records. It adds no table, column, migration, cache, or

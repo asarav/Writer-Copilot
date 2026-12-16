@@ -69,6 +69,7 @@ describe("Canon overview", () => {
     render(
       <QueryClientProvider client={client}>
         <ReviewQueueView
+          projectId="canon-test-project"
           documents={workspace.documents}
           onOpenSource={onOpenSource}
           onCanonSource={onCanonSource}

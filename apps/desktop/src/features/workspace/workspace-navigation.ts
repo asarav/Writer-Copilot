@@ -32,12 +32,13 @@ export const NARRATIVE_SECTIONS: Array<{ value: StoryMapSection; label: string }
   { value: "map", label: "Map" },
 ];
 
-export type ReviewSection = "queue" | "signals" | "canon";
+export type ReviewSection = "queue" | "signals" | "canon" | "context";
 
 export const REVIEW_SECTIONS: Array<{ value: ReviewSection; label: string }> = [
   { value: "queue", label: "Review queue" },
   { value: "signals", label: "Editorial signals" },
   { value: "canon", label: "Canon overview" },
+  { value: "context", label: "Context preview" },
 ];
 
 export type VisualsSection = "library" | "boards";

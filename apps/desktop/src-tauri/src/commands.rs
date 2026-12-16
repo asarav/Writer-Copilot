@@ -8,15 +8,16 @@ use writer_core::dto::{
     AddEntityAliasInput, AddVisualBoardItemInput, AppInfo, BatchResolveContinuityFindingsInput,
     BatchResolveReviewItemsInput, BatchReviewResult, BookSummary, CanonReviewItemList,
     CanonReviewSummary, CharacterKnowledge, CharacterProfile, CharacterState, CommandError,
-    CommandResult, CommitRevisionInput, CommittedBlocks, ContinuityFinding, ContinuityFindingList,
-    CreateBookInput, CreateDocumentInput, CreateEntityInput, CreateEventInput, CreateFactInput,
-    CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
-    CreateRelationshipInput, CreateSceneInput, CreateSnapshotInput, CreateVisualBoardInput,
-    CreateWorldProfileInput, DialogueAttribution, DialogueAttributionList, DocumentContent,
-    DocumentSummary, DuplicateProjectInput, EditorialBrief, EditorialSignal, EditorialSignalList,
-    EntityDetail, EntityFact, EntityFilter, EntityMention, EntityMentionList, EntityRelationship,
-    EntityRelationships, EntitySummary, ExportProjectInput, ExportResult, ImportManuscriptInput,
-    ImportPreview, ImportProjectArchiveInput, ImportResult, ImportVisualAssetInput,
+    CommandResult, CommitRevisionInput, CommittedBlocks, ContextPackage, ContextPackageInput,
+    ContinuityFinding, ContinuityFindingList, CreateBookInput, CreateDocumentInput,
+    CreateEntityInput, CreateEventInput, CreateFactInput, CreateNarrativeFrameInput,
+    CreateNarrativeTimelineInput, CreateProjectInput, CreateRelationshipInput, CreateSceneInput,
+    CreateSnapshotInput, CreateVisualBoardInput, CreateWorldProfileInput, DialogueAttribution,
+    DialogueAttributionList, DocumentContent, DocumentSummary, DuplicateProjectInput,
+    EditorialBrief, EditorialSignal, EditorialSignalList, EntityDetail, EntityFact, EntityFilter,
+    EntityMention, EntityMentionList, EntityRelationship, EntityRelationships, EntitySummary,
+    ExportProjectInput, ExportResult, ImportManuscriptInput, ImportPreview,
+    ImportProjectArchiveInput, ImportResult, ImportVisualAssetInput,
     LinkCharacterKnowledgeEvidenceInput, LinkCharacterProfileEvidenceInput,
     LinkCharacterStateEvidenceInput, LinkEventEvidenceInput, LinkEventParticipantInput,
     LinkEventSceneInput, LinkEvidenceInput, LinkMeaningRecordEvidenceInput,
@@ -841,6 +842,17 @@ pub async fn get_editorial_brief(
 ) -> CommandResult<EditorialBrief> {
     run(service, |service| {
         service.with_session(|session| session.get_editorial_brief())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_context_package(
+    service: State<'_, Arc<ProjectService>>,
+    input: ContextPackageInput,
+) -> CommandResult<ContextPackage> {
+    run(service, move |service| {
+        service.with_session(|session| session.get_context_package(input))
     })
     .await
 }

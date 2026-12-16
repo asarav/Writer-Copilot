@@ -4,6 +4,64 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-16 — Phase 6.2 scoped deterministic context preview
+
+### Delivered
+
+- **Read-only preview command:** `get_context_package` returns a `ContextPackage` with fixed
+  section order (manuscript, style profile, brief metrics, entities, facts, relationships,
+  scenes, events, character states, knowledge boundaries, continuity, meaning records,
+  editorial signals), per-entry provenance, exclusions with counts/reasons, character/token
+  estimates at 4 characters per token, 2,000-token warning, 12,000-token oversized error without
+  truncation, and a deterministic SHA-256 scope digest. Scope accepts active chapters or one
+  inclusive committed block range, optional frame/timeline/reveal limit, and include flags
+  (all false by default in the DTO). Cross-project ids, archived chapters, chapters with no
+  committed revision, invalid ranges, and oversized scopes are rejected with clear messages;
+  recovery drafts are never included. No schema change (schema 22, manifest 1), no audit write,
+  no provider or network call, and no automatic edits.
+- **Review UI:** **Context preview** is the fourth **Review** section after **Review queue**,
+  **Editorial signals**, and **Canon overview**. It shows the "No content leaves this device."
+  note, chapter checkboxes, labelled frame/timeline/reveal selects, record include checkboxes,
+  budget and scope cards with the full digest, native `<details>` included sections with
+  provenance, and exclusions/warnings. Selection ranges are supported in the contract, mock, and
+  tests but not exposed in UI yet. UI defaults live in `context-preview-model.ts`; mock parity
+  lives in `src/lib/mock/context-package.ts`.
+- **Contracts and wiring:** eleven new context DTOs add generated contract types (287 total),
+  Tauri command registration, typed API bridge and query key, and mock router case.
+- **Docs and planning:** added ADR 0039, `context-preview.md`, and `phase-6.2-plan.md`; updated
+  ADR index, context-assembly status, phase 6 rest plan, roadmap, product assessment,
+  traceability (PR-010), deferred work, data model, handoff, README, CHANGELOG, and AGENTS.
+
+### Browser audit
+
+- Tested the real browser preview at 1440×1000 and 760×900 with fresh mock storage: no console
+  or page errors, no external requests, no horizontal overflow, and minimum visible text
+  11.2 px. Focus order moves through chapter checkboxes, frame/timeline/reveal selects, and
+  record checkboxes without a focus trap; screenshots read cleanly with no clipping.
+
+### Verification
+
+- `pnpm check`: passed (Prettier, ESLint, cargo fmt/clippy, typecheck, Rust and web tests,
+  agents). Rust: **547 passed, 1 ignored**. Web: **233 tests across 52 files passed**.
+- `pnpm contracts:check`: current, **287 types**.
+- `pnpm build`: passed; main chunk 472.90 kB, editor chunk 425.43 kB, browser mock chunk
+  254.00 kB, entities drawer chunk 66.42 kB, Project dialog chunk 326.06 kB; no Vite >500 kB
+  warning.
+- `pnpm test:e2e`: **104 passed, 1 skipped** (opt-in 130k perf baseline).
+- `pnpm test:a11y`: **32 passed** with reduced motion.
+- Temporary audit spec/screenshots and gate logs removed; preview server stopped.
+
+### Delivery
+
+- Committed with docs and tests and pushed to `origin/main` after all gates passed.
+
+### Next steps
+
+- Start Phase 6.3 opt-in local model runtime and provider registry from
+  [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md), building on the
+  delivered preview contract and staying behind ADR 0007 consent. Provider adapters remain 6.4;
+  PDF/EPUB, freeform boards, and native Windows smoke/performance CI keep their triggers.
+
 ## 2026-12-16 — Phase 6.1 deterministic editorial brief
 
 ### Delivered

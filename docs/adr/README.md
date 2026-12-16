@@ -46,6 +46,7 @@ requirements affected, and migration implications.
 | [0036](0036-batch-review-actions.md)                      | Batch review actions with per-item outcomes                         | accepted |
 | [0037](0037-project-lifecycle-and-chapter-split.md)       | Project lifecycle operations and chapter split                      | accepted |
 | [0038](0038-deterministic-editorial-brief.md)             | Deterministic editorial brief and read-only context read model      | accepted |
+| [0039](0039-scoped-context-preview.md)                    | Scoped deterministic context preview; no provider enabled           | accepted |
 
 ## Still open
 

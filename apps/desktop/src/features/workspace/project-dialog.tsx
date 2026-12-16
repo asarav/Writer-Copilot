@@ -60,6 +60,7 @@ interface ProjectDialogProps {
   onCloseProject: () => void;
   closing: boolean;
   documents: DocumentSummary[];
+  activeDocumentId?: string | null;
   onOpenChapter: (documentId: string) => void;
   onMentionSource: (mention: EntityMention) => void;
   onReviewSource: SourceOpenHandler;
@@ -94,6 +95,7 @@ export function ProjectDialog({
   onCloseProject,
   closing,
   documents,
+  activeDocumentId,
   onOpenChapter,
   onMentionSource,
   onReviewSource,
@@ -403,7 +405,9 @@ export function ProjectDialog({
               />
             ) : view === "review" ? (
               <ReviewQueueView
+                projectId={project.id}
                 documents={documents}
+                activeDocumentId={activeDocumentId}
                 section={activeReviewSection}
                 onSectionChange={setActiveReviewSection}
                 onOpenSource={onReviewSource}

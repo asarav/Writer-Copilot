@@ -194,7 +194,8 @@ See [`phase-5-rest-plan.md`](phase-5-rest-plan.md) for slice boundaries, non-goa
 
 ## Phase 6 — AI and editorial intelligence
 
-Status at 2026-12-16: Phase 6.1 delivered; 6.2–6.8 planned; no provider is implemented.
+Status at 2026-12-16: Phases 6.1 and 6.2 delivered; 6.3–6.8 planned; no provider is
+implemented.
 
 - 6.1 **Deterministic editorial brief — delivered:** read-only `get_editorial_brief` joins
   committed chapter metrics (words, paragraphs, sentences, average sentence length, dialogue
@@ -203,8 +204,13 @@ Status at 2026-12-16: Phase 6.1 delivered; 6.2–6.8 planned; no provider is imp
   sections and Continuity, and chapter rows with **Open chapter**; no schema change (still 22),
   no model or network calls, no manuscript writes; ADR 0038 and
   [`phase-6.1-plan.md`](phase-6.1-plan.md).
-- 6.2 **Scoped context package and preview — planned:** author-selected scope with provenance,
-  exclusions, token estimate, and no send; no provider.
+- 6.2 **Scoped context preview — delivered:** read-only `get_context_package` with explicit
+  chapter or block-range scope, frame/timeline/reveal filters, include flags, ordered sections
+  with provenance, exclusions and reasons, fixed 4-characters-per-token estimate, 2,000-token
+  warning, 12,000-token oversized error, deterministic SHA-256 scope digest, and no
+  schema change (still 22); **Context preview** in **Review** with "No content leaves this
+  device.", native controls/disclosures, and no provider or network call; ADR 0039 and
+  [`phase-6.2-plan.md`](phase-6.2-plan.md).
 - 6.3 **Local model runtime and provider registry — planned:** opt-in local runtime, cancellable
   requests, revisioned provenance tables, templates, advisory only.
 - 6.4 **External provider adapters with per-transfer consent — planned:** replaceable adapters,

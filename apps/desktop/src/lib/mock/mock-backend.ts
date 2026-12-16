@@ -20,6 +20,7 @@ import type {
   SplitChapterResult,
   CommitRevisionInput,
   CommittedBlocks,
+  ContextPackageInput,
   ContinuityFinding,
   ContinuityFindingList,
   CreateBookInput,
@@ -231,6 +232,7 @@ import {
 } from "@/lib/mock/meaning";
 import { getMockCanonReviewSummary, listMockCanonReviewItems } from "@/lib/mock/canon";
 import { buildMockEditorialBrief } from "@/lib/mock/editorial-brief";
+import { buildMockContextPackage } from "@/lib/mock/context-package";
 import {
   getMockVisualAssetContent,
   importMockVisualAsset,
@@ -2945,6 +2947,74 @@ class MockBackend {
           this.mockEvidence(project, entry),
         );
         return buildMockEditorialBrief(project, canon.counts) satisfies EditorialBrief;
+      }
+      case "get_context_package": {
+        const { input } = args as { input: ContextPackageInput };
+        const project = this.currentProject;
+        const structure = mockNarrativeStructure(project);
+        const storyMap = this.storyMap(project);
+        const canon = getMockCanonReviewSummary(project, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        const evidence = (entry: MockFactEvidence) => this.mockEvidence(project, entry);
+        const entityDetails = storyMap.entities.map((summary) => {
+          const entity = project.entities.find((entry) => entry.id === summary.id);
+          if (!entity) {
+            throw new IpcError("validation_error", "That entity no longer exists in this project.");
+          }
+          return this.mockEntityDetail(project, entity);
+        });
+        const characterProfiles = [];
+        const characterStates = [];
+        const characterKnowledge = [];
+        for (const summary of storyMap.entities) {
+          if (summary.kind !== "character") continue;
+          const profile = getMockCharacterProfile(project, summary.id, evidence);
+          if (profile) characterProfiles.push(profile);
+          characterStates.push(...listMockCharacterStates(project, summary.id, evidence));
+          characterKnowledge.push(...listMockCharacterKnowledge(project, summary.id, evidence));
+        }
+        const openContinuity = listMockContinuity(project, {
+          status: "open",
+          limit: 100,
+          offset: 0,
+        } as ListContinuityFindingsInput);
+        const allContinuity = listMockContinuity(project, {
+          limit: 1,
+        } as ListContinuityFindingsInput);
+        const signals = this.invoke("list_editorial_signals", {
+          input: {},
+        }) as EditorialSignalList;
+        return buildMockContextPackage(
+          {
+            projectId: project.id,
+            documents: project.documents,
+            archivedDocuments: project.archived.map((entry) => ({ id: entry.document.id })),
+            books: project.books,
+            revisions: project.revisions,
+            revisionContent: project.revisionContent,
+            draftDocumentIds: Object.keys(project.drafts),
+            styleProfile: project.styleProfile,
+            brief: buildMockEditorialBrief(project, canon.counts),
+            frames: structure.frames,
+            timelines: structure.timelines,
+            defaultFrameId: structure.defaultFrameId,
+            entityDetails,
+            relationships: storyMap.relationships,
+            scenes: storyMap.scenes,
+            events: storyMap.events,
+            characterProfiles,
+            characterStates,
+            characterKnowledge,
+            readerReveals: listMockReaderReveals(project),
+            meaningRecords: listMockMeaningRecords(project, evidence),
+            continuityOpen: openContinuity.items,
+            continuityResolvedCount:
+              allContinuity.counts.confirmed + allContinuity.counts.dismissed,
+            signals: signals.items,
+          },
+          input,
+        );
       }
       case "scan_editorial_signals": {
         const project = this.currentProject;

@@ -72,9 +72,10 @@ to ADR 0007 as open without recording the boundary future provider work must res
   is implemented, so PR-008 remains deferred until a replaceable provider implementation exists.
 - PR-002 and PR-009 are satisfied for the current deterministic build and remain constraints on
   every future provider slice.
-- Phase 6.1's editorial brief is deterministic and read-only (ADR 0038). Phase 6.2+ provider or
-  context-assembly work must implement consent, scope preview, provenance, and citation checks
-  before enabling any external transfer.
+- Phase 6.1's editorial brief is deterministic and read-only (ADR 0038), and Phase 6.2's scoped
+  context preview is deterministic, read-only, and sends nothing (ADR 0039). Provider or send
+  work must implement consent, scope preview, provenance, and citation checks before enabling
+  any external transfer.
 - Retrieved or generated images for Phase 5.5 still require license review and a consent-gated
   provider contract; this ADR does not approve image providers.
 - Tests for future provider work must prove: no network by default, scope shown before send,

@@ -152,9 +152,10 @@ read-only global record search in Go to plus the Start here card and Terms gloss
 with per-item outcomes and normal plus batch audit (ADR 0036); and project rename, duplicate,
 archive/restore, relocation, and chapter split at a top-level block boundary (ADR 0037). Phase 6.1
 delivers the deterministic read-only editorial brief in Project desk Overview (ADR 0038, no
-schema change, no provider calls). ADR 0007 fixes the provider/consent boundary and enables no
-provider; Phase 6.2+ context assembly and optional providers are planned in
-[`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md). PDF, EPUB, freeform board layout,
+schema change, no provider calls). Phase 6.2 delivers the scoped deterministic context preview
+in **Review** → **Context preview** (ADR 0039, no schema change, no provider calls). ADR 0007
+fixes the provider/consent boundary and enables no provider; Phase 6.3+ local runtime and
+optional providers are planned in [`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md). PDF, EPUB, freeform board layout,
 model or generative AI, and native Windows smoke/performance CI remain deferred. See
 [`docs/planning/product-assessment.md`](../planning/product-assessment.md) and
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
@@ -162,13 +163,14 @@ model or generative AI, and native Windows smoke/performance CI remain deferred.
 ## Next actions
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
-2. Keep the approved product gap slices and Phase 6.1 editorial brief stable, and follow the
-   remaining triggers in [`docs/planning/deferred-work.md`](../planning/deferred-work.md): start
-   Phase 6.2 scoped context preview (no provider) from
-   [`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md), keep later provider work behind
-   ADR 0007 consent, defer PDF/EPUB to Publication Studio, freeform board layout behind a layout
-   ADR, and native Windows smoke/performance CI to a dedicated runner. Keep Phase 5.5 retrieved
-   image providers and VZ-004/VZ-005 deferred until their triggers.
+2. Keep the approved product gap slices, Phase 6.1 editorial brief, and Phase 6.2 context
+   preview stable, and follow the remaining triggers in
+   [`docs/planning/deferred-work.md`](../planning/deferred-work.md): start Phase 6.3 local model
+   runtime (opt-in, local only) from [`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md),
+   keep later provider work behind ADR 0007 consent, defer PDF/EPUB to Publication Studio,
+   freeform board layout behind a layout ADR, and native Windows smoke/performance CI to a
+   dedicated runner. Keep Phase 5.5 retrieved image providers and VZ-004/VZ-005 deferred until
+   their triggers.
 3. Keep mention, extraction, dialogue, and continuity scans explicit. They never run on open,
    typing, autosave, or commit.
 
@@ -195,11 +197,11 @@ The browser preview is a design and test harness. It uses `localStorage` and a m
 
 ```sh
 pnpm check               # format, lint, typecheck, Rust + web tests, agent config
-pnpm test:rust           # cargo test --workspace (528 pass, 1 ignored)
-pnpm test:web            # Vitest (216 tests across 47 files)
-pnpm test:e2e            # Playwright flows (97 pass, 1 opt-in perf skip)
-pnpm test:a11y           # Playwright + axe (30 checks, reduced motion)
-pnpm contracts:check     # generated DTO freshness (274 types)
+pnpm test:rust           # cargo test --workspace (547 pass, 1 ignored)
+pnpm test:web            # Vitest (233 tests across 52 files)
+pnpm test:e2e            # Playwright flows (104 pass, 1 opt-in perf skip)
+pnpm test:a11y           # Playwright + axe (32 checks, reduced motion)
+pnpm contracts:check     # generated DTO freshness (287 types)
 pnpm agents:check        # generated agent adapter freshness and links
 pnpm perf:aggregate      # summarize the last five 130k baseline runs
 ```

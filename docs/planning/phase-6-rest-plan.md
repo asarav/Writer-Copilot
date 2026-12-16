@@ -1,7 +1,7 @@
 # Phase 6 Rest Plan: Optional Editorial Intelligence Beyond the Deterministic Brief
 
 - **Date:** 2026-12-16
-- **Status:** planned; 6.1 delivered
+- **Status:** planned; 6.1 and 6.2 delivered
 - **Boundary:** ADR 0007 (provider and consent boundary), ADR 0035 (signals), ADR 0038 (brief)
 - **Goal:** add optional, citation-backed editorial assistance on top of the deterministic
   workspace without changing the offline core or editing author content silently.
@@ -12,18 +12,24 @@ No provider is enabled today; Phase 6.1's brief is deterministic and read-only.
 
 ## Dependency order
 
-| Slice | Outcome                                              | Prerequisites         | Schema    | Provider needed |
-| ----- | ---------------------------------------------------- | --------------------- | --------- | --------------- |
-| 6.1   | Deterministic editorial brief (delivered)            | ADR 0038              | none      | no              |
-| 6.2   | Scoped context package read model and preview        | ADR 0007, ADR 0038    | none      | no              |
-| 6.3   | Local model runtime and provider registry, opt-in    | ADR 0007, 6.2         | likely 23 | local only      |
-| 6.4   | External provider adapters with per-transfer consent | 6.3, license review   | maybe 23  | optional        |
-| 6.5   | Revision-aware advisory notes with citations         | 6.2–6.3               | 23+       | local first     |
-| 6.6   | Contextual prose/style checks and cliché guidance    | 6.5, style profile    | maybe     | local first     |
-| 6.7   | Context-grounded creative analysis                   | 6.5                   | maybe     | local first     |
-| 6.8   | Optional research workspace with provenance          | 6.1, consent boundary | 23+       | optional        |
+| Slice | Outcome                                                   | Prerequisites                | Schema    | Provider needed |
+| ----- | --------------------------------------------------------- | ---------------------------- | --------- | --------------- |
+| 6.1   | Deterministic editorial brief (delivered)                 | ADR 0038                     | none      | no              |
+| 6.2   | Scoped context package read model and preview (delivered) | ADR 0007, ADR 0038, ADR 0039 | none      | no              |
+| 6.3   | Local model runtime and provider registry, opt-in         | ADR 0007, 6.2                | likely 23 | local only      |
+| 6.4   | External provider adapters with per-transfer consent      | 6.3, license review          | maybe 23  | optional        |
+| 6.5   | Revision-aware advisory notes with citations              | 6.2–6.3                      | 23+       | local first     |
+| 6.6   | Contextual prose/style checks and cliché guidance         | 6.5, style profile           | maybe     | local first     |
+| 6.7   | Context-grounded creative analysis                        | 6.5                          | maybe     | local first     |
+| 6.8   | Optional research workspace with provenance               | 6.1, consent boundary        | 23+       | optional        |
 
-## 6.2 Context package read model and preview (no provider)
+## 6.2 Context package read model and preview (no provider) — delivered
+
+Delivered in [`phase-6.2-plan.md`](phase-6.2-plan.md) with ADR 0039 and no schema change. The
+read-only `get_context_package` returns deterministic ordered sections with provenance,
+exclusions, token estimates, warnings, and a scope digest; **Context preview** is the fourth
+**Review** section with a "No content leaves this device." note. No provider, model, network
+call, file write, or automatic edit exists.
 
 **Purpose:** let the author see exactly what would be sent to a model before any provider is
 enabled, and make scope rules testable without network code.
@@ -140,6 +146,7 @@ call by default.
 
 ## Immediate next slice recommendation
 
-Start with **6.2 context package preview** (no provider, no schema). It produces the consent
-and scope groundwork every later slice needs, stays offline, and can be tested deterministically.
-6.3 local runtime follows only after the preview contract and ADR 0007 consent UX are settled.
+Start with **6.3 local model runtime and provider registry** (opt-in, local only, no external
+transfer). It builds on the delivered 6.2 preview contract and stays behind ADR 0007 consent.
+External provider adapters remain 6.4 and require a separate plan, license review, and consent
+interface.

@@ -117,6 +117,7 @@ pub fn run() {
             commands::batch_resolve_continuity_findings,
             commands::search_records,
             commands::get_editorial_brief,
+            commands::get_context_package,
             commands::scan_editorial_signals,
             commands::list_editorial_signals,
             commands::resolve_editorial_signal,

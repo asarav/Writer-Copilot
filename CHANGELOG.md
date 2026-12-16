@@ -8,6 +8,16 @@ versioning once public releases begin.
 
 ### Added
 
+- Phase 6.2 scoped deterministic context preview (2026-12-16): read-only `get_context_package`
+  with active chapter or inclusive committed block-range scope, narrative frame/timeline/reveal
+  filters, include flags for style profile, brief metrics, and saved record sections, fixed
+  section order with provenance, explicit exclusions and reasons, 4-characters-per-token estimate,
+  2,000-token warning, 12,000-token oversized error without truncation, and deterministic SHA-256
+  scope digest; **Review** → **Context preview** with "No content leaves this device.", native
+  controls and disclosure lists, and budget/scope cards; mock parity, Rust/mock/RTL/Playwright/axe
+  coverage; ADR 0039 and `phase-6.2-plan.md`; no schema change, no provider or network call, and
+  no manuscript writes.
+
 - Phase 6.1 deterministic editorial brief (2026-12-16): read-only `get_editorial_brief` in Project
   desk **Overview** with committed chapter metrics (words, paragraphs, sentences, average
   sentence length, dialogue share, reading time at 200 wpm), open signal/review/continuity/canon

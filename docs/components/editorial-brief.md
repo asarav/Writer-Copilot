@@ -85,5 +85,5 @@ excluded.
 ## Non-goals
 
 No model summarization, prose rewriting, quality score, auto-created scenes or records,
-persisted brief cache, new Project desk tab, or external request. Context assembly and optional
-providers remain Phase 6.2+ under ADR 0007.
+persisted brief cache, new Project desk tab, or external request. Context preview is delivered
+in Phase 6.2 (ADR 0039); local runtime and optional providers remain Phase 6.3+ under ADR 0007.

@@ -21,6 +21,8 @@ import type {
   CharacterState,
   CommitRevisionInput,
   CommittedBlocks,
+  ContextPackage,
+  ContextPackageInput,
   ContinuityFinding,
   ContinuityFindingList,
   CreateEntityInput,
@@ -265,6 +267,7 @@ interface CommandMap {
     result: BatchReviewResult;
   };
   get_editorial_brief: { args: undefined; result: EditorialBrief };
+  get_context_package: { args: { input: ContextPackageInput }; result: ContextPackage };
   scan_editorial_signals: { args: undefined; result: ScanEditorialSignalsResult };
   list_editorial_signals: {
     args: { input: ListEditorialSignalsInput };
@@ -602,6 +605,8 @@ export const queryKeys = {
   storyMap: ["story-map"] as const,
   locationMap: ["location-map"] as const,
   editorialBrief: (projectId: string) => ["editorial-brief", projectId] as const,
+  contextPackage: (projectId: string, input: ContextPackageInput) =>
+    ["context-package", projectId, input] as const,
   editorialSignals: (input: ListEditorialSignalsInput) => ["editorial-signals", input] as const,
   projectArchivePreview: (path: string) => ["project-archive-preview", path] as const,
   worldProfile: (entityId: string) => ["world-profile", entityId] as const,
