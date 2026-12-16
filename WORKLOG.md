@@ -4,6 +4,62 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-16 — Phase 5.3 live browser verification
+
+### Evidence
+
+Fresh production build served on `127.0.0.1:1420`; fresh browser context per viewport at
+1440×1000, 1280×800, and 760×900; seeded demo plus one new project per viewport. Fourteen live
+checks per viewport passed with console, pageerror, requestfailed, and external-request monitors
+active throughout.
+
+- **Visuals Library filters (all three sizes):** labels Search, Type, Rights, and Canon present;
+  Type has `All types · 3` plus Character 1, Rights has `All rights · 3` plus Unreviewed 1, Canon
+  has `All statuses · 3` plus Approved 1 (and All options for every select); `/` focused the
+  search field; search `Mara` showed `Showing 1 of 3 visual assets`, reset restored `Showing 3 of
+3`; Type=Character with Canon=Published showed `No visual assets match these filters.`, the
+  explanatory copy, and Reset filters; gallery first card was above the dialog footer at every
+  size.
+- **Boards studio (all three sizes):** seeded canon and mood boards showed canon/rights badges,
+  visible card action buttons, disabled group-edge Move earlier, and the explicit
+  `Exploratory · Not canon approved` marker; New board validated an empty title, created via
+  `Ctrl/Cmd+Enter`, focused the new heading, showed the empty board copy, and returned focus to
+  New board after Escape; added visual asset, entity, scene, event, and meaning-record cards with
+  size, group, and note; duplicate candidates were disabled and labeled `Already on board`;
+  picker no-match copy appeared; Edit item changed size to Tall and note, Esc returned focus to
+  the Edit item button; Enter on Move earlier reordered People, announced the result in the live
+  status region, and focused the fallback Move later action at the group edge; Enter on Remove
+  announced removal and focused Add item; Delete board confirmation explained that source
+  records stay unchanged, Esc returned focus to Delete board, confirmed delete removed only the
+  board and its items, and all 3 library assets remained; corrupt state showed `Could not load
+boards.` with Retry and recovery after restoring state; a new project showed `No boards yet.`
+  with Create your first board.
+- **Project tab strip (all three sizes):** clicked all ten tabs, plus Review, Continuity, and
+  Project again; the active tab stayed selected, inside the tablist bounds, and inside the
+  viewport. Keyboard ArrowLeft walked Continuity to Project, End selected Continuity, and Home
+  selected Project, each time with the active tab focused and in view.
+- **Shortcut guide (all three sizes):** all nine descriptions and key labels matched the
+  implemented shortcuts, including “Focus search or filters in the open list or board view”;
+  `?` opened the guide; Esc closed it and returned focus to the Keyboard shortcuts button;
+  `Ctrl/Cmd+Shift+E` opened Entities, `Ctrl/Cmd+Shift+F` opened manuscript search, `Ctrl/Cmd+F`
+  opened find, and `Ctrl/Cmd+S` committed Revision 2 from the editor at all three sizes. `/`
+  focused Library search only; it did nothing on Boards; the nested Add item dialog received
+  `/` and `?` in its Search field without opening the guide; Esc closed only the nested dialog and
+  returned focus to Add item.
+- **Surface checks (all three sizes):** no console errors, page errors, failed requests, or
+  external requests; no horizontal overflow or clipped controls across Library, seeded canon and
+  mood boards, authored five-card board, and empty boards on the new project; no visible text
+  under 10 px.
+- **README screenshots:** every README image row resolves to `docs/screenshots/`; fresh 1440×1000
+  captures of Library, canon board, and mood board differ from the checked-in `visuals.png`,
+  `boards.png`, and `boards-mood.png` by 352 pixels in a 48×10 region at the dialog bottom edge
+  (0.024%, border anti-aliasing); the UI content matches the final build.
+
+### Delivery
+
+- No code or test defects were found; this verification record is the only change. The preview
+  server was stopped and temporary audit files were removed.
+
 ## 2026-12-16 — Phase 5.3 plan audit and coverage closure
 
 ### Delivered
