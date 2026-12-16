@@ -142,10 +142,10 @@ The browser preview is a design and test harness. It uses `localStorage` and a m
 
 ```sh
 pnpm check               # format, lint, typecheck, Rust + web tests, agent config
-pnpm test:rust           # cargo test --workspace (386 pass, 1 ignored)
-pnpm test:web            # Vitest (116 tests)
-pnpm test:e2e            # Playwright flows (65 pass, 1 opt-in perf skip)
-pnpm test:a11y           # Playwright + axe (21 checks, reduced motion)
+pnpm test:rust           # cargo test --workspace (432 pass, 1 ignored)
+pnpm test:web            # Vitest (131 tests across 31 files)
+pnpm test:e2e            # Playwright flows (72 pass, 1 opt-in perf skip)
+pnpm test:a11y           # Playwright + axe (23 checks, reduced motion)
 pnpm contracts:check     # generated DTO freshness
 pnpm agents:check        # generated agent adapter freshness and links
 pnpm perf:aggregate      # summarize the last five 130k baseline runs

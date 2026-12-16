@@ -32,58 +32,17 @@ Status values: `deferred`, `planned`, `in progress`, `implemented`, `rejected`.
 
 ## Next milestone
 
-Phase 2.1 is implemented and committed as `c907fef`. Phases 2.2–2.6 relationships, narrative
-structure, scenes, events, static world records, and project style foundations are implemented in
-this build. Phase 2 is complete. Phase 3.1 is delivered in
-[`phase-3.1-plan.md`](phase-3.1-plan.md): deterministic name and alias mentions, a review queue,
-ADR 0019, and schema 0009. Phase 3.2 is delivered in
-[`phase-3.2-plan.md`](phase-3.2-plan.md): deterministic scene and event proposals, ADR 0020, and
-schema 0010. Phase 3.3 is delivered in
-[`phase-3.3-plan.md`](phase-3.3-plan.md): deterministic dialogue attribution, ADR 0021, and schema 0011. Phase 3.4 is delivered in [`phase-3.4-plan.md`](phase-3.4-plan.md): source-grounded lexical
-search with revision scopes, linked-record filters, exact source jump, read-only historical
-viewer, ADR 0022, and schema 0012. Phase 3.5 is delivered in
-[`phase-3.5-plan.md`](phase-3.5-plan.md): a shared read-model review queue over mentions,
-proposals, and dialogue, ADR 0023, with no schema change. Phase 3.6 is delivered in
-[`phase-3.6-plan.md`](phase-3.6-plan.md): deterministic continuity analysis with schema 13,
-ADR 0024, three IPC commands, the **Continuity** tab, review survival, and stale sources. Phase 3
-is complete. The closed Phase 3 outline is in [`phase-3-rest-plan.md`](phase-3-rest-plan.md); the
-closed Phase 2 record is in [`phase-2-rest-plan.md`](phase-2-rest-plan.md). Phase 4.1 is delivered
-in [`phase-4.1-plan.md`](phase-4.1-plan.md): author-entered character profiles and time-varying
-states with ADR 0025 and schema 14. Phase 4.2 is delivered in
-[`phase-4.2-plan.md`](phase-4.2-plan.md): author-entered character knowledge, deterministic
-conflict warnings, and reader reveal anchors with ADR 0026 and schema 15. Phase 4.3 is delivered
-in [`phase-4.3-plan.md`](phase-4.3-plan.md): author-entered world state transitions and event
-consequences with ADR 0027 and schema 16. Phase 4.4 is delivered in [`phase-4.4-plan.md`](phase-4.4-plan.md):
-author-entered scoped world rules, exceptions, interpretations, faction and social responses,
-and read-only advisory rule notes with ADR 0028 and schema 17. Phase 4.5 is delivered in
+Phases 0–4 and milestones M0–M3 are delivered. Phase 4.5 is delivered in
 [`phase-4.5-plan.md`](phase-4.5-plan.md): author-entered meaning records and read-only canon
-review with ADR 0029 and schema 18. Phase 4 is complete; Phase 5 visualization is next. The
-closed outline is in [`phase-4-rest-plan.md`](phase-4-rest-plan.md).
+review with ADR 0029 and schema 18. Phase 4 is complete; Phase 5 visualization is next, with the
+first slice planned in [`phase-5.1-plan.md`](phase-5.1-plan.md).
 
-Phase 2.6 delivered one local project style profile with ADR 0018 and schema 0008. It does not
-analyze prose. Phase 3.1 delivers mention discovery. Phase 3.2 delivers deterministic scene and
-event proposals. Phase 3.3 delivers deterministic dialogue attribution only. Phase 3.4 delivers
-literal source-grounded search only; semantic search, embeddings, saved searches, and search over
-notes or assets remain later work. Phase 3.5 delivers a read-model review queue only; batch
-review actions remain deferred. Phase 3.6 delivers deterministic continuity findings over
-confirmed records only; semantic inference, automatic correction, cross-frame or cross-timeline
-comparisons, and cross-book continuity remain later work. Phase 4.1 delivers character profiles and states only. Phase 4.2 delivers author-entered character
-knowledge and reader reveals only; character arcs, silent inference, automatic knowledge
-propagation, semantic claim matching, spoiler scoring, speech generation, automatic state
-transitions, world consequences, and continuity over character states remain later work. Model-assisted extraction, pronoun resolution, voice generation, new entity
-creation from text, and automatic merge and split remain later work.
+Phase 5 deliberately keeps these out until their slices are planned and approved:
 
-Phases 2.4–2.6 deliberately leave these out:
-
-- model-based extraction, AI, automatic entity resolution, merge, and split;
-- semantic claim matching, spoiler scoring, and automatic knowledge propagation;
-- graph, map, and timeline visualization;
-- dynamic world state, event consequences, politics, economy, or social simulation;
-- automatic ordering or re-anchoring;
-- restore for archived entities, relationships, frames, timelines, scenes, events, or world
-  profiles;
-- character-range selection in the scene anchor UI;
-- foreign keys from existing facts and relationships to frame and timeline records.
+- native relationship graphs, timeline diagrams, and maps;
+- visual canon boards, mood boards, and storyboards;
+- retrieved or generated images and external providers;
+- automatic asset selection or automatic publication approval.
 
 Mobile layouts, mobile runtime support, and touch-first or phone-specific UI are rejected, not
 deferred. Writer Copilot is a desktop-only product for power-user writers.

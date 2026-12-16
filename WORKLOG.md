@@ -4,6 +4,39 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-16 — Browser author audit and cleanup
+
+**Audit:** ran the real browser UI with Playwright Chromium at 1440×1000, 1280×800, and
+760×900, cleared localStorage for a deterministic seed, and viewed screenshots of the home,
+workspace, all nine Project tabs, Entities, Scenes & events, Search, History, the shortcut guide,
+and the canon return flow. No page errors, console errors, external requests, horizontal
+document overflow, or text below 10 px appeared. Rule and meaning dialogs stayed inside 800 px
+windows with internal scroll, tabs stayed on one row, roving Arrow/Home/End navigation worked,
+and focus returned after cancel.
+
+### Delivered
+
+- Confirmed friction: the nine-tab Project strip already overflowed at 1440 px, and selecting
+  Review or Continuity scrolled Project and Narrative structure out of view with no cue that
+  more tabs existed. Added discoverable left/right scroll buttons that appear only when the strip
+  overflows, disable at the ends, and scroll the tablist; kept single-row roving tabs and active
+  tab scroll-into-view. Replaced repeated tab markup with a data-driven tab list so the tenth
+  Visuals tab is safe to add.
+- Updated the Project dialog description to name narrative structure, world rules, themes and
+  tone, reader reveals, style, mentions, canon review, and continuity instead of omitting them.
+- Cleanup: refreshed stale verification counts in the handoff and traceability docs, replaced the
+  stale deferred-work “Next milestone” history with current Phase 5 status, fixed the data-model
+  link to the visual asset lifecycle specification, and fixed the README link that pointed to a
+  missing visual assets architecture file.
+- Added `e2e/project-dialog-tabs.spec.ts` to check overflow controls and single-row tabs at all
+  three supported desktop sizes, and extended the RTL tab test with the tab order assertion.
+
+### Verification
+
+- `pnpm --filter @writer-copilot/desktop exec vitest run src/features/workspace/project-dialog.test.tsx`:
+  passed.
+- `project-dialog-tabs.spec.ts` and `continuity.spec.ts` with one worker: **4 passed**.
+
 ## 2026-12-15 — Phase 4.5 meaning records, canon review, and cleanup delivered
 
 ### Delivered

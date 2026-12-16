@@ -343,7 +343,7 @@ Do not derive a permanent preference from a single accepted edit.
 
 ## 12. Visual assets
 
-Store binaries in project asset directories, metadata in SQLite. Metadata includes origin, provider/model, prompt, source URL, attribution, license, generation settings, status, linked entities, and revision context. See visual-assets specification.
+Store binaries in project asset directories, metadata in SQLite. Metadata includes origin, provider/model, prompt, source URL, attribution, license, generation settings, status, linked entities, and revision context. See the [visual asset lifecycle specification](../components/visual-asset-lifecycle.md).
 
 ## 13. Derived data and rebuildability
 

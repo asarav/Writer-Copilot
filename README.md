@@ -118,7 +118,7 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/architecture/architecture-overview.md`](docs/architecture/architecture-overview.md): technical architecture and subsystem boundaries.
 - [`docs/architecture/data-model.md`](docs/architecture/data-model.md): shared domain model, identity, time, provenance, and persistence principles.
 - [`docs/architecture/intelligence-and-agents.md`](docs/architecture/intelligence-and-agents.md): intelligence layers, context assembly, agent contracts, permissions, and model strategy.
-- [`docs/architecture/visual-assets-and-provenance.md`](docs/architecture/visual-assets-and-provenance.md): asset storage, image provenance, visual canon, and generation providers.
+- [`docs/components/visual-asset-lifecycle.md`](docs/components/visual-asset-lifecycle.md): asset storage, image provenance, visual canon, and generation providers.
 - [`docs/modules/writing-studio.md`](docs/modules/writing-studio.md): manuscript editing, project organization, imports, revisions, and exports.
 - [`docs/modules/narrative-intelligence.md`](docs/modules/narrative-intelligence.md): evidence-backed narrative representation.
 - [`docs/modules/story-meaning.md`](docs/modules/story-meaning.md): themes, message, emotional architecture, tone, and narrative identity.

@@ -92,6 +92,17 @@ describe("ProjectDialog tabs", () => {
     const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;
     renderDialog(workspace.project);
 
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Project",
+      "Narrative structure",
+      "World rules",
+      "Themes & tone",
+      "Reveals",
+      "Style profile",
+      "Mentions",
+      "Review",
+      "Continuity",
+    ]);
     const projectTab = screen.getByRole("tab", { name: "Project" });
     expect(projectTab).toHaveAttribute("aria-controls", "project-panel-project");
     expect(screen.getByRole("tabpanel", { name: "Project" })).toHaveAttribute(

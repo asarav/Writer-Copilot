@@ -1,6 +1,13 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { HardDrive } from "lucide-react";
+import { ChevronLeft, ChevronRight, HardDrive } from "lucide-react";
 import { toast } from "sonner";
 import type {
   CanonReviewNavigation,
@@ -68,17 +75,19 @@ export type View =
   | "review"
   | "continuity";
 
-const TAB_ORDER: View[] = [
-  "project",
-  "narrative",
-  "rules",
-  "meaning",
-  "reveals",
-  "style",
-  "mentions",
-  "review",
-  "continuity",
+const PROJECT_TABS: Array<{ view: View; label: string }> = [
+  { view: "project", label: "Project" },
+  { view: "narrative", label: "Narrative structure" },
+  { view: "rules", label: "World rules" },
+  { view: "meaning", label: "Themes & tone" },
+  { view: "reveals", label: "Reveals" },
+  { view: "style", label: "Style profile" },
+  { view: "mentions", label: "Mentions" },
+  { view: "review", label: "Review" },
+  { view: "continuity", label: "Continuity" },
 ];
+
+const TAB_ORDER: View[] = PROJECT_TABS.map((tab) => tab.view);
 
 export function ProjectDialog({
   open,
@@ -124,6 +133,26 @@ export function ProjectDialog({
   };
 
   const panelRef = useRef<HTMLDivElement>(null);
+  const tablistRef = useRef<HTMLDivElement>(null);
+  const [tabScroll, setTabScroll] = useState({ overflow: false, left: false, right: false });
+
+  const updateTabScroll = useCallback(() => {
+    const node = tablistRef.current;
+    if (!node) return;
+    const max = node.scrollWidth - node.clientWidth;
+    const next = {
+      overflow: max > 1,
+      left: node.scrollLeft > 1,
+      right: node.scrollLeft < max - 1,
+    };
+    setTabScroll((previous) =>
+      previous.overflow === next.overflow &&
+      previous.left === next.left &&
+      previous.right === next.right
+        ? previous
+        : next,
+    );
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -132,7 +161,41 @@ export function ProjectDialog({
     if (tab && typeof tab.scrollIntoView === "function") {
       tab.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
-  }, [open, view]);
+    let observer: ResizeObserver | null = null;
+    let cancelled = false;
+    const connect = () => {
+      if (cancelled) return;
+      updateTabScroll();
+      const node = tablistRef.current;
+      if (node && !observer && typeof ResizeObserver !== "undefined") {
+        observer = new ResizeObserver(updateTabScroll);
+        observer.observe(node);
+      }
+    };
+    connect();
+    const frame =
+      typeof requestAnimationFrame === "function" ? requestAnimationFrame(connect) : undefined;
+    const timer = window.setTimeout(connect, 80);
+    if (typeof document.fonts?.ready?.then === "function") {
+      void document.fonts.ready.then(connect);
+    }
+    window.addEventListener("resize", connect);
+    return () => {
+      cancelled = true;
+      if (frame !== undefined && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(frame);
+      }
+      window.clearTimeout(timer);
+      observer?.disconnect();
+      window.removeEventListener("resize", connect);
+    };
+  }, [open, view, updateTabScroll]);
+
+  const scrollTabs = (direction: -1 | 1) => {
+    const node = tablistRef.current;
+    if (!node) return;
+    node.scrollLeft += direction * Math.max(180, node.clientWidth * 0.5);
+  };
 
   const handleOpenChange = (next: boolean) => {
     if (closing) return;
@@ -218,90 +281,54 @@ export function ProjectDialog({
             <p className="eyebrow text-vermilion">Project desk</p>
             <DialogTitle>{project.name}</DialogTitle>
             <DialogDescription id="project-dialog-description">
-              Local project settings, health, the intended style, the frames and timelines behind
-              the story, reader reveals, the derived records that need review, and continuity
-              findings.
+              Local project settings and health, plus narrative structure, world rules, themes and
+              tone, reader reveals, style, mentions, canon review, and continuity.
             </DialogDescription>
           </DialogHeader>
 
-          <div
-            className="scroll-thin mt-5 flex shrink-0 flex-nowrap items-center gap-x-1 overflow-x-auto overflow-y-hidden border-b border-rule"
-            role="tablist"
-            aria-label="Project views"
-            onKeyDown={handleTabKeyDown}
-          >
-            <TabButton
-              active={view === "project"}
-              tabId="project-tab-project"
-              panelId="project-panel-project"
-              onClick={() => onViewChange("project")}
+          <div className="mt-5 flex shrink-0 items-center gap-1 border-b border-rule">
+            {tabScroll.overflow ? (
+              <button
+                type="button"
+                aria-label="Scroll project tabs left"
+                disabled={!tabScroll.left}
+                onClick={() => scrollTabs(-1)}
+                className="flex h-7 w-6 shrink-0 items-center justify-center border border-rule bg-paper-raised text-ink-soft transition-colors hover:text-ink disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+            <div
+              ref={tablistRef}
+              className="scroll-thin flex min-w-0 flex-1 flex-nowrap items-center gap-x-1 overflow-x-auto overflow-y-hidden"
+              role="tablist"
+              aria-label="Project views"
+              onKeyDown={handleTabKeyDown}
+              onScroll={updateTabScroll}
             >
-              Project
-            </TabButton>
-            <TabButton
-              active={view === "narrative"}
-              tabId="project-tab-narrative"
-              panelId="project-panel-narrative"
-              onClick={() => onViewChange("narrative")}
-            >
-              Narrative structure
-            </TabButton>
-            <TabButton
-              active={view === "rules"}
-              tabId="project-tab-rules"
-              panelId="project-panel-rules"
-              onClick={() => onViewChange("rules")}
-            >
-              World rules
-            </TabButton>
-            <TabButton
-              active={view === "meaning"}
-              tabId="project-tab-meaning"
-              panelId="project-panel-meaning"
-              onClick={() => onViewChange("meaning")}
-            >
-              Themes &amp; tone
-            </TabButton>
-            <TabButton
-              active={view === "reveals"}
-              tabId="project-tab-reveals"
-              panelId="project-panel-reveals"
-              onClick={() => onViewChange("reveals")}
-            >
-              Reveals
-            </TabButton>
-            <TabButton
-              active={view === "style"}
-              tabId="project-tab-style"
-              panelId="project-panel-style"
-              onClick={() => onViewChange("style")}
-            >
-              Style profile
-            </TabButton>
-            <TabButton
-              active={view === "mentions"}
-              tabId="project-tab-mentions"
-              panelId="project-panel-mentions"
-              onClick={() => onViewChange("mentions")}
-            >
-              Mentions
-            </TabButton>
-            <TabButton
-              active={view === "review"}
-              tabId="project-tab-review"
-              panelId="project-panel-review"
-              onClick={() => onViewChange("review")}
-            >
-              Review
-            </TabButton>
-            <TabButton
-              active={view === "continuity"}
-              tabId="project-tab-continuity"
-              panelId="project-panel-continuity"
-              onClick={() => onViewChange("continuity")}
-            >
-              Continuity
-            </TabButton>
+              {PROJECT_TABS.map((tab) => (
+                <TabButton
+                  key={tab.view}
+                  active={view === tab.view}
+                  tabId={`project-tab-${tab.view}`}
+                  panelId={`project-panel-${tab.view}`}
+                  onClick={() => onViewChange(tab.view)}
+                >
+                  {tab.label}
+                </TabButton>
+              ))}
+            </div>
+            {tabScroll.overflow ? (
+              <button
+                type="button"
+                aria-label="Scroll project tabs right"
+                disabled={!tabScroll.right}
+                onClick={() => scrollTabs(1)}
+                className="flex h-7 w-6 shrink-0 items-center justify-center border border-rule bg-paper-raised text-ink-soft transition-colors hover:text-ink disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion"
+              >
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
           </div>
 
           <div ref={panelRef} className="scroll-thin min-h-0 flex-1 overflow-y-auto">

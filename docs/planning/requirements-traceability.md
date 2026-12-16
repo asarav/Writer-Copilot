@@ -160,10 +160,10 @@ visualization is next. The closed outline is in
 
 ### Verification references
 
-- Rust domain and persistence: `cargo test --workspace` (386 passed, 1 ignored 130k search baseline).
-- Client logic and mock: `pnpm test:web` (116 tests).
-- User flows and accessibility: `pnpm test:e2e` (65 pass, 1 opt-in perf skip); `pnpm test:a11y` (21 checks).
-- Contract bindings: `pnpm contracts:check` (180 types current).
+- Rust domain and persistence: `cargo test --workspace` (432 passed, 1 ignored 130k search baseline).
+- Client logic and mock: `pnpm test:web` (131 tests across 31 files).
+- User flows and accessibility: `pnpm test:e2e` (72 pass, 1 opt-in perf skip); `pnpm test:a11y` (23 checks).
+- Contract bindings: `pnpm contracts:check` (217 types current).
 - Production build: main chunk 445.61 kB, editor chunk 424.66 kB, browser mock chunk 140.01 kB,
   entities drawer chunk 89.15 kB, no Vite >500 kB warning.
 - Performance method: `apps/desktop/e2e/perf.spec.ts`; aggregate with `pnpm perf:aggregate`.
