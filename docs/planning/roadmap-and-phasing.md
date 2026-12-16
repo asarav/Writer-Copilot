@@ -110,7 +110,13 @@ change. Phase 5.3 is delivered in [`phase-5.3-plan.md`](phase-5.3-plan.md): auth
 visual canon boards and mood boards in the **Visuals** Library/Boards studio with ADR 0032 and
 schema 20. Phase 5.4 is delivered in [`phase-5.4-plan.md`](phase-5.4-plan.md): structured-data
 location maps in the **Narrative structure** **Map** section with region overrides, ADR 0033,
-and schema 21. VZ-003 completes. Phase 5.5 retrieved image providers remains deferred.
+and schema 21. VZ-003 completes. Phase 5.5 retrieved image providers remains deferred. The
+2026-12-16 product gap slices are delivered in
+[`product-gap-plan.md`](product-gap-plan.md): project archive and DOCX export (ADR 0034), offline
+editorial signals with schema 22 (ADR 0035), record search plus Start here/Terms, batch review
+(ADR 0036), and project lifecycle plus chapter split (ADR 0037). PDF/EPUB, freeform board layout,
+model/generative AI, and native Windows smoke/performance CI remain deferred with updated
+triggers in [`deferred-work.md`](deferred-work.md).
 
 Historical note: Phase 4.3 was the previous checkpoint (ADR 0027, schema 16).
 

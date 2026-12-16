@@ -412,3 +412,16 @@ and are audited as `location_map.placement_saved` or `location_map.placement_cle
 never change entities, world profiles, scenes, events, transitions, or the manuscript. Schema
 version is 21. See [ADR 0033](../adr/0033-location-maps.md) and
 [location-maps.md](../components/location-maps.md).
+
+**Product gap slice (schema 22):** `editorial_signals` stores deterministic offline editorial
+signals for committed manuscript text: id, project_id, document_id, revision_id, block_id,
+block_index, char_start, char_end, rule, detail, excerpt, status (`open`, `intentional`,
+`dismissed`), created_at, and updated_at, with indexes on project/status and document, and
+constraints on rule and status. Rules are `long_paragraph` (180 words), `long_sentence` (45
+words), `repeated_opening` (three consecutive same-opening sentences), and `filler_phrase`
+(versioned phrase list). Chapter metrics (average sentence length, dialogue share) are derived
+in the same read model, not stored as quality scores. Rescans replace open rows and keep
+terminal author decisions, marking signals whose revision or anchor changed as stale. No model
+provider or network call exists; ADR 0035 defines the provider boundary. Project archive
+(`.wcparchive`, DOCX export), record search, batch review, lifecycle operations, and chapter
+split add no schema change beyond 22 and are documented in ADR 0034, ADR 0036, and ADR 0037.

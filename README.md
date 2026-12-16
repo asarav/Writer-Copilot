@@ -6,20 +6,22 @@ A local-first, open-source creative environment for fiction writers. The product
 
 Screenshots use the seeded demo project in the browser preview.
 
-| Writing workspace                                                                                                         | Story graph                                                                                                          |
-| ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| ![Writing workspace with the manuscript sidebar, chapter editor, and save status](docs/screenshots/writing-workspace.png) | ![Story graph in Narrative structure with a selected location and its connections](docs/screenshots/story-graph.png) |
-| **Timeline**                                                                                                              | **Map**                                                                                                              |
-| ![Timeline in Narrative structure with ordered rows and selected scene details](docs/screenshots/timeline.png)            | ![Location map grouped by region with a selected location and linked records](docs/screenshots/map.png)              |
-| **Visuals library**                                                                                                       | **Visual canon board**                                                                                               |
-| ![Visuals library showing local assets with separate canon and publication-rights states](docs/screenshots/visuals.png)   | ![Visual canon board with grouped cards and a selected asset preview](docs/screenshots/boards.png)                   |
-| **Mood board**                                                                                                            |                                                                                                                      |
-| ![Mood board with an exploratory marker and a selected asset preview](docs/screenshots/boards-mood.png)                   |                                                                                                                      |
+| Writing workspace                                                                                                         | Story graph                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| ![Writing workspace with the manuscript sidebar, chapter editor, and save status](docs/screenshots/writing-workspace.png) | ![Story graph in Narrative structure with a selected location and its connections](docs/screenshots/story-graph.png)               |
+| **Timeline**                                                                                                              | **Map**                                                                                                                            |
+| ![Timeline in Narrative structure with ordered rows and selected scene details](docs/screenshots/timeline.png)            | ![Location map grouped by region with a selected location and linked records](docs/screenshots/map.png)                            |
+| **Visuals library**                                                                                                       | **Visual canon board**                                                                                                             |
+| ![Visuals library showing local assets with separate canon and publication-rights states](docs/screenshots/visuals.png)   | ![Visual canon board with grouped cards and a selected asset preview](docs/screenshots/boards.png)                                 |
+| **Mood board**                                                                                                            | **Project desk**                                                                                                                   |
+| ![Mood board with an exploratory marker and a selected asset preview](docs/screenshots/boards-mood.png)                   | ![Project desk Overview with the Start here card, health check, archive, and lifecycle actions](docs/screenshots/project-desk.png) |
+| **Review and editorial signals**                                                                                          |                                                                                                                                    |
+| ![Review tab with the shared review queue and deterministic editorial signals](docs/screenshots/review-tab.png)           |                                                                                                                                    |
 
 ## Implementation status
 
-The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6, 4.1–4.5, and
-5.1–5.4**:
+The repository currently implements the **M0–M3 foundation, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4,
+and the 2026-12-16 product gap slices**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -34,8 +36,11 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–3.
   exact-phrase, whole-word, and match-case rules, current/historical/all revision scopes,
   linked-record filters, stable grouped results, exact block and character-range jumps, a
   read-only historical viewer, and a rebuildable derived index.
-- **Import/export:** TXT, Markdown, and DOCX import with original-source preservation and explicit
-  conversion warnings; deterministic Markdown and TXT export from committed revisions.
+- **Import/export and archives:** TXT, Markdown, and DOCX import with original-source
+  preservation and explicit conversion warnings; deterministic Markdown, TXT, and DOCX export
+  from committed reading order; portable `.wcparchive` export/inspection/import with SHA-256
+  checks, staged migration with a pre-migration backup, no overwrite, and missing-file
+  reconciliation. PDF and EPUB stay deferred.
 - **Narrative knowledge:** author-entered entities, aliases that preserve ambiguity, facts,
   directed and symmetric relationships, nested frames, story timelines and branches, scenes tied
   to committed manuscript blocks, events, static location and organization world profiles, one
@@ -46,9 +51,11 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–3.
   terminal reject. Dialogue review supports a speaker, optional addressee, correction, and
   ambiguity-preserving candidates. Extraction never overwrites author-entered records, and no
   model call is used.
-- **Shared review queue:** one read-model queue over mentions, scene and event proposals, and
-  dialogue, with shared status words, kind/status/chapter/age filters, independent counts, the
-  existing review dialogs, and source return. Batch review actions are deferred.
+- **Shared review queue and batch review:** one read-model queue over mentions, scene and event
+  proposals, dialogue, and editorial signals, with shared status words, kind/status/chapter/age
+  filters, independent counts, existing review dialogs, and source return. The queue and
+  Continuity support batch actions with per-item outcomes, skip reasons, and normal plus batch
+  audit events.
 - **Continuity analysis:** deterministic findings over confirmed facts, linked scenes and events,
   and shared event participants; both sides with source passages; terminal confirm or dismiss
   that survives rescans; stale sources disabled; no model call and no canon edits.
@@ -122,6 +129,14 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–3.
   typed commands are audited and never edit entities, profiles, scenes, events, transitions, or
   the manuscript. No map tiles, geocoding, coordinates, drag placement, or external requests
   exist. ADR 0033 and [`phase-5.4-plan.md`](docs/planning/phase-5.4-plan.md) cover this slice.
+- **Product gap slices:** deterministic offline editorial signals (long paragraphs, long
+  sentences, repeated openings, possible filler phrases, chapter metrics) in the **Review** tab
+  with intentional/dismiss decisions, source jumps, and stale detection; read-only global record
+  search over active structured records in the **Go to** palette (manuscript prose search stays
+  separate); a dismissible **Start here** guide and **Terms** glossary; project rename,
+  duplicate, relocate, app-level archive/restore, and chapter split with appended revisions and
+  preserved block IDs. No AI, model call, external request, telemetry, or automatic manuscript
+  change is added.
 - **Visual library filter cleanup:** the Visuals library filters are compact labeled Type, Rights,
   and Canon selects with counts, keeping search, reset, and result summary without pushing the
   gallery below the fold.
@@ -186,6 +201,11 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/components/visual-boards.md`](docs/components/visual-boards.md): author-curated visual canon and mood boards, layout, rules, and accessibility.
 - [`docs/components/location-maps.md`](docs/components/location-maps.md): region-based location maps, inheritance, commands, UI, and accessibility.
 - [`docs/planning/product-assessment.md`](docs/planning/product-assessment.md): strengths, gaps, and recommended next order after Phase 5.4.
+- [`docs/planning/product-gap-plan.md`](docs/planning/product-gap-plan.md): archive/DOCX, editorial signals, record search, batch review, and lifecycle/split plan and verification.
+- [`docs/components/project-archive.md`](docs/components/project-archive.md): archive format, import validation, DOCX export, and commands.
+- [`docs/components/editorial-signals.md`](docs/components/editorial-signals.md): deterministic rules, schema 22, stale detection, and provider boundary.
+- [`docs/components/record-search-and-learning.md`](docs/components/record-search-and-learning.md): record search bounds, Start here card, and Terms glossary.
+- [`docs/components/batch-review.md`](docs/components/batch-review.md): batch outcomes, skip reasons, and audit behavior.
 - [`docs/modules/writing-studio.md`](docs/modules/writing-studio.md): manuscript editing, project organization, imports, revisions, and exports.
 - [`docs/modules/narrative-intelligence.md`](docs/modules/narrative-intelligence.md): evidence-backed narrative representation.
 - [`docs/modules/story-meaning.md`](docs/modules/story-meaning.md): themes, message, emotional architecture, tone, and narrative identity.

@@ -10,7 +10,8 @@ repository. Tool-specific files under `.github/`, `.cline/`, `.cursor/`, `.kilo/
 ## Project
 
 Writer Copilot is a local-first, open-source creative environment for fiction writers. The current
-implementation covers milestones M0–M3 and Phases 2.1–3.6, 4.1–4.5, and 5.1–5.4: engineering
+implementation covers milestones M0–M3, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4, and the 2026-12-16
+product gap slices: engineering
 foundation, project lifecycle, the writing core (editor, recovery drafts, append-only revisions,
 snapshots, restore, basic diff), document archival and ordering, in-editor find/replace, offline
 search, manuscript import/export, entities and aliases, facts and evidence, relationships,
@@ -60,7 +61,12 @@ profiles, and **Map** as the fourth **Narrative structure** section with derived
 author-overridden regions, roving keyboard focus, inspector and linked records, table fallback,
 region dialog, source return, and list-first 760×900 layout; ADR 0033 and
 [`phase-5.4-plan.md`](docs/planning/phase-5.4-plan.md). VZ-003 completes; Phase 5.5 retrieved image
-providers remain deferred. See [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md)
+providers remain deferred. The product gap slices are delivered: project archive and deterministic
+DOCX export (ADR 0034), offline deterministic editorial signals with schema 22 and no provider
+calls (ADR 0035), read-only global record search with Start here and Terms, batch review with
+per-item outcomes (ADR 0036), and project rename/duplicate/archive/relocation plus chapter split
+(ADR 0037); see [`product-gap-plan.md`](docs/planning/product-gap-plan.md). See
+[`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md)
 and [`docs/planning/product-assessment.md`](docs/planning/product-assessment.md).
 The long-term product vision lives in
 [`MASTER-SPEC.md`](MASTER-SPEC.md) and the component specifications in
@@ -271,16 +277,18 @@ Freebuff reads this file and `.agents/skills` directly.
 - Windows is the only runtime-tested desktop target. Ubuntu CI and macOS build-only support are
   configured but not yet exercised as daily drivers.
 - One project per window; no multi-window or multi-project workspace.
-- No DOCX/PDF/EPUB export, project archive, character arcs, automatic world rules or simulations,
-  or AI features yet. Those are later milestones.
+- PDF/EPUB export, character arcs, automatic world rules or simulations, freeform board layout,
+  and model or generative AI features remain deferred. ADR 0007 and provider consent stay open.
 - The project tree supports books, chapters, and one level of nested documents. Archival,
-  restore, and keyboard-accessible up/down ordering exist; drag-and-drop, multi-level nesting, and
-  project rename/duplicate/relocation are not implemented.
+  restore, chapter split, and keyboard-accessible up/down ordering exist; drag-and-drop and
+  multi-level nesting are not implemented. Project rename, duplicate, archive/restore, and
+  relocation exist in the Project desk.
 - Search indexes committed text only. It is literal lexical search with optional phrase,
   whole-word, and match-case rules, revision scopes, and linked-record filters; it is not
-  semantic.
-- Import supports TXT, Markdown, and DOCX locally; one file becomes one chapter. DOCX export, PDF,
-  EPUB, project archive, and multi-document import are not implemented.
+  semantic. Global record search is a separate read-only lookup over active structured records.
+- Import supports TXT, Markdown, and DOCX locally; one file becomes one chapter. Export supports
+  Markdown, TXT, and deterministic DOCX; `.wcparchive` export/import covers local portability.
+  PDF, EPUB, and multi-document import are not implemented.
 - Revision diff is paragraph-level and bounded; it is a comprehension aid, not a merge tool.
 - The browser preview mock is not a persistence guarantee. It exists for design work and tests.
 - Native desktop smoke tests (WebdriverIO/tauri-driver) are documented but not implemented.

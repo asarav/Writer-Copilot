@@ -6,7 +6,8 @@ decisions live in [`docs/adr`](../adr/README.md).
 
 ## Current state
 
-Milestones M0–M3 and Phases 2.1–3.6, 4.1–4.5, and 5.1–5.4 are implemented:
+Milestones M0–M3, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4, and the 2026-12-16 product gap slices
+(ADR 0034–0037, schema 22) are implemented:
 
 - engineering foundation (Tauri 2, Rust, React, tooling, agent harness);
 - project lifecycle (manifest, lock, SQLite, create/open/close/recent, health, backup);
@@ -142,21 +143,26 @@ mock parity, explicit exploratory markers, accessible ordered layout, and confir
 deletion. Phase 5.4 is delivered with ADR 0033 and schema version 21: structured-data location
 maps in the **Narrative structure** **Map** section, three commands, mock parity and demo seed,
 region inheritance and overrides, accessible schematic/table/inspector/dialog, and source return;
-VZ-003 completes and Phase 5.5 retrieved image providers remain deferred. See
-[`phase-5.4-plan.md`](../planning/phase-5.4-plan.md) and
-[`docs/planning/product-assessment.md`](../planning/product-assessment.md). DOCX/PDF/EPUB export,
-project archive, AI, character arcs, simulations and automatic rule evaluation, and publication
-are later. Deferred work and its triggers live in
-[`docs/planning/deferred-work.md`](../planning/deferred-work.md).
+VZ-003 completes and Phase 5.5 retrieved image providers remain deferred. The product gap slices
+are delivered in [`product-gap-plan.md`](../planning/product-gap-plan.md): `.wcparchive`
+export/inspect/import with checksums, migration backup, no overwrite, and missing-file handling;
+deterministic DOCX export from committed reading order (ADR 0034); deterministic offline
+editorial signals in schema 22 with the Review-tab surface and honest no-AI copy (ADR 0035);
+read-only global record search in Go to plus the Start here card and Terms glossary; batch review
+with per-item outcomes and normal plus batch audit (ADR 0036); and project rename, duplicate,
+archive/restore, relocation, and chapter split at a top-level block boundary (ADR 0037). PDF,
+EPUB, freeform board layout, model or generative AI, and native Windows smoke/performance CI
+remain deferred. See [`docs/planning/product-assessment.md`](../planning/product-assessment.md)
+and [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Next actions
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
-2. Follow the recommended order in
-   [`docs/planning/product-assessment.md`](../planning/product-assessment.md): full project
-   archive export/import with asset reconciliation first, then Phase 6 consent-gated editorial
-   intelligence, then batch review, cross-tab record search, and lifecycle work. Keep Phase 5.5
-   retrieved image providers and VZ-004/VZ-005 deferred until their triggers.
+2. Keep the approved product gap slices stable and follow the remaining triggers in
+   [`docs/planning/deferred-work.md`](../planning/deferred-work.md): PDF/EPUB in Publication
+   Studio, freeform board layout behind a layout ADR, model or generative intelligence behind
+   ADR 0007 and provider consent, and native Windows smoke/performance CI on a dedicated runner.
+   Keep Phase 5.5 retrieved image providers and VZ-004/VZ-005 deferred until their triggers.
 3. Keep mention, extraction, dialogue, and continuity scans explicit. They never run on open,
    typing, autosave, or commit.
 
@@ -183,11 +189,11 @@ The browser preview is a design and test harness. It uses `localStorage` and a m
 
 ```sh
 pnpm check               # format, lint, typecheck, Rust + web tests, agent config
-pnpm test:rust           # cargo test --workspace (486 pass)
-pnpm test:web            # Vitest (204 tests across 45 files)
-pnpm test:e2e            # Playwright flows (89 pass, 1 opt-in perf skip)
-pnpm test:a11y           # Playwright + axe (28 checks, reduced motion)
-pnpm contracts:check     # generated DTO freshness (246 types)
+pnpm test:rust           # cargo test --workspace (526 pass, 1 ignored)
+pnpm test:web            # Vitest (211 tests across 47 files)
+pnpm test:e2e            # Playwright flows (96 pass, 1 opt-in perf skip)
+pnpm test:a11y           # Playwright + axe (30 checks, reduced motion)
+pnpm contracts:check     # generated DTO freshness (274 types)
 pnpm agents:check        # generated agent adapter freshness and links
 pnpm perf:aggregate      # summarize the last five 130k baseline runs
 ```

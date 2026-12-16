@@ -8,6 +8,19 @@ versioning once public releases begin.
 
 ### Added
 
+- Product gap slices (2026-12-16): portable `.wcparchive` export/inspect/import with SHA-256 and
+  size checks, safe path rules, staged migration with a pre-migration backup, no overwrite, and
+  missing-file reconciliation; deterministic local DOCX export from committed reading order with
+  unsupported-construct reporting; offline deterministic editorial signals in schema 22
+  (`editorial_signals`) with long paragraph, long sentence, repeated opening, possible filler
+  phrase, and chapter metrics, Review-tab actions, source jumps, and stale detection; read-only
+  global record search in the Go to palette; dismissible Start here card and Terms glossary;
+  batch review for the shared queue and continuity with per-item outcomes and normal plus batch
+  audit; and project rename, duplicate, app-level archive/restore, relocation, and chapter split
+  with appended revisions and preserved block IDs. ADRs 0034–0037,
+  `product-gap-plan.md`, component docs, Rust/mock/RTL/Playwright/axe coverage. No external
+  requests, telemetry, model calls, or automatic manuscript changes.
+
 - Phase 5.4 structured-data location maps with schema version 21. Migration
   `0021_location_map_placements.sql` adds `location_map_placements` with one optional region
   override per active location (region label ≤80, unique project/entity, restrictive entity

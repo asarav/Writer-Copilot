@@ -2398,3 +2398,56 @@ writing desk`). No release tag yet. `CHANGELOG.md` tracks unreleased changes.
    path is end-to-end covered.
 3. Begin M3 (search, import/export) only after the foundation gates are green and an ADR is
    accepted for the import conversion stack.
+
+## 2026-12-16 — Product gap slices (ADR 0034–0037, schema 22)
+
+### Delivered
+
+- Stage 1 project archive and DOCX export: `project_archive.rs`/`domain/project_archive.rs` and
+  `docx_writer.rs`, three typed archive commands, DOCX added to export, Overview/Home archive
+  dialogs, asset-files health check, and Rust/mock/RTL/Playwright/axe coverage. Exports include
+  `archive.json`, `project.json`, a SQLite backup, and referenced revisions/imports/assets with
+  SHA-256 and size metadata; locks, drafts, backups, exports, and caches are excluded. Import
+  validates paths/checksums/duplicates/symlinks, rejects existing destinations and open
+  projects, stages migrations with a pre-migration backup, and reports missing assets while
+  blocking missing required files.
+- Stage 2 offline editorial signals: schema 22 `editorial_signals` migration and v21→v22 test,
+  deterministic long paragraph/sentence, repeated opening, possible filler phrase rules, chapter
+  metrics, stale detection, Review-tab section with source jumps and intentional/dismiss
+  decisions, and honest no-AI copy. No provider calls or automatic edits.
+- Stage 3 global record search and learning: read-only `search_records` over active structured
+  records (not manuscript prose), Go to palette record group with debounce/loading/error/no-match,
+  Start here card with persisted dismissal, and Terms glossary.
+- Stage 4 batch review: `batch_review.rs` reusing single-record services per item with per-item
+  outcomes, skip reasons, normal plus batch audit, selection on the review queue and Continuity,
+  confirmation/results dialog, and filter-change selection clearing.
+- Stage 5 lifecycle and chapter split: `project_lifecycle.rs` rename, duplicate with rewritten
+  project IDs, app-level archive/restore, staged relocation, and chapter split at a top-level
+  block boundary with appended source revision and preserved block IDs; lifecycle/split dialogs,
+  Overview actions, and Home archived-project restore.
+- Contracts regenerated to 274 types; AGENTS/adapters synced; data model, roadmap, traceability,
+  deferred work, README, CHANGELOG, handoff, screenshots, and component docs updated.
+
+### Verification
+
+- `pnpm format`: clean.
+- `pnpm check`: passes (format check, ESLint, Tauri clippy with `-D warnings`, typecheck, Rust
+  workspace tests, Vitest, and agent validation).
+- `pnpm test:rust`: **526 passed, 1 ignored** (130k search baseline).
+- `pnpm test:web`: **211 passed across 47 files**.
+- `pnpm contracts:check`: **274 types current**.
+- `pnpm build`: passes; main chunk 470.48 kB, editor chunk 424.66 kB, browser mock chunk
+  227.92 kB, entities drawer chunk 66.40 kB, Project dialog chunk 299.32 kB; no Vite >500 kB
+  warning.
+- `pnpm test:e2e`: **96 passed, 1 skipped** (opt-in 130k perf baseline).
+- `pnpm test:a11y`: **30 passed** with reduced motion.
+- Manual screenshot/audit refresh at 1440×1000, 1280×800, and 760×900: refreshed
+  `docs/screenshots/` and checked new Overview/Review surfaces for overflow and bounds.
+
+### Known limitations
+
+- PDF/EPUB export, freeform board layout, model or generative AI (ADR 0007 and provider consent
+  remain open), and native Windows smoke/performance CI stay deferred with updated triggers.
+- Browser mock archive export returns a deterministic preview result rather than a real ZIP;
+  real checksum/migration behavior is covered by Rust tests.
+- Native Windows desktop smoke tests are still documented but not implemented.
