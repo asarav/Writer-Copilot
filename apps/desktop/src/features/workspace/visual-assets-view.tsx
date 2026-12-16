@@ -12,7 +12,6 @@ import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";
 import { isEditableTarget } from "@/lib/keyboard";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { VisualAssetCard } from "@/features/workspace/visual-asset-card";
 import {
@@ -49,14 +48,6 @@ function searchableText(asset: VisualAsset): string {
     .join(" ")
     .toLocaleLowerCase();
 }
-
-const chipClass = (active: boolean) =>
-  cn(
-    "border px-2 py-1 font-mono text-micro uppercase tracking-[0.1em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion",
-    active
-      ? "border-ink bg-ink text-paper"
-      : "border-rule text-ink-soft hover:border-rule-strong hover:text-ink",
-  );
 
 export function VisualAssetsView() {
   const queryClient = useQueryClient();
@@ -151,27 +142,7 @@ export function VisualAssetsView() {
     form?.mode === "edit" ? assets.find((asset) => asset.id === form.assetId) : undefined;
 
   return (
-    <div
-      role="tabpanel"
-      id="project-panel-visuals"
-      aria-labelledby="project-tab-visuals"
-      className="p-6"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="max-w-2xl">
-          <h2 className="font-serif text-[1.6rem] leading-tight text-ink">Visuals</h2>
-          <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-            Keep local images, provenance notes, and links to story entities. Mark visual canon
-            yourself and clear publication rights separately. Images stay on this computer; nothing
-            is fetched or generated automatically.
-          </p>
-        </div>
-        <Button size="sm" variant="outline" onClick={() => setForm({ mode: "import" })}>
-          <Plus className="h-3 w-3" aria-hidden="true" />
-          Add visual
-        </Button>
-      </div>
-
+    <div>
       {assetsQuery.isPending ? (
         <div className="mt-5 flex items-center gap-2 text-sm text-ink-soft">
           <Loader2 className="h-4 w-4 animate-spin text-vermilion" aria-hidden="true" />
@@ -207,122 +178,96 @@ export function VisualAssetsView() {
         </div>
       ) : (
         <>
-          <div className="mt-4">
-            <label htmlFor="visual-asset-search" className="eyebrow block text-ink-soft">
-              Search
-            </label>
-            <div className="relative mt-1 max-w-xl">
-              <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-faint"
-                aria-hidden="true"
-              />
-              <input
-                ref={searchRef}
-                id="visual-asset-search"
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search titles, descriptions, provenance, or linked entities"
-                autoComplete="off"
-                className="h-9 w-full border border-rule bg-paper-raised pl-8 pr-2 text-sm text-ink placeholder:text-ink-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion"
-              />
-            </div>
-            <p className="mt-1 text-meta text-ink-faint">Press / to search the visual library.</p>
-          </div>
-
-          <div className="-mx-1 mt-4 space-y-2 border-b border-rule/60 px-1 py-2">
-            <div className="flex flex-wrap items-start gap-2">
-              <span className="w-16 shrink-0 pt-1 font-mono text-micro uppercase tracking-[0.11em] text-ink-soft">
-                Type
-              </span>
-              <div
-                className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5"
-                role="group"
-                aria-label="Filter visual assets by type"
-              >
-                <button
-                  type="button"
-                  aria-pressed={typeFilter === "all"}
-                  onClick={() => setTypeFilter("all")}
-                  className={chipClass(typeFilter === "all")}
+          <div className="mt-3 grid grid-cols-1 gap-3 border-b border-rule/60 pb-3 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.8fr)_repeat(3,minmax(0,1fr))]">
+            <div className="sm:col-span-3 lg:col-span-1">
+              <label htmlFor="visual-asset-search" className="eyebrow block text-ink-soft">
+                Search
+              </label>
+              <div className="mt-1 flex items-center gap-2">
+                <div className="relative min-w-0 flex-1">
+                  <Search
+                    className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-faint"
+                    aria-hidden="true"
+                  />
+                  <input
+                    ref={searchRef}
+                    id="visual-asset-search"
+                    type="search"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Search visuals"
+                    autoComplete="off"
+                    className="h-9 w-full border border-rule bg-paper-raised pl-8 pr-2 text-sm text-ink placeholder:text-ink-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion"
+                  />
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-9 shrink-0"
+                  onClick={() => setForm({ mode: "import" })}
                 >
-                  All types · {formatNumber(typeCount("all"))}
-                </button>
+                  <Plus className="h-3 w-3" aria-hidden="true" />
+                  Add visual
+                </Button>
+              </div>
+              <p className="mt-1 text-meta text-ink-faint">Press / to search the visual library.</p>
+            </div>
+            <div>
+              <label htmlFor="visual-filter-type" className="eyebrow block text-ink-soft">
+                Type
+              </label>
+              <select
+                id="visual-filter-type"
+                value={typeFilter}
+                onChange={(event) => setTypeFilter(event.target.value as TypeFilter)}
+                className="mt-1 h-9 w-full border border-rule bg-paper-raised px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion"
+              >
+                <option value="all">All types · {formatNumber(typeCount("all"))}</option>
                 {VISUAL_ASSET_TYPES.filter(
                   (type) => typeCount(type) > 0 || typeFilter === type,
                 ).map((type) => (
-                  <button
-                    key={type}
-                    type="button"
-                    aria-pressed={typeFilter === type}
-                    onClick={() => setTypeFilter(type)}
-                    className={chipClass(typeFilter === type)}
-                  >
+                  <option key={type} value={type}>
                     {VISUAL_ASSET_TYPE_LABELS[type]} · {formatNumber(typeCount(type))}
-                  </button>
+                  </option>
                 ))}
-              </div>
+              </select>
             </div>
-            <div className="flex flex-wrap items-start gap-2">
-              <span className="w-16 shrink-0 pt-1 font-mono text-micro uppercase tracking-[0.11em] text-ink-soft">
+            <div>
+              <label htmlFor="visual-filter-rights" className="eyebrow block text-ink-soft">
                 Rights
-              </span>
-              <div
-                className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5"
-                role="group"
-                aria-label="Filter visual assets by publication rights"
+              </label>
+              <select
+                id="visual-filter-rights"
+                value={publicationFilter}
+                onChange={(event) => setPublicationFilter(event.target.value as PublicationFilter)}
+                className="mt-1 h-9 w-full border border-rule bg-paper-raised px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion"
               >
-                <button
-                  type="button"
-                  aria-pressed={publicationFilter === "all"}
-                  onClick={() => setPublicationFilter("all")}
-                  className={chipClass(publicationFilter === "all")}
-                >
-                  All rights · {formatNumber(publicationCount("all"))}
-                </button>
+                <option value="all">All rights · {formatNumber(publicationCount("all"))}</option>
                 {VISUAL_ASSET_PUBLICATIONS.map((status) => (
-                  <button
-                    key={status}
-                    type="button"
-                    aria-pressed={publicationFilter === status}
-                    onClick={() => setPublicationFilter(status)}
-                    className={chipClass(publicationFilter === status)}
-                  >
+                  <option key={status} value={status}>
                     {VISUAL_ASSET_PUBLICATION_LABELS[status]} ·{" "}
                     {formatNumber(publicationCount(status))}
-                  </button>
+                  </option>
                 ))}
-              </div>
+              </select>
             </div>
-            <div className="flex flex-wrap items-start gap-2">
-              <span className="w-16 shrink-0 pt-1 font-mono text-micro uppercase tracking-[0.11em] text-ink-soft">
+            <div>
+              <label htmlFor="visual-filter-canon" className="eyebrow block text-ink-soft">
                 Canon
-              </span>
-              <div
-                className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5"
-                role="group"
-                aria-label="Filter visual assets by canon status"
+              </label>
+              <select
+                id="visual-filter-canon"
+                value={lifecycleFilter}
+                onChange={(event) => setLifecycleFilter(event.target.value as LifecycleFilter)}
+                className="mt-1 h-9 w-full border border-rule bg-paper-raised px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion"
               >
-                <button
-                  type="button"
-                  aria-pressed={lifecycleFilter === "all"}
-                  onClick={() => setLifecycleFilter("all")}
-                  className={chipClass(lifecycleFilter === "all")}
-                >
-                  All statuses · {formatNumber(lifecycleCount("all"))}
-                </button>
+                <option value="all">All statuses · {formatNumber(lifecycleCount("all"))}</option>
                 {VISUAL_ASSET_LIFECYCLES.map((status) => (
-                  <button
-                    key={status}
-                    type="button"
-                    aria-pressed={lifecycleFilter === status}
-                    onClick={() => setLifecycleFilter(status)}
-                    className={chipClass(lifecycleFilter === status)}
-                  >
+                  <option key={status} value={status}>
                     {VISUAL_ASSET_LIFECYCLE_LABELS[status]} · {formatNumber(lifecycleCount(status))}
-                  </button>
+                  </option>
                 ))}
-              </div>
+              </select>
             </div>
           </div>
 

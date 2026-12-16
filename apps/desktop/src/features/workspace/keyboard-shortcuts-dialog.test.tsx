@@ -8,7 +8,7 @@ describe("KeyboardShortcutsDialog", () => {
     expect(screen.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeInTheDocument();
     expect(screen.getByText("Commit a revision of the open chapter")).toBeInTheDocument();
     expect(
-      screen.getByText("Filter the entity, scene, event, visual, or story map list"),
+      screen.getByText("Focus search or filters in the open list or board view"),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Move through lists, story graph nodes, and Project tabs"),

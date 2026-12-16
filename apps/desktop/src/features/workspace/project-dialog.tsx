@@ -43,7 +43,7 @@ import { ContinuityView } from "@/features/workspace/continuity-view";
 import { ReaderRevealsView } from "@/features/workspace/reader-reveals-view";
 import { WorldRulesView } from "@/features/workspace/world-rules-view";
 import { MeaningView } from "@/features/workspace/meaning-view";
-import { VisualAssetsView } from "@/features/workspace/visual-assets-view";
+import { VisualsStudioView } from "@/features/workspace/visual-studio-view";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 interface ProjectDialogProps {
@@ -368,7 +368,7 @@ export function ProjectDialog({
             ) : view === "meaning" ? (
               <MeaningView documents={documents} onOpenSource={onMeaningSource} />
             ) : view === "visuals" ? (
-              <VisualAssetsView />
+              <VisualsStudioView />
             ) : view === "review" ? (
               <ReviewQueueView
                 documents={documents}

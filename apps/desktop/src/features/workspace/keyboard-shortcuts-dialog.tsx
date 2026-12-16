@@ -24,7 +24,7 @@ const SHORTCUT_GROUPS: Array<{
       { keys: ["Ctrl/Cmd", "Shift", "E"], description: "Open story entities" },
       {
         keys: ["/"],
-        description: "Filter the entity, scene, event, visual, or story map list",
+        description: "Focus search or filters in the open list or board view",
       },
       {
         keys: ["Arrow keys", "Home", "End"],

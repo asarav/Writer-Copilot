@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { EntitySummary } from "@writer-copilot/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { VISUAL_SAMPLE_IMAGES } from "@/lib/visual-sample-images";
-import { VisualAssetsView } from "@/features/workspace/visual-assets-view";
+import { VisualsStudioView } from "@/features/workspace/visual-studio-view";
 
 function renderVisuals() {
   const client = new QueryClient({
@@ -13,7 +13,7 @@ function renderVisuals() {
   });
   return render(
     <QueryClientProvider client={client}>
-      <VisualAssetsView />
+      <VisualsStudioView />
     </QueryClientProvider>,
   );
 }
@@ -41,7 +41,7 @@ beforeEach(async () => {
   });
 });
 
-describe("VisualAssetsView", () => {
+describe("VisualsStudioView library", () => {
   it("shows seeded assets with separate canon and rights badges and filters with counts", async () => {
     const user = userEvent.setup();
     renderVisuals();
@@ -59,22 +59,18 @@ describe("VisualAssetsView", () => {
     expect(within(house).getByText("Canon: Candidate")).toBeInTheDocument();
     expect(within(house).getByText("Rights: Not cleared")).toBeInTheDocument();
 
-    const typeFilters = screen.getByRole("group", { name: "Filter visual assets by type" });
-    const canonFilters = screen.getByRole("group", {
-      name: "Filter visual assets by canon status",
-    });
-    expect(within(typeFilters).getByRole("button", { name: "All types · 3" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(within(typeFilters).getByRole("button", { name: "Map · 1" })).toBeInTheDocument();
-    expect(within(canonFilters).getByRole("button", { name: "All statuses · 3" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(within(canonFilters).getByRole("button", { name: "Published · 0" })).toBeInTheDocument();
+    const typeSelect = screen.getByLabelText("Type") as HTMLSelectElement;
+    const canonSelect = screen.getByLabelText("Canon") as HTMLSelectElement;
+    expect(typeSelect).toHaveValue("all");
+    expect(within(typeSelect).getByRole("option", { name: "All types · 3" })).toBeInTheDocument();
+    expect(within(typeSelect).getByRole("option", { name: "Map · 1" })).toBeInTheDocument();
+    expect(canonSelect).toHaveValue("all");
+    expect(
+      within(canonSelect).getByRole("option", { name: "All statuses · 3" }),
+    ).toBeInTheDocument();
+    expect(within(canonSelect).getByRole("option", { name: "Published · 0" })).toBeInTheDocument();
 
-    await user.click(within(typeFilters).getByRole("button", { name: "Map · 1" }));
+    await user.selectOptions(typeSelect, "map");
     await waitFor(() =>
       expect(
         screen.queryByRole("listitem", { name: "Visual asset: Mara at the tideline" }),
@@ -83,16 +79,14 @@ describe("VisualAssetsView", () => {
     expect(await expectCard("Chart of the missing road")).toBeInTheDocument();
     expect(screen.getByText("Showing 1 of 3 visual assets")).toBeInTheDocument();
 
-    await user.click(within(canonFilters).getByRole("button", { name: "Candidate · 1" }));
+    await user.selectOptions(canonSelect, "candidate");
     expect(await screen.findByText("No visual assets match these filters.")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Reset filters" })).toHaveLength(1);
     await user.click(screen.getByRole("button", { name: "Reset filters" }));
     expect(await expectCard("Mara at the tideline")).toBeInTheDocument();
     expect(await expectCard("The house that moved")).toBeInTheDocument();
-    expect(within(typeFilters).getByRole("button", { name: "All types · 3" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(typeSelect).toHaveValue("all");
+    expect(canonSelect).toHaveValue("all");
   });
 
   it("shows an empty state for a new project and returns focus after cancel", async () => {
@@ -388,21 +382,19 @@ describe("VisualAssetsView", () => {
     expect(screen.getAllByRole("listitem", { name: /^Visual asset:/ })).toHaveLength(3);
 
     const search = screen.getByLabelText("Search");
-    const rightsFilters = screen.getByRole("group", {
-      name: "Filter visual assets by publication rights",
-    });
-    expect(within(rightsFilters).getByRole("button", { name: "All rights · 3" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    const rightsSelect = screen.getByLabelText("Rights") as HTMLSelectElement;
+    expect(rightsSelect).toHaveValue("all");
     expect(
-      within(rightsFilters).getByRole("button", { name: "Unreviewed · 1" }),
+      within(rightsSelect).getByRole("option", { name: "All rights · 3" }),
     ).toBeInTheDocument();
     expect(
-      within(rightsFilters).getByRole("button", { name: "Cleared for publication · 1" }),
+      within(rightsSelect).getByRole("option", { name: "Unreviewed · 1" }),
     ).toBeInTheDocument();
     expect(
-      within(rightsFilters).getByRole("button", { name: "Not cleared · 1" }),
+      within(rightsSelect).getByRole("option", { name: "Cleared for publication · 1" }),
+    ).toBeInTheDocument();
+    expect(
+      within(rightsSelect).getByRole("option", { name: "Not cleared · 1" }),
     ).toBeInTheDocument();
 
     await user.type(search, "Mara Venn");
@@ -424,9 +416,9 @@ describe("VisualAssetsView", () => {
     expect(screen.getAllByRole("listitem", { name: /^Visual asset:/ })).toHaveLength(2);
     await user.clear(search);
 
-    const typeFilters = screen.getByRole("group", { name: "Filter visual assets by type" });
-    await user.click(within(rightsFilters).getByRole("button", { name: "Unreviewed · 1" }));
-    await user.click(within(typeFilters).getByRole("button", { name: "Map · 1" }));
+    const typeSelect = screen.getByLabelText("Type") as HTMLSelectElement;
+    await user.selectOptions(rightsSelect, "unreviewed");
+    await user.selectOptions(typeSelect, "map");
     expect(await expectCard("Chart of the missing road")).toBeInTheDocument();
     expect(screen.getByText("Showing 1 of 3 visual assets")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Reset filters" }));
@@ -434,10 +426,8 @@ describe("VisualAssetsView", () => {
       expect(screen.getAllByRole("listitem", { name: /^Visual asset:/ })).toHaveLength(3),
     );
     expect(search).toHaveValue("");
-    expect(within(rightsFilters).getByRole("button", { name: "All rights · 3" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(rightsSelect).toHaveValue("all");
+    expect(typeSelect).toHaveValue("all");
     expect(map.id).toBeTruthy();
     search.blur();
     await user.keyboard("/");

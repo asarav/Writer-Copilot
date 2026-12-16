@@ -77,12 +77,16 @@ export function RightsBadge({
   );
 }
 
+type PreviewAsset = Pick<VisualAsset, "id" | "title" | "altText" | "fileAvailable">;
+
 export function VisualAssetPreview({
   asset,
   detail = false,
+  aspect = "card",
 }: {
-  asset: VisualAsset;
+  asset: PreviewAsset;
   detail?: boolean;
+  aspect?: "card" | "wide" | "tall";
 }) {
   const content = useQuery({
     queryKey: queryKeys.visualAssetContent(asset.id),
@@ -94,7 +98,13 @@ export function VisualAssetPreview({
 
   const frameClass = cn(
     "flex w-full items-center justify-center overflow-hidden border border-rule bg-paper p-1.5",
-    detail ? "aspect-[16/10] max-h-[320px] p-2" : "aspect-[4/3]",
+    detail
+      ? "aspect-[16/10] max-h-[320px] p-2"
+      : aspect === "wide"
+        ? "aspect-[16/9]"
+        : aspect === "tall"
+          ? "aspect-[3/4]"
+          : "aspect-[4/3]",
   );
 
   if (!asset.fileAvailable) {

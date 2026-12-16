@@ -1132,3 +1132,59 @@ test("the visual library gallery and dialogs have no detectable accessibility vi
   await projectDialog.getByRole("button", { name: "Close dialog" }).click();
   await expect(projectDialog).toHaveCount(0);
 });
+
+test("the visual boards view, dialogs, and item dialogs have no detectable accessibility violations", async ({
+  page,
+}) => {
+  const projectDialog = await openProjectDialog(page);
+  await projectDialog.getByRole("tab", { name: "Visuals" }).click();
+  await projectDialog.getByRole("button", { name: "Boards" }).click();
+  await expect(projectDialog.getByRole("button", { name: /^Saltmere visual canon/ })).toBeVisible();
+  await projectDialog.getByRole("button", { name: /^Saltmere visual canon/ }).click();
+  await expect(projectDialog.getByRole("heading", { name: "Saltmere visual canon" })).toBeVisible();
+
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 1280, height: 800 },
+    { width: 760, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(
+      projectDialog.getByRole("listitem", { name: "Board item: Mara at the tideline" }),
+    ).toBeVisible();
+    expect(
+      await projectDialog.evaluate((node) => {
+        const dialog = node.closest('[role="dialog"]') ?? node;
+        return dialog.scrollWidth > dialog.clientWidth + 1;
+      }),
+    ).toBe(false);
+    await waitForAnimations(projectDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+
+    await projectDialog.getByRole("button", { name: "New board" }).click();
+    const boardDialog = page.getByRole("dialog", { name: "New board" });
+    await expect(boardDialog.getByLabel("Title")).toBeFocused();
+    await waitForAnimations(boardDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await boardDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(boardDialog).toHaveCount(0);
+
+    await projectDialog.getByRole("button", { name: "Add item" }).click();
+    const itemDialog = page.getByRole("dialog", { name: "Add item to board" });
+    await expect(itemDialog.getByLabel("Item type")).toBeVisible();
+    const itemBox = await itemDialog.boundingBox();
+    if (!itemBox) throw new Error("The item dialog should have a bounding box.");
+    expect(itemBox.y).toBeGreaterThanOrEqual(0);
+    expect(itemBox.y + itemBox.height).toBeLessThanOrEqual(viewport.height);
+    await waitForAnimations(itemDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await itemDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(itemDialog).toHaveCount(0);
+  }
+});

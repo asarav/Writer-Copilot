@@ -23,7 +23,7 @@ test("shows keyboard shortcuts and filters entity, scene, and event lists", asyn
   await expect(shortcuts).toBeVisible();
   await expect(shortcuts.getByText("Commit a revision of the open chapter")).toBeVisible();
   await expect(
-    shortcuts.getByText("Filter the entity, scene, event, visual, or story map list"),
+    shortcuts.getByText("Focus search or filters in the open list or board view"),
   ).toBeVisible();
   await expect(
     shortcuts.getByText("Move through lists, story graph nodes, and Project tabs"),

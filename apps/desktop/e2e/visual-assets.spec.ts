@@ -167,18 +167,14 @@ test("imports, links, reviews, publishes, persists, and filters visual assets", 
   await expect(imported.getByText("Rights: Cleared for publication")).toBeVisible();
   await expect(imported.getByText("Character · Mara Venn")).toBeVisible();
 
-  const typeFilters = reloadedDialog.getByRole("group", {
-    name: "Filter visual assets by type",
-  });
-  const canonFilters = reloadedDialog.getByRole("group", {
-    name: "Filter visual assets by canon status",
-  });
-  await typeFilters.getByRole("button", { name: "Scene · 1" }).click();
+  const typeFilter = reloadedDialog.getByLabel("Type", { exact: true });
+  const canonFilter = reloadedDialog.getByLabel("Canon", { exact: true });
+  await typeFilter.selectOption("scene");
   await expect(imported).toBeVisible();
   await expect(reloadedDialog.getByRole("listitem", { name: /^Visual asset:/ })).toHaveCount(1);
-  await canonFilters.getByRole("button", { name: "Published · 1" }).click();
+  await canonFilter.selectOption("published");
   await expect(imported).toBeVisible();
-  await typeFilters.getByRole("button", { name: "Map · 1" }).click();
+  await typeFilter.selectOption("map");
   await expect(reloadedDialog.getByText("No visual assets match these filters.")).toBeVisible();
   await reloadedDialog.getByRole("button", { name: "Reset filters" }).click();
   await expect(reloadedDialog.getByRole("listitem", { name: /^Visual asset:/ })).toHaveCount(4);
