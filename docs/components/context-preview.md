@@ -98,6 +98,14 @@ queue**, **Editorial signals**, and **Canon overview**.
   changes, no console errors/external requests, the large-scope warning, and no narrow-width
   pane overflow. Axe scans the Context preview at 1440×1000, 1024×768, and 760×900.
 
+## Advisory notes handoff
+
+The scoped **Local draft** panel keeps raw Copy/Dismiss and shows extracted cited note counts with
+**View advisory notes** (switching to the fifth **Review** section) or a no-citations explanation.
+The Context preview privacy copy clarifies that no content leaves the device unless the author
+enables the opt-in Local draft panel and runs it against a loopback address. See
+[advisory-notes.md](advisory-notes.md).
+
 ## Non-goals
 
 No provider, model, network request, consent-to-send flow, persisted preview, truncation,

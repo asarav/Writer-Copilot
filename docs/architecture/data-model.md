@@ -441,6 +441,20 @@ keeps manifest schema 1 and the archive format unchanged; no secrets, recovery d
 settings are stored in project rows. See [ADR 0040](../adr/0040-local-assistant-runtime.md) and
 [local-assistant.md](../components/local-assistant.md).
 
+**Phase 6.5 advisory notes (schema 24):** `advisory_notes` stores cited notes extracted from
+completed local drafts: id, project_id, run_id, suggestion_id, template_id/template_version,
+title, separate observation and suggestion text, status (`open`, `intentional`, `dismissed`),
+created_at/updated_at/decided_at, cascading run/suggestion foreign keys, and project indexes.
+`advisory_note_anchors` stores id, project_id, note_id (cascade), ordinal, kind (`manuscript` or
+`record`), manuscript source fields (document id/title, revision id/number, block index, character
+range, excerpt, SHA-256 excerpt hash), or record source fields (record id/kind/label, excerpt),
+with an exactly-one-kind check, unique `(note_id, ordinal)`, and project/note indexes. Notes
+require at least one valid anchor. Stale state is computed on list and never stored. Dismissing a
+raw draft dismisses open linked notes and preserves intentional ones. Manifest schema stays 1 and
+no prompts, response bodies, secrets, or excerpts are written to audit payloads. See
+[ADR 0041](../adr/0041-revision-aware-advisory-notes.md) and
+[advisory-notes.md](../components/advisory-notes.md).
+
 **Phase 6.2 scoped context preview (read model, no schema change):** `get_context_package`
 returns a deterministic, read-only `ContextPackage` for an author-selected scope of active
 chapters or one inclusive committed block range, with optional narrative frame, timeline, and

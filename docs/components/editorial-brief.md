@@ -82,6 +82,12 @@ excluded.
   navigating from a refreshed brief to Review. Axe scans the Overview at 1440×1000, 1024×768,
   and 760×900.
 
+## Provider and advisory boundary
+
+Brief metrics are deterministic derived context. `editorial_brief` entries can appear in labelled
+context prompts as reference data but are not anchorable sources for Phase 6.5
+[advisory notes](advisory-notes.md), so no note can cite the brief itself as evidence.
+
 ## Non-goals
 
 No model summarization, prose rewriting, quality score, auto-created scenes or records,

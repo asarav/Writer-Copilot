@@ -79,6 +79,16 @@ that output is advisory only.
   stored provenance. No command runs automatically on open, typing, autosave, commit, or page
   load.
 
+## Advisory notes extraction (Phase 6.5)
+
+Version 2 templates ask for 1–6 cited notes (`NOTE / OBSERVATION / SUGGESTION / SOURCES [C#]`).
+On completion the pure parser stores only notes with at least one valid manuscript or active-record
+anchor in schema 24, in the suggestion transaction. The raw **Local draft** panel shows the saved
+cited note count and **View advisory notes**, or explains that no cited notes were extracted while
+keeping Copy/Dismiss. The citation catalog is in-memory only and never persisted. No new provider
+or network path is added. See [advisory-notes.md](advisory-notes.md) and
+[ADR 0041](../adr/0041-revision-aware-advisory-notes.md).
+
 ## Acceptance criteria
 
 A model call cannot happen unless global settings are enabled, the project allows it, the
