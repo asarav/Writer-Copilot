@@ -67,8 +67,9 @@ per-item outcomes (ADR 0036), and project rename/duplicate/archive/relocation pl
 the deterministic read-only editorial brief in Project desk Overview (ADR 0038, no schema
 change, no provider calls). Phase 6.2 delivers the scoped deterministic context preview in
 **Review** → **Context preview** (ADR 0039, no schema change, no provider calls). Phase 6.3 is
-approved in [`phase-6.3-plan.md`](docs/planning/phase-6.3-plan.md): opt-in, loopback-only local
-model drafts, schema 23 provenance, versioned templates, and no automatic call or edit
+delivered in [`phase-6.3-plan.md`](docs/planning/phase-6.3-plan.md): opt-in, loopback-only local
+model drafts, schema 23 provenance, versioned templates, a **Local assistant** settings dialog,
+and an untrusted **Local draft** panel with Copy and Dismiss only; no automatic call or edit
 (ADR 0040). ADR 0007 fixes the provider/consent boundary and enables no external provider;
 later external provider slices are planned in
 [`phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md). See
@@ -285,10 +286,10 @@ Freebuff reads this file and `.agents/skills` directly.
 - One project per window; no multi-window or multi-project workspace.
 - PDF/EPUB export, character arcs, automatic world rules or simulations, freeform board layout,
   and external model or generative AI features remain deferred. ADR 0007 fixes the
-  provider/consent boundary; Phase 6.1's deterministic editorial brief and Phase 6.2's scoped
-  context preview are delivered. Phase 6.3 adds only an opt-in, author-triggered local model
-  runtime over loopback HTTP (ADR 0040); external providers and automatic model calls do not
-  exist. No secrets are stored in project data or archives.
+  provider/consent boundary; Phase 6.1's deterministic editorial brief, Phase 6.2's scoped
+  context preview, and Phase 6.3's opt-in local assistant are delivered. Phase 6.3 adds only an
+  author-triggered local model runtime over loopback plain HTTP (ADR 0040); external providers
+  and automatic model calls do not exist. No secrets are stored in project data or archives.
 - The project tree supports books, chapters, and one level of nested documents. Archival,
   restore, chapter split, and keyboard-accessible up/down ordering exist; drag-and-drop and
   multi-level nesting are not implemented. Project rename, duplicate, archive/restore, and

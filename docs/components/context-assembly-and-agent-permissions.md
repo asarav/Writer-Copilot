@@ -64,7 +64,7 @@ preview ([context-preview.md](context-preview.md), ADR 0039) are read-only and m
 call. The preview shows selected committed passages and saved records with provenance,
 exclusions, token estimates, warnings, and a scope digest.
 
-Phase 6.3 (ADR 0040) adds the opt-in, author-triggered local model runtime documented in
+Phase 6.3 (ADR 0040) delivers the opt-in, author-triggered local model runtime documented in
 [local-assistant.md](local-assistant.md). It needs both app-level enable and per-project
 permission, connects only to a validated loopback plain HTTP endpoint, recomputes the reviewed
 context package and digest before each run, records schema 23 provenance, and streams untrusted

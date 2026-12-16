@@ -1,9 +1,12 @@
 # Local Assistant
 
-The local assistant is an opt-in, author-triggered local model runtime. It uses the reviewed
-context package from **Review** → **Context preview**, sends one loopback-only HTTP request, and
-streams untrusted advisory draft text into a panel with Copy and Dismiss only. It never edits
-the manuscript, canon, review states, or revision files, and it makes no external request.
+The local assistant is an opt-in, author-triggered local model runtime (Phase 6.3, ADR 0040).
+It uses the reviewed context package from **Review** → **Context preview**, sends one
+loopback-only HTTP request, and streams untrusted advisory draft text into a panel with Copy and
+Dismiss only. It never edits the manuscript, canon, review states, or revision files, and it
+makes no external request.
+
+![Local draft panel under Context preview with scope digest, template choice, untrusted draft, and recent drafts](../screenshots/local-assistant.png)
 
 ## Settings and permissions
 

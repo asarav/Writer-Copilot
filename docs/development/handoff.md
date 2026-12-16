@@ -6,8 +6,8 @@ decisions live in [`docs/adr`](../adr/README.md).
 
 ## Current state
 
-Milestones M0–M3, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4, and the 2026-12-16 product gap slices
-(ADR 0034–0037, schema 22) are implemented:
+Milestones M0–M3, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4, 6.1–6.3, and the 2026-12-16 product
+gap slices (ADR 0034–0037, schema 22; ADR 0040, schema 23) are implemented:
 
 - engineering foundation (Tauri 2, Rust, React, tooling, agent harness);
 - project lifecycle (manifest, lock, SQLite, create/open/close/recent, health, backup);
@@ -94,6 +94,12 @@ Milestones M0–M3, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4, and the 2026-12-16 p
   **Exploratory · Not canon approved** markers, canon approval warnings, archived/unavailable
   labels, keyboard actions, confirmed deletion, and create/edit/add dialogs; compact Visuals
   filter selects and updated shortcut guide wording; ADR 0032, schema version 20);
+- Phase 6.3 opt-in local assistant (schema 23 `project_assistant_settings`, `intelligence_runs`,
+  and `intelligence_suggestions`; app-level settings and per-project permission; loopback plain
+  HTTP only; bounded streaming runs with cancel/timeout/budget limits; four versioned templates;
+  **Local assistant** settings dialog from Project desk Overview and Context preview; untrusted
+  **Local draft** panel with Copy and Dismiss only; mock parity and Rust/mock/RTL/Playwright/axe
+  coverage; ADR 0040);
 - Phase 5.4 structured-data location maps (schema 21 `location_map_placements` for optional region
   overrides; three typed commands; mock parity, schema 20→21 migration, and seeded profiles for
   Saltmere, The Harbour Office, and the added child location **The Inland Road**; **Map** as the
@@ -154,11 +160,11 @@ archive/restore, relocation, and chapter split at a top-level block boundary (AD
 delivers the deterministic read-only editorial brief in Project desk Overview (ADR 0038, no
 schema change, no provider calls). Phase 6.2 delivers the scoped deterministic context preview
 in **Review** → **Context preview** (ADR 0039, no schema change, no provider calls). Phase 6.3 is
-approved in [`phase-6.3-plan.md`](../planning/phase-6.3-plan.md): opt-in loopback-only local
-assistant with schema 23 provenance, versioned templates, and an untrusted **Local draft**
-panel (ADR 0040). ADR 0007 fixes the provider/consent boundary and enables no external
-provider; later external provider slices are planned in
-[`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md). PDF, EPUB, freeform board layout,
+delivered in [`phase-6.3-plan.md`](../planning/phase-6.3-plan.md): opt-in loopback-only local
+assistant with schema 23 provenance, versioned templates, a **Local assistant** settings
+dialog, and an untrusted **Local draft** panel with Copy and Dismiss only (ADR 0040). ADR 0007
+fixes the provider/consent boundary and enables no external provider; later external provider
+slices are planned in [`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md). PDF, EPUB, freeform board layout,
 external model or generative AI, and native Windows smoke/performance CI remain deferred. See
 [`docs/planning/product-assessment.md`](../planning/product-assessment.md) and
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
@@ -166,10 +172,12 @@ external model or generative AI, and native Windows smoke/performance CI remain 
 ## Next actions
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
-2. Keep the approved product gap slices, Phase 6.1 editorial brief, Phase 6.2 context preview,
+2. Keep the delivered product gap slices, Phase 6.1 editorial brief, Phase 6.2 context preview,
    and Phase 6.3 opt-in local assistant stable, and follow the remaining triggers in
-   [`docs/planning/deferred-work.md`](../planning/deferred-work.md): keep external provider work
-   behind ADR 0007 consent and a separate plan, defer PDF/EPUB to Publication Studio,
+   [`docs/planning/deferred-work.md`](../planning/deferred-work.md): start Phase 6.5 cited
+   advisory notes on the local runtime, keep external provider work (Phase 6.4) behind a
+   recorded human license/privacy review, ADR 0007 consent, and a separate plan, defer PDF/EPUB
+   to Publication Studio,
    freeform board layout behind a layout ADR, and native Windows smoke/performance CI to a
    dedicated runner. Keep Phase 5.5 retrieved image providers and VZ-004/VZ-005 deferred until
    their triggers.
@@ -199,11 +207,11 @@ The browser preview is a design and test harness. It uses `localStorage` and a m
 
 ```sh
 pnpm check               # format, lint, typecheck, Rust + web tests, agent config
-pnpm test:rust           # cargo test --workspace (547 pass, 1 ignored)
-pnpm test:web            # Vitest (233 tests across 52 files)
-pnpm test:e2e            # Playwright flows (105 pass, 1 opt-in perf skip)
-pnpm test:a11y           # Playwright + axe (32 checks, reduced motion)
-pnpm contracts:check     # generated DTO freshness (287 types)
+pnpm test:rust           # cargo test --workspace (585 pass, 1 ignored)
+pnpm test:web            # Vitest (246 tests across 55 files)
+pnpm test:e2e            # Playwright flows (113 pass, 1 opt-in perf skip)
+pnpm test:a11y           # Playwright + axe (34 checks, reduced motion)
+pnpm contracts:check     # generated DTO freshness (302 types)
 pnpm agents:check        # generated agent adapter freshness and links
 pnpm perf:aggregate      # summarize the last five 130k baseline runs
 ```

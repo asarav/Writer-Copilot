@@ -53,12 +53,13 @@ enabled, and make scope rules testable without network code.
 - **Exit criteria:** preview is fully deterministic, has no provider call, and shows every
   source it would send.
 
-## 6.3 Local model runtime and provider registry (opt-in) — approved
+## 6.3 Local model runtime and provider registry (opt-in) — delivered
 
 Delivered plan and decisions are in [`phase-6.3-plan.md`](phase-6.3-plan.md) and
 ADR 0040: opt-in app settings and per-project permission, schema 23 provenance, a
-loopback-only streaming runtime, four versioned templates, and an advisory **Local draft**
-panel. External providers remain 6.4.
+loopback-only streaming runtime, four versioned templates, a **Local assistant** settings
+dialog, and an untrusted **Local draft** panel with Copy and Dismiss only. External providers
+remain 6.4.
 
 **Purpose:** support a user-configured local model without bundling weights or making a network
 call by default.
@@ -151,7 +152,8 @@ call by default.
 
 ## Immediate next slice recommendation
 
-Start with **6.3 local model runtime and provider registry** (opt-in, local only, no external
-transfer). It builds on the delivered 6.2 preview contract and stays behind ADR 0007 consent.
-External provider adapters remain 6.4 and require a separate plan, license review, and consent
-interface.
+Phase 6.3 is delivered. Start **Phase 6.5 revision-aware advisory notes with citations** next:
+attach local drafts to committed revisions and records with excerpt hashes, stale handling,
+and explicit author decisions. External provider adapters (Phase 6.4) stay gated on a recorded
+human license/privacy review, provider setup UX, and a separate plan under ADR 0007; later
+slices 6.6–6.8 follow in order. PDF/EPUB belongs to Publication Studio.

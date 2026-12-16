@@ -8,6 +8,32 @@ versioning once public releases begin.
 
 ### Added
 
+- Phase 6.3 opt-in local assistant (2026-12-16): app-level `localAssistant` settings in
+  `state.json` (off by default, loopback plain HTTP only, bounded context/timeout/output limits)
+  and per-project allow permission; schema 23 migration `0023_local_assistant.sql` adding
+  `project_assistant_settings`, `intelligence_runs`, and `intelligence_suggestions` with
+  constraints, cascade, interrupted-run recovery, and v22→v23 backup coverage (manifest stays
+  1); loopback-only streaming runtime with cancel, timeout, redirect/non-loopback rejection,
+  response caps, four versioned inspectable templates with delimited untrusted data, and safe
+  provenance/audit without body content; ten typed commands and `local-assistant-chunk` /
+  `local-assistant-complete` events (contracts at 302 types); browser-mock parity in
+  `src/lib/mock/local-assistant.ts`; **Local assistant** settings dialog from Project desk
+  Overview and **Context preview**; untrusted **Local draft** panel in **Review** → **Context
+  preview** with exact scope digest, model, template choice, Run, Cancel, Copy, Dismiss,
+  error/retry, digest-change rejection, and recent provenance, with no Apply/insert action and
+  no automatic call on open, typing, autosave, commit, or page load; Rust/mock/RTL/Playwright/axe
+  coverage. No external provider, API key, secret in project data, telemetry, automatic
+  manuscript/canon edit, or network call without explicit app enable and project allow.
+
+- Author browser audit and UX polish (2026-12-16): Project desk adds a native view picker beside
+  the ten-tab roving tablist so every view stays directly reachable at desktop sizes; Go to adds
+  **New chapter** and **Split current chapter** actions that save pending edits first; editor
+  footer, Save revision, and shortcuts guide distinguish a local recovery draft from a committed
+  revision and use platform-aware Ctrl/Cmd labels; split-chapter dialog reads the active
+  document and no longer opens on a stale editor; primary copy replaces developer jargon with
+  plain writer-facing wording while keeping honest local/no-AI/advisory meaning. RTL and
+  Playwright regressions plus axe coverage added.
+
 - Phase 6.2 scoped deterministic context preview (2026-12-16): read-only `get_context_package`
   with active chapter or inclusive committed block-range scope, narrative frame/timeline/reveal
   filters, include flags for style profile, brief metrics, and saved record sections, fixed

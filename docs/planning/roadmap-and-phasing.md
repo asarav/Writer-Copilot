@@ -194,8 +194,8 @@ See [`phase-5-rest-plan.md`](phase-5-rest-plan.md) for slice boundaries, non-goa
 
 ## Phase 6 — AI and editorial intelligence
 
-Status at 2026-12-16: Phases 6.1 and 6.2 delivered; 6.3 approved in ADR 0040 and
-[`phase-6.3-plan.md`](phase-6.3-plan.md); 6.4–6.8 planned; no external provider is implemented.
+Status at 2026-12-16: Phases 6.1, 6.2, and 6.3 delivered; 6.4–6.8 planned; no external
+provider is implemented.
 
 - 6.1 **Deterministic editorial brief — delivered:** read-only `get_editorial_brief` joins
   committed chapter metrics (words, paragraphs, sentences, average sentence length, dialogue
@@ -211,10 +211,11 @@ Status at 2026-12-16: Phases 6.1 and 6.2 delivered; 6.3 approved in ADR 0040 and
   schema change (still 22); **Context preview** in **Review** with "No content leaves this
   device.", native controls/disclosures, and no provider or network call; ADR 0039 and
   [`phase-6.2-plan.md`](phase-6.2-plan.md).
-- 6.3 **Local model runtime and provider registry — approved:** opt-in app settings and
+- 6.3 **Local model runtime and provider registry — delivered:** opt-in app settings and
   per-project permission, loopback-only streaming runtime with cancel/timeout/budget limits,
-  schema 23 provenance tables, versioned inspectable templates, untrusted advisory draft panel,
-  and no automatic call or edit; ADR 0040 and [`phase-6.3-plan.md`](phase-6.3-plan.md).
+  schema 23 provenance tables, versioned inspectable templates, a **Local assistant** settings
+  dialog, and an untrusted advisory **Local draft** panel with Copy and Dismiss only; no
+  automatic call or edit; ADR 0040 and [`phase-6.3-plan.md`](phase-6.3-plan.md).
 - 6.4 **External provider adapters with per-transfer consent — planned:** replaceable adapters,
   explicit scope and approval, secrets outside project folders, no telemetry.
 - 6.5 **Revision-aware advisory notes with citations — planned:** anchored to committed
@@ -228,8 +229,9 @@ Status at 2026-12-16: Phases 6.1 and 6.2 delivered; 6.3 approved in ADR 0040 and
 
 ADR 0007 fixes the provider capability and consent boundary and enables no provider. The detailed
 remaining slice plan, dependencies, schema expectations, and acceptance criteria are in
-[`phase-6-rest-plan.md`](phase-6-rest-plan.md). Local model registry, shared agent framework, and
-external providers remain unbuilt until their slices are approved.
+[`phase-6-rest-plan.md`](phase-6-rest-plan.md). The local model runtime is delivered; external
+providers, the shared agent framework, and later slices remain unbuilt until their slices are
+approved.
 
 ## Phase 7 — Advanced creative and visual workflows
 

@@ -1,7 +1,7 @@
 # Phase 6.3 Plan: Opt-In Local Model Runtime
 
 - **Date:** 2026-12-16
-- **Status:** approved
+- **Status:** delivered
 - **Decisions:** ADR 0040, ADR 0007 boundary, ADR 0039 context preview
 - **Scope:** App-level local assistant settings, per-project permission, schema 23 provenance
   tables, a loopback-only streaming runtime, four fixed prompt templates, and an advisory
@@ -157,3 +157,37 @@ migration preserving prior state.
 - Phases 6.6–6.8 (style checks, creative analysis, research workspace).
 - Bundled models, model download/management, embeddings, tool calling, multi-turn chat, prompt
   editing, batch runs, PDF/EPUB export, freeform board layout, or native Windows CI.
+
+## Verification (delivered)
+
+- **Rust:** 585 passed, 1 ignored across the workspace, including 28 local-assistant application
+  tests and 8 fake-loopback runtime tests covering validation, schema 23 migration/backup,
+  constraints, templates, prompt shape, streaming, cancel, timeout, redirect/non-loopback
+  rejection, oversized response, provenance, and no manuscript/canon/revision mutation.
+- **Contracts:** `pnpm contracts:check` current at **302 types**, including the 15 new
+  LocalAssistant and permission types.
+- **Mock parity:** `src/lib/mock/local-assistant.ts` owns settings, validation, permission,
+  templates, digest checks, fake streaming, provenance, dismissal, and migration; mock tests
+  cover settings bounds, denied project, digest mismatch, streaming, cancel, failure, dismissal,
+  and v22→23 recovery. Mock schema expectations moved from 22 to 23.
+- **RTL:** Local assistant settings dialog tests cover defaults, inline endpoint/bound errors,
+  Ctrl/Cmd+Enter save, Escape focus return, and persisted project permission. Local draft panel
+  tests cover off/denied explanations, digest/model/template display, streaming, Copy, Dismiss,
+  cancel, error/retry, digest change, and recent provenance with no Apply/insert action and no
+  automatic run.
+- **Playwright:** `e2e/local-assistant.spec.ts` covers opt-in from Project desk settings,
+  inline validation, keyboard save, denied/allow flow, streamed draft, Copy, Dismiss, cancel,
+  endpoint error/retry, digest change/retry, recent provenance, and no console errors or
+  non-local requests.
+- **Axe:** the Local assistant settings dialog and Local draft panel have no detectable
+  `wcag2a`/`wcag2aa` violations at 1440×1000, 1024×768, and 760×900.
+- **Full gates:** `pnpm check`, `pnpm contracts:check`, `pnpm build`, `pnpm test:e2e`
+  (**113 passed, 1 skipped** opt-in 130k perf baseline), and `pnpm test:a11y` (**34 passed**)
+  all passed. Production build: main chunk 480.49 kB, editor chunk 425.47 kB, browser mock chunk
+  255.61 kB, project dialog chunk 338.96 kB, local assistant mock chunk 12.09 kB; no Vite
+  > 500 kB warning.
+
+## Delivery
+
+Committed by slice (Rust core/contracts/mock, desktop UI/tests, delivery docs) after the Stage 0
+UX and Phase 6.3 planning commits, then pushed to `origin/main` after all gates passed.

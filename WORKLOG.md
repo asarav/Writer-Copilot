@@ -4,6 +4,109 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-16 — Phase 6.3 opt-in local model runtime
+
+### Delivered
+
+- **Settings and permission:** app-level `state.json` field `localAssistant` with `enabled`
+  (default false), loopback plain HTTP `endpoint`, `model`, `contextLimitTokens` (default 8,000,
+  1,000–32,000), `timeoutSeconds` (default 30, 5–120), and `maxOutputTokens` (default 600,
+  64–2,000). Existing files load with defaults; version stays 1. Endpoint validation accepts
+  only `http://` to `127.0.0.1`, `localhost`, or `[::1]` with a path; HTTPS, credentials, query,
+  fragment, redirects, proxy environment use, and non-loopback hosts are rejected. Per-project
+  `project_assistant_settings.allow_local_assistant` is denied by default and overrides requests.
+- **Schema 23:** migration `0023_local_assistant.sql` adds `project_assistant_settings`,
+  `intelligence_runs`, and `intelligence_suggestions` with status/positive-value checks, project
+  and run indexes, cascade from run to suggestion, pre-migration backup, v22→v23 upgrade, and
+  interrupted `running` recovery to failed/`interrupted`. Manifest stays 1. No request bodies,
+  stream chunks, recovery drafts, or secrets are stored; endpoint provenance is scheme/host/port
+  only.
+- **Runtime and templates:** `ureq` plain HTTP client restricted to revalidated loopback with
+  proxies and redirects disabled; SSE stream chunks (`choices[0].delta.content`) plus non-stream
+  JSON fallback; cancellation flags, timeout, 60,000-character prompt cap, 32,000-character
+  response cap, 256 KiB raw cap, and safe error codes/messages. Four versioned inspectable
+  templates (`summarize_scope`, `find_contradictions`, `revision_questions`, `explain_signals`)
+  wrap package data in `<<<CONTEXT_DATA` / `CONTEXT_DATA>>>` and defuse delimiter markers.
+  Ten commands include settings/permission get/save, template list, start/cancel run, run and
+  suggestion lists, and suggestion dismissal; `local-assistant-chunk` and
+  `local-assistant-complete` events stream to the UI. `LocalRunManager` holds cancel flags;
+  background streaming runs in `spawn_blocking`. Finish records provenance even for cancelled
+  and failed runs and never edits manuscript, canon, review states, or revision files. Audit
+  events store metadata only.
+- **Contracts and mock:** generated contracts export 302 types (15 new LocalAssistant and
+  permission types). Browser mock parity lives in `apps/desktop/src/lib/mock/local-assistant.ts`
+  with settings/endpoint validation, permission checks, schema 22→23 migration and interrupted
+  recovery, digest/template checks, deterministic streaming, cancel, failure, provenance, and
+  dismissal; mock backend schema expectations moved 22→23. Test-only localStorage hooks simulate
+  stream delay, next-run endpoint failure, and digest change; `api.ts` exposes typed commands,
+  query keys, and `subscribeLocalAssistantEvents` for Tauri events and mock streams.
+- **UI:** provider-free **Local assistant** settings dialog from Project desk Overview and the
+  inline prompt in Context preview shows Off/On status, endpoint, model, limits, and **Allow in
+  this project**, with inline error alerts, Ctrl/Cmd+Enter save, Escape close, and focus return.
+  The **Local draft** panel under Context preview is disabled with plain explanation when off or
+  project-denied and links to settings; when ready it shows exact scope digest, model, template
+  select, inspectable template instructions, and **Run local draft** (never called
+  automatically). Chunks stream into an untrusted draft region with Cancel, Copy, Dismiss,
+  error/retry, digest-change guidance, and recent provenance; no Apply or insert action exists.
+- **Docs:** delivered statuses updated in phase-6.3 plan, phase-6-rest plan, roadmap,
+  traceability (PR-011 implemented and related notes), deferred work, product assessment,
+  components, handoff, README, AGENTS, CHANGELOG, and this worklog; added the local assistant
+  screenshot.
+
+### Verification
+
+- `pnpm check`: passed (Prettier, ESLint, cargo fmt/clippy, typecheck, Rust and web tests,
+  agents). Rust: **585 passed, 1 ignored**. Web: **246 tests across 55 files passed**.
+- `pnpm contracts:check`: current, **302 types**.
+- `pnpm build`: passed; main chunk 480.49 kB, editor chunk 425.47 kB, fresh browser mock chunk
+  255.61 kB, project dialog chunk 338.96 kB, local assistant mock chunk 12.09 kB, entities
+  drawer chunk 66.43 kB; no Vite >500 kB warning.
+- `pnpm test:e2e`: **113 passed, 1 skipped** (opt-in 130k perf baseline), including 5 new local
+  assistant flows with no console errors or external requests.
+- `pnpm test:a11y`: **34 passed** with reduced motion, including settings dialog and Local draft
+  panel at 1440×1000, 1024×768, and 760×900.
+- Temporary logs/artifacts removed; existing preview server left running.
+
+### Delivery
+
+- Committed by slice (Rust core/contracts/mock, desktop UI/tests, delivery docs) and pushed to
+  `origin/main` after all gates passed.
+
+### Next steps
+
+- Start Phase 6.5 revision-aware advisory notes with citations on top of the local runtime and
+  schema 23 provenance. Keep Phase 6.4 external providers gated on a recorded human
+  license/privacy review, provider setup UX, and a separate ADR 0007 plan; then 6.6–6.8.
+  Publication PDF/EPUB, freeform board layout, and native Windows CI keep their triggers.
+
+## 2026-12-16 — Author browser audit and UX fixes
+
+### Delivered
+
+- Audited the seeded browser preview at 1440×1000, 1280×800, and 760×900 through author
+  journeys (onboarding, editing/autosave/recovery/commit, chapter split/archive/restore, import
+  and export, Go to, shortcuts, records/review/continuity/canon/signals/brief, context preview,
+  lifecycle and empty/error states). Fixed confirmed issues in a focused slice:
+  - Project desk keeps the ten-tab roving tablist and adds a native **View** picker so hidden
+    tabs stay directly reachable at all desktop sizes.
+  - Go to adds actionable **New chapter** and **Split current chapter** commands; both commit
+    pending edits before acting.
+  - Editor footer, Save revision, and keyboard shortcut dialog distinguish the local recovery
+    draft from a committed revision and use platform-aware Ctrl/Cmd labels.
+  - Split chapter dialog reads the active document and commits pending edits before opening,
+    removing the stale-editor/pending-text bug.
+  - Primary copy replaces developer jargon with plain writer-facing language while keeping the
+    local, no-AI-by-default, advisory meaning; fixed overflow, clipping, empty-state, and
+    wording defects found in the audit.
+- Added focused RTL, mock, Playwright, and axe coverage for the changed UI.
+
+### Verification
+
+- `pnpm check`, `pnpm build`, `pnpm test:e2e` (107 tests, opt-in perf baseline skipped), and
+  `pnpm test:a11y` passed after the fixes. Committed as
+  `d4821c6 fix(desktop): polish author workflows after browser audit`; Phase 6.3 planning docs
+  and ADR 0040 committed as `17225cc docs: plan opt-in local assistant and add ADR 0040`.
+
 ## 2026-12-16 — Phase 6.2 post-delivery Context preview browser audit
 
 ### Findings and fix

@@ -101,5 +101,7 @@ queue**, **Editorial signals**, and **Canon overview**.
 ## Non-goals
 
 No provider, model, network request, consent-to-send flow, persisted preview, truncation,
-selection-range UI, automatic manuscript or canon change, or external transfer. Local runtime
-and external providers remain Phase 6.3+ under ADR 0007.
+selection-range UI, automatic manuscript or canon change, or external transfer. The preview
+itself makes no network call; the optional **Local draft** panel is delivered separately in
+Phase 6.3 (ADR 0040) and stays behind app enable and per-project allow. External providers
+remain Phase 6.4+ under ADR 0007.
