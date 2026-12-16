@@ -590,9 +590,10 @@ fn missing_referenced_files(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::domain::visual_assets::VisualAssetType;
     use crate::dto::{
         CommitRevisionInput, CreateBookInput, CreateDocumentInput, CreateProjectInput,
-        ExportProjectInput,
+        ExportProjectInput, HealthStatus, ImportVisualAssetInput,
     };
 
     #[test]
@@ -1070,6 +1071,209 @@ mod tests {
         let restored_revision =
             fs::read(imported_root.join(&revision_relative)).expect("restored revision");
         assert_eq!(restored_revision, revision_before);
+    }
+
+    #[test]
+    fn archive_reports_missing_assets_and_project_health_keeps_them_visible() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let (service, _) = archive_fixture(dir.path(), "Missing Asset");
+        let image_path = dir.path().join("harbour.png");
+        fs::write(
+            &image_path,
+            [
+                0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48,
+                0x44, 0x52,
+            ],
+        )
+        .expect("write image");
+        service
+            .with_session(|session| {
+                session.import_visual_asset(ImportVisualAssetInput {
+                    path: image_path.display().to_string(),
+                    title: "Harbour plate".to_string(),
+                    asset_type: VisualAssetType::Location,
+                    description: "A working harbour at dawn.".to_string(),
+                    alt_text: Some("Fishing boats beside a stone quay.".to_string()),
+                    source_url: None,
+                    creator: None,
+                    attribution: None,
+                    license: None,
+                    restrictions: None,
+                    entity_ids: vec![],
+                })
+            })
+            .expect("import asset");
+        let exported = service
+            .with_session(|session| session.export_project_archive())
+            .expect("archive export");
+        let project = service
+            .current_project()
+            .expect("current")
+            .expect("project");
+        let archive_path = PathBuf::from(&project.path).join(&exported.path);
+        let (manifest, entries) = read_archive(&archive_path);
+        let asset_path = manifest
+            .entries
+            .iter()
+            .map(|entry| entry.path.clone())
+            .find(|path| path.starts_with("assets/"))
+            .expect("asset entry");
+        let mut missing_manifest = manifest.clone();
+        missing_manifest
+            .entries
+            .retain(|entry| entry.path != asset_path);
+        let mut missing_entries = entries;
+        missing_entries.remove(&asset_path);
+        let missing_archive = dir.path().join("missing-asset.wcparchive");
+        write_archive(&missing_archive, &missing_manifest, &missing_entries, &[]);
+
+        let preview = service
+            .inspect_project_archive(&missing_archive.display().to_string())
+            .expect("inspect missing asset");
+        assert_eq!(preview.missing_assets, vec![asset_path.clone()]);
+        assert!(preview.missing_required_files.is_empty());
+        assert!(
+            preview
+                .warnings
+                .iter()
+                .any(|warning| warning.contains("visual asset"))
+        );
+
+        service.close_project().expect("close");
+        let destination = dir.path().join("restore");
+        fs::create_dir_all(&destination).expect("dest");
+        let imported = service
+            .import_project_archive(ImportProjectArchiveInput {
+                archive_path: missing_archive.display().to_string(),
+                destination_parent: destination.display().to_string(),
+            })
+            .expect("import with missing asset");
+        assert_eq!(imported.missing_assets, vec![asset_path.clone()]);
+        assert!(
+            imported
+                .warnings
+                .iter()
+                .any(|warning| warning.contains("visual asset"))
+        );
+        let health = service.project_health().expect("health");
+        let asset_check = health
+            .checks
+            .iter()
+            .find(|check| check.id == "asset-files")
+            .expect("asset-files check");
+        assert!(matches!(asset_check.status, HealthStatus::Warning));
+        assert!(
+            asset_check
+                .detail
+                .as_deref()
+                .unwrap_or_default()
+                .contains(&asset_path)
+        );
+    }
+
+    #[test]
+    fn archive_import_rejects_symlinks_and_oversized_manifests() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let (service, archive_path) = archive_fixture(dir.path(), "Unsafe Entries");
+        let (manifest, entries) = read_archive(&archive_path);
+
+        let link_path = "documents/symlink";
+        let link_bytes = b"target";
+        let mut link_manifest = manifest.clone();
+        link_manifest.entries.push(ProjectArchiveEntry {
+            path: link_path.to_string(),
+            sha256: sha256_hex(link_bytes),
+            bytes: link_bytes.len() as u64,
+        });
+        let link_archive = dir.path().join("symlink.wcparchive");
+        {
+            let file = File::create(&link_archive).expect("create symlink archive");
+            let mut writer = ZipWriter::new(file);
+            let manifest_bytes = serde_json::to_vec_pretty(&link_manifest).expect("manifest json");
+            writer
+                .start_file(ARCHIVE_MANIFEST_FILE, SimpleFileOptions::default())
+                .expect("manifest entry");
+            writer.write_all(&manifest_bytes).expect("write manifest");
+            for entry in &link_manifest.entries {
+                let bytes: &[u8] = if entry.path == link_path {
+                    link_bytes
+                } else {
+                    entries.get(&entry.path).expect("entry").as_slice()
+                };
+                writer
+                    .start_file(&entry.path, SimpleFileOptions::default())
+                    .expect("start entry");
+                writer.write_all(bytes).expect("write entry");
+            }
+            writer.finish().expect("finish symlink archive");
+        }
+        // ZipWriter masks external file-type bits. Patch the central directory so the
+        // entry carries the UNIX symbolic-link mode that an attacker-crafted ZIP can set.
+        let mut zip_bytes = fs::read(&link_archive).expect("read symlink archive");
+        let eocd = zip_bytes
+            .windows(4)
+            .rposition(|window| window == [0x50, 0x4b, 0x05, 0x06])
+            .expect("end of central directory");
+        let mut offset = u32::from_le_bytes(
+            zip_bytes[eocd + 16..eocd + 20]
+                .try_into()
+                .expect("cd offset"),
+        ) as usize;
+        let total_entries = u16::from_le_bytes(
+            zip_bytes[eocd + 10..eocd + 12]
+                .try_into()
+                .expect("cd count"),
+        );
+        let mut patched = false;
+        for _ in 0..total_entries {
+            let name_len = u16::from_le_bytes(
+                zip_bytes[offset + 28..offset + 30]
+                    .try_into()
+                    .expect("name len"),
+            ) as usize;
+            let extra_len = u16::from_le_bytes(
+                zip_bytes[offset + 30..offset + 32]
+                    .try_into()
+                    .expect("extra len"),
+            ) as usize;
+            let comment_len = u16::from_le_bytes(
+                zip_bytes[offset + 32..offset + 34]
+                    .try_into()
+                    .expect("comment len"),
+            ) as usize;
+            let name_start = offset + 46;
+            if zip_bytes[name_start..name_start + name_len] == *link_path.as_bytes() {
+                let symlink_mode: u32 = 0o120777 << 16;
+                zip_bytes[offset + 38..offset + 42].copy_from_slice(&symlink_mode.to_le_bytes());
+                patched = true;
+            }
+            offset = name_start + name_len + extra_len + comment_len;
+        }
+        assert!(patched, "symlink entry must be in central directory");
+        fs::write(&link_archive, zip_bytes).expect("write patched symlink archive");
+        let error = service
+            .inspect_project_archive(&link_archive.display().to_string())
+            .expect_err("symlink must be rejected");
+        assert!(
+            error.to_string().contains("symbolic link"),
+            "unexpected error: {error}"
+        );
+
+        let mut oversized_manifest = manifest.clone();
+        oversized_manifest.entries.push(ProjectArchiveEntry {
+            path: "assets/large.bin".to_string(),
+            sha256: sha256_hex(b""),
+            bytes: MAX_ARCHIVE_ENTRY_BYTES + 1,
+        });
+        let oversized = dir.path().join("oversized.wcparchive");
+        write_archive(&oversized, &oversized_manifest, &entries, &[]);
+        let error = service
+            .inspect_project_archive(&oversized.display().to_string())
+            .expect_err("oversized archive must be rejected");
+        assert!(
+            error.to_string().contains("per-file size limit"),
+            "unexpected error: {error}"
+        );
     }
 
     #[test]

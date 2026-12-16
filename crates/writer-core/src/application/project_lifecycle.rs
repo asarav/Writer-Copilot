@@ -179,41 +179,59 @@ impl ProjectService {
         let project_id = session.manifest.project_id.to_string();
         let name = session.manifest.name.clone();
         let old_path = old_root.display().to_string();
-        session.close()?;
+        if let Err(error) = session.close() {
+            if let Ok(reopened) = ProjectSession::open(old_root.clone()) {
+                *guard = Some(reopened);
+            }
+            return Err(error);
+        }
 
-        let parent = canonical_parent(&input.parent_directory)?;
-        let folder_name = old_root
-            .file_name()
-            .and_then(|name| name.to_str())
-            .ok_or_else(|| {
-                CoreError::Validation("The project folder name is not valid.".to_string())
-            })?
-            .to_string();
+        let reopen_old = |guard: &mut Option<ProjectSession>| {
+            if guard.is_none()
+                && let Ok(reopened) = ProjectSession::open(old_root.clone())
+            {
+                *guard = Some(reopened);
+            }
+        };
+
+        let parent = match canonical_parent(&input.parent_directory) {
+            Ok(parent) => parent,
+            Err(error) => {
+                reopen_old(&mut guard);
+                return Err(error);
+            }
+        };
+        let folder_name = match old_root.file_name().and_then(|name| name.to_str()) {
+            Some(name) => name.to_string(),
+            None => {
+                reopen_old(&mut guard);
+                return Err(CoreError::Validation(
+                    "The project folder name is not valid.".to_string(),
+                ));
+            }
+        };
         let target = parent.join(&folder_name);
         if target == old_root {
-            let reopened = ProjectSession::open(old_root)?;
-            *guard = Some(reopened);
+            reopen_old(&mut guard);
             return Err(CoreError::Validation(
                 "Choose a different folder for the project.".to_string(),
             ));
         }
         if target.exists() {
-            let reopened = ProjectSession::open(old_root)?;
-            *guard = Some(reopened);
+            reopen_old(&mut guard);
             return Err(CoreError::Validation(format!(
                 "A file or folder named '{}' already exists in that location.",
                 folder_name
             )));
         }
         if parent.starts_with(&old_root) {
-            let reopened = ProjectSession::open(old_root)?;
-            *guard = Some(reopened);
+            reopen_old(&mut guard);
             return Err(CoreError::Validation(
                 "Choose a destination outside the project folder.".to_string(),
             ));
         }
         let marker = parent.join(format!(".writer-copilot-relocation-{project_id}.json"));
-        atomic_write_json(
+        if let Err(error) = atomic_write_json(
             &marker,
             &serde_json::json!({
                 "projectId": project_id,
@@ -221,7 +239,11 @@ impl ProjectService {
                 "to": target.display().to_string(),
                 "startedAt": now_rfc3339(),
             }),
-        )?;
+        ) {
+            let _ = fs::remove_file(&marker);
+            reopen_old(&mut guard);
+            return Err(error);
+        }
 
         let moved = (|| -> CoreResult<()> {
             match fs::rename(&old_root, &target) {
@@ -248,25 +270,37 @@ impl ProjectService {
                 let _ = fs::rename(&target, &old_root);
             }
             let _ = fs::remove_file(&marker);
-            if let Ok(reopened) = ProjectSession::open(old_root.clone()) {
-                *guard = Some(reopened);
-            }
+            reopen_old(&mut guard);
             return Err(error);
         }
         let _ = fs::remove_file(&marker);
-        let reopened = ProjectSession::open(target.clone())?;
+        let reopened = match ProjectSession::open(target.clone()) {
+            Ok(reopened) => reopened,
+            Err(error) => {
+                if target.exists() && !old_root.exists() {
+                    let _ = fs::rename(&target, &old_root);
+                }
+                reopen_old(&mut guard);
+                return Err(error);
+            }
+        };
         let new_path = target.display().to_string();
-        self.global
-            .update_project(&old_path, Some(&name), Some(&new_path))?;
+        if let Err(error) = self
+            .global
+            .update_project(&old_path, Some(&name), Some(&new_path))
+        {
+            *guard = Some(reopened);
+            return Err(error);
+        }
         let _ = reopened.record_audit(
             "project.relocated",
             Some("project"),
             Some(&project_id),
             serde_json::json!({ "from": old_path, "to": new_path }),
         );
-        let summary = reopened.summary()?;
+        let summary = reopened.summary();
         *guard = Some(reopened);
-        Ok(summary)
+        summary
     }
 }
 
@@ -704,6 +738,50 @@ mod tests {
 
         let destination = dir.path().join("moved");
         fs::create_dir_all(&destination).expect("destination");
+        let collision = destination.join("Lifecycle Test");
+        fs::create_dir_all(&collision).expect("collision folder");
+        let collision_error = service
+            .relocate_project(RelocateProjectInput {
+                parent_directory: destination.display().to_string(),
+            })
+            .expect_err("existing destination is refused");
+        assert!(collision_error.to_string().contains("already exists"));
+        assert_eq!(
+            service
+                .current_project()
+                .expect("current")
+                .expect("open")
+                .path,
+            project.path,
+            "collision keeps the original project open"
+        );
+        fs::remove_dir(&collision).expect("remove collision folder");
+        let marker = destination.join(format!(".writer-copilot-relocation-{}.json", project.id));
+        fs::create_dir(&marker).expect("marker blocker");
+        let marker_error = service
+            .relocate_project(RelocateProjectInput {
+                parent_directory: destination.display().to_string(),
+            })
+            .expect_err("marker write failure is reported");
+        assert_eq!(marker_error.code(), "io_error");
+        assert_eq!(
+            service
+                .current_project()
+                .expect("current")
+                .expect("open")
+                .path,
+            project.path,
+            "failed relocation keeps the original project open"
+        );
+        assert!(
+            matches!(
+                ProjectSession::open(PathBuf::from(&project.path)).err(),
+                Some(CoreError::ProjectLocked { .. })
+            ),
+            "failed relocation restores the project lock"
+        );
+        assert!(!destination.join("Lifecycle Test").exists());
+        fs::remove_dir(&marker).expect("remove marker blocker");
         let moved = service
             .relocate_project(RelocateProjectInput {
                 parent_directory: destination.display().to_string(),

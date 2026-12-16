@@ -18,6 +18,8 @@ use crate::dto::{
 };
 use crate::infrastructure::revision_store::read_revision;
 
+/// Fixed threshold set version. Bump when any rule threshold changes.
+pub(crate) const EDITORIAL_RULESET_VERSION: u32 = 1;
 const LONG_PARAGRAPH_WORDS: usize = 180;
 const LONG_SENTENCE_WORDS: usize = 45;
 const FILLER_PHRASES: [&str; 7] = [
@@ -319,6 +321,7 @@ impl ProjectSession {
             Some("editorial_signal"),
             None,
             serde_json::json!({
+                "ruleSetVersion": EDITORIAL_RULESET_VERSION,
                 "open": list.counts.open,
                 "created": created,
                 "updated": updated,
