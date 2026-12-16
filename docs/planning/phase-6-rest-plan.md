@@ -53,7 +53,12 @@ enabled, and make scope rules testable without network code.
 - **Exit criteria:** preview is fully deterministic, has no provider call, and shows every
   source it would send.
 
-## 6.3 Local model runtime and provider registry (opt-in)
+## 6.3 Local model runtime and provider registry (opt-in) — approved
+
+Delivered plan and decisions are in [`phase-6.3-plan.md`](phase-6.3-plan.md) and
+ADR 0040: opt-in app settings and per-project permission, schema 23 provenance, a
+loopback-only streaming runtime, four versioned templates, and an advisory **Local draft**
+panel. External providers remain 6.4.
 
 **Purpose:** support a user-configured local model without bundling weights or making a network
 call by default.

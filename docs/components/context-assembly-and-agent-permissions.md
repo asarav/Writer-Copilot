@@ -58,10 +58,17 @@ An agent cannot access beyond its declared scope, cannot silently transmit manus
 
 ## Current status
 
-ADR 0007 fixes this boundary but enables no provider. The deterministic editorial brief
+ADR 0007 fixes this boundary. The deterministic editorial brief
 ([editorial-brief.md](editorial-brief.md), ADR 0038) and the scoped deterministic context
-preview ([context-preview.md](context-preview.md), ADR 0039) are read-only and make no
-provider call. The preview shows selected committed passages and saved records with provenance,
-exclusions, token estimates, warnings, and a scope digest; no agent, model runtime, or external
-transfer exists. Local runtime and later provider work are planned in
-[`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md).
+preview ([context-preview.md](context-preview.md), ADR 0039) are read-only and make no model
+call. The preview shows selected committed passages and saved records with provenance,
+exclusions, token estimates, warnings, and a scope digest.
+
+Phase 6.3 (ADR 0040) adds the opt-in, author-triggered local model runtime documented in
+[local-assistant.md](local-assistant.md). It needs both app-level enable and per-project
+permission, connects only to a validated loopback plain HTTP endpoint, recomputes the reviewed
+context package and digest before each run, records schema 23 provenance, and streams untrusted
+advisory draft text with Copy and Dismiss only. It never edits manuscript or canon, stores no
+secrets in project data, and makes no external request. Agent tool schemas and multi-step agent
+orchestration do not exist yet; external providers, cited notes, and later intelligence slices
+remain planned in [`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md).

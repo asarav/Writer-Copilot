@@ -21,8 +21,8 @@ Screenshots use the seeded demo project in the browser preview.
 ## Implementation status
 
 The repository currently implements the **M0–M3 foundation, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4,
-the 2026-12-16 product gap slices, Phase 6.1 deterministic editorial brief, and Phase 6.2
-scoped context preview**:
+the 2026-12-16 product gap slices, Phase 6.1 deterministic editorial brief, Phase 6.2 scoped
+context preview, and the approved Phase 6.3 opt-in local assistant design**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -150,6 +150,13 @@ scoped context preview**:
   with provenance, exclusions and reasons, token estimate, warning and oversized error, digest,
   and "No content leaves this device." No schema change, no provider or network call, and no
   manuscript writes; ADR 0039 and [`phase-6.2-plan.md`](docs/planning/phase-6.2-plan.md).
+- **Local assistant (Phase 6.3, ADR 0040):** opt-in app settings and per-project permission,
+  loopback plain HTTP only, bounded cancellable runs over the reviewed context package, four
+  versioned inspectable templates, schema 23 provenance, and an untrusted **Local draft** panel
+  in **Review** → **Context preview** with Copy and Dismiss only. No external provider,
+  automatic call, secret in project data, or automatic edit; see
+  [`phase-6.3-plan.md`](docs/planning/phase-6.3-plan.md) and
+  [`local-assistant.md`](docs/components/local-assistant.md).
 - **Visual library filter cleanup:** the Visuals library filters are compact labeled Type, Rights,
   and Canon selects with counts, keeping search, reset, and result summary without pushing the
   gallery below the fold.
@@ -159,9 +166,10 @@ timeline, Phase 5.3 visual canon and mood boards, and Phase 5.4 structured-data 
 delivered, completing VZ-003. Phase 5.5 retrieved image providers remain deferred in
 [`docs/planning/phase-5-rest-plan.md`](docs/planning/phase-5-rest-plan.md). Phase 6.1 delivers
 the deterministic editorial brief; Phase 6.2 delivers the scoped deterministic context preview;
-Phase 6.3+ local runtime and optional providers are planned in
+Phase 6.3 adds the opt-in, author-triggered local model runtime over loopback HTTP only
+(ADR 0040); external providers and later intelligence slices remain planned in
 [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md) under the ADR 0007
-consent boundary, and no provider is implemented. The current product assessment and recommended
+consent boundary, and no external provider is implemented. The current product assessment and recommended
 next order are in [`docs/planning/product-assessment.md`](docs/planning/product-assessment.md).
 Simulations, automatic rule evaluation, publication, and AI capabilities are **not implemented
 yet**. PDF/EPUB export and other deferred work are tracked in

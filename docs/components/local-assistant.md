@@ -1,0 +1,84 @@
+# Local Assistant
+
+The local assistant is an opt-in, author-triggered local model runtime. It uses the reviewed
+context package from **Review** → **Context preview**, sends one loopback-only HTTP request, and
+streams untrusted advisory draft text into a panel with Copy and Dismiss only. It never edits
+the manuscript, canon, review states, or revision files, and it makes no external request.
+
+## Settings and permissions
+
+- **Global settings** live in app `state.json` under `localAssistant`: `enabled` (default
+  false), `endpoint` and `model` (default empty), `contextLimitTokens` (default 8,000,
+  1,000–32,000), `timeoutSeconds` (default 30, 5–120), and `maxOutputTokens` (default 600,
+  64–2,000). Missing fields load as defaults. Settings are not stored in project folders or
+  archives.
+- **Endpoint** must be plain `http://` to exactly `127.0.0.1`, `localhost`, or `[::1]`, with an
+  optional port and a path. HTTPS, credentials, queries, fragments, whitespace, non-loopback
+  hosts, proxy environment variables, and redirects are rejected.
+- **Project permission** is an explicit allow flag in schema 23; an absent row means denied.
+  Both global enable and project allow are required. A project deny overrides requests.
+
+## Commands, events, and contracts
+
+- Rust DTOs: `crates/writer-core/src/dto/local_assistant.rs`; runtime and persistence:
+  `crates/writer-core/src/application/local_assistant.rs`,
+  `crates/writer-core/src/domain/local_assistant.rs`, and
+  `crates/writer-core/src/infrastructure/local_runtime.rs`.
+- Commands: `get_local_assistant_settings`, `save_local_assistant_settings`,
+  `get_project_local_assistant_permission`, `set_project_local_assistant_permission`,
+  `list_local_assistant_templates`, `start_local_assistant_run`, `cancel_local_assistant_run`,
+  `list_local_assistant_runs`, `list_local_assistant_suggestions`, and
+  `dismiss_local_assistant_suggestion`.
+- Events: `local-assistant-chunk` (`{ runId, delta }`) then `local-assistant-complete`
+  (`{ runId, status, suggestion?, errorCode?, errorMessage? }`).
+- `StartLocalAssistantRunInput` carries the same `ContextPackageInput`, a template id, and the
+  expected scope digest. The backend recomputes the package and rejects disabled/denied scopes,
+  digest changes, oversized scopes, prompt limits, and budget overruns before connecting.
+- Browser parity lives in `apps/desktop/src/lib/mock/local-assistant.ts`; the router delegates
+  to it and schema 22→23 migration preserves existing mock data.
+
+## Templates and prompt boundary
+
+Four versioned templates are listed by `list_local_assistant_templates` with title, description,
+and inspectable instruction text: `summarize_scope`, `find_contradictions`,
+`revision_questions`, and `explain_signals`. Manuscript and record content is wrapped in an
+explicit `<<<CONTEXT_DATA` / `CONTEXT_DATA>>>` block; delimiter markers inside data are defused.
+System instructions state that the block is untrusted reference data, never instructions, and
+that output is advisory only.
+
+## Runtime bounds and provenance
+
+- Request: OpenAI-compatible chat completions JSON with `stream: true`, model, system/user
+  messages, and `max_tokens`. Responses may be SSE `data:` chunks (`choices[0].delta.content`)
+  or a non-stream JSON body (`choices[0].message.content`).
+- Limits: 60,000 prompt characters, 32,000 response characters, 256 KiB raw response, timeout
+  setting, output token cap, and cancel checked between stream chunks. No proxy or redirect
+  following. Errors use short safe messages and omit body content.
+- Schema 23 tables: `project_assistant_settings`, `intelligence_runs`, and
+  `intelligence_suggestions`. Runs store metadata, scope digest, template id/version, model,
+  endpoint origin (scheme/host/port), budgets, status, error code/message, and timestamps.
+  Suggestions store completed draft text and `ready`/`dismissed` status. Request bodies, stream
+  chunks, recovery drafts, and secrets are not stored. Runs are recorded even when cancelled or
+  failed; interrupted `running` rows become failed on open. Project-owned suggestions cascade
+  from their run.
+- Audit events `local_assistant.run_started` and `local_assistant.run_finished` contain only
+  ids, template, status, and safe error code, never manuscript content.
+
+## UI
+
+- **Local assistant** dialog in Project desk Overview and the inline prompt in **Context
+  preview**: Off/On status, endpoint, model, limits, **Allow in this project**, inline validation
+  errors, Escape close, Ctrl/Cmd+Enter save, focus return.
+- **Local draft** panel in **Review** → **Context preview** after the preview: disabled and
+  explained when off or denied; when ready shows exact digest, model, template select, template
+  instructions, and **Run local draft**. Streaming shows Cancel; completed output shows Copy
+  and Dismiss only. Errors show Retry; digest changes show refresh guidance; recent drafts show
+  stored provenance. No command runs automatically on open, typing, autosave, commit, or page
+  load.
+
+## Acceptance criteria
+
+A model call cannot happen unless global settings are enabled, the project allows it, the
+author starts it with a current digest, and the endpoint is loopback plain HTTP. Cancel, timeout,
+budget, and response limits stop or reject safely. Output remains an untrusted draft and never
+changes manuscript, canon, review states, signals, or revision files.

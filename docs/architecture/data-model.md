@@ -426,6 +426,21 @@ provider or network call exists; ADR 0035 defines the provider boundary. Project
 (`.wcparchive`, DOCX export), record search, batch review, lifecycle operations, and chapter
 split add no schema change beyond 22 and are documented in ADR 0034, ADR 0036, and ADR 0037.
 
+**Phase 6.3 local assistant (schema 23):** `project_assistant_settings` stores per-project
+permission (`project_id` primary key, `allow_local_assistant` 0/1 check, `updated_at`); an
+absent row means denied. `intelligence_runs` stores run provenance without request or response
+content: id, project_id, template_id, template_version, status (`running`, `completed`,
+`cancelled`, `failed`), scope_digest, model, endpoint_origin (scheme/host/port only),
+context_tokens, max_output_tokens, timeout_seconds, safe error_code/error_message, created_at,
+and completed_at, with a composite unique `(project_id, id)` and project/created index.
+`intelligence_suggestions` stores completed advisory draft text: id, project_id, run_id,
+template_id, content, status (`ready`, `dismissed`), created_at, and dismissed_at, with a
+composite foreign key `(project_id, run_id)` cascading on run delete and run/project indexes.
+Interrupted `running` rows become `failed` with code `interrupted` on project open. Schema 23
+keeps manifest schema 1 and the archive format unchanged; no secrets, recovery drafts, or
+settings are stored in project rows. See [ADR 0040](../adr/0040-local-assistant-runtime.md) and
+[local-assistant.md](../components/local-assistant.md).
+
 **Phase 6.2 scoped context preview (read model, no schema change):** `get_context_package`
 returns a deterministic, read-only `ContextPackage` for an author-selected scope of active
 chapters or one inclusive committed block range, with optional narrative frame, timeline, and

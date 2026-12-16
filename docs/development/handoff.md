@@ -153,21 +153,23 @@ with per-item outcomes and normal plus batch audit (ADR 0036); and project renam
 archive/restore, relocation, and chapter split at a top-level block boundary (ADR 0037). Phase 6.1
 delivers the deterministic read-only editorial brief in Project desk Overview (ADR 0038, no
 schema change, no provider calls). Phase 6.2 delivers the scoped deterministic context preview
-in **Review** → **Context preview** (ADR 0039, no schema change, no provider calls). ADR 0007
-fixes the provider/consent boundary and enables no provider; Phase 6.3+ local runtime and
-optional providers are planned in [`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md). PDF, EPUB, freeform board layout,
-model or generative AI, and native Windows smoke/performance CI remain deferred. See
+in **Review** → **Context preview** (ADR 0039, no schema change, no provider calls). Phase 6.3 is
+approved in [`phase-6.3-plan.md`](../planning/phase-6.3-plan.md): opt-in loopback-only local
+assistant with schema 23 provenance, versioned templates, and an untrusted **Local draft**
+panel (ADR 0040). ADR 0007 fixes the provider/consent boundary and enables no external
+provider; later external provider slices are planned in
+[`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md). PDF, EPUB, freeform board layout,
+external model or generative AI, and native Windows smoke/performance CI remain deferred. See
 [`docs/planning/product-assessment.md`](../planning/product-assessment.md) and
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Next actions
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
-2. Keep the approved product gap slices, Phase 6.1 editorial brief, and Phase 6.2 context
-   preview stable, and follow the remaining triggers in
-   [`docs/planning/deferred-work.md`](../planning/deferred-work.md): start Phase 6.3 local model
-   runtime (opt-in, local only) from [`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md),
-   keep later provider work behind ADR 0007 consent, defer PDF/EPUB to Publication Studio,
+2. Keep the approved product gap slices, Phase 6.1 editorial brief, Phase 6.2 context preview,
+   and Phase 6.3 opt-in local assistant stable, and follow the remaining triggers in
+   [`docs/planning/deferred-work.md`](../planning/deferred-work.md): keep external provider work
+   behind ADR 0007 consent and a separate plan, defer PDF/EPUB to Publication Studio,
    freeform board layout behind a layout ADR, and native Windows smoke/performance CI to a
    dedicated runner. Keep Phase 5.5 retrieved image providers and VZ-004/VZ-005 deferred until
    their triggers.

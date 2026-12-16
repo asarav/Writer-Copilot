@@ -3,8 +3,8 @@
 - **Status:** accepted
 - **Date:** 2026-12-16
 - **Requirements:** PR-002, PR-004, PR-008, PR-009, NI-008, VZ-004, VZ-005
-- **Related:** ADR 0004, ADR 0035, ADR 0038
-- **Specification:** [Context assembly and agent permissions](../components/context-assembly-and-agent-permissions.md), [Editorial signals](../components/editorial-signals.md), [Editorial brief](../components/editorial-brief.md)
+- **Related:** ADR 0004, ADR 0035, ADR 0038, ADR 0039, ADR 0040
+- **Specification:** [Context assembly and agent permissions](../components/context-assembly-and-agent-permissions.md), [Local assistant](../components/local-assistant.md), [Editorial signals](../components/editorial-signals.md), [Editorial brief](../components/editorial-brief.md)
 
 ## Context
 
@@ -20,9 +20,10 @@ to ADR 0007 as open without recording the boundary future provider work must res
    and the editorial brief stay deterministic and available without a model or network. A
    future model feature must add value on top of them, not replace them.
 
-2. **This ADR enables no provider.** No model runtime, provider SDK, API key, credential,
-   network request, telemetry, or external service is added by this decision. Provider work
-   still needs an implementation plan, consent interface, and any required schema migration.
+2. **This ADR enables no provider by itself.** No provider SDK, API key, credential, external
+   network request, telemetry, or external service is added by this decision. Later approved
+   slices may add local or external capabilities only through this boundary; ADR 0040 defines
+   the opt-in loopback-only local runtime and still enables no external provider.
 
 3. **Replaceable capability boundary.** Future model use goes through narrow capability
    interfaces (for example advisory text review, embeddings, or image retrieval/generation)
@@ -73,9 +74,13 @@ to ADR 0007 as open without recording the boundary future provider work must res
 - PR-002 and PR-009 are satisfied for the current deterministic build and remain constraints on
   every future provider slice.
 - Phase 6.1's editorial brief is deterministic and read-only (ADR 0038), and Phase 6.2's scoped
-  context preview is deterministic, read-only, and sends nothing (ADR 0039). Provider or send
-  work must implement consent, scope preview, provenance, and citation checks before enabling
-  any external transfer.
+  context preview is deterministic, read-only, and sends nothing (ADR 0039). ADR 0040 adds an
+  opt-in, author-triggered local model runtime over loopback HTTP only, with schema 23
+  provenance and advisory drafts that never edit manuscript or canon
+  ([local-assistant.md](../components/local-assistant.md)).
+- Provider or send work must implement consent, scope preview, provenance, and citation checks
+  before enabling any external transfer. External providers remain Phase 6.4 and are not
+  enabled by ADR 0040.
 - Retrieved or generated images for Phase 5.5 still require license review and a consent-gated
   provider contract; this ADR does not approve image providers.
 - Tests for future provider work must prove: no network by default, scope shown before send,
