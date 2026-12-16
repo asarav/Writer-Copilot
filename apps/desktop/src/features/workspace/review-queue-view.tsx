@@ -17,6 +17,8 @@ import { DialogueReviewDialog } from "@/features/workspace/dialogue-review-dialo
 import { MentionReviewDialog } from "@/features/workspace/mention-review-dialog";
 import { ProposalReviewDialog } from "@/features/workspace/scene-event-proposals";
 import { CanonReviewSection } from "@/features/workspace/canon-review-section";
+import { EditorialSignalsSection } from "@/features/workspace/editorial-signals-section";
+import { BatchReviewDialog } from "@/features/workspace/batch-review-dialog";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 const PAGE = 50;
@@ -58,6 +60,8 @@ export function ReviewQueueView({
   const [age, setAge] = useState("");
   const [limit, setLimit] = useState(PAGE);
   const [reviewing, setReviewing] = useState<ReviewQueueItem | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [batchAction, setBatchAction] = useState<"confirm" | "reject" | null>(null);
 
   const input = {
     kinds: kind === "all" ? [] : [kind],
@@ -105,6 +109,8 @@ export function ReviewQueueView({
     >
       <CanonReviewSection onOpenRecord={onCanonNavigate} onOpenSource={onCanonSource} />
       <hr className="my-5 border-rule/60" />
+      <EditorialSignalsSection onOpenSource={onOpenSource} />
+      <hr className="my-5 border-rule/60" />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-xl">
           <h3 className="font-serif text-xl text-ink">Review queue</h3>
@@ -128,6 +134,7 @@ export function ReviewQueueView({
               onClick={() => {
                 setKind(option);
                 setLimit(PAGE);
+                setSelected(new Set());
               }}
               aria-pressed={kind === option}
               className={cn(
@@ -151,6 +158,7 @@ export function ReviewQueueView({
             onChange={(event) => {
               setDocumentId(event.target.value);
               setLimit(PAGE);
+              setSelected(new Set());
             }}
             className="h-9 min-w-44 border border-rule bg-paper-raised px-2 font-sans text-xs text-ink-soft focus-visible:outline-vermilion"
           >
@@ -172,6 +180,7 @@ export function ReviewQueueView({
             onChange={(event) => {
               setAge(event.target.value);
               setLimit(PAGE);
+              setSelected(new Set());
             }}
             className="h-9 min-w-36 border border-rule bg-paper-raised px-2 font-sans text-xs text-ink-soft focus-visible:outline-vermilion"
           >
@@ -192,6 +201,7 @@ export function ReviewQueueView({
           onClick={() => {
             setStatus("all");
             setLimit(PAGE);
+            setSelected(new Set());
           }}
           aria-pressed={status === "all"}
           className={cn(
@@ -210,6 +220,7 @@ export function ReviewQueueView({
             onClick={() => {
               setStatus(option);
               setLimit(PAGE);
+              setSelected(new Set());
             }}
             aria-pressed={status === option}
             className={cn(
@@ -224,12 +235,49 @@ export function ReviewQueueView({
         ))}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3 text-[0.72rem] text-ink-soft">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[0.72rem] text-ink-soft">
         <span>
           {total === 1 ? "1 record" : `${total} records`}
           {status !== "all" ? ` · ${STATUS_LABELS[status]}` : ""}
         </span>
-        {queue.isFetching && !queue.isPending ? <span>Refreshing…</span> : null}
+        <div className="flex flex-wrap items-center gap-2">
+          {queue.isFetching && !queue.isPending ? <span>Refreshing…</span> : null}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={items.every(
+              (item) => item.status === "confirmed" || item.status === "rejected",
+            )}
+            onClick={() =>
+              setSelected(
+                new Set(
+                  items
+                    .filter((item) => item.status !== "confirmed" && item.status !== "rejected")
+                    .map((item) => `${item.kind}:${item.id}`),
+                ),
+              )
+            }
+          >
+            Select all eligible
+          </Button>
+          {selected.size > 0 ? (
+            <>
+              <span className="tabular-nums">{selected.size} selected</span>
+              <Button type="button" size="sm" onClick={() => setBatchAction("confirm")}>
+                Confirm selected
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setBatchAction("reject")}
+              >
+                Reject selected
+              </Button>
+            </>
+          ) : null}
+        </div>
       </div>
 
       <div className="scroll-thin mt-2 max-h-[50vh] space-y-2 overflow-y-auto pr-1">
@@ -264,11 +312,30 @@ export function ReviewQueueView({
               className="border border-rule bg-paper-raised p-3"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="eyebrow text-vermilion">{KIND_LABELS[item.kind]}</p>
-                  <p className="mt-1 font-mono text-micro uppercase tracking-[0.1em] text-ink-soft">
-                    {item.documentTitle} · revision {item.revisionNumber} · block {item.blockIndex}
-                  </p>
+                <div className="flex min-w-0 items-start gap-2">
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${KIND_LABELS[item.kind]} in ${item.documentTitle}`}
+                    checked={selected.has(`${item.kind}:${item.id}`)}
+                    disabled={item.status === "confirmed" || item.status === "rejected"}
+                    onChange={(event) => {
+                      setSelected((previous) => {
+                        const next = new Set(previous);
+                        const key = `${item.kind}:${item.id}`;
+                        if (event.target.checked) next.add(key);
+                        else next.delete(key);
+                        return next;
+                      });
+                    }}
+                    className="mt-1 size-3.5 accent-vermilion"
+                  />
+                  <div className="min-w-0">
+                    <p className="eyebrow text-vermilion">{KIND_LABELS[item.kind]}</p>
+                    <p className="mt-1 font-mono text-micro uppercase tracking-[0.1em] text-ink-soft">
+                      {item.documentTitle} · revision {item.revisionNumber} · block{" "}
+                      {item.blockIndex}
+                    </p>
+                  </div>
                 </div>
                 <span
                   className={cn(
@@ -328,6 +395,41 @@ export function ReviewQueueView({
           </div>
         ) : null}
       </div>
+
+      <BatchReviewDialog
+        open={batchAction !== null}
+        onOpenChange={(open) => {
+          if (!open) setBatchAction(null);
+        }}
+        title={
+          batchAction === "confirm"
+            ? "Confirm selected review items"
+            : "Reject selected review items"
+        }
+        description={`${selected.size} selected item${selected.size === 1 ? "" : "s"}. Each item runs in its own transaction, so one failure does not undo the others.`}
+        confirmLabel={batchAction === "confirm" ? "Confirm selected" : "Reject selected"}
+        skippedHelp={
+          batchAction === "confirm"
+            ? "Mentions and dialogue with zero or several candidates, ambiguous items, and already-decided items are skipped with a reason. Only items that can be confirmed without new input are updated."
+            : "Already-decided items are skipped. Reject is terminal for the selected item type."
+        }
+        onRun={(noteText) =>
+          command("batch_resolve_review_items", {
+            input: {
+              items: [...selected].map((key) => {
+                const [itemKind, ...rest] = key.split(":");
+                return { kind: itemKind as ReviewQueueKind, id: rest.join(":") };
+              }),
+              action: batchAction === "confirm" ? "confirm" : "reject",
+              note: noteText || null,
+            },
+          })
+        }
+        onDone={async () => {
+          setSelected(new Set());
+          await refresh();
+        }}
+      />
 
       {reviewing?.mention ? (
         <MentionReviewDialog

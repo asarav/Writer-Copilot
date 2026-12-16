@@ -160,7 +160,7 @@ describe("visual asset mock parity", () => {
       SAMPLE_IDS.character,
       SAMPLE_IDS.environment,
     ]);
-    expect(storedProject().databaseSchemaVersion).toBe(21);
+    expect(storedProject().databaseSchemaVersion).toBe(22);
 
     const currentState = storedState();
     const emptied = currentState.projects.find(
@@ -172,7 +172,7 @@ describe("visual asset mock parity", () => {
     await reloadBackend();
     await openDemoProject();
     expect(await listAssets()).toEqual([]);
-    expect(storedProject().databaseSchemaVersion).toBe(21);
+    expect(storedProject().databaseSchemaVersion).toBe(22);
   });
 
   it("validates fields, provenance URL schemes, publication notes, and entity links", async () => {

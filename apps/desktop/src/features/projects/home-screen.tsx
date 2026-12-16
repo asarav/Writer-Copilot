@@ -7,6 +7,7 @@ import {
   HardDrive,
   History,
   Plus,
+  Upload,
   WifiOff,
   X,
 } from "lucide-react";
@@ -18,6 +19,7 @@ import { chooseProjectFolder } from "@/lib/platform";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { CreateProjectDialog } from "@/features/projects/create-project-dialog";
+import { ProjectArchiveImportDialog } from "@/features/workspace/project-archive-dialog";
 
 const facts = [
   {
@@ -40,12 +42,18 @@ const facts = [
 export function HomeScreen() {
   const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [openingFolder, setOpeningFolder] = useState(false);
   const newProjectRef = useRef<HTMLButtonElement | null>(null);
 
   const recentProjects = useQuery({
     queryKey: queryKeys.recentProjects,
     queryFn: () => command("list_recent_projects"),
+  });
+
+  const archivedProjects = useQuery({
+    queryKey: queryKeys.archivedProjects,
+    queryFn: () => command("list_archived_projects"),
   });
 
   const appInfo = useQuery({
@@ -77,7 +85,21 @@ export function HomeScreen() {
     },
   });
 
+  const restoreProject = useMutation({
+    mutationFn: (path: string) => command("restore_project", { path }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.recentProjects }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.archivedProjects }),
+      ]);
+    },
+    onError: (error) => {
+      toast.error("Could not restore that project.", { description: errorMessage(error) });
+    },
+  });
+
   const recents = recentProjects.data ?? [];
+  const archived = archivedProjects.data ?? [];
   const hasRecents = recents.length > 0;
 
   const handleOpenFolder = async () => {
@@ -169,6 +191,10 @@ export function HomeScreen() {
                     Open demo project
                   </Button>
                 ) : null}
+                <Button size="lg" variant="outline" onClick={() => setImportOpen(true)}>
+                  <Upload className="h-4 w-4" aria-hidden="true" />
+                  Import archive
+                </Button>
               </div>
 
               <dl
@@ -281,6 +307,43 @@ export function HomeScreen() {
                 </div>
               )}
 
+              {archived.length > 0 ? (
+                <section
+                  aria-labelledby="archived-heading"
+                  className="mt-6 border-t border-rule/60 pt-4"
+                >
+                  <h3 id="archived-heading" className="eyebrow text-ink-faint">
+                    Archived · {archived.length}
+                  </h3>
+                  <ul className="mt-2 space-y-2">
+                    {archived.map((project) => (
+                      <li
+                        key={project.id}
+                        className="flex items-center justify-between gap-3 border border-rule bg-paper-raised px-3 py-2"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate text-[0.78rem] text-ink">
+                            {project.name}
+                          </span>
+                          <span className="block truncate font-mono text-micro text-ink-faint">
+                            {truncateMiddle(project.path, 44)}
+                          </span>
+                        </span>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={restoreProject.isPending}
+                          onClick={() => restoreProject.mutate(project.path)}
+                        >
+                          Restore
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+
               <p className="mt-6 flex items-start gap-2 text-[0.72rem] leading-relaxed text-ink-faint">
                 <HardDrive className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Projects open from a local folder. Nothing is uploaded or inspected.
@@ -302,6 +365,7 @@ export function HomeScreen() {
         onOpenChange={setCreateOpen}
         returnFocusRef={newProjectRef}
       />
+      <ProjectArchiveImportDialog open={importOpen} onOpenChange={setImportOpen} />
     </div>
   );
 }

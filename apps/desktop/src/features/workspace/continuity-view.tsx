@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ContinuityFindingCard } from "@/features/workspace/continuity-finding-card";
 import { ContinuityReviewDialog } from "@/features/workspace/continuity-review-dialog";
+import { BatchReviewDialog } from "@/features/workspace/batch-review-dialog";
 import {
   FILTER_STATUS_ORDER,
   RULE_FILTERS,
@@ -28,6 +29,8 @@ export function ContinuityView({ onOpenSource }: { onOpenSource: SourceOpenHandl
   const [scanNote, setScanNote] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const [reviewing, setReviewing] = useState<ContinuityFinding | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [batchAction, setBatchAction] = useState<"confirm" | "dismiss" | null>(null);
 
   const input = {
     rule: rule === "all" ? null : rule,
@@ -122,6 +125,7 @@ export function ContinuityView({ onOpenSource }: { onOpenSource: SourceOpenHandl
             onClick={() => {
               setRule(option.value);
               setLimit(PAGE);
+              setSelected(new Set());
             }}
             aria-pressed={rule === option.value}
             className={cn(
@@ -148,6 +152,7 @@ export function ContinuityView({ onOpenSource }: { onOpenSource: SourceOpenHandl
             onClick={() => {
               setStatus(option);
               setLimit(PAGE);
+              setSelected(new Set());
             }}
             aria-pressed={status === option}
             className={cn(
@@ -162,12 +167,51 @@ export function ContinuityView({ onOpenSource }: { onOpenSource: SourceOpenHandl
         ))}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3 text-[0.72rem] text-ink-soft">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[0.72rem] text-ink-soft">
         <span>
           {total === 1 ? "1 finding" : `${total} findings`}
           {rule !== "all" ? ` · ${RULE_LABELS[rule]}` : ""}
         </span>
-        {findings.isFetching && !findings.isPending ? <span>Refreshing…</span> : null}
+        <div className="flex flex-wrap items-center gap-2">
+          {findings.isFetching && !findings.isPending ? <span>Refreshing…</span> : null}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={
+              !items.some((finding) => finding.status === "possible" || finding.status === "likely")
+            }
+            onClick={() =>
+              setSelected(
+                new Set(
+                  items
+                    .filter(
+                      (finding) => finding.status === "possible" || finding.status === "likely",
+                    )
+                    .map((finding) => finding.id),
+                ),
+              )
+            }
+          >
+            Select all eligible
+          </Button>
+          {selected.size > 0 ? (
+            <>
+              <span className="tabular-nums">{selected.size} selected</span>
+              <Button type="button" size="sm" onClick={() => setBatchAction("confirm")}>
+                Confirm selected
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setBatchAction("dismiss")}
+              >
+                Dismiss selected
+              </Button>
+            </>
+          ) : null}
+        </div>
       </div>
 
       <div className="mt-2 space-y-2">
@@ -199,12 +243,30 @@ export function ContinuityView({ onOpenSource }: { onOpenSource: SourceOpenHandl
           </div>
         ) : (
           items.map((finding) => (
-            <ContinuityFindingCard
-              key={finding.id}
-              finding={finding}
-              onOpenSource={onOpenSource}
-              onReview={setReviewing}
-            />
+            <div key={finding.id} className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                aria-label={`Select continuity finding ${finding.title}`}
+                checked={selected.has(finding.id)}
+                disabled={finding.status !== "possible" && finding.status !== "likely"}
+                onChange={(event) => {
+                  setSelected((previous) => {
+                    const next = new Set(previous);
+                    if (event.target.checked) next.add(finding.id);
+                    else next.delete(finding.id);
+                    return next;
+                  });
+                }}
+                className="mt-3 size-3.5 shrink-0 accent-vermilion"
+              />
+              <div className="min-w-0 flex-1">
+                <ContinuityFindingCard
+                  finding={finding}
+                  onOpenSource={onOpenSource}
+                  onReview={setReviewing}
+                />
+              </div>
+            </div>
           ))
         )}
 
@@ -217,6 +279,32 @@ export function ContinuityView({ onOpenSource }: { onOpenSource: SourceOpenHandl
           </div>
         ) : null}
       </div>
+
+      <BatchReviewDialog
+        open={batchAction !== null}
+        onOpenChange={(open) => {
+          if (!open) setBatchAction(null);
+        }}
+        title={
+          batchAction === "confirm" ? "Confirm selected findings" : "Dismiss selected findings"
+        }
+        description={`${selected.size} selected finding${selected.size === 1 ? "" : "s"}. Each runs in its own transaction, so one failure does not undo the others.`}
+        confirmLabel={batchAction === "confirm" ? "Confirm selected" : "Dismiss selected"}
+        skippedHelp="Already-decided and stale findings are skipped with a reason. Confirm and dismiss follow the same terminal rules as the single-finding dialog."
+        onRun={(noteText) =>
+          command("batch_resolve_continuity_findings", {
+            input: {
+              findingIds: [...selected],
+              action: batchAction === "confirm" ? "confirm" : "dismiss",
+              note: noteText || null,
+            },
+          })
+        }
+        onDone={async () => {
+          setSelected(new Set());
+          await refresh();
+        }}
+      />
 
       {reviewing ? (
         <ContinuityReviewDialog

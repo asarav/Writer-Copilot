@@ -21,7 +21,7 @@ interface ExportDialogProps {
 }
 
 export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
-  const [format, setFormat] = useState<"markdown" | "text">("markdown");
+  const [format, setFormat] = useState<"markdown" | "text" | "docx">("markdown");
   const [result, setResult] = useState<ExportResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,7 +48,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
 
         <fieldset className="mt-7">
           <legend className="eyebrow text-ink-faint">Format</legend>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
             {(
               [
                 {
@@ -60,6 +60,11 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
                   value: "text" as const,
                   title: "Plain text",
                   detail: "Clean prose without formatting.",
+                },
+                {
+                  value: "docx" as const,
+                  title: "DOCX",
+                  detail: "Word document with headings, emphasis, lists, and quotes.",
                 },
               ] as const
             ).map((option) => (

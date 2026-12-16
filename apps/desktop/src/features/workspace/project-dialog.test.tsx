@@ -230,7 +230,8 @@ describe("ProjectDialog review queue", () => {
     const review = screen.getAllByRole("button", { name: "Review" })[0];
     expect(review).toBeDefined();
     await user.click(review!);
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Review this scene/i })).toBeInTheDocument();
+    expect(screen.getAllByRole("dialog").length).toBeGreaterThan(0);
   });
 });
 

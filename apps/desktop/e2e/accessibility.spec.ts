@@ -1262,3 +1262,62 @@ test("the location map, table, and region dialog have no detectable accessibilit
     ).toBeVisible();
   }
 });
+
+test("the archive import dialog has no detectable accessibility violations", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Import archive" }).click();
+  const dialog = page.getByRole("dialog", { name: "Import a project archive" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel("Archive file").fill("exports/my-novel.wcparchive");
+  await dialog.getByRole("button", { name: "Check archive" }).click();
+  await expect(dialog.getByText("Archive preview")).toBeVisible();
+  await waitForAnimations(dialog);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+});
+
+test("the Start here card, Terms, split dialog, and record search have no detectable accessibility violations", async ({
+  page,
+}) => {
+  const project = await openProjectDialog(page);
+  await project.getByRole("tab", { name: "Overview" }).click();
+  await expect(
+    project.getByRole("heading", { name: "A local deterministic writing workspace" }),
+  ).toBeVisible();
+  await waitForAnimations(project);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+
+  await project.getByRole("button", { name: "Terms" }).click();
+  const terms = page.getByRole("dialog", { name: "Terms" });
+  await expect(terms).toBeVisible();
+  await waitForAnimations(terms);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(terms).toBeHidden();
+
+  await project.getByRole("button", { name: "Split chapter…" }).click();
+  const split = page.getByRole("dialog", { name: "Split chapter" });
+  await expect(split).toBeVisible();
+  await waitForAnimations(split);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(split).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(project).toBeHidden();
+
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog", { name: "Go to" });
+  await palette.getByRole("combobox", { name: "Find a destination" }).fill("Saltmere");
+  await expect(palette.getByRole("option", { name: /Saltmere/i }).first()).toBeVisible();
+  await waitForAnimations(palette);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+});

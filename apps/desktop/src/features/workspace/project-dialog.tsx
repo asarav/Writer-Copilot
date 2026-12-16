@@ -360,7 +360,7 @@ export function ProjectDialog({
 
           <div ref={panelRef} className="scroll-thin min-h-0 flex-1 overflow-y-auto">
             {view === "project" ? (
-              <ProjectHealthView project={project} health={health} />
+              <ProjectHealthView project={project} health={health} documents={documents} />
             ) : view === "reveals" ? (
               <ReaderRevealsView documents={documents} onOpenSource={onRevealSource} />
             ) : view === "style" ? (

@@ -3,7 +3,21 @@ import type {
   AddVisualBoardItemInput,
   AppInfo,
   ArchivedDocumentSummary,
+  BatchResolveContinuityFindingsInput,
+  BatchResolveReviewItemsInput,
+  BatchReviewOutcome,
+  BatchReviewOutcomeStatus,
+  BatchReviewResult,
   BookSummary,
+  DuplicateProjectInput,
+  RecordSearchKind,
+  RecordSearchResult,
+  RelocateProjectInput,
+  RenameProjectInput,
+  SearchRecordsInput,
+  SearchRecordsResult,
+  SplitChapterInput,
+  SplitChapterResult,
   CommitRevisionInput,
   CommittedBlocks,
   ContinuityFinding,
@@ -24,6 +38,13 @@ import type {
   DialogueAttribution,
   DialogueAttributionList,
   DocumentContent,
+  EditorialSignal,
+  EditorialSignalList,
+  EditorialSignalRule,
+  EditorialSignalStatus,
+  ListEditorialSignalsInput,
+  ResolveEditorialSignalInput,
+  ScanEditorialSignalsResult,
   DocumentSummary,
   EntityAlias,
   EntityDetail,
@@ -39,7 +60,11 @@ import type {
   EntitySummary,
   ExportResult,
   ImportPreview,
+  ImportProjectArchiveInput,
   ImportResult,
+  ProjectArchiveExportResult,
+  ProjectArchiveImportResult,
+  ProjectArchivePreview,
   ImportVisualAssetInput,
   LinkCharacterKnowledgeEvidenceInput,
   LinkMeaningRecordEvidenceInput,
@@ -464,6 +489,23 @@ interface MockMention {
   candidates: MockMentionCandidate[];
 }
 
+interface MockEditorialSignal {
+  id: string;
+  documentId: string;
+  revisionId: string;
+  blockId: string;
+  blockIndex: number;
+  charStart: number;
+  charEnd: number;
+  rule: EditorialSignalRule;
+  detail: string;
+  excerpt: string;
+  status: EditorialSignalStatus;
+  createdAt: string;
+  updatedAt: string;
+  reviewedAt: string | null;
+}
+
 interface MockProject {
   id: string;
   name: string;
@@ -474,6 +516,7 @@ interface MockProject {
   updatedAt: string;
   lastOpenedAt: string;
   listed: boolean;
+  projectArchived: boolean;
   books: BookSummary[];
   documents: DocumentSummary[];
   archived: ArchivedDocumentSummary[];
@@ -506,6 +549,7 @@ interface MockProject {
   eventProposals: SceneEventProposal[];
   dialogueAttributions: DialogueAttribution[];
   continuityFindings: MockContinuityFinding[];
+  editorialSignals: MockEditorialSignal[];
 }
 
 interface MockState {
@@ -760,11 +804,12 @@ function seedProject(): MockProject {
     name: "The Cartographer's Daughter",
     path: `${DEFAULT_PARENT}/The Cartographer's Daughter`,
     schemaVersion: 1,
-    databaseSchemaVersion: 21,
+    databaseSchemaVersion: 22,
     createdAt,
     updatedAt: createdAt,
     lastOpenedAt: createdAt,
     listed: true,
+    projectArchived: false,
     books: [
       {
         id: bookId,
@@ -819,6 +864,7 @@ function seedProject(): MockProject {
     eventProposals: [],
     dialogueAttributions: [],
     continuityFindings: [],
+    editorialSignals: [],
   };
   ensureMockNarrativeDefaults(project);
   seedMockVisualAssets(project);
@@ -915,10 +961,13 @@ function loadState(): MockState {
       project.eventProposals ??= [];
       project.dialogueAttributions ??= [];
       project.continuityFindings ??= [];
+      project.editorialSignals ??= [];
+      project.projectArchived ??= false;
       ensureMockNarrativeDefaults(project);
       migrateMockVisualAssets(project);
       migrateMockVisualBoards(project);
       migrateMockLocationMap(project);
+      project.databaseSchemaVersion = Math.max(project.databaseSchemaVersion ?? 22, 22);
     }
     return parsed;
   } catch {
@@ -2288,7 +2337,7 @@ class MockBackend {
         return DEFAULT_PARENT;
       case "list_recent_projects":
         return this.state.projects
-          .filter((project) => project.listed)
+          .filter((project) => project.listed && !project.projectArchived)
           .sort((left, right) => right.lastOpenedAt.localeCompare(left.lastOpenedAt))
           .map((project): RecentProject => ({
             id: project.id,
@@ -2296,7 +2345,95 @@ class MockBackend {
             path: project.path,
             lastOpenedAt: project.lastOpenedAt,
             available: true,
+            archived: false,
           }));
+      case "list_archived_projects":
+        return this.state.projects
+          .filter((project) => project.projectArchived)
+          .map((project): RecentProject => ({
+            id: project.id,
+            name: project.name,
+            path: project.path,
+            lastOpenedAt: project.lastOpenedAt,
+            available: true,
+            archived: true,
+          }));
+      case "archive_project": {
+        const { path } = args as { path: string };
+        const project = this.state.projects.find((entry) => entry.path === path);
+        if (!project)
+          throw new IpcError("validation_error", "That project is not in the recent list.");
+        project.projectArchived = true;
+        project.listed = false;
+        this.save();
+        return null;
+      }
+      case "restore_project": {
+        const { path } = args as { path: string };
+        const project = this.state.projects.find((entry) => entry.path === path);
+        if (!project)
+          throw new IpcError("validation_error", "That archived project no longer exists.");
+        project.projectArchived = false;
+        project.listed = true;
+        this.save();
+        return null;
+      }
+      case "rename_project": {
+        const { input } = args as { input: RenameProjectInput };
+        const project = this.currentProject;
+        const name = input.name.trim();
+        if (!name)
+          throw new IpcError("validation_error", "Enter a project name before continuing.");
+        project.name = name;
+        project.updatedAt = now();
+        this.save();
+        return this.projectSummary(project);
+      }
+      case "duplicate_project": {
+        const { input } = args as { input: DuplicateProjectInput };
+        const source = this.currentProject;
+        const name = input.name.trim();
+        if (!name)
+          throw new IpcError("validation_error", "Enter a project name before continuing.");
+        const path = `${input.parentDirectory}/${name}`;
+        if (this.state.projects.some((entry) => entry.path === path)) {
+          throw new IpcError(
+            "validation_error",
+            `A file or folder named '${name}' already exists in that location.`,
+          );
+        }
+        const timestamp = now();
+        const copy = structuredClone(source) as MockProject;
+        copy.id = id();
+        copy.name = name;
+        copy.path = path;
+        copy.listed = true;
+        copy.projectArchived = false;
+        copy.createdAt = timestamp;
+        copy.updatedAt = timestamp;
+        copy.lastOpenedAt = timestamp;
+        this.state.projects.push(copy);
+        this.save();
+        return this.projectSummary(copy);
+      }
+      case "relocate_project": {
+        const { input } = args as { input: RelocateProjectInput };
+        const project = this.currentProject;
+        const folder = project.path.split("/").pop() ?? project.name;
+        const nextPath = `${input.parentDirectory}/${folder}`;
+        if (
+          this.state.projects.some((entry) => entry.id !== project.id && entry.path === nextPath)
+        ) {
+          throw new IpcError(
+            "validation_error",
+            `A file or folder named '${folder}' already exists in that location.`,
+          );
+        }
+        project.path = nextPath;
+        project.updatedAt = now();
+        this.save();
+        return this.projectSummary(project);
+      }
       case "remove_recent_project": {
         const { path } = args as { path: string };
         const project = this.state.projects.find((entry) => entry.path === path);
@@ -2323,11 +2460,12 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
-          databaseSchemaVersion: 21,
+          databaseSchemaVersion: 22,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,
           listed: true,
+          projectArchived: false,
           books: [],
           documents: [],
           archived: [],
@@ -2360,6 +2498,7 @@ class MockBackend {
           eventProposals: [],
           dialogueAttributions: [],
           continuityFindings: [],
+          editorialSignals: [],
         };
         ensureMockNarrativeDefaults(project);
         this.state.projects.push(project);
@@ -2654,8 +2793,8 @@ class MockBackend {
       }
       case "export_project": {
         const { input } = args as { input: { format: string } };
-        if (input.format !== "markdown" && input.format !== "text") {
-          throw new IpcError("validation_error", "Export format must be markdown or text.");
+        if (input.format !== "markdown" && input.format !== "text" && input.format !== "docx") {
+          throw new IpcError("validation_error", "Export format must be markdown, text, or docx.");
         }
         const project = this.currentProject;
         const committed = project.documents.filter(
@@ -2673,12 +2812,764 @@ class MockBackend {
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/(^-|-$)/g, "") || "manuscript";
         return {
-          path: `exports/${slug}-${Date.now()}.${input.format === "text" ? "txt" : "md"}`,
+          path: `exports/${slug}-${Date.now()}.${input.format === "text" ? "txt" : input.format === "docx" ? "docx" : "md"}`,
           format: input.format,
           documentCount: committed.length,
           wordCount: committed.reduce((total, document) => total + document.wordCount, 0),
-          warnings: input.format === "text" ? ["Plain text does not preserve emphasis."] : [],
+          warnings:
+            input.format === "text"
+              ? ["Plain text does not preserve emphasis."]
+              : input.format === "docx"
+                ? ["DOCX export keeps unsupported marks as plain text."]
+                : [],
         } satisfies ExportResult;
+      }
+      case "export_project_archive": {
+        const project = this.currentProject;
+        return {
+          path: `exports/${project.name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now()}.wcparchive`,
+          entryCount: 3 + project.documents.length + project.visualAssets.length,
+          totalBytes: 8192 + project.documents.length * 2048,
+        } satisfies ProjectArchiveExportResult;
+      }
+      case "inspect_project_archive": {
+        const { path } = args as { path: string };
+        if (!path.trim()) {
+          throw new IpcError("validation_error", "Choose a project archive to import.");
+        }
+        const name = importTitle(path.trim());
+        const existing = this.state.projects.find(
+          (project) => project.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
+        );
+        return {
+          format: "writer-copilot-archive",
+          archiveVersion: 1,
+          projectId: existing?.id ?? id(),
+          name,
+          schemaVersion: 1,
+          databaseSchemaVersion: existing?.databaseSchemaVersion ?? 22,
+          compatible: true,
+          documentCount: existing?.documents.length ?? 0,
+          entityCount: existing?.entities.length ?? 0,
+          assetCount: existing?.visualAssets.length ?? 0,
+          entryCount: existing ? 3 + existing.documents.length : 3,
+          totalBytes: 8192,
+          missingAssets: [],
+          missingRequiredFiles: [],
+          warnings: ["Browser preview restores a sample archive without reading local files."],
+        } satisfies ProjectArchivePreview;
+      }
+      case "import_project_archive": {
+        const { input } = args as { input: ImportProjectArchiveInput };
+        const name = importTitle(input.archivePath.trim());
+        const path = `${input.destinationParent.trim()}/${name}`;
+        if (this.state.projects.some((project) => project.path === path)) {
+          throw new IpcError(
+            "validation_error",
+            `A file or folder named '${name}' already exists in that location.`,
+          );
+        }
+        const timestamp = now();
+        const project: MockProject = {
+          id: id(),
+          name,
+          path,
+          schemaVersion: 1,
+          databaseSchemaVersion: 22,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+          lastOpenedAt: timestamp,
+          listed: true,
+          projectArchived: false,
+          books: [],
+          documents: [],
+          archived: [],
+          revisions: {},
+          revisionContent: {},
+          snapshots: {},
+          drafts: {},
+          entities: [],
+          relationships: [],
+          narrativeFrames: [],
+          narrativeTimelines: [],
+          scenes: [],
+          events: [],
+          worldProfiles: [],
+          characterProfiles: [],
+          characterStates: [],
+          characterKnowledge: [],
+          worldTransitions: [],
+          worldRules: [],
+          socialResponses: [],
+          meaningRecords: [],
+          visualAssets: [],
+          visualAssetContents: {},
+          visualBoards: [],
+          locationMapPlacements: [],
+          readerReveals: [],
+          styleProfile: null,
+          mentions: [],
+          sceneProposals: [],
+          eventProposals: [],
+          dialogueAttributions: [],
+          continuityFindings: [],
+          editorialSignals: [],
+        };
+        ensureMockNarrativeDefaults(project);
+        this.state.projects.push(project);
+        this.state.currentId = project.id;
+        this.save();
+        return {
+          project: this.projectSummary(project),
+          warnings: ["Browser preview restores a sample archive without reading local files."],
+          missingAssets: [],
+        } satisfies ProjectArchiveImportResult;
+      }
+      case "scan_editorial_signals": {
+        const project = this.currentProject;
+        const nowIso = now();
+        const previous = new Map(
+          project.editorialSignals.map((signal) => [
+            `${signal.documentId}|${signal.revisionId}|${signal.blockId}|${signal.rule}|${signal.charStart}|${signal.charEnd}`,
+            signal,
+          ]),
+        );
+        const next: MockEditorialSignal[] = [];
+        const add = (
+          documentId: string,
+          revisionId: string,
+          blockId: string,
+          blockIndex: number,
+          charStart: number,
+          charEnd: number,
+          rule: EditorialSignalRule,
+          detail: string,
+          excerpt: string,
+        ) => {
+          const key = `${documentId}|${revisionId}|${blockId}|${rule}|${charStart}|${charEnd}`;
+          const existing = previous.get(key);
+          next.push({
+            id: existing?.id ?? id(),
+            documentId,
+            revisionId,
+            blockId,
+            blockIndex,
+            charStart,
+            charEnd,
+            rule,
+            detail,
+            excerpt,
+            status: existing && existing.status !== "open" ? existing.status : "open",
+            createdAt: existing?.createdAt ?? nowIso,
+            updatedAt: nowIso,
+            reviewedAt: existing?.reviewedAt ?? null,
+          });
+        };
+        let skippedDocuments = 0;
+        for (const document of project.documents) {
+          const current = (project.revisions[document.id] ?? [])[0];
+          if (!current) continue;
+          const content = project.revisionContent[current.id];
+          if (!content) {
+            skippedDocuments += 1;
+            continue;
+          }
+          const blocks: { index: number; text: string }[] = [];
+          for (let index = 0; ; index += 1) {
+            const text = rawBlockTextAt(content, index);
+            if (text === null) break;
+            if (text.trim()) blocks.push({ index, text: text.trim() });
+          }
+          let totalWords = 0;
+          let totalSentences = 0;
+          let totalChars = 0;
+          let dialogueChars = 0;
+          for (const block of blocks) {
+            const words = block.text.split(/\s+/).filter(Boolean);
+            totalWords += words.length;
+            totalChars += [...block.text].length;
+            if (/["“”]/.test(block.text)) dialogueChars += [...block.text].length;
+            if (words.length > 180) {
+              add(
+                document.id,
+                current.id,
+                `block-${block.index}`,
+                block.index,
+                0,
+                [...block.text].length,
+                "long_paragraph",
+                `This paragraph has ${words.length} words. The fixed threshold is 180.`,
+                block.text.slice(0, 240),
+              );
+            }
+            const sentences = block.text.match(/[^.!?]+[.!?]+["'”’]?|[^.!?]+$/g) ?? [block.text];
+            let cursor = 0;
+            let lastOpening: string | null = null;
+            let run = 0;
+            let runStart = 0;
+            for (const raw of sentences) {
+              const lead = raw.length - raw.trimStart().length;
+              const start = cursor + lead;
+              const sentence = raw.trim();
+              cursor += raw.length;
+              if (!sentence) continue;
+              totalSentences += 1;
+              const startWords = sentence.split(/\s+/);
+              if (startWords.length > 45) {
+                add(
+                  document.id,
+                  current.id,
+                  `block-${block.index}`,
+                  block.index,
+                  start,
+                  start + sentence.length,
+                  "long_sentence",
+                  `This sentence has ${startWords.length} words. The fixed threshold is 45.`,
+                  sentence.slice(0, 240),
+                );
+              }
+              const opening = (
+                startWords[0]?.replace(/[^\p{L}\p{N}]/gu, "") ?? ""
+              ).toLocaleLowerCase();
+              if (opening && opening === lastOpening) {
+                run += 1;
+                if (run === 3) {
+                  add(
+                    document.id,
+                    current.id,
+                    `block-${block.index}`,
+                    block.index,
+                    runStart,
+                    start + sentence.length,
+                    "repeated_opening",
+                    `Three sentences in a row start with “${opening}”.`,
+                    block.text.slice(runStart, start + 240),
+                  );
+                }
+              } else {
+                lastOpening = opening || null;
+                run = 1;
+                runStart = start;
+              }
+            }
+            for (const phrase of [
+              "very ",
+              "really ",
+              "just ",
+              "began to ",
+              "seemed to ",
+              "in order to ",
+              "could see that ",
+            ]) {
+              const at = block.text.toLocaleLowerCase().indexOf(phrase);
+              if (at >= 0) {
+                add(
+                  document.id,
+                  current.id,
+                  `block-${block.index}`,
+                  block.index,
+                  at,
+                  at + phrase.length,
+                  "filler_phrase",
+                  `Possible filler phrase “${phrase.trim()}”. Keep it only if it is intentional.`,
+                  block.text.slice(at, at + phrase.length),
+                );
+              }
+            }
+          }
+          if (totalSentences > 0) {
+            add(
+              document.id,
+              current.id,
+              "summary",
+              0,
+              0,
+              0,
+              "chapter_metrics",
+              `${totalWords} words, ${totalSentences} sentences, average sentence length ${(totalWords / totalSentences).toFixed(1)} words, dialogue share ${totalChars ? Math.round((dialogueChars * 100) / totalChars) : 0}%.`,
+              "Chapter reading metrics",
+            );
+          }
+        }
+        for (const signal of previous.values()) {
+          if (signal.status !== "open" && !next.some((entry) => entry.id === signal.id)) {
+            next.push(signal);
+          }
+        }
+        project.editorialSignals = next;
+        this.save();
+        const open = next.filter((signal) => signal.status === "open").length;
+        return {
+          open,
+          created: open,
+          updated: 0,
+          removed: 0,
+          skippedDocuments,
+        } satisfies ScanEditorialSignalsResult;
+      }
+      case "list_editorial_signals": {
+        const { input } = args as { input: ListEditorialSignalsInput };
+        const project = this.currentProject;
+        const counts = { open: 0, intentional: 0, dismissed: 0 };
+        const items: EditorialSignal[] = [];
+        for (const signal of project.editorialSignals) {
+          counts[signal.status] += 1;
+          const document = project.documents.find((entry) => entry.id === signal.documentId);
+          const current = (project.revisions[signal.documentId] ?? [])[0];
+          const isCurrentRevision = current?.id === signal.revisionId;
+          const staleReason = !document
+            ? "The document is archived."
+            : !isCurrentRevision
+              ? "The document has a newer revision."
+              : null;
+          if (input.rule && input.rule !== signal.rule) continue;
+          if (input.status && input.status !== signal.status) continue;
+          if (input.documentId && input.documentId !== signal.documentId) continue;
+          const revisionNumber =
+            (project.revisions[signal.documentId] ?? []).find(
+              (entry) => entry.id === signal.revisionId,
+            )?.revisionNumber ?? 0;
+          items.push({
+            ...signal,
+            documentTitle: document?.title ?? "Archived document",
+            revisionNumber,
+            isCurrentRevision,
+            isStale: staleReason !== null,
+            staleReason,
+          });
+        }
+        return { items, total: items.length, counts } satisfies EditorialSignalList;
+      }
+      case "resolve_editorial_signal": {
+        const { input } = args as { input: ResolveEditorialSignalInput };
+        const project = this.currentProject;
+        const signal = project.editorialSignals.find((entry) => entry.id === input.signalId);
+        if (!signal)
+          throw new IpcError("validation_error", "That editorial signal no longer exists.");
+        if (signal.status !== "open")
+          throw new IpcError("validation_error", "That editorial signal is already decided.");
+        const current = (project.revisions[signal.documentId] ?? [])[0];
+        if (!current || current.id !== signal.revisionId) {
+          throw new IpcError(
+            "validation_error",
+            "That signal's source changed. Scan again before deciding.",
+          );
+        }
+        signal.status = input.action;
+        signal.reviewedAt = now();
+        signal.updatedAt = signal.reviewedAt;
+        this.save();
+        const list = this.invoke("list_editorial_signals", { input: {} }) as EditorialSignalList;
+        return list.items.find((entry) => entry.id === signal.id) as EditorialSignal;
+      }
+      case "search_records": {
+        const { input } = args as { input: SearchRecordsInput };
+        const query = input.query.trim().toLocaleLowerCase();
+        const limit = Math.min(Math.max(input.limit ?? 30, 1), 50);
+        if (!query) return { items: [], total: 0, limit } satisfies SearchRecordsResult;
+        const project = this.currentProject;
+        const hits: Array<{
+          kind: RecordSearchKind;
+          id: string;
+          title: string;
+          summary: string;
+          field: string;
+        }> = [];
+        const add = (
+          kind: RecordSearchKind,
+          idValue: string,
+          title: string,
+          summary: string,
+          field = "summary",
+        ) => {
+          if (
+            title.toLocaleLowerCase().includes(query) ||
+            summary.toLocaleLowerCase().includes(query)
+          ) {
+            hits.push({ kind, id: idValue, title, summary, field });
+          }
+        };
+        for (const entity of project.entities) {
+          if (entity.archivedAt) continue;
+          add("entity", entity.id, entity.name, entity.description || entity.kind, "description");
+        }
+        for (const profile of project.worldProfiles) {
+          if (profile.archivedAt) continue;
+          const entity = project.entities.find((entry) => entry.id === profile.entityId);
+          add("world_profile", profile.id, entity?.name ?? profile.kind, profile.summary);
+        }
+        for (const relationship of project.relationships) {
+          if (relationship.archivedAt) continue;
+          add(
+            "relationship",
+            relationship.id,
+            relationship.label || relationship.relationKind,
+            relationship.relationKind,
+          );
+        }
+        for (const scene of project.scenes) {
+          if (scene.archivedAt) continue;
+          add("scene", scene.id, scene.title, scene.summary);
+        }
+        for (const event of project.events) {
+          if (event.archivedAt) continue;
+          add("event", event.id, event.title, event.summary);
+        }
+        for (const frame of project.narrativeFrames) {
+          if (frame.archivedAt) continue;
+          add("frame", frame.id, frame.label, frame.description);
+        }
+        for (const timeline of project.narrativeTimelines) {
+          if (timeline.archivedAt) continue;
+          add("timeline", timeline.id, timeline.label, timeline.description);
+        }
+        for (const profile of project.characterProfiles) {
+          const entity = project.entities.find(
+            (entry) => entry.id === (profile as unknown as { entityId?: string }).entityId,
+          );
+          add(
+            "character_profile",
+            profile.id,
+            entity?.name ?? "Character profile",
+            (profile as unknown as { summary?: string }).summary ?? "",
+          );
+        }
+        for (const knowledge of project.characterKnowledge) {
+          if ((knowledge as unknown as { archivedAt?: string | null }).archivedAt) continue;
+          add(
+            "character_knowledge",
+            knowledge.id,
+            (knowledge as unknown as { claim?: string }).claim ?? "",
+            (knowledge as unknown as { reviewNote?: string }).reviewNote ?? "",
+            "claim",
+          );
+        }
+        for (const reveal of project.readerReveals) {
+          if ((reveal as unknown as { archivedAt?: string | null }).archivedAt) continue;
+          add(
+            "reader_reveal",
+            reveal.id,
+            (reveal as unknown as { claim?: string }).claim ?? "",
+            (reveal as unknown as { excerpt?: string }).excerpt ?? "",
+            "excerpt",
+          );
+        }
+        for (const transition of project.worldTransitions) {
+          if ((transition as unknown as { archivedAt?: string | null }).archivedAt) continue;
+          const prior = (transition as unknown as { priorState?: string }).priorState ?? "";
+          const next = (transition as unknown as { newState?: string }).newState ?? "";
+          add("world_transition", transition.id, prior, next, "newState");
+        }
+        for (const rule of project.worldRules) {
+          if ((rule as unknown as { archivedAt?: string | null }).archivedAt) continue;
+          add(
+            "world_rule",
+            rule.id,
+            (rule as unknown as { title?: string }).title ?? "",
+            (rule as unknown as { statement?: string }).statement ?? "",
+          );
+        }
+        for (const record of project.meaningRecords) {
+          if ((record as unknown as { archivedAt?: string | null }).archivedAt) continue;
+          add(
+            "meaning_record",
+            record.id,
+            (record as unknown as { title?: string }).title ?? "",
+            (record as unknown as { statement?: string }).statement ?? "",
+          );
+        }
+        for (const asset of project.visualAssets) {
+          add(
+            "visual_asset",
+            asset.id,
+            asset.title,
+            asset.description ?? asset.altText ?? "",
+            "description",
+          );
+        }
+        for (const board of project.visualBoards) {
+          add("visual_board", board.id, board.title, board.description ?? "", "description");
+        }
+        for (const placement of project.locationMapPlacements) {
+          const entity = project.entities.find((entry) => entry.id === placement.entityId);
+          add(
+            "map_location",
+            placement.entityId,
+            entity?.name ?? "Map location",
+            placement.regionLabel ?? "",
+            "region",
+          );
+        }
+        const kindOrder: Record<RecordSearchKind, number> = {
+          entity: 0,
+          scene: 1,
+          event: 2,
+          frame: 3,
+          timeline: 4,
+          world_profile: 5,
+          fact: 6,
+          relationship: 7,
+          character_profile: 8,
+          character_knowledge: 9,
+          reader_reveal: 10,
+          world_transition: 11,
+          world_rule: 12,
+          meaning_record: 13,
+          visual_asset: 14,
+          visual_board: 15,
+          map_location: 16,
+        };
+        const surfaceOf = (kind: RecordSearchKind): string => {
+          if (kind === "entity" || kind === "world_profile") return "entities";
+          if (kind === "scene" || kind === "event") return "scenes_events";
+          if (kind === "character_profile") return "characters";
+          if (kind === "character_knowledge") return "knowledge";
+          if (kind === "reader_reveal") return "reveals";
+          if (kind === "world_transition") return "transitions";
+          if (kind === "world_rule") return "rules";
+          if (kind === "meaning_record") return "meaning";
+          if (kind === "visual_asset" || kind === "visual_board") return "visuals";
+          if (kind === "map_location") return "map";
+          return "narrative";
+        };
+        const rank = (title: string) => {
+          const lower = title.toLocaleLowerCase();
+          return lower === query ? 0 : lower.startsWith(query) ? 1 : lower.includes(query) ? 2 : 3;
+        };
+        const items: RecordSearchResult[] = hits
+          .map((hit) => ({
+            id: hit.id,
+            kind: hit.kind,
+            kindLabel: hit.kind.replaceAll("_", " ").replace(/^./, (char) => char.toUpperCase()),
+            title: hit.title,
+            summary: hit.summary.slice(0, 200),
+            surface: surfaceOf(hit.kind),
+            matchedField: hit.field,
+          }))
+          .sort((left, right) => {
+            const titleRank = (result: RecordSearchResult) => rank(result.title);
+            const fieldRank = (result: RecordSearchResult) =>
+              result.matchedField === "title" ? 0 : 1;
+            return (
+              titleRank(left) - titleRank(right) ||
+              fieldRank(left) - fieldRank(right) ||
+              kindOrder[left.kind] - kindOrder[right.kind] ||
+              left.title.toLocaleLowerCase().localeCompare(right.title.toLocaleLowerCase()) ||
+              left.id.localeCompare(right.id)
+            );
+          });
+        return {
+          items: items.slice(0, limit),
+          total: items.length,
+          limit,
+        } satisfies SearchRecordsResult;
+      }
+      case "batch_resolve_review_items": {
+        const { input } = args as { input: BatchResolveReviewItemsInput };
+        const project = this.currentProject;
+        const outcomes: BatchReviewOutcome[] = [];
+        const action = input.action;
+        const note = input.note?.trim() ?? "";
+        const timestamp = now();
+        const outcome = (
+          kind: string,
+          itemId: string,
+          status: BatchReviewOutcomeStatus,
+          reason: string | null = null,
+        ) => {
+          outcomes.push({ kind, id: itemId, status, reason });
+        };
+        for (const item of input.items) {
+          const kind = item.kind;
+          if (kind === "mention") {
+            const mention = project.mentions.find((entry) => entry.id === item.id);
+            if (!mention) {
+              outcome(kind, item.id, "failed", "The item no longer exists in this project.");
+              continue;
+            }
+            if (mention.status === "confirmed" || mention.status === "rejected") {
+              outcome(kind, item.id, "skipped", "Already decided.");
+              continue;
+            }
+            if (action === "confirm") {
+              const candidates = mention.candidates.filter((candidate) => {
+                const entity = project.entities.find((entry) => entry.id === candidate.entityId);
+                return entity && entity.status === "active" && !entity.archivedAt;
+              });
+              if (mention.status === "ambiguous" || candidates.length !== 1) {
+                outcome(kind, item.id, "skipped", "Needs a manual entity choice.");
+                continue;
+              }
+              mention.status = "confirmed";
+              mention.confirmedEntityId = candidates[0].entityId;
+            } else {
+              mention.status = "rejected";
+              mention.confirmedEntityId = null;
+            }
+            mention.reviewNote = note;
+            mention.reviewedAt = timestamp;
+            outcome(kind, item.id, "updated");
+          } else if (kind === "dialogue") {
+            const dialogue = project.dialogueAttributions.find((entry) => entry.id === item.id);
+            if (!dialogue) {
+              outcome(kind, item.id, "failed", "The item no longer exists in this project.");
+              continue;
+            }
+            if (dialogue.status === "confirmed" || dialogue.status === "rejected") {
+              outcome(kind, item.id, "skipped", "Already decided.");
+              continue;
+            }
+            if (action === "confirm") {
+              const candidates = dialogue.candidates.filter(
+                (candidate) => !candidate.entityArchived,
+              );
+              if (dialogue.status !== "candidate" || candidates.length !== 1) {
+                outcome(kind, item.id, "skipped", "Needs a manual speaker choice.");
+                continue;
+              }
+              dialogue.status = "confirmed";
+              dialogue.speakerEntityId = candidates[0].entityId;
+            } else {
+              dialogue.status = "rejected";
+              dialogue.speakerEntityId = null;
+            }
+            dialogue.reviewNote = note;
+            dialogue.reviewedAt = timestamp;
+            outcome(kind, item.id, "updated");
+          } else {
+            const proposals = kind === "scene" ? project.sceneProposals : project.eventProposals;
+            const proposal = proposals.find((entry) => entry.id === item.id);
+            if (!proposal) {
+              outcome(kind, item.id, "failed", "The item no longer exists in this project.");
+              continue;
+            }
+            if (proposal.status !== "unreviewed") {
+              outcome(kind, item.id, "skipped", "Already decided.");
+              continue;
+            }
+            proposal.status = action === "confirm" ? "confirmed" : "rejected";
+            proposal.reviewNote = note;
+            proposal.reviewedAt = timestamp;
+            proposal.updatedAt = timestamp;
+            outcome(kind, item.id, "updated");
+          }
+        }
+        this.save();
+        return {
+          outcomes,
+          updated: outcomes.filter((entry) => entry.status === "updated").length,
+          skipped: outcomes.filter((entry) => entry.status === "skipped").length,
+          failed: outcomes.filter((entry) => entry.status === "failed").length,
+        } satisfies BatchReviewResult;
+      }
+      case "batch_resolve_continuity_findings": {
+        const { input } = args as { input: BatchResolveContinuityFindingsInput };
+        const project = this.currentProject;
+        const outcomes: BatchReviewOutcome[] = [];
+        const timestamp = now();
+        const note = input.note?.trim() ?? "";
+        for (const findingId of input.findingIds) {
+          const finding = project.continuityFindings.find((entry) => entry.id === findingId);
+          if (!finding) {
+            outcomes.push({
+              kind: "continuity",
+              id: findingId,
+              status: "failed",
+              reason: "The finding no longer exists in this project.",
+            });
+          } else if (finding.status !== "possible" && finding.status !== "likely") {
+            outcomes.push({
+              kind: "continuity",
+              id: findingId,
+              status: "skipped",
+              reason: "Already decided.",
+            });
+          } else {
+            finding.status = input.action === "confirm" ? "confirmed" : "dismissed";
+            finding.reviewNote = note;
+            finding.reviewedAt = timestamp;
+            finding.updatedAt = timestamp;
+            outcomes.push({ kind: "continuity", id: findingId, status: "updated", reason: null });
+          }
+        }
+        this.save();
+        return {
+          outcomes,
+          updated: outcomes.filter((entry) => entry.status === "updated").length,
+          skipped: outcomes.filter((entry) => entry.status === "skipped").length,
+          failed: outcomes.filter((entry) => entry.status === "failed").length,
+        } satisfies BatchReviewResult;
+      }
+      case "split_chapter": {
+        const { input } = args as { input: SplitChapterInput };
+        const project = this.currentProject;
+        const document = project.documents.find((entry) => entry.id === input.documentId);
+        if (!document) throw new IpcError("validation_error", "That chapter no longer exists.");
+        if (document.kind !== "chapter")
+          throw new IpcError("validation_error", "Only chapters can be split.");
+        const current = (project.revisions[document.id] ?? [])[0];
+        if (!current)
+          throw new IpcError("validation_error", "This chapter has no committed text to split.");
+        const contentJson = project.revisionContent[current.id] ?? EMPTY_DOCUMENT_JSON;
+        const parsed = JSON.parse(contentJson) as { type?: string; content?: unknown[] };
+        const nodes = parsed.content ?? [];
+        if (input.blockIndex <= 0 || input.blockIndex >= nodes.length) {
+          throw new IpcError(
+            "validation_error",
+            "Choose a block boundary between the start and end of the chapter.",
+          );
+        }
+        const beforeJson = JSON.stringify({ ...parsed, content: nodes.slice(0, input.blockIndex) });
+        const afterJson = JSON.stringify({ ...parsed, content: nodes.slice(input.blockIndex) });
+        if (contentWordCount(beforeJson) === 0 || contentWordCount(afterJson) === 0) {
+          throw new IpcError("validation_error", "Both sides of the split need text.");
+        }
+        const newTitle = input.newTitle.trim();
+        if (!newTitle) throw new IpcError("validation_error", "Give the new chapter a title.");
+        this.invoke("commit_revision", {
+          input: {
+            documentId: document.id,
+            contentJson: beforeJson,
+            baseRevisionId: current.id,
+            reason: "manual",
+          },
+        }) as RevisionSummary;
+        const timestamp = now();
+        const newDocumentId = id();
+        const position = document.position + 1;
+        for (const entry of project.documents) {
+          if (entry.id !== document.id && entry.position >= position) entry.position += 1;
+        }
+        const newDocument: DocumentSummary = {
+          id: newDocumentId,
+          bookId: document.bookId,
+          parentId: document.parentId ?? null,
+          kind: "chapter",
+          title: newTitle,
+          position,
+          wordCount: 0,
+          updatedAt: timestamp,
+        };
+        project.documents.push(newDocument);
+        project.revisions[newDocumentId] = [];
+        const newRevision = this.invoke("commit_revision", {
+          input: {
+            documentId: newDocumentId,
+            contentJson: afterJson,
+            baseRevisionId: null,
+            reason: "manual",
+          },
+        }) as RevisionSummary;
+        this.save();
+        return {
+          sourceDocument: project.documents.find(
+            (entry) => entry.id === document.id,
+          ) as DocumentSummary,
+          newDocument: project.documents.find(
+            (entry) => entry.id === newDocumentId,
+          ) as DocumentSummary,
+          newRevisionId: newRevision.id,
+        } satisfies SplitChapterResult;
       }
       case "load_document": {
         const { documentId } = args as { documentId: string };

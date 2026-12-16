@@ -599,6 +599,46 @@ export function WorkspaceScreen() {
     });
   };
 
+  const handleRecordSelect = (record: import("@writer-copilot/contracts").RecordSearchResult) => {
+    if (record.surface === "entities") {
+      setProjectOpen(false);
+      setSceneFocusId(null);
+      setSceneFocusDocumentId(null);
+      setEventFocusId(null);
+      setEntityFocusId(record.kind === "entity" ? record.id : null);
+      setEntitiesOpen(true);
+      return;
+    }
+    if (record.surface === "scenes_events") {
+      if (record.kind === "scene") handleStoryScene(record.id, null);
+      else handleStoryEvent(record.id);
+      return;
+    }
+    if (record.surface === "visuals") {
+      setProjectOpen(true);
+      setProjectView("visuals");
+      setVisualsSection("library");
+      return;
+    }
+    if (record.surface === "rules") {
+      openProjectAt("rules");
+      return;
+    }
+    if (record.surface === "meaning") {
+      openProjectAt("meaning");
+      return;
+    }
+    if (record.surface === "reveals") {
+      openProjectAt("reveals");
+      return;
+    }
+    if (record.surface === "map") {
+      openProjectAt("narrative", "map");
+      return;
+    }
+    openProjectAt("narrative", record.surface === "transitions" ? "structure" : "graph");
+  };
+
   const handleCanonNavigate = (navigation: CanonReviewNavigation) => {
     if (navigation.surface === "entities") {
       setProjectOpen(false);
@@ -1119,7 +1159,13 @@ export function WorkspaceScreen() {
         onOpenChange={setExportOpen}
       />
       <KeyboardShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
-      <GoToPalette open={goToOpen} onOpenChange={setGoToOpen} destinations={goToDestinations} />
+      <GoToPalette
+        open={goToOpen}
+        onOpenChange={setGoToOpen}
+        destinations={goToDestinations}
+        recordSearch={(query) => command("search_records", { input: { query, limit: 20 } })}
+        onRecordSelect={handleRecordSelect}
+      />
       <ArchiveDocumentDialog
         document={archiveTarget}
         busy={archive.isPending}

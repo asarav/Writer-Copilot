@@ -1,18 +1,33 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { CheckCircle2, CircleAlert, XCircle } from "lucide-react";
-import type { HealthStatus, ProjectHealth, ProjectSummary } from "@writer-copilot/contracts";
+import { useState } from "react";
+import type {
+  DocumentSummary,
+  HealthStatus,
+  ProjectHealth,
+  ProjectSummary,
+} from "@writer-copilot/contracts";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber, formatRelative, truncateMiddle } from "@/lib/format";
+import { ProjectArchiveActions } from "@/features/workspace/project-archive-dialog";
+import { ProjectLifecycleActions } from "@/features/workspace/project-lifecycle-dialog";
+import { StartHereCard } from "@/features/workspace/start-here-card";
+import { SplitChapterDialog } from "@/features/workspace/split-chapter-dialog";
+import { Button } from "@/components/ui/button";
 
 export function ProjectHealthView({
   project,
   health,
+  documents = [],
 }: {
   project: ProjectSummary;
   health: UseQueryResult<ProjectHealth>;
+  documents?: DocumentSummary[];
 }) {
+  const [splitOpen, setSplitOpen] = useState(false);
   return (
     <div role="tabpanel" id="project-panel-project" aria-labelledby="project-tab-project">
+      <StartHereCard projectId={project.id} documentCount={project.documentCount} />
       <div className="mt-6 border border-rule bg-paper/55 p-4">
         <p className="eyebrow text-ink-faint">Location</p>
         <p className="mt-1.5 break-all font-mono text-meta leading-relaxed text-ink-soft">
@@ -56,6 +71,26 @@ export function ProjectHealthView({
           </ul>
         ) : null}
       </div>
+
+      <ProjectArchiveActions />
+      <ProjectLifecycleActions project={project} />
+      <section className="mt-6 border-t border-rule/60 pt-4">
+        <h3 className="font-serif text-lg text-ink">Chapter split</h3>
+        <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-soft">
+          Split a chapter at a top-level block boundary. The old revisions stay available and the
+          new chapter is inserted after the source.
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="mt-3"
+          onClick={() => setSplitOpen(true)}
+        >
+          Split chapter…
+        </Button>
+      </section>
+      <SplitChapterDialog open={splitOpen} onOpenChange={setSplitOpen} documents={documents} />
     </div>
   );
 }

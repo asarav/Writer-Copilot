@@ -1,6 +1,16 @@
 import { invoke } from "@tauri-apps/api/core";
 import type {
   AddEntityAliasInput,
+  BatchResolveContinuityFindingsInput,
+  BatchResolveReviewItemsInput,
+  BatchReviewResult,
+  DuplicateProjectInput,
+  RelocateProjectInput,
+  RenameProjectInput,
+  SplitChapterInput,
+  SplitChapterResult,
+  SearchRecordsInput,
+  SearchRecordsResult,
   AddVisualBoardItemInput,
   AppInfo,
   BookSummary,
@@ -30,6 +40,11 @@ import type {
   DialogueAttributionList,
   DocumentContent,
   DocumentSummary,
+  EditorialSignal,
+  EditorialSignalList,
+  ListEditorialSignalsInput,
+  ResolveEditorialSignalInput,
+  ScanEditorialSignalsResult,
   EntityAlias,
   EntityDetail,
   EntityFact,
@@ -43,7 +58,11 @@ import type {
   ExportResult,
   ImportManuscriptInput,
   ImportPreview,
+  ImportProjectArchiveInput,
   ImportResult,
+  ProjectArchiveExportResult,
+  ProjectArchiveImportResult,
+  ProjectArchivePreview,
   ImportVisualAssetInput,
   LinkCharacterKnowledgeEvidenceInput,
   LinkCharacterProfileEvidenceInput,
@@ -155,6 +174,13 @@ interface CommandMap {
   app_info: { args: undefined; result: AppInfo };
   default_project_parent: { args: undefined; result: string };
   list_recent_projects: { args: undefined; result: RecentProject[] };
+  list_archived_projects: { args: undefined; result: RecentProject[] };
+  archive_project: { args: { path: string }; result: null };
+  restore_project: { args: { path: string }; result: null };
+  rename_project: { args: { input: RenameProjectInput }; result: ProjectSummary };
+  duplicate_project: { args: { input: DuplicateProjectInput }; result: ProjectSummary };
+  relocate_project: { args: { input: RelocateProjectInput }; result: ProjectSummary };
+  split_chapter: { args: { input: SplitChapterInput }; result: SplitChapterResult };
   remove_recent_project: { args: { path: string }; result: null };
   create_project: { args: { input: CreateProjectInput }; result: ProjectSummary };
   open_project: { args: { path: string }; result: ProjectSummary };
@@ -228,6 +254,30 @@ interface CommandMap {
   preview_import: { args: { path: string }; result: ImportPreview };
   import_manuscript: { args: { input: ImportManuscriptInput }; result: ImportResult };
   export_project: { args: { input: ExportProjectInput }; result: ExportResult };
+  search_records: { args: { input: SearchRecordsInput }; result: SearchRecordsResult };
+  batch_resolve_review_items: {
+    args: { input: BatchResolveReviewItemsInput };
+    result: BatchReviewResult;
+  };
+  batch_resolve_continuity_findings: {
+    args: { input: BatchResolveContinuityFindingsInput };
+    result: BatchReviewResult;
+  };
+  scan_editorial_signals: { args: undefined; result: ScanEditorialSignalsResult };
+  list_editorial_signals: {
+    args: { input: ListEditorialSignalsInput };
+    result: EditorialSignalList;
+  };
+  resolve_editorial_signal: {
+    args: { input: ResolveEditorialSignalInput };
+    result: EditorialSignal;
+  };
+  export_project_archive: { args: undefined; result: ProjectArchiveExportResult };
+  inspect_project_archive: { args: { path: string }; result: ProjectArchivePreview };
+  import_project_archive: {
+    args: { input: ImportProjectArchiveInput };
+    result: ProjectArchiveImportResult;
+  };
   load_document: { args: { documentId: string }; result: DocumentContent };
   save_draft: { args: { input: SaveDraftInput }; result: SaveDraftResult };
   discard_draft: { args: { documentId: string }; result: null };
@@ -524,6 +574,7 @@ export async function command<K extends keyof CommandMap>(
 export const queryKeys = {
   currentProject: ["current-project"] as const,
   recentProjects: ["recent-projects"] as const,
+  archivedProjects: ["archived-projects"] as const,
   appInfo: ["app-info"] as const,
   workspace: ["workspace"] as const,
   document: (documentId: string) => ["document", documentId] as const,
@@ -548,6 +599,8 @@ export const queryKeys = {
   narrativeStructure: ["narrativeStructure"] as const,
   storyMap: ["story-map"] as const,
   locationMap: ["location-map"] as const,
+  editorialSignals: (input: ListEditorialSignalsInput) => ["editorial-signals", input] as const,
+  projectArchivePreview: (path: string) => ["project-archive-preview", path] as const,
   worldProfile: (entityId: string) => ["world-profile", entityId] as const,
   characterProfile: (entityId: string) => ["character-profile", entityId] as const,
   characterStates: (entityId: string) => ["character-states", entityId] as const,
