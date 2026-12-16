@@ -19,6 +19,8 @@ pub struct RecentProjectRecord {
     pub name: String,
     pub path: String,
     pub last_opened_at: String,
+    #[serde(default)]
+    pub archived: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -87,7 +89,25 @@ impl GlobalStore {
             .state
             .lock()
             .map_err(|_| CoreError::Internal("global state lock was poisoned".to_string()))?;
-        Ok(state.recent_projects.clone())
+        Ok(state
+            .recent_projects
+            .iter()
+            .filter(|entry| !entry.archived)
+            .cloned()
+            .collect())
+    }
+
+    pub fn archived_projects(&self) -> CoreResult<Vec<RecentProjectRecord>> {
+        let state = self
+            .state
+            .lock()
+            .map_err(|_| CoreError::Internal("global state lock was poisoned".to_string()))?;
+        Ok(state
+            .recent_projects
+            .iter()
+            .filter(|entry| entry.archived)
+            .cloned()
+            .collect())
     }
 
     pub fn record_opened(&self, record: RecentProjectRecord) -> CoreResult<()> {
@@ -96,6 +116,8 @@ impl GlobalStore {
             .lock()
             .map_err(|_| CoreError::Internal("global state lock was poisoned".to_string()))?;
 
+        let mut record = record;
+        record.archived = false;
         state
             .recent_projects
             .retain(|entry| entry.path != record.path && entry.id != record.id);
@@ -103,6 +125,50 @@ impl GlobalStore {
         state.recent_projects.truncate(MAX_RECENT_PROJECTS);
         state.version = GLOBAL_STATE_VERSION;
 
+        atomic_write_json(&self.path, &*state)
+    }
+
+    pub fn set_archived(&self, path: &str, archived: bool) -> CoreResult<()> {
+        let mut state = self
+            .state
+            .lock()
+            .map_err(|_| CoreError::Internal("global state lock was poisoned".to_string()))?;
+        let Some(entry) = state
+            .recent_projects
+            .iter_mut()
+            .find(|entry| entry.path == path)
+        else {
+            return Err(CoreError::Validation(
+                "That project is not in the recent project list.".to_string(),
+            ));
+        };
+        entry.archived = archived;
+        atomic_write_json(&self.path, &*state)
+    }
+
+    pub fn update_project(
+        &self,
+        old_path: &str,
+        new_name: Option<&str>,
+        new_path: Option<&str>,
+    ) -> CoreResult<()> {
+        let mut state = self
+            .state
+            .lock()
+            .map_err(|_| CoreError::Internal("global state lock was poisoned".to_string()))?;
+        let Some(entry) = state
+            .recent_projects
+            .iter_mut()
+            .find(|entry| entry.path == old_path)
+        else {
+            return Ok(());
+        };
+        if let Some(name) = new_name {
+            entry.name = name.to_string();
+        }
+        if let Some(path) = new_path {
+            entry.path = path.to_string();
+        }
         atomic_write_json(&self.path, &*state)
     }
 
@@ -161,6 +227,7 @@ mod tests {
             name: "Test".to_string(),
             path: path.to_string(),
             last_opened_at: now_rfc3339(),
+            archived: false,
         }
     }
 

@@ -1,4 +1,5 @@
 pub mod database;
 pub mod docx;
+pub mod docx_writer;
 pub mod filesystem;
 pub mod revision_store;

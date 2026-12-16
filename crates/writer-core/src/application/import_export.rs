@@ -16,6 +16,7 @@ use crate::dto::{
     CommitRevisionInput, CreateBookInput, CreateDocumentInput, ExportProjectInput, ExportResult,
     ImportManuscriptInput, ImportPreview, ImportResult,
 };
+use crate::infrastructure::docx_writer::write_docx;
 use crate::infrastructure::filesystem::{atomic_write, sha256_hex};
 use crate::infrastructure::revision_store::read_revision;
 
@@ -141,9 +142,9 @@ impl ProjectSession {
 
     pub fn export_project(&self, input: ExportProjectInput) -> CoreResult<ExportResult> {
         let format = input.format.as_str();
-        if format != "markdown" && format != "text" {
+        if format != "markdown" && format != "text" && format != "docx" {
             return Err(CoreError::Validation(
-                "Export format must be markdown or text.".to_string(),
+                "Export format must be markdown, text, or docx.".to_string(),
             ));
         }
         let project_id = self.manifest.project_id.to_string();
@@ -179,6 +180,7 @@ impl ProjectSession {
         }
 
         let mut output = String::new();
+        let mut chapters: Vec<(String, String, serde_json::Value)> = Vec::new();
         let mut warnings = Vec::new();
         let mut previous_book = String::new();
         let mut document_count = 0u32;
@@ -187,37 +189,59 @@ impl ProjectSession {
 
         for (book_title, document_title, revision_id, storage_path, document_id) in &rows {
             let envelope = read_revision(&self.paths, storage_path, document_id)?;
-            if *book_title != previous_book {
-                if format == "markdown" {
-                    output.push_str(&format!("# {}\n\n", escape_heading(book_title)));
-                } else {
-                    output.push_str(&format!("{}\n\n", book_title.trim()));
-                }
-                previous_book.clone_from(book_title);
-            }
-            if format == "markdown" {
-                output.push_str(&format!("## {}\n\n", escape_heading(document_title)));
-                let (body, mut body_warnings) = render_markdown(&envelope.content);
-                output.push_str(&body);
-                for warning in body_warnings.drain(..) {
-                    push_warning(&mut warnings, warning);
-                }
+            if format == "docx" {
+                chapters.push((
+                    book_title.clone(),
+                    document_title.clone(),
+                    envelope.content.clone(),
+                ));
             } else {
-                output.push_str(&format!("{}\n\n", document_title.trim()));
-                let (body, mut body_warnings) = render_text(&envelope.content);
-                output.push_str(&body);
-                for warning in body_warnings.drain(..) {
-                    push_warning(&mut warnings, warning);
+                if *book_title != previous_book {
+                    if format == "markdown" {
+                        output.push_str(&format!("# {}\n\n", escape_heading(book_title)));
+                    } else {
+                        output.push_str(&format!("{}\n\n", book_title.trim()));
+                    }
+                    previous_book.clone_from(book_title);
                 }
+                if format == "markdown" {
+                    output.push_str(&format!("## {}\n\n", escape_heading(document_title)));
+                    let (body, mut body_warnings) = render_markdown(&envelope.content);
+                    output.push_str(&body);
+                    for warning in body_warnings.drain(..) {
+                        push_warning(&mut warnings, warning);
+                    }
+                } else {
+                    output.push_str(&format!("{}\n\n", document_title.trim()));
+                    let (body, mut body_warnings) = render_text(&envelope.content);
+                    output.push_str(&body);
+                    for warning in body_warnings.drain(..) {
+                        push_warning(&mut warnings, warning);
+                    }
+                }
+                output.push('\n');
             }
-            output.push('\n');
             document_count = document_count.saturating_add(1);
             word_count = word_count.saturating_add(envelope.word_count);
             revision_ids.push(revision_id.clone());
         }
 
+        let output_bytes = if format == "docx" {
+            let (bytes, docx_warnings) = write_docx(&chapters)?;
+            for warning in docx_warnings {
+                push_warning(&mut warnings, warning);
+            }
+            bytes
+        } else {
+            output.into_bytes()
+        };
+
         fs::create_dir_all(&self.paths.exports)?;
-        let extension = if format == "markdown" { "md" } else { "txt" };
+        let extension = match format {
+            "markdown" => "md",
+            "docx" => "docx",
+            _ => "txt",
+        };
         let timestamp = time::OffsetDateTime::now_utc().unix_timestamp();
         let suffix = ImportId::new().to_string();
         let file_name = format!(
@@ -230,13 +254,13 @@ impl ProjectSession {
             .paths
             .exports
             .join(format!(".staging-{}.tmp", ImportId::new()));
-        atomic_write(&staging, output.as_bytes())?;
+        atomic_write(&staging, &output_bytes)?;
         fs::rename(&staging, &target).map_err(|error| {
             let _ = fs::remove_file(&staging);
             CoreError::Io(error)
         })?;
 
-        let export_hash = sha256_hex(output.as_bytes());
+        let export_hash = sha256_hex(&output_bytes);
         let relative_path = format!("exports/{file_name}");
         let _ = self.record_audit(
             "project.exported",

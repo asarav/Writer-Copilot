@@ -11,6 +11,9 @@ use crate::domain::project::CURRENT_SCHEMA_VERSION;
 use crate::domain::style_profile::{NarrativeDistance, NarrativeTense, PointOfView};
 use crate::domain::world_profiles::WorldProfileKind;
 
+mod archive;
+pub use archive::*;
+
 mod character;
 pub use character::*;
 
@@ -22,6 +25,18 @@ pub use continuity::*;
 
 mod dialogue_attribution;
 pub use dialogue_attribution::*;
+
+mod editorial_signals;
+pub use editorial_signals::*;
+
+mod record_search;
+pub use record_search::*;
+
+mod batch_review;
+pub use batch_review::*;
+
+mod project_lifecycle;
+pub use project_lifecycle::*;
 
 mod entity_mentions;
 pub use entity_mentions::*;
@@ -110,6 +125,7 @@ pub struct RecentProject {
     pub path: String,
     pub last_opened_at: String,
     pub available: bool,
+    pub archived: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]

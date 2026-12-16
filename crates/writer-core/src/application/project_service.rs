@@ -191,6 +191,48 @@ impl ProjectSession {
             )),
         });
 
+        let missing_assets = self
+            .database
+            .with_reader(|connection| {
+                let mut statement = connection.prepare(
+                    "SELECT file_path FROM visual_assets
+                     WHERE project_id = ?1 ORDER BY file_path ASC;",
+                )?;
+                let rows = statement
+                    .query_map(params![self.manifest.project_id.to_string()], |row| {
+                        row.get::<_, String>(0)
+                    })?
+                    .collect::<Result<Vec<_>, _>>()?;
+                Ok(rows
+                    .into_iter()
+                    .filter(|path| !self.paths.root.join(path).is_file())
+                    .collect::<Vec<_>>())
+            })
+            .unwrap_or_default();
+        checks.push(ProjectHealthCheck {
+            id: "asset-files".to_string(),
+            label: "Visual asset files".to_string(),
+            status: if missing_assets.is_empty() {
+                HealthStatus::Ok
+            } else {
+                HealthStatus::Warning
+            },
+            detail: if missing_assets.is_empty() {
+                Some("All referenced visual asset files are present".to_string())
+            } else {
+                Some(format!(
+                    "{} missing: {}",
+                    missing_assets.len(),
+                    missing_assets
+                        .iter()
+                        .take(3)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                ))
+            },
+        });
+
         let index = self.search_index_status();
         let lag = self.search_index_lag().unwrap_or(0);
         checks.push(ProjectHealthCheck {
@@ -253,7 +295,7 @@ impl ProjectSession {
 }
 
 pub struct ProjectService {
-    global: GlobalStore,
+    pub(crate) global: GlobalStore,
     session: Mutex<Option<ProjectSession>>,
     app_version: String,
 }
@@ -299,6 +341,7 @@ impl ProjectService {
                     path: record.path,
                     last_opened_at: record.last_opened_at,
                     available,
+                    archived: record.archived,
                 }
             })
             .collect())
@@ -452,13 +495,16 @@ impl ProjectService {
             name: session.manifest.name.clone(),
             path: session.paths.root.display().to_string(),
             last_opened_at: now_rfc3339(),
+            archived: false,
         };
         if let Err(error) = self.global.record_opened(record) {
             tracing::warn!(?error, "could not update recent project list");
         }
     }
 
-    fn lock_session(&self) -> CoreResult<std::sync::MutexGuard<'_, Option<ProjectSession>>> {
+    pub(crate) fn lock_session(
+        &self,
+    ) -> CoreResult<std::sync::MutexGuard<'_, Option<ProjectSession>>> {
         self.session
             .lock()
             .map_err(|_| CoreError::Internal("project session lock was poisoned".to_string()))

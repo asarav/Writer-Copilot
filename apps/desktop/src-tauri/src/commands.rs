@@ -5,27 +5,31 @@ use tauri::State;
 use writer_core::application::ProjectService;
 use writer_core::domain::error::CoreResult;
 use writer_core::dto::{
-    AddEntityAliasInput, AddVisualBoardItemInput, AppInfo, BookSummary, CanonReviewItemList,
+    AddEntityAliasInput, AddVisualBoardItemInput, AppInfo, BatchResolveContinuityFindingsInput,
+    BatchResolveReviewItemsInput, BatchReviewResult, BookSummary, CanonReviewItemList,
     CanonReviewSummary, CharacterKnowledge, CharacterProfile, CharacterState, CommandError,
     CommandResult, CommitRevisionInput, CommittedBlocks, ContinuityFinding, ContinuityFindingList,
     CreateBookInput, CreateDocumentInput, CreateEntityInput, CreateEventInput, CreateFactInput,
     CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
     CreateRelationshipInput, CreateSceneInput, CreateSnapshotInput, CreateVisualBoardInput,
     CreateWorldProfileInput, DialogueAttribution, DialogueAttributionList, DocumentContent,
-    DocumentSummary, EntityDetail, EntityFact, EntityFilter, EntityMention, EntityMentionList,
-    EntityRelationship, EntityRelationships, EntitySummary, ExportProjectInput, ExportResult,
-    ImportManuscriptInput, ImportPreview, ImportResult, ImportVisualAssetInput,
+    DocumentSummary, DuplicateProjectInput, EditorialSignal, EditorialSignalList, EntityDetail,
+    EntityFact, EntityFilter, EntityMention, EntityMentionList, EntityRelationship,
+    EntityRelationships, EntitySummary, ExportProjectInput, ExportResult, ImportManuscriptInput,
+    ImportPreview, ImportProjectArchiveInput, ImportResult, ImportVisualAssetInput,
     LinkCharacterKnowledgeEvidenceInput, LinkCharacterProfileEvidenceInput,
     LinkCharacterStateEvidenceInput, LinkEventEvidenceInput, LinkEventParticipantInput,
     LinkEventSceneInput, LinkEvidenceInput, LinkMeaningRecordEvidenceInput,
     LinkRelationshipEvidenceInput, LinkSceneParticipantInput, LinkSocialResponseEvidenceInput,
     LinkWorldProfileEvidenceInput, LinkWorldRuleEvidenceInput, LinkWorldTransitionEvidenceInput,
     ListCanonReviewItemsInput, ListContinuityFindingsInput, ListDialogueAttributionsInput,
-    ListEntityMentionsInput, ListSceneEventProposalsInput, LocationMap, LocationMapPlacement,
-    MeaningRecord, MoveVisualBoardItemInput, NarrativeEvent, NarrativeFrame, NarrativeStructure,
-    NarrativeTimeline, ProjectHealth, ProjectStyleProfile, ProjectSummary, ReaderReveal,
-    RecentProject, RenameDocumentInput, ReorderDocumentInput, ResolveContinuityFindingInput,
-    ResolveDialogueAttributionInput, ResolveEntityMentionInput, ResolveEventProposalInput,
+    ListEditorialSignalsInput, ListEntityMentionsInput, ListSceneEventProposalsInput, LocationMap,
+    LocationMapPlacement, MeaningRecord, MoveVisualBoardItemInput, NarrativeEvent, NarrativeFrame,
+    NarrativeStructure, NarrativeTimeline, ProjectArchiveExportResult, ProjectArchiveImportResult,
+    ProjectArchivePreview, ProjectHealth, ProjectStyleProfile, ProjectSummary, ReaderReveal,
+    RecentProject, RelocateProjectInput, RenameDocumentInput, RenameProjectInput,
+    ReorderDocumentInput, ResolveContinuityFindingInput, ResolveDialogueAttributionInput,
+    ResolveEditorialSignalInput, ResolveEntityMentionInput, ResolveEventProposalInput,
     ResolveSceneProposalInput, ReviewCharacterKnowledgeInput, ReviewEventInput, ReviewFactInput,
     ReviewMeaningRecordInput, ReviewQueueInput, ReviewQueueResponse, ReviewRelationshipInput,
     ReviewSceneInput, ReviewSocialResponseInput, ReviewVisualAssetPublicationInput,
@@ -35,9 +39,10 @@ use writer_core::dto::{
     SaveMeaningRecordInput, SaveReaderRevealInput, SaveSocialResponseInput,
     SaveWorldRuleExceptionInput, SaveWorldRuleInput, SaveWorldRuleInterpretationInput,
     SaveWorldTransitionInput, ScanContinuityResult, ScanDialogueAttributionsResult,
-    ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene, SceneEventProposal,
-    SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResponse,
-    SetVisualAssetLifecycleInput, SnapshotSummary, SocialResponse, StoryMap, UpdateEntityInput,
+    ScanEditorialSignalsResult, ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene,
+    SceneEventProposal, SceneEventProposalList, SearchIndexStatus, SearchInput, SearchRecordsInput,
+    SearchRecordsResult, SearchResponse, SetVisualAssetLifecycleInput, SnapshotSummary,
+    SocialResponse, SplitChapterInput, SplitChapterResult, StoryMap, UpdateEntityInput,
     UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput,
     UpdateProjectStyleProfileInput, UpdateRelationshipInput, UpdateSceneInput,
     UpdateVisualAssetInput, UpdateVisualBoardInput, UpdateVisualBoardItemInput,
@@ -251,6 +256,38 @@ pub async fn export_project(
 ) -> CommandResult<ExportResult> {
     run(service, move |service| {
         service.with_session(|session| session.export_project(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn export_project_archive(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<ProjectArchiveExportResult> {
+    run(service, |service| {
+        service.with_session(|session| session.export_project_archive())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn inspect_project_archive(
+    service: State<'_, Arc<ProjectService>>,
+    path: String,
+) -> CommandResult<ProjectArchivePreview> {
+    run(service, move |service| {
+        service.inspect_project_archive(&path)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn import_project_archive(
+    service: State<'_, Arc<ProjectService>>,
+    input: ImportProjectArchiveInput,
+) -> CommandResult<ProjectArchiveImportResult> {
+    run(service, move |service| {
+        service.import_project_archive(input)
     })
     .await
 }
@@ -703,6 +740,129 @@ pub async fn unlink_relationship_evidence(
         service.with_session(|session| {
             session.unlink_relationship_evidence(&relationship_id, &evidence_id)
         })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_archived_projects(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<Vec<RecentProject>> {
+    run(service, |service| service.archived_projects()).await
+}
+
+#[tauri::command]
+pub async fn archive_project(
+    service: State<'_, Arc<ProjectService>>,
+    path: String,
+) -> CommandResult<()> {
+    run(service, move |service| service.archive_project(&path)).await
+}
+
+#[tauri::command]
+pub async fn restore_project(
+    service: State<'_, Arc<ProjectService>>,
+    path: String,
+) -> CommandResult<()> {
+    run(service, move |service| service.restore_project(&path)).await
+}
+
+#[tauri::command]
+pub async fn rename_project(
+    service: State<'_, Arc<ProjectService>>,
+    input: RenameProjectInput,
+) -> CommandResult<ProjectSummary> {
+    run(service, move |service| service.rename_project(input)).await
+}
+
+#[tauri::command]
+pub async fn duplicate_project(
+    service: State<'_, Arc<ProjectService>>,
+    input: DuplicateProjectInput,
+) -> CommandResult<ProjectSummary> {
+    run(service, move |service| service.duplicate_project(input)).await
+}
+
+#[tauri::command]
+pub async fn relocate_project(
+    service: State<'_, Arc<ProjectService>>,
+    input: RelocateProjectInput,
+) -> CommandResult<ProjectSummary> {
+    run(service, move |service| service.relocate_project(input)).await
+}
+
+#[tauri::command]
+pub async fn split_chapter(
+    service: State<'_, Arc<ProjectService>>,
+    input: SplitChapterInput,
+) -> CommandResult<SplitChapterResult> {
+    run(service, move |service| {
+        service.with_session(|session| session.split_chapter(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn batch_resolve_review_items(
+    service: State<'_, Arc<ProjectService>>,
+    input: BatchResolveReviewItemsInput,
+) -> CommandResult<BatchReviewResult> {
+    run(service, move |service| {
+        service.with_session(|session| session.batch_resolve_review_items(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn batch_resolve_continuity_findings(
+    service: State<'_, Arc<ProjectService>>,
+    input: BatchResolveContinuityFindingsInput,
+) -> CommandResult<BatchReviewResult> {
+    run(service, move |service| {
+        service.with_session(|session| session.batch_resolve_continuity_findings(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn search_records(
+    service: State<'_, Arc<ProjectService>>,
+    input: SearchRecordsInput,
+) -> CommandResult<SearchRecordsResult> {
+    run(service, move |service| {
+        service.with_session(|session| session.search_records(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn scan_editorial_signals(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<ScanEditorialSignalsResult> {
+    run(service, |service| {
+        service.with_session(|session| session.scan_editorial_signals())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_editorial_signals(
+    service: State<'_, Arc<ProjectService>>,
+    input: ListEditorialSignalsInput,
+) -> CommandResult<EditorialSignalList> {
+    run(service, move |service| {
+        service.with_session(|session| session.list_editorial_signals(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn resolve_editorial_signal(
+    service: State<'_, Arc<ProjectService>>,
+    input: ResolveEditorialSignalInput,
+) -> CommandResult<EditorialSignal> {
+    run(service, move |service| {
+        service.with_session(|session| session.resolve_editorial_signal(input))
     })
     .await
 }
