@@ -16,6 +16,7 @@ import type {
   VisualAssetPublicationStatus,
 } from "@writer-copilot/contracts";
 import { command, queryKeys } from "@/lib/api";
+import { errorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { KIND_LABELS } from "@/features/workspace/entity-model";
@@ -96,7 +97,7 @@ export function VisualAssetPreview({
     detail ? "aspect-[16/10] max-h-[320px] p-2" : "aspect-[4/3]",
   );
 
-  if (!asset.fileAvailable || (asset.fileAvailable && content.isError)) {
+  if (!asset.fileAvailable) {
     return (
       <div className={frameClass}>
         <div
@@ -129,16 +130,21 @@ export function VisualAssetPreview({
     );
   }
 
-  if (!content.data) {
+  if (content.isError || !content.data) {
     return (
       <div className={frameClass}>
         <div
-          role="img"
-          aria-label={`Image file missing for ${asset.title}`}
-          className="flex h-full w-full flex-col items-center justify-center gap-2 border border-dashed border-rule-strong bg-paper-raised/60 px-3 text-center"
+          role="alert"
+          className="flex h-full w-full flex-col items-center justify-center gap-2 border border-dashed border-vermilion/50 bg-vermilion/[0.04] px-3 text-center"
         >
           <AlertTriangle className="h-5 w-5 text-vermilion" aria-hidden="true" />
-          <span className="text-meta font-medium text-ink">Image file missing</span>
+          <span className="text-meta font-medium text-ink">Could not load image preview</span>
+          <span className="text-meta leading-snug text-ink-soft">
+            {content.isError ? errorMessage(content.error) : "The image preview returned no data."}
+          </span>
+          <Button size="sm" variant="outline" onClick={() => void content.refetch()}>
+            Retry preview
+          </Button>
         </div>
       </div>
     );

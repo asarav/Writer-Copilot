@@ -77,6 +77,18 @@ export const VISUAL_ASSET_PUBLICATION_BADGE_LABELS: Record<VisualAssetPublicatio
   notApproved: "Rights: Not cleared",
 };
 
+export const VISUAL_ASSET_PUBLICATIONS: VisualAssetPublicationStatus[] = [
+  "unreviewed",
+  "approved",
+  "notApproved",
+];
+
+export const VISUAL_ASSET_PUBLICATION_LABELS: Record<VisualAssetPublicationStatus, string> = {
+  unreviewed: "Unreviewed",
+  approved: "Cleared for publication",
+  notApproved: "Not cleared",
+};
+
 export const VISUAL_ASSET_ORIGIN_LABELS: Record<VisualAssetOrigin, string> = {
   imported: "Imported locally",
   retrieved: "Retrieved",

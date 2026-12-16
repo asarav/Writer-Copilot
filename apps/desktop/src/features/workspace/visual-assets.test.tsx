@@ -136,6 +136,8 @@ describe("VisualAssetsView", () => {
     );
     expect(within(dialog).getByAltText("Selected image preview")).toBeInTheDocument();
     const titleInput = within(dialog).getByLabelText("Title");
+    expect(titleInput).toHaveAttribute("aria-required", "true");
+    expect(titleInput).toHaveAccessibleDescription("Required");
     await user.clear(titleInput);
     await user.type(titleInput, "Harbour at dusk");
     await user.selectOptions(within(dialog).getByLabelText("Type"), "scene");
@@ -336,6 +338,161 @@ describe("VisualAssetsView", () => {
     expect(within(card).getByText("Canon: Superseded")).toBeInTheDocument();
     expect(within(card).getByText("Superseded · read-only")).toBeInTheDocument();
     expect(within(card).queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+  });
+
+  it("searches linked entities and provenance, filters rights with counts, and resets all filters", async () => {
+    const user = userEvent.setup();
+    await mockInvoke("create_project", {
+      input: { name: "Visual search project", parentDirectory: "~" },
+    });
+    const entity = await createEntity("Mara Venn");
+    const importAsset = async (title: string, fields: Record<string, unknown>) =>
+      (await mockInvoke("import_visual_asset", {
+        input: {
+          path: VISUAL_SAMPLE_IMAGES[0]!.dataUrl,
+          title,
+          assetType: "character",
+          description: "",
+          altText: null,
+          sourceUrl: null,
+          creator: null,
+          attribution: null,
+          license: null,
+          restrictions: null,
+          entityIds: [],
+          ...fields,
+        },
+      })) as { id: string };
+    const map = await importAsset("Chart of the missing road", {
+      assetType: "map",
+      description: "Tracing the road inland.",
+      creator: "Ink & Salt Studio",
+    });
+    const linked = await importAsset("Linked harbour study", {
+      description: "Foggy pier at dawn.",
+      creator: "Ink & Salt Studio",
+      entityIds: [entity.id],
+    });
+    const house = await importAsset("The house that moved", {
+      assetType: "environment",
+      description: "Tide line and lit windows.",
+    });
+    await mockInvoke("review_visual_asset_publication", {
+      input: { assetId: linked.id, status: "approved", note: null },
+    });
+    await mockInvoke("review_visual_asset_publication", {
+      input: { assetId: house.id, status: "notApproved", note: null },
+    });
+    renderVisuals();
+    await expectCard("Chart of the missing road");
+    expect(screen.getAllByRole("listitem", { name: /^Visual asset:/ })).toHaveLength(3);
+
+    const search = screen.getByLabelText("Search");
+    const rightsFilters = screen.getByRole("group", {
+      name: "Filter visual assets by publication rights",
+    });
+    expect(within(rightsFilters).getByRole("button", { name: "All rights · 3" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(
+      within(rightsFilters).getByRole("button", { name: "Unreviewed · 1" }),
+    ).toBeInTheDocument();
+    expect(
+      within(rightsFilters).getByRole("button", { name: "Cleared for publication · 1" }),
+    ).toBeInTheDocument();
+    expect(
+      within(rightsFilters).getByRole("button", { name: "Not cleared · 1" }),
+    ).toBeInTheDocument();
+
+    await user.type(search, "Mara Venn");
+    expect(await expectCard("Linked harbour study")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("listitem", { name: "Visual asset: Chart of the missing road" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("Showing 1 of 3 visual assets")).toBeInTheDocument();
+    await user.clear(search);
+
+    await user.type(search, "road inland");
+    expect(await expectCard("Chart of the missing road")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem", { name: /^Visual asset:/ })).toHaveLength(1);
+    await user.clear(search);
+
+    await user.type(search, "Ink & Salt Studio");
+    expect(await expectCard("Chart of the missing road")).toBeInTheDocument();
+    expect(await expectCard("Linked harbour study")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem", { name: /^Visual asset:/ })).toHaveLength(2);
+    await user.clear(search);
+
+    const typeFilters = screen.getByRole("group", { name: "Filter visual assets by type" });
+    await user.click(within(rightsFilters).getByRole("button", { name: "Unreviewed · 1" }));
+    await user.click(within(typeFilters).getByRole("button", { name: "Map · 1" }));
+    expect(await expectCard("Chart of the missing road")).toBeInTheDocument();
+    expect(screen.getByText("Showing 1 of 3 visual assets")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Reset filters" }));
+    await waitFor(() =>
+      expect(screen.getAllByRole("listitem", { name: /^Visual asset:/ })).toHaveLength(3),
+    );
+    expect(search).toHaveValue("");
+    expect(within(rightsFilters).getByRole("button", { name: "All rights · 3" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(map.id).toBeTruthy();
+    search.blur();
+    await user.keyboard("/");
+    await waitFor(() => expect(search).toHaveFocus());
+  });
+
+  it("saves a standalone publication note only when changed without changing rights", async () => {
+    const user = userEvent.setup();
+    await mockInvoke("create_project", {
+      input: { name: "Visual note project", parentDirectory: "~" },
+    });
+    const imported = (await mockInvoke("import_visual_asset", {
+      input: {
+        path: VISUAL_SAMPLE_IMAGES[1]!.dataUrl,
+        title: "Note study",
+        assetType: "character",
+        description: "Character study for the note test.",
+        altText: null,
+        sourceUrl: null,
+        creator: "Test Studio",
+        attribution: null,
+        license: null,
+        restrictions: null,
+        entityIds: [],
+      },
+    })) as { id: string };
+    await mockInvoke("review_visual_asset_publication", {
+      input: {
+        assetId: imported.id,
+        status: "approved",
+        note: "Commissioned artwork; publication cleared for print and ebook.",
+      },
+    });
+    renderVisuals();
+    const card = await expectCard("Note study");
+    await user.click(within(card).getByRole("button", { name: "View details" }));
+    const detail = await screen.findByRole("dialog", { name: "Note study" });
+    const note = within(detail).getByLabelText("Publication rights note (optional)");
+    const saveNote = within(detail).getByRole("button", { name: "Save note" });
+    expect(saveNote).toBeDisabled();
+    expect(
+      within(detail).getByText("Saves the note without changing the rights decision."),
+    ).toBeInTheDocument();
+
+    await user.type(note, " Renewal checked.");
+    expect(saveNote).toBeEnabled();
+    await user.click(saveNote);
+    expect(await within(detail).findByRole("status")).toHaveTextContent("Publication note saved.");
+    await waitFor(() => expect(saveNote).toBeDisabled());
+    expect(within(detail).getAllByText("Rights: Cleared for publication").length).toBeGreaterThan(
+      0,
+    );
+    expect(note).toHaveValue(
+      "Commissioned artwork; publication cleared for print and ebook. Renewal checked.",
+    );
   });
 
   it("shows a missing-file warning in the card and detail without breaking metadata", async () => {

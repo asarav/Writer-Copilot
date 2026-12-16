@@ -551,9 +551,14 @@ function VisualAssetFormDialog({ asset, onClose, onSaved }: VisualAssetFormProps
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="visual-title" className="eyebrow block text-ink-faint">
-                  Title
-                </label>
+                <div className="flex items-baseline justify-between gap-2">
+                  <label htmlFor="visual-title" className="eyebrow block text-ink-faint">
+                    Title
+                  </label>
+                  <span id="visual-title-hint" className="text-meta text-vermilion">
+                    Required
+                  </span>
+                </div>
                 <input
                   ref={titleRef}
                   id="visual-title"
@@ -563,6 +568,8 @@ function VisualAssetFormDialog({ asset, onClose, onSaved }: VisualAssetFormProps
                   className={fieldClass}
                   maxLength={200}
                   autoComplete="off"
+                  aria-required="true"
+                  aria-describedby="visual-title-hint"
                 />
               </div>
               <div>
@@ -780,9 +787,13 @@ export function VisualAssetDetailDialog({
     noteState.assetId === asset.id && noteState.baseNote === asset.publicationNote
       ? noteState.value
       : asset.publicationNote;
-  const setNote = (value: string) =>
+  const setNote = (value: string) => {
+    setNoteFeedback(null);
     setNoteState({ assetId: asset.id, baseNote: asset.publicationNote, value });
+  };
+  const noteDirty = note.trim() !== asset.publicationNote.trim();
   const [error, setError] = useState<string | null>(null);
+  const [noteFeedback, setNoteFeedback] = useState<string | null>(null);
   const [confirmSupersede, setConfirmSupersede] = useState(false);
 
   useEffect(() => {
@@ -819,6 +830,7 @@ export function VisualAssetDetailDialog({
       }),
     onSuccess: async (updated) => {
       setError(null);
+      setNoteFeedback(null);
       toast.success("Publication rights updated.");
       await onAssetUpdated(updated);
     },
@@ -829,7 +841,29 @@ export function VisualAssetDetailDialog({
     },
   });
 
-  const mutationBusy = lifecycle.isPending || publication.isPending;
+  const saveNote = useMutation({
+    mutationFn: () =>
+      command("review_visual_asset_publication", {
+        input: {
+          assetId: asset.id,
+          status: asset.publicationStatus,
+          note: note.trim() || null,
+        },
+      }),
+    onSuccess: async (updated) => {
+      setError(null);
+      setNoteFeedback("Publication note saved.");
+      toast.success("Publication note saved.");
+      await onAssetUpdated(updated);
+    },
+    onError: (mutationError) => {
+      const message = errorMessage(mutationError);
+      setError(message);
+      toast.error("Could not save the publication note.", { description: message });
+    },
+  });
+
+  const mutationBusy = lifecycle.isPending || publication.isPending || saveNote.isPending;
 
   return (
     <>
@@ -1129,6 +1163,25 @@ export function VisualAssetDetailDialog({
                     disabled={publication.isPending}
                     placeholder="For example: signed licence on file, or rights check pending."
                   />
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => saveNote.mutate()}
+                      disabled={!noteDirty || mutationBusy}
+                    >
+                      {saveNote.isPending ? "Saving note…" : "Save note"}
+                    </Button>
+                    {noteFeedback ? (
+                      <span role="status" className="text-meta text-moss">
+                        {noteFeedback}
+                      </span>
+                    ) : (
+                      <span className="text-meta text-ink-faint">
+                        Saves the note without changing the rights decision.
+                      </span>
+                    )}
+                  </div>
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
                     <Button
                       size="sm"

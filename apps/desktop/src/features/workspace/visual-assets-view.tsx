@@ -1,15 +1,17 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ImageIcon, Loader2, Plus, RotateCcw } from "lucide-react";
+import { ImageIcon, Loader2, Plus, RotateCcw, Search } from "lucide-react";
 import { toast } from "sonner";
 import type {
   VisualAsset,
   VisualAssetLifecycleStatus,
+  VisualAssetPublicationStatus,
   VisualAssetType,
 } from "@writer-copilot/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";
+import { isEditableTarget } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { VisualAssetCard } from "@/features/workspace/visual-asset-card";
@@ -21,12 +23,32 @@ import {
 import {
   VISUAL_ASSET_LIFECYCLES,
   VISUAL_ASSET_LIFECYCLE_LABELS,
+  VISUAL_ASSET_PUBLICATIONS,
+  VISUAL_ASSET_PUBLICATION_LABELS,
   VISUAL_ASSET_TYPE_LABELS,
   VISUAL_ASSET_TYPES,
 } from "@/features/workspace/visual-asset-model";
 
 type TypeFilter = "all" | VisualAssetType;
 type LifecycleFilter = "all" | VisualAssetLifecycleStatus;
+type PublicationFilter = "all" | VisualAssetPublicationStatus;
+
+function searchableText(asset: VisualAsset): string {
+  return [
+    asset.title,
+    asset.description,
+    asset.altText ?? "",
+    asset.originalFileName,
+    asset.creator ?? "",
+    asset.attribution ?? "",
+    asset.license ?? "",
+    asset.restrictions ?? "",
+    asset.sourceUrl ?? "",
+    ...asset.linkedEntities.map((entity) => entity.name),
+  ]
+    .join(" ")
+    .toLocaleLowerCase();
+}
 
 const chipClass = (active: boolean) =>
   cn(
@@ -40,6 +62,9 @@ export function VisualAssetsView() {
   const queryClient = useQueryClient();
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [lifecycleFilter, setLifecycleFilter] = useState<LifecycleFilter>("all");
+  const [publicationFilter, setPublicationFilter] = useState<PublicationFilter>("all");
+  const [search, setSearch] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [form, setForm] = useState<{ mode: "import" } | { mode: "edit"; assetId: string } | null>(
     null,
@@ -51,6 +76,18 @@ export function VisualAssetsView() {
     staleTime: 0,
   });
   const assets = assetsQuery.data ?? [];
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key !== "/" || isEditableTarget(event.target)) return;
+      if (document.querySelectorAll('[role="dialog"]').length > 1) return;
+      event.preventDefault();
+      searchRef.current?.focus();
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
 
   const applyUpdated = async (updated: VisualAsset) => {
     queryClient.setQueryData<VisualAsset[]>(queryKeys.visualAssets, (current) =>
@@ -83,17 +120,30 @@ export function VisualAssetsView() {
     value === "all"
       ? assets.length
       : assets.filter((asset) => asset.lifecycleStatus === value).length;
+  const publicationCount = (value: PublicationFilter) =>
+    value === "all"
+      ? assets.length
+      : assets.filter((asset) => asset.publicationStatus === value).length;
 
+  const query = search.trim().toLocaleLowerCase();
   const filtered = assets.filter(
     (asset) =>
       (typeFilter === "all" || asset.assetType === typeFilter) &&
-      (lifecycleFilter === "all" || asset.lifecycleStatus === lifecycleFilter),
+      (lifecycleFilter === "all" || asset.lifecycleStatus === lifecycleFilter) &&
+      (publicationFilter === "all" || asset.publicationStatus === publicationFilter) &&
+      (!query || searchableText(asset).includes(query)),
   );
-  const filtersActive = typeFilter !== "all" || lifecycleFilter !== "all";
+  const filtersActive =
+    typeFilter !== "all" ||
+    lifecycleFilter !== "all" ||
+    publicationFilter !== "all" ||
+    query.length > 0;
 
   const resetFilters = () => {
+    setSearch("");
     setTypeFilter("all");
     setLifecycleFilter("all");
+    setPublicationFilter("all");
   };
 
   const detailAsset = detailId ? assets.find((asset) => asset.id === detailId) : undefined;
@@ -157,6 +207,29 @@ export function VisualAssetsView() {
         </div>
       ) : (
         <>
+          <div className="mt-4">
+            <label htmlFor="visual-asset-search" className="eyebrow block text-ink-soft">
+              Search
+            </label>
+            <div className="relative mt-1 max-w-xl">
+              <Search
+                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-faint"
+                aria-hidden="true"
+              />
+              <input
+                ref={searchRef}
+                id="visual-asset-search"
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search titles, descriptions, provenance, or linked entities"
+                autoComplete="off"
+                className="h-9 w-full border border-rule bg-paper-raised pl-8 pr-2 text-sm text-ink placeholder:text-ink-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion"
+              />
+            </div>
+            <p className="mt-1 text-meta text-ink-faint">Press / to search the visual library.</p>
+          </div>
+
           <div className="-mx-1 mt-4 space-y-2 border-b border-rule/60 px-1 py-2">
             <div className="flex flex-wrap items-start gap-2">
               <span className="w-16 shrink-0 pt-1 font-mono text-micro uppercase tracking-[0.11em] text-ink-soft">
@@ -186,6 +259,37 @@ export function VisualAssetsView() {
                     className={chipClass(typeFilter === type)}
                   >
                     {VISUAL_ASSET_TYPE_LABELS[type]} · {formatNumber(typeCount(type))}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-start gap-2">
+              <span className="w-16 shrink-0 pt-1 font-mono text-micro uppercase tracking-[0.11em] text-ink-soft">
+                Rights
+              </span>
+              <div
+                className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5"
+                role="group"
+                aria-label="Filter visual assets by publication rights"
+              >
+                <button
+                  type="button"
+                  aria-pressed={publicationFilter === "all"}
+                  onClick={() => setPublicationFilter("all")}
+                  className={chipClass(publicationFilter === "all")}
+                >
+                  All rights · {formatNumber(publicationCount("all"))}
+                </button>
+                {VISUAL_ASSET_PUBLICATIONS.map((status) => (
+                  <button
+                    key={status}
+                    type="button"
+                    aria-pressed={publicationFilter === status}
+                    onClick={() => setPublicationFilter(status)}
+                    className={chipClass(publicationFilter === status)}
+                  >
+                    {VISUAL_ASSET_PUBLICATION_LABELS[status]} ·{" "}
+                    {formatNumber(publicationCount(status))}
                   </button>
                 ))}
               </div>
@@ -239,7 +343,7 @@ export function VisualAssetsView() {
             <div className="mt-4 border border-dashed border-rule px-4 py-8 text-center">
               <p className="font-serif text-lg text-ink">No visual assets match these filters.</p>
               <p className="mt-1 text-sm text-ink-soft">
-                Clear the type or canon status filter to see the rest of the library.
+                Clear the search, type, rights, or canon filter to see the rest of the library.
               </p>
               <Button size="sm" variant="outline" className="mt-3" onClick={resetFilters}>
                 Reset filters
