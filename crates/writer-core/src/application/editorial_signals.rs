@@ -508,7 +508,7 @@ fn block_label(index: usize) -> String {
     format!("block-{index}")
 }
 
-fn sentence_ranges(text: &str) -> Vec<(usize, usize)> {
+pub(super) fn sentence_ranges(text: &str) -> Vec<(usize, usize)> {
     let chars: Vec<char> = text.chars().collect();
     let mut ranges = Vec::new();
     let mut start = 0usize;

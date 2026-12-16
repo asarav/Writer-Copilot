@@ -1,0 +1,145 @@
+# Phase 6 Rest Plan: Optional Editorial Intelligence Beyond the Deterministic Brief
+
+- **Date:** 2026-12-16
+- **Status:** planned; 6.1 delivered
+- **Boundary:** ADR 0007 (provider and consent boundary), ADR 0035 (signals), ADR 0038 (brief)
+- **Goal:** add optional, citation-backed editorial assistance on top of the deterministic
+  workspace without changing the offline core or editing author content silently.
+
+This plan records the remaining Phase 6 work in detail so follow-up slices can start from a
+concrete dependency order. Each slice needs its own ADR/plan update before schema or UI work.
+No provider is enabled today; Phase 6.1's brief is deterministic and read-only.
+
+## Dependency order
+
+| Slice | Outcome                                              | Prerequisites         | Schema    | Provider needed |
+| ----- | ---------------------------------------------------- | --------------------- | --------- | --------------- |
+| 6.1   | Deterministic editorial brief (delivered)            | ADR 0038              | none      | no              |
+| 6.2   | Scoped context package read model and preview        | ADR 0007, ADR 0038    | none      | no              |
+| 6.3   | Local model runtime and provider registry, opt-in    | ADR 0007, 6.2         | likely 23 | local only      |
+| 6.4   | External provider adapters with per-transfer consent | 6.3, license review   | maybe 23  | optional        |
+| 6.5   | Revision-aware advisory notes with citations         | 6.2–6.3               | 23+       | local first     |
+| 6.6   | Contextual prose/style checks and cliché guidance    | 6.5, style profile    | maybe     | local first     |
+| 6.7   | Context-grounded creative analysis                   | 6.5                   | maybe     | local first     |
+| 6.8   | Optional research workspace with provenance          | 6.1, consent boundary | 23+       | optional        |
+
+## 6.2 Context package read model and preview (no provider)
+
+**Purpose:** let the author see exactly what would be sent to a model before any provider is
+enabled, and make scope rules testable without network code.
+
+- **Read model:** `get_context_package` (or preview command) accepts explicit scope: project
+  id, document id(s) or selection range, revision policy (committed only), narrative frame and
+  timeline, spoiler/reveal limit, include/exclude flags for style profile, entities, facts,
+  relationships, scenes, events, character states, knowledge boundaries, continuity, meaning
+  records, signals, and brief metrics. Defaults are conservative and disclosed.
+- **Output:** ordered sections with source/provenance metadata (document/revision/block/range
+  or record id/kind), character or token estimate, exclusions and reasons, and a digest of the
+  scope. No file is written; no audit event unless a send is attempted later.
+- **Controls:** reject cross-project ids, missing/stale revisions, archived records, and
+  oversized scopes with clear messages; never include recovery drafts; exclude secrets and
+  unrelated projects.
+- **UI:** Preview panel in Project desk (probably under Review or a new schema-free surface)
+  showing scope, included sources, excluded sources, estimated budget, and "No content leaves
+  this device." Use native disclosure/expandable lists, keyboard accessible, no modal chain.
+- **Tests:** Rust scope/privacy/ordering tests; mock parity; RTL for preview and exclusions;
+  Playwright for scope changes and large-scope warning; axe at three desktop sizes.
+- **Exit criteria:** preview is fully deterministic, has no provider call, and shows every
+  source it would send.
+
+## 6.3 Local model runtime and provider registry (opt-in)
+
+**Purpose:** support a user-configured local model without bundling weights or making a network
+call by default.
+
+- **Settings:** provider registry stores capability classes and local endpoint/binary settings
+  in app settings, not in project records. No API keys in project folders or archives. Local
+  runtime status, model name, context limit, and capabilities are shown to the author.
+- **Runtime adapter:** request/response cancellation, timeouts, token limits, streaming text to
+  a draft panel, failure handling, and explicit opt-in. No model call on open, typing, autosave,
+  commit, scan, or brief read. Model calls are author-initiated only.
+- **Provenance:** schema 23 (indicative) `intelligence_runs` and `intelligence_suggestions`
+  storing provider/model/template version, scope digest, timestamps, status, cited anchors
+  (document, revision, block, range, excerpt hash/record ids), and author decision
+  (open/intentional/dismissed/applied in draft). Derived tables are rebuildable; no manuscript
+  or canon writes.
+- **Prompts/templates:** versioned local templates for "summarize selection", "find
+  contradictions in selected records", "suggest revision questions", and "explain a signal".
+  Prompt text is inspectable; user content is delimited as data, not instructions.
+- **Tests:** fake local adapter contract tests, cancellation/timeout, no-network assertion,
+  provenance round-trip, schema 23 migration + backup, and no-automatic-edit tests.
+
+## 6.4 External provider adapters with per-transfer consent
+
+**Purpose:** optional replaceable providers after local support and license review.
+
+- Implement capability adapters only behind the ADR 0007 consent gate. Before each send, show
+  provider, purpose, model, exact scope from 6.2, and a summary of content categories. Deny by
+  default; project-level deny overrides task requests; revoke and audit locally.
+- API keys use OS credential storage or environment configuration, never SQLite project rows,
+  logs, exports, or archives. Request bodies and responses are not logged by default.
+- External output is untrusted draft text, validated for citations against the referenced
+  revision/record, marked stale when sources change, and never auto-applied.
+- Tests: no network without consent, scope preview matches request, deny/revoke behaviour, key
+  redaction, provider swap through the same interface, and archive/export exclusion of secrets.
+- Trigger: only after 6.3 is stable, a human license/privacy review is recorded, and provider
+  setup UX is designed. No vendor is chosen by this plan.
+
+## 6.5 Revision-aware advisory notes with citations
+
+**Purpose:** turn model output into useful editorial notes without lowering author control.
+
+- Suggestions are anchored to committed revision and block/range or record ids, carry excerpt
+  hashes, and show source passages. Applying a note opens the normal editor/draft flow; no
+  automatic manuscript or canon mutation. Dismiss/intentional decisions survive rescans like
+  signals; stale anchors stay visible and disabled.
+- Surface: reuse Review sections or a dedicated **Notes** section inside Review, not an extra
+  Project tab unless explicitly decided. Suggested copy must separate observation from opinion
+  and avoid universal quality scores.
+- Batch actions only after individual review works; follow ADR 0036 patterns (per-item
+  outcomes, skip reasons, normal plus batch audit).
+
+## 6.6 Contextual prose/style checks and cliché guidance
+
+- Add author-invoked checks that use the style profile, selected scope, and cited passages:
+  contextual cliché/trope awareness (PS-003), voice/POV drift observations, repetition across
+  paragraphs, and revision questions. Deterministic rules remain first; model notes are
+  optional and evidence-backed.
+- Never label a trope as a defect automatically (CI-002) and never produce an objective score
+  (PR-009). Thresholds and model prompts are versioned; results are advisory and dismissible.
+
+## 6.7 Context-grounded creative analysis
+
+- Multi-dimensional originality/creativity exploration (CI-001) and story-context suggestions
+  (CI-003) run only on author-selected scope with visible citations, uncertainty, and
+  alternatives. No external originality database or upload is implied; any such provider needs
+  ADR 0007 consent and license review.
+- Surface in a dedicated Project desk section or existing Themes & tone/Review area only after
+  the context package and provenance storage exist.
+
+## 6.8 Optional research workspace
+
+- Notes/links with provenance, source type, and project/record links; offline by default.
+- Web retrieval or external research providers are out of scope until ADR 0007 consent,
+  license review, and a retrieval security design exist. No automatic web access.
+
+## Cross-cutting requirements
+
+- **Offline core:** no model dependency for editing, saving, importing, exporting, searching,
+  scanning, continuity, canon review, or the brief.
+- **Privacy:** explicit scope and consent; no telemetry; secrets outside projects; archives
+  exclude provider secrets.
+- **Author control:** nothing rewrites manuscript or canon automatically; all output is
+  advisory, cited, and reversible.
+- **Honesty:** deterministic metrics and model observations are visibly distinguished; no
+  objective quality score; "No AI runs by default" copy remains true.
+- **Performance:** context preview and provider calls must not block the editor; measure 130k
+  manuscript scope and long selections before default budgets.
+- **Documentation:** each slice updates ADR/plan/component docs, traceability, deferred work,
+  README/AGENTS/handoff, CHANGELOG, and WORKLOG.
+
+## Immediate next slice recommendation
+
+Start with **6.2 context package preview** (no provider, no schema). It produces the consent
+and scope groundwork every later slice needs, stays offline, and can be tested deterministically.
+6.3 local runtime follows only after the preview contract and ADR 0007 consent UX are settled.

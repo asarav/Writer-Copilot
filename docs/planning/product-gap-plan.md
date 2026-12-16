@@ -24,9 +24,9 @@
 
 ## Deliberately out of scope
 
-PDF/EPUB (Publication Studio), model or generative AI (ADR 0007 open; consent required), freeform
-board layout, and native Windows smoke/performance CI. These remain in
-[deferred-work.md](deferred-work.md) with updated triggers.
+PDF/EPUB (Publication Studio), model or generative AI (ADR 0007 fixes the provider and consent
+boundary; no provider or consent UI is implemented), freeform board layout, and native Windows
+smoke/performance CI. These remain in [deferred-work.md](deferred-work.md) with updated triggers.
 
 ## Verification
 

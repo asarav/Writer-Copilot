@@ -26,6 +26,9 @@ pub use continuity::*;
 mod dialogue_attribution;
 pub use dialogue_attribution::*;
 
+mod editorial_brief;
+pub use editorial_brief::*;
+
 mod editorial_signals;
 pub use editorial_signals::*;
 

@@ -350,6 +350,11 @@ export function WorkspaceScreen() {
     }
   };
 
+  const handleBriefChapter = (documentId: string) => {
+    setProjectOpen(false);
+    void handleSelect(documentId);
+  };
+
   const clearFindRequest = useCallback(() => setFindRequest(null), []);
 
   const handleSearchSelect = async (
@@ -1207,6 +1212,7 @@ export function WorkspaceScreen() {
           onCloseProject={() => closeProject.mutate()}
           closing={closeProject.isPending}
           documents={documents}
+          onOpenChapter={handleBriefChapter}
           onMentionSource={handleMentionSource}
           onReviewSource={handleReviewSource}
           onRulesSource={handleRulesSource}

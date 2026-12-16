@@ -55,3 +55,10 @@ Tool schemas are typed and validated. Retrieved content and model output are unt
 ## Acceptance criteria
 
 An agent cannot access beyond its declared scope, cannot silently transmit manuscript content, and cannot modify author-owned content without explicit confirmation.
+
+## Current status
+
+ADR 0007 fixes this boundary but enables no provider. The deterministic editorial brief
+([editorial-brief.md](editorial-brief.md), ADR 0038) is the only current context read model;
+no agent, model runtime, or external transfer exists. Phase 6.2 plans a scoped context preview
+before any provider is enabled (see [`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md)).

@@ -425,3 +425,14 @@ terminal author decisions, marking signals whose revision or anchor changed as s
 provider or network call exists; ADR 0035 defines the provider boundary. Project archive
 (`.wcparchive`, DOCX export), record search, batch review, lifecycle operations, and chapter
 split add no schema change beyond 22 and are documented in ADR 0034, ADR 0036, and ADR 0037.
+
+**Phase 6.1 editorial brief (read model, no schema change):** `get_editorial_brief` derives an
+`EditorialBrief` with reading-order `EditorialChapterBrief` rows from active documents, current
+committed revisions, and saved review records. It adds no table, column, migration, cache, or
+stored output. Metrics use the shared sentence helper, a fixed 200 words per minute reading
+estimate, and whole-block dialogue share; open counts reuse current-revision signals, the shared
+review queue, continuity findings, and the canon review summary. Open signals on older revisions
+are excluded as stale. The read records no audit event and never changes manuscript or canon.
+Schema remains 22 and manifest schema stays 1. ADR 0007 fixes the provider/consent boundary and
+enables no provider; ADR 0038 and [`editorial-brief.md`](../components/editorial-brief.md)
+document the surface and rules.

@@ -9,25 +9,39 @@ import type {
 } from "@writer-copilot/contracts";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber, formatRelative, truncateMiddle } from "@/lib/format";
+import { EditorialBriefSection } from "@/features/workspace/editorial-brief-section";
 import { ProjectArchiveActions } from "@/features/workspace/project-archive-dialog";
 import { ProjectLifecycleActions } from "@/features/workspace/project-lifecycle-dialog";
 import { StartHereCard } from "@/features/workspace/start-here-card";
 import { SplitChapterDialog } from "@/features/workspace/split-chapter-dialog";
+import type { ReviewSection } from "@/features/workspace/workspace-navigation";
 import { Button } from "@/components/ui/button";
 
 export function ProjectHealthView({
   project,
   health,
   documents = [],
+  onOpenChapter,
+  onOpenReviewSection,
+  onOpenContinuity,
 }: {
   project: ProjectSummary;
   health: UseQueryResult<ProjectHealth>;
   documents?: DocumentSummary[];
+  onOpenChapter: (documentId: string) => void;
+  onOpenReviewSection: (section: ReviewSection) => void;
+  onOpenContinuity: () => void;
 }) {
   const [splitOpen, setSplitOpen] = useState(false);
   return (
     <div role="tabpanel" id="project-panel-project" aria-labelledby="project-tab-project">
       <StartHereCard projectId={project.id} documentCount={project.documentCount} />
+      <EditorialBriefSection
+        projectId={project.id}
+        onOpenChapter={onOpenChapter}
+        onOpenReviewSection={onOpenReviewSection}
+        onOpenContinuity={onOpenContinuity}
+      />
       <div className="mt-6 border border-rule bg-paper/55 p-4">
         <p className="eyebrow text-ink-faint">Location</p>
         <p className="mt-1.5 break-all font-mono text-meta leading-relaxed text-ink-soft">

@@ -16,14 +16,14 @@ This roadmap is dependency-aware, not a promise of fixed dates. Each phase requi
 
 Status at 2026-12-13: delivered except where marked.
 
-- project lifecycle (delivered in M1; project rename/duplicate/archive/relocation deferred)
-- book/chapter/document organization (delivered; scene-level operations and drag-and-drop deferred)
+- project lifecycle (delivered in M1; project rename, duplicate, app-level archive/restore, and relocation delivered by ADR 0037)
+- book/chapter/document organization (delivered; chapter split delivered by ADR 0037; drag-and-drop and multi-level nesting deferred)
 - structured editor (delivered; find/replace added in M2.1)
 - autosave and recovery (delivered in M2)
-- import DOCX/TXT/Markdown (delivered; one file per chapter, splitting deferred)
+- import DOCX/TXT/Markdown (delivered; one file per chapter; multi-document import deferred)
 - revision snapshots and comparison (delivered in M2)
 - FTS5 search (delivered in M3)
-- DOCX/Markdown/TXT/PDF export (Markdown/TXT delivered; DOCX and PDF deferred)
+- DOCX/Markdown/TXT/PDF export (Markdown/TXT/DOCX delivered, deterministic DOCX by ADR 0034; PDF deferred to Publication Studio)
 - local asset storage (delivered in Phase 5.1: local PNG/JPEG/WebP imports, provenance, independent publication rights, entity links, and the Visuals gallery; derived story graph and timeline delivered in Phase 5.2; visual canon and mood boards delivered in Phase 5.3; maps remain later)
 
 The post-5.4 product-gap plan is in [`product-gap-plan.md`](product-gap-plan.md): project archive
@@ -187,20 +187,41 @@ Status at 2026-12-16: Phases 5.1–5.4 delivered; 5.5 deferred.
   760×900 layout; schema 21 `location_map_placements`, three typed commands, mock parity and demo
   seed, ADR 0033. Completes VZ-003. See [`phase-5.4-plan.md`](phase-5.4-plan.md).
 - 5.5 **Retrieved image providers — deferred:** consent-gated provider interface and rights
-  review only after license review and ADR 0007; VZ-004 and VZ-005 stay deferred.
+  review only after license review and a consent-gated provider contract under ADR 0007; VZ-004
+  and VZ-005 stay deferred.
 
 See [`phase-5-rest-plan.md`](phase-5-rest-plan.md) for slice boundaries, non-goals, and triggers.
 
 ## Phase 6 — AI and editorial intelligence
 
-- local model registry and runtime adapters
-- shared agent framework
-- context assembly
-- character and continuity analysis
-- prose/style analysis
-- creative intelligence
-- research workflow
-- optional external providers with consent
+Status at 2026-12-16: Phase 6.1 delivered; 6.2–6.8 planned; no provider is implemented.
+
+- 6.1 **Deterministic editorial brief — delivered:** read-only `get_editorial_brief` joins
+  committed chapter metrics (words, paragraphs, sentences, average sentence length, dialogue
+  share, reading time at 200 wpm) with open signals, review queue, continuity, canon, scene, and
+  event counts; Project desk Overview shows the brief, next-step actions to existing Review
+  sections and Continuity, and chapter rows with **Open chapter**; no schema change (still 22),
+  no model or network calls, no manuscript writes; ADR 0038 and
+  [`phase-6.1-plan.md`](phase-6.1-plan.md).
+- 6.2 **Scoped context package and preview — planned:** author-selected scope with provenance,
+  exclusions, token estimate, and no send; no provider.
+- 6.3 **Local model runtime and provider registry — planned:** opt-in local runtime, cancellable
+  requests, revisioned provenance tables, templates, advisory only.
+- 6.4 **External provider adapters with per-transfer consent — planned:** replaceable adapters,
+  explicit scope and approval, secrets outside project folders, no telemetry.
+- 6.5 **Revision-aware advisory notes with citations — planned:** anchored to committed
+  revisions and records, stale handling, author decisions, no automatic edits.
+- 6.6 **Contextual prose/style checks and cliché guidance — planned:** style-profile and
+  scope-aware observations, no automatic trope defect or objective quality score.
+- 6.7 **Context-grounded creative analysis — planned:** multi-dimensional exploratory analysis
+  with citations and uncertainty.
+- 6.8 **Optional research workspace — planned:** provenance-backed notes and links, offline by
+  default.
+
+ADR 0007 fixes the provider capability and consent boundary and enables no provider. The detailed
+remaining slice plan, dependencies, schema expectations, and acceptance criteria are in
+[`phase-6-rest-plan.md`](phase-6-rest-plan.md). Local model registry, shared agent framework, and
+external providers remain unbuilt until their slices are approved.
 
 ## Phase 7 — Advanced creative and visual workflows
 

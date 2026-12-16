@@ -21,7 +21,7 @@ Screenshots use the seeded demo project in the browser preview.
 ## Implementation status
 
 The repository currently implements the **M0–M3 foundation, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4,
-and the 2026-12-16 product gap slices**:
+the 2026-12-16 product gap slices, and Phase 6.1 deterministic editorial brief**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -137,6 +137,12 @@ and the 2026-12-16 product gap slices**:
   duplicate, relocate, app-level archive/restore, and chapter split with appended revisions and
   preserved block IDs. No AI, model call, external request, telemetry, or automatic manuscript
   change is added.
+- **Editorial brief (Phase 6.1):** Project desk **Overview** shows a read-only brief computed
+  locally from committed revisions and saved records: words, reading time (200 wpm), scenes,
+  events, open signal/review/continuity/canon counts, next-step actions to existing Review
+  sections and Continuity, and chapter rows with metrics, attention badges, and **Open chapter**.
+  No schema change, no model or network call, and no manuscript writes; ADR 0038 and
+  [`phase-6.1-plan.md`](docs/planning/phase-6.1-plan.md).
 - **Visual library filter cleanup:** the Visuals library filters are compact labeled Type, Rights,
   and Canon selects with counts, keeping search, reset, and result summary without pushing the
   gallery below the fold.
@@ -144,11 +150,13 @@ and the 2026-12-16 product gap slices**:
 Phase 4 is complete. Phase 5.1 visual library foundation, Phase 5.2 derived story graph and
 timeline, Phase 5.3 visual canon and mood boards, and Phase 5.4 structured-data location maps are
 delivered, completing VZ-003. Phase 5.5 retrieved image providers remain deferred in
-[`docs/planning/phase-5-rest-plan.md`](docs/planning/phase-5-rest-plan.md). The current product
-assessment and recommended next order are in
-[`docs/planning/product-assessment.md`](docs/planning/product-assessment.md). Simulations,
-automatic rule evaluation, publication, and AI capabilities are **not implemented yet**.
-DOCX/PDF export and other deferred work are tracked in
+[`docs/planning/phase-5-rest-plan.md`](docs/planning/phase-5-rest-plan.md). Phase 6.1 delivers
+the deterministic editorial brief; Phase 6.2+ context assembly and optional providers are planned
+in [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md) under the ADR 0007
+consent boundary, and no provider is implemented. The current product assessment and recommended
+next order are in [`docs/planning/product-assessment.md`](docs/planning/product-assessment.md).
+Simulations, automatic rule evaluation, publication, and AI capabilities are **not implemented
+yet**. PDF/EPUB export and other deferred work are tracked in
 [`docs/planning/deferred-work.md`](docs/planning/deferred-work.md). See
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md) and
 [`WORKLOG.md`](WORKLOG.md) for the current state and next actions.
@@ -200,10 +208,13 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/components/visual-asset-lifecycle.md`](docs/components/visual-asset-lifecycle.md): asset storage, image provenance, visual canon, and generation providers.
 - [`docs/components/visual-boards.md`](docs/components/visual-boards.md): author-curated visual canon and mood boards, layout, rules, and accessibility.
 - [`docs/components/location-maps.md`](docs/components/location-maps.md): region-based location maps, inheritance, commands, UI, and accessibility.
-- [`docs/planning/product-assessment.md`](docs/planning/product-assessment.md): strengths, gaps, and recommended next order after Phase 5.4.
+- [`docs/planning/product-assessment.md`](docs/planning/product-assessment.md): current strengths, gaps, and recommended next order.
 - [`docs/planning/product-gap-plan.md`](docs/planning/product-gap-plan.md): archive/DOCX, editorial signals, record search, batch review, and lifecycle/split plan and verification.
 - [`docs/components/project-archive.md`](docs/components/project-archive.md): archive format, import validation, DOCX export, and commands.
 - [`docs/components/editorial-signals.md`](docs/components/editorial-signals.md): deterministic rules, schema 22, stale detection, and provider boundary.
+- [`docs/components/editorial-brief.md`](docs/components/editorial-brief.md): read-only editorial brief metrics, Overview surface, actions, and accessibility.
+- [`docs/planning/phase-6.1-plan.md`](docs/planning/phase-6.1-plan.md): delivered deterministic editorial brief plan and verification.
+- [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md): planned Phase 6.2–6.8 context, local runtime, consent, and advisory intelligence slices.
 - [`docs/components/record-search-and-learning.md`](docs/components/record-search-and-learning.md): record search bounds, Start here card, and Terms glossary.
 - [`docs/components/batch-review.md`](docs/components/batch-review.md): batch outcomes, skip reasons, and audit behavior.
 - [`docs/modules/writing-studio.md`](docs/modules/writing-studio.md): manuscript editing, project organization, imports, revisions, and exports.

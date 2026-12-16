@@ -67,6 +67,8 @@ export type { DocumentBlock } from "./generated/DocumentBlock";
 export type { DocumentContent } from "./generated/DocumentContent";
 export type { DocumentSummary } from "./generated/DocumentSummary";
 export type { DuplicateProjectInput } from "./generated/DuplicateProjectInput";
+export type { EditorialBrief } from "./generated/EditorialBrief";
+export type { EditorialChapterBrief } from "./generated/EditorialChapterBrief";
 export type { EditorialResolutionAction } from "./generated/EditorialResolutionAction";
 export type { EditorialSignal } from "./generated/EditorialSignal";
 export type { EditorialSignalCounts } from "./generated/EditorialSignalCounts";

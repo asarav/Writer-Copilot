@@ -8,6 +8,13 @@ versioning once public releases begin.
 
 ### Added
 
+- Phase 6.1 deterministic editorial brief (2026-12-16): read-only `get_editorial_brief` in Project
+  desk **Overview** with committed chapter metrics (words, paragraphs, sentences, average
+  sentence length, dialogue share, reading time at 200 wpm), open signal/review/continuity/canon
+  counts, scene/event counts, next-step actions to existing Review sections and Continuity, and
+  **Open chapter**; browser-mock parity module, Rust/mock/RTL/Playwright/axe coverage; ADR 0007
+  provider boundary and ADR 0038; no schema change, no provider calls, and no manuscript writes.
+
 - Author browser audit (2026-12-16): **Review** now has **Review queue** (default), **Editorial
   signals**, and **Canon overview** sections with preserved return state and Go-to destinations;
   chapter metrics open the chapter without a failed passage search; signal badges use the 11 px

@@ -41,6 +41,7 @@ function renderDialog(
           onCloseProject={() => undefined}
           closing={false}
           documents={documents}
+          onOpenChapter={() => undefined}
           onMentionSource={onMentionSource}
           onReviewSource={onReviewSource}
           onRulesSource={onRulesSource}
@@ -182,6 +183,20 @@ describe("ProjectDialog tabs", () => {
 
     await user.keyboard("{Home}");
     expect(projectTab).toHaveFocus();
+  });
+});
+
+describe("ProjectDialog editorial brief", () => {
+  it("opens Review sections from the Overview brief", async () => {
+    await mockInvoke("scan_editorial_signals");
+    const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;
+    const user = userEvent.setup();
+    renderDialog(workspace.project, workspace.documents);
+
+    const openSignals = await screen.findByRole("button", { name: "Open signals" });
+    await user.click(openSignals);
+    expect(await screen.findByRole("heading", { name: "Editorial signals" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
   });
 });
 

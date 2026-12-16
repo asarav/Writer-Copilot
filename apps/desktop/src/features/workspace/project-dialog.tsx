@@ -60,6 +60,7 @@ interface ProjectDialogProps {
   onCloseProject: () => void;
   closing: boolean;
   documents: DocumentSummary[];
+  onOpenChapter: (documentId: string) => void;
   onMentionSource: (mention: EntityMention) => void;
   onReviewSource: SourceOpenHandler;
   onRulesSource: SourceOpenHandler;
@@ -93,6 +94,7 @@ export function ProjectDialog({
   onCloseProject,
   closing,
   documents,
+  onOpenChapter,
   onMentionSource,
   onReviewSource,
   onRulesSource,
@@ -134,9 +136,12 @@ export function ProjectDialog({
   } | null>(null);
   const [internalNarrativeSection, setInternalNarrativeSection] =
     useState<StoryMapSection>("graph");
+  const [internalReviewSection, setInternalReviewSection] = useState<ReviewSection>("queue");
   const [internalVisualsSection, setInternalVisualsSection] = useState<VisualsSection>("library");
   const activeNarrativeSection = narrativeSection ?? internalNarrativeSection;
   const setActiveNarrativeSection = onNarrativeSectionChange ?? setInternalNarrativeSection;
+  const activeReviewSection = reviewSection ?? internalReviewSection;
+  const setActiveReviewSection = onReviewSectionChange ?? setInternalReviewSection;
   const activeVisualsSection = visualsSection ?? internalVisualsSection;
   const setActiveVisualsSection = onVisualsSectionChange ?? setInternalVisualsSection;
 
@@ -365,7 +370,17 @@ export function ProjectDialog({
 
           <div ref={panelRef} className="scroll-thin min-h-0 flex-1 overflow-y-auto">
             {view === "project" ? (
-              <ProjectHealthView project={project} health={health} documents={documents} />
+              <ProjectHealthView
+                project={project}
+                health={health}
+                documents={documents}
+                onOpenChapter={onOpenChapter}
+                onOpenReviewSection={(section) => {
+                  setActiveReviewSection(section);
+                  onViewChange("review");
+                }}
+                onOpenContinuity={() => onViewChange("continuity")}
+              />
             ) : view === "reveals" ? (
               <ReaderRevealsView documents={documents} onOpenSource={onRevealSource} />
             ) : view === "style" ? (
@@ -389,8 +404,8 @@ export function ProjectDialog({
             ) : view === "review" ? (
               <ReviewQueueView
                 documents={documents}
-                section={reviewSection}
-                onSectionChange={onReviewSectionChange}
+                section={activeReviewSection}
+                onSectionChange={setActiveReviewSection}
                 onOpenSource={onReviewSource}
                 onCanonSource={onCanonSource}
                 onCanonNavigate={onCanonNavigate}

@@ -1289,6 +1289,25 @@ test("the archive import dialog has no detectable accessibility violations", asy
   ).toEqual([]);
 });
 
+test("the Overview editorial brief has no detectable accessibility violations at three desktop sizes", async ({
+  page,
+}) => {
+  const project = await openProjectDialog(page);
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 1024, height: 768 },
+    { width: 760, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await project.getByRole("tab", { name: "Overview" }).click();
+    await expect(project.getByRole("heading", { name: "Editorial brief" })).toBeVisible();
+    await waitForAnimations(project);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+  }
+});
+
 test("the Start here card, Terms, split dialog, and record search have no detectable accessibility violations", async ({
   page,
 }) => {

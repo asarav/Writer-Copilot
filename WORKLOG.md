@@ -4,6 +4,63 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-16 — Phase 6.1 deterministic editorial brief
+
+### Delivered
+
+- **Read-only brief command:** `get_editorial_brief` returns an `EditorialBrief` with
+  reading-order `EditorialChapterBrief` rows from active documents, current committed revisions,
+  and saved review records. Metrics cover words, paragraphs, sentences, average sentence length
+  (one decimal), dialogue share, reading time at 200 words/minute, latest revision, open
+  current-revision signals, shared review queue, continuity, canon counts, active scenes and
+  events, and empty/unscened chapters. Stale old-revision signals are excluded. No schema change
+  (schema 22, manifest 1), no audit write, no provider or network call, and no automatic edits.
+- **Overview UI:** **Editorial brief** sits after the dismissible **Start here** card in Project
+  desk → Overview. It shows honest local-only copy, four summary metrics, conditional next-step
+  actions for Review queue, Editorial signals, Canon overview, and Continuity, chapter rows with
+  attention badges, and **Open chapter** through the workspace save-before-switch path. Action
+  derivation lives in `editorial-brief-model.ts`; mock parity lives in
+  `src/lib/mock/editorial-brief.ts`.
+- **Contracts and wiring:** added `EditorialBrief` and `EditorialChapterBrief` contracts (276
+  types), Tauri command registration, API bridge, query key, and mock router case.
+- **Docs and planning:** added ADR 0038 and the missing accepted ADR 0007 provider/consent
+  boundary, `editorial-brief.md`, `phase-6.1-plan.md`, and the detailed
+  `phase-6-rest-plan.md` (6.2 scoped context preview through 6.8); refreshed roadmap, product-gap
+  plan, traceability, deferred work, product assessment, data model, handoff, README, CHANGELOG,
+  and AGENTS guidance.
+
+### Browser audit
+
+- Tested the real browser preview at 1440×1000 and 760×900 with fresh mock storage: no console
+  or page errors, no external requests, no horizontal overflow, and no visible text under 10 px.
+  Checked the Start here card, metrics, next-step actions after scanning signals, chapter rows,
+  and **Open chapter**; all read cleanly with consistent hierarchy and spacing.
+- No UI/UX follow-up was needed. The Start here card is dismissible, so returning authors see
+  the brief higher in the Overview.
+
+### Verification
+
+- `pnpm check`: passed (Prettier, ESLint, cargo fmt/clippy, typecheck, Rust and web tests,
+  agents). Rust: **532 passed, 1 ignored** (533 total). Web: **227 tests across 50 files passed**.
+- `pnpm contracts:check`: current, **276 types**.
+- `pnpm build`: passed; main chunk 472.80 kB, editor chunk 425.43 kB, browser mock chunk
+  231.50 kB, entities drawer chunk 66.42 kB, Project dialog chunk 309.61 kB; no Vite >500 kB
+  warning.
+- `pnpm test:e2e`: **101 passed, 1 skipped** (opt-in 130k perf baseline).
+- `pnpm test:a11y`: **31 passed** with reduced motion.
+- Temporary audit spec/screenshots and gate logs removed; preview server stopped.
+
+### Delivery
+
+- Committed with docs and tests and pushed to `origin/main` after all gates passed.
+
+### Next steps
+
+- Start Phase 6.2 (scoped context preview, deterministic assembly with versioned context package)
+  from [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md). Provider
+  adapters stay behind ADR 0007 consent and later gates; PDF/EPUB, freeform boards, and native
+  Windows smoke/performance CI keep their existing triggers.
+
 ## 2026-12-16 — Author browser audit of product-gap slices and persona fixes
 
 ### Findings and fixes

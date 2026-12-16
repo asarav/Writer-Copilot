@@ -40,6 +40,7 @@ import type {
   DialogueAttributionList,
   DocumentContent,
   DocumentSummary,
+  EditorialBrief,
   EditorialSignal,
   EditorialSignalList,
   ListEditorialSignalsInput,
@@ -263,6 +264,7 @@ interface CommandMap {
     args: { input: BatchResolveContinuityFindingsInput };
     result: BatchReviewResult;
   };
+  get_editorial_brief: { args: undefined; result: EditorialBrief };
   scan_editorial_signals: { args: undefined; result: ScanEditorialSignalsResult };
   list_editorial_signals: {
     args: { input: ListEditorialSignalsInput };
@@ -599,6 +601,7 @@ export const queryKeys = {
   narrativeStructure: ["narrativeStructure"] as const,
   storyMap: ["story-map"] as const,
   locationMap: ["location-map"] as const,
+  editorialBrief: (projectId: string) => ["editorial-brief", projectId] as const,
   editorialSignals: (input: ListEditorialSignalsInput) => ["editorial-signals", input] as const,
   projectArchivePreview: (path: string) => ["project-archive-preview", path] as const,
   worldProfile: (entityId: string) => ["world-profile", entityId] as const,

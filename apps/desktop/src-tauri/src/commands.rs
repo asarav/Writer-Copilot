@@ -13,8 +13,8 @@ use writer_core::dto::{
     CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
     CreateRelationshipInput, CreateSceneInput, CreateSnapshotInput, CreateVisualBoardInput,
     CreateWorldProfileInput, DialogueAttribution, DialogueAttributionList, DocumentContent,
-    DocumentSummary, DuplicateProjectInput, EditorialSignal, EditorialSignalList, EntityDetail,
-    EntityFact, EntityFilter, EntityMention, EntityMentionList, EntityRelationship,
+    DocumentSummary, DuplicateProjectInput, EditorialBrief, EditorialSignal, EditorialSignalList,
+    EntityDetail, EntityFact, EntityFilter, EntityMention, EntityMentionList, EntityRelationship,
     EntityRelationships, EntitySummary, ExportProjectInput, ExportResult, ImportManuscriptInput,
     ImportPreview, ImportProjectArchiveInput, ImportResult, ImportVisualAssetInput,
     LinkCharacterKnowledgeEvidenceInput, LinkCharacterProfileEvidenceInput,
@@ -831,6 +831,16 @@ pub async fn search_records(
 ) -> CommandResult<SearchRecordsResult> {
     run(service, move |service| {
         service.with_session(|session| session.search_records(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_editorial_brief(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<EditorialBrief> {
+    run(service, |service| {
+        service.with_session(|session| session.get_editorial_brief())
     })
     .await
 }

@@ -5,6 +5,7 @@ mod character_profiles;
 mod continuity;
 mod dialogue_attribution;
 mod document_tree;
+mod editorial_brief;
 mod editorial_signals;
 mod entity_mentions;
 mod global_store;

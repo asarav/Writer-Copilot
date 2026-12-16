@@ -38,6 +38,7 @@ import type {
   DialogueAttribution,
   DialogueAttributionList,
   DocumentContent,
+  EditorialBrief,
   EditorialSignal,
   EditorialSignalList,
   EditorialSignalRule,
@@ -229,6 +230,7 @@ import {
   unlinkMockMeaningRecordEvidence,
 } from "@/lib/mock/meaning";
 import { getMockCanonReviewSummary, listMockCanonReviewItems } from "@/lib/mock/canon";
+import { buildMockEditorialBrief } from "@/lib/mock/editorial-brief";
 import {
   getMockVisualAssetContent,
   importMockVisualAsset,
@@ -2936,6 +2938,13 @@ class MockBackend {
           warnings: ["Browser preview restores a sample archive without reading local files."],
           missingAssets: [],
         } satisfies ProjectArchiveImportResult;
+      }
+      case "get_editorial_brief": {
+        const project = this.currentProject;
+        const canon = getMockCanonReviewSummary(project, (entry) =>
+          this.mockEvidence(project, entry),
+        );
+        return buildMockEditorialBrief(project, canon.counts) satisfies EditorialBrief;
       }
       case "scan_editorial_signals": {
         const project = this.currentProject;

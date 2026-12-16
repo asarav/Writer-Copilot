@@ -33,6 +33,7 @@ function renderProject(
           onCloseProject={() => undefined}
           closing={false}
           documents={workspace.documents}
+          onOpenChapter={() => undefined}
           onMentionSource={() => undefined}
           onReviewSource={() => undefined}
           onRulesSource={() => undefined}
