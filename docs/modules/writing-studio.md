@@ -169,15 +169,18 @@ searches_130k_words_within_budget -- --ignored --nocapture`.
 - Source jump selects the exact block and character range when the record has one, or opens the
   block with the find bar otherwise. The toast action returns to the Review tab with filters
   intact.
-- Batch review actions are deferred until their per-type confirmation and audit rules are
-  designed.
+- Batch review actions for the shared review queue and Continuity are delivered by ADR 0036:
+  selection, a confirmation dialog, an optional note, per-item outcomes and skip reasons, and
+  normal plus batch audit events. Terminal or ambiguous items are skipped where the single-record
+  rule needs new author input. Batch review for meaning records remains deferred.
 
 ### Import
 
 - TXT, Markdown, and DOCX are read locally. DOCX uses the ZIP container and `word/document.xml`;
   no converter service is called.
-- One file becomes one chapter. Headings inside the file stay as headings. Chapter splitting and
-  multi-document import are deferred.
+- One file becomes one chapter. Headings inside the file stay as headings. Import-time splitting
+  into multiple chapters and multi-document import remain deferred; authors can split an existing
+  chapter later at a top-level block boundary (ADR 0037).
 - The original bytes are copied to `imports/<import-id>/source.<ext>` before conversion. An
   `imports` row records format, SHA-256, converter version, warnings, and time.
 - Unsupported constructs become warnings: DOCX tables and list numbering, images, links, underline,
@@ -186,11 +189,15 @@ searches_130k_words_within_budget -- --ignored --nocapture`.
 
 ### Export
 
-- Markdown and plain text are built from committed current revisions in book and document order.
-  Drafts are excluded.
+- Markdown, plain text, and deterministic DOCX export are built from committed current
+  revisions in book and document order. Drafts are excluded. DOCX preserves headings,
+  paragraphs, emphasis, lists, block quotes, and code blocks, and reports unsupported nodes
+  (ADR 0034).
 - The file is written to a staging path and moved atomically into `exports/`. An audit event
   records the path, format, hash, counts, and revision IDs.
-- DOCX export, PDF, project archive, and EPUB are deferred and tracked in the deferred register.
+- `.wcparchive` export/inspect/import is delivered by ADR 0034 with SHA-256 checksum validation,
+  staged migration with a pre-migration backup, no overwrite, and missing-file reconciliation.
+- PDF and EPUB remain deferred and tracked in the deferred register.
 
 ### Find and replace
 

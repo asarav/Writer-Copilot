@@ -19,7 +19,8 @@ Outputs: project records, document records, lifecycle events, recovery status, e
 - Support close, rename, duplicate, archive, and relocation.
 - Archiving a document hides it and its scenes without deleting revision files. Restoring
   re-adds it at the end of its sibling group. Sibling order is explicit and persists across opens.
-  Implemented in M2.1; project rename, duplicate, archive, and relocation remain deferred.
+  Implemented in M2.1 (ADR 0012). Project rename, duplicate, app-level archive/restore, relocation,
+  and chapter split are delivered by ADR 0037.
 - Detect duplicate IDs and malformed metadata.
 - Provide project health diagnostics.
 - Maintain a project manifest with schema version and required asset references.
@@ -38,6 +39,22 @@ A project archive must include the database, manuscript documents, required asse
   keyboard-accessible up/down actions, not drag-only interaction.
 - Archived documents are excluded from workspace counts, search, and export.
 - See ADR 0012 and migration `0002_archive_and_imports.sql`.
+
+## Project lifecycle and chapter split (implemented)
+
+- Rename updates only the manifest name, recent record, and an audit event. Folder names are not
+  identities and do not change.
+- Duplicate copies a closed project to a new destination with a new project ID, preserves record
+  IDs, history, and links, excludes locks, recovery drafts, exports, and backups, and refuses an
+  existing or non-empty destination.
+- App-level archive/restore keeps project files in place and moves the project between active
+  recents and the archived list.
+- Relocation uses an atomic folder rename on the same volume or a staged copy with verification,
+  a recovery marker, and rollback; it refuses existing destinations and updates recent paths.
+- Chapter split commits pending edits first, splits at a top-level block boundary, appends a new
+  revision with the prefix blocks to the source chapter, creates the suffix chapter's first
+  revision after it, preserves block IDs and old revisions, rejects an empty side, and audits
+  both documents. ADR 0037.
 
 ## Failure cases
 
