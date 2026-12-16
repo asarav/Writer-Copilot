@@ -69,11 +69,18 @@ see [`docs/development/handoff.md`](docs/development/handoff.md).
   requests, no horizontal overflow, no clipped dialogs or controls, no text below 10 px, tabs on
   one row, and every graph node inside its panel.
 
+### Delivery
+
+- Committed as `4ba1ae0` (Visuals UX), `172e309` (read-only story map backend, contracts, mock),
+  and `25dfe65` (story graph/timeline UI, tests, docs), and pushed to `origin/main`.
+- CI run `49705698308` passed all five required jobs: Browser and accessibility, Windows compile
+  and tests, Web and tooling, Rust core, and macOS build-only.
+
 ### Next actions
 
-1. Commit and push this Phase 5.2 slice and watch the five required CI jobs.
-2. Implement the next approved Phase 5 slice: 5.3 visual canon boards and mood boards, then 5.4
+1. Implement the next approved Phase 5 slice: 5.3 visual canon boards and mood boards, then 5.4
    maps. Keep VZ-004/VZ-005 and TP-004/TP-005 deferred until their triggers.
+2. Keep the CI browser job and the Nightly UI workflow green.
 
 ## 2026-12-16 — Phase 5.1 visual library foundation delivered
 
