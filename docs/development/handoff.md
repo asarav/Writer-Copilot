@@ -74,6 +74,12 @@ Milestones M0–M3 and Phases 2.1–3.6 and 4.1–4.5 are implemented:
   in the **Themes & tone** Project tab; a read-only **Canon overview** at the top of the
   **Review** tab with issue/category filters, grouped items, surface navigation, and source
   jumps with **Back to canon**; ADR 0029, schema version 18);
+- Phase 5.1 visual library foundation (local PNG/JPEG/WebP imports with magic-byte, 12 MiB, SHA-256,
+  and atomic storage checks under `assets/images/<asset-id>/`; provenance; lifecycle canon
+  approval; independent publication-rights review; active-only entity links with archived labels;
+  six commands and generated contracts; read-only content with missing-file handling; browser-mock
+  schema 18→19 migration and deterministic sample assets; and the **Visuals** Project tab after
+  **Themes & tone**, making ten scrollable tabs; ADR 0030, schema version 19);
 
 Writer Copilot is desktop-only for power-user writers. Phone-width layouts, touch-first or
 phone-specific UI, and mobile runtime support are out of scope and are not defects. A 760×900
@@ -105,17 +111,21 @@ responses on Event and organization/location/group/institution records; and read
 rule notes on rule-based world changes. Phase 4.5 is delivered with ADR 0029 and schema version
 18: author-entered meaning records in the **Themes & tone** tab and read-only canon review in the
 **Review** tab with exact source jumps and surface navigation. Phase 4 is complete; the closed
-outline is in [`phase-4-rest-plan.md`](../planning/phase-4-rest-plan.md). Phase 5 visualization
-is next. DOCX/PDF/EPUB export, project archive, AI, character arcs, simulations and automatic
-rule evaluation, and publication are later. Deferred work and its triggers live in
+outline is in [`phase-4-rest-plan.md`](../planning/phase-4-rest-plan.md). Phase 5.1 is delivered
+with ADR 0030 and schema version 19: local visual assets, provenance, independent publication
+rights, entity links, and the **Visuals** Project tab. The remaining Phase 5 slices are planned
+in [`phase-5-rest-plan.md`](../planning/phase-5-rest-plan.md). DOCX/PDF/EPUB export, project
+archive, AI, character arcs, simulations and automatic rule evaluation, and publication are
+later. Deferred work and its triggers live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
 ## Next actions
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
-2. Plan and implement the first Phase 5 visualization slice from
-   [`roadmap-and-phasing.md`](../planning/roadmap-and-phasing.md), reusing existing structured
-   records, provenance, and review conventions.
+2. Implement the next approved Phase 5 slice from
+   [`phase-5-rest-plan.md`](../planning/phase-5-rest-plan.md): 5.2 native story graph and
+   timeline, then 5.3 boards and 5.4 maps, reusing existing structured records, provenance, and
+   review conventions. Keep VZ-004/VZ-005 deferred until their triggers.
 3. Keep mention, extraction, dialogue, and continuity scans explicit. They never run on open,
    typing, autosave, or commit.
 
@@ -142,10 +152,10 @@ The browser preview is a design and test harness. It uses `localStorage` and a m
 
 ```sh
 pnpm check               # format, lint, typecheck, Rust + web tests, agent config
-pnpm test:rust           # cargo test --workspace (432 pass, 1 ignored)
-pnpm test:web            # Vitest (131 tests across 31 files)
-pnpm test:e2e            # Playwright flows (72 pass, 1 opt-in perf skip)
-pnpm test:a11y           # Playwright + axe (23 checks, reduced motion)
+pnpm test:rust           # cargo test --workspace (451 pass, 1 ignored)
+pnpm test:web            # Vitest (147 tests across 33 files)
+pnpm test:e2e            # Playwright flows (79 pass, 1 opt-in perf skip)
+pnpm test:a11y           # Playwright + axe (24 checks, reduced motion)
 pnpm contracts:check     # generated DTO freshness
 pnpm agents:check        # generated agent adapter freshness and links
 pnpm perf:aggregate      # summarize the last five 130k baseline runs

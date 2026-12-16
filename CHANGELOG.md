@@ -8,6 +8,42 @@ versioning once public releases begin.
 
 ### Added
 
+- Phase 5.1 visual library foundation with schema version 19. Migration `0019_visual_assets.sql` adds
+  `visual_assets` and `visual_asset_entities` with checked types, origins, lifecycle and publication
+  states, required-field and ownership constraints, unique file paths, entity-link foreign keys,
+  indexes, v18→v19 pre-migration backup, and upgrade/constraint coverage. Local imports accept only
+  PNG, JPEG, and WebP by magic bytes, cap at 12 MiB, compute SHA-256, store basenames only, and copy
+  atomically to `assets/images/<asset-id>/<asset-id>.<ext>`; failed writes remove orphan files or
+  create no row. Provenance covers source URL, creator, attribution, license, restrictions, and
+  future-origin provider/model/prompt/generation fields. Visual canon lifecycle approval is
+  independent from publication-rights review: `superseded` is terminal and available only from
+  approved or later, `published` requires publication approval, provenance edits reset publication
+  review and are blocked while published, and every write is transactional, project-isolated, and
+  audited. Entity links accept active same-project entities on write and resolve archived entities
+  with labels on read. Six typed commands (`list_visual_assets`, `import_visual_asset`,
+  `update_visual_asset`, `set_visual_asset_lifecycle`, `review_visual_asset_publication`,
+  `get_visual_asset_content`) use regenerated contracts (228 types), typed API bindings, query keys,
+  and safe read-only base64 content with clear missing-file handling. Browser mock
+  `src/lib/mock/assets.ts` mirrors rules, migrates internal database schema 18→19 once, seeds three
+  deterministic sample PNG assets and content, and has parity coverage.
+- **Visuals** Project tab after **Themes & tone** (ten scrollable tabs) with type and canon-status
+  filter chips and independent counts, result summary, reset and no-match states, Add visual,
+  gallery cards with framed previews, distinct **Canon:** and **Rights:** badges, linked entity
+  chips with archived labels, missing-file placeholders, and read-only superseded cards. Detail
+  dialogs separate **Story canon** from **Publication rights** with explicit lifecycle actions,
+  gated Published copy, supersede confirmation, publication note and clearance controls, full
+  metadata/provenance, and safe missing-file handling. Import/edit dialogs support desktop
+  PNG/JPEG/WebP picker or browser file input and sample images, title/type/alt text/description,
+  active-entity picker with filter, provenance fields, published provenance lock, first-field
+  focus, `Ctrl/Cmd+Enter`, inline alerts, Escape, and focus return; Rust, mock, RTL, Playwright
+  `visual-assets.spec.ts`, and axe coverage at 1440×1000, 1280×800, and 760×900.
+- Phase 5 roadmap and plans in `docs/planning/phase-5-rest-plan.md` and
+  `docs/planning/phase-5.1-plan.md`, plus ADR 0030.
+- Browser audit cleanup: Project dialog tab strip now shows conditional left/right scroll buttons
+  when tabs overflow, uses a data-driven tab list, and names all Project views in its description;
+  stale verification counts, broken specification links, and stale deferred-work history were
+  corrected; `e2e/project-dialog-tabs.spec.ts` covers overflow controls and single-row tabs at all
+  three desktop sizes.
 - Phase 4.5 author-entered meaning records and read-only canon review with schema version 18.
   Migration `0018_meaning_and_canon.sql` adds `meaning_records`, `meaning_record_targets`, and
   `meaning_record_evidence`, with checks, restrictive foreign keys, unique target/evidence pairs,

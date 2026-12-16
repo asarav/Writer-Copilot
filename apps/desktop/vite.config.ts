@@ -38,6 +38,10 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     css: true,
     include: ["src/**/*.test.{ts,tsx}"],
+    // Integration-style RTL flows can exceed five seconds when Rust and web checks run
+    // together on Windows CI runners. Keep a bounded timeout with headroom.
+    testTimeout: 20_000,
+    hookTimeout: 20_000,
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],

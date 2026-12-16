@@ -192,7 +192,7 @@ test("writes knowledge, shows conflicts, annotates stale evidence, adds a matchi
   await page.getByRole("button", { name: "Project health and settings" }).click();
   let projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   const tabs = projectDialog.getByRole("tab");
-  await expect(tabs).toHaveCount(9);
+  await expect(tabs).toHaveCount(10);
   const revealsTab = projectDialog.getByRole("tab", { name: "Reveals" });
   const rulesTab = projectDialog.getByRole("tab", { name: "World rules" });
   const meaningTab = projectDialog.getByRole("tab", { name: "Themes & tone" });
@@ -205,6 +205,10 @@ test("writes knowledge, shows conflicts, annotates stale evidence, adds a matchi
   await page.keyboard.press("ArrowRight");
   await expect(meaningTab).toBeFocused();
   await expect(meaningTab).toHaveAttribute("aria-selected", "true");
+  const visualsTab = projectDialog.getByRole("tab", { name: "Visuals" });
+  await page.keyboard.press("ArrowRight");
+  await expect(visualsTab).toBeFocused();
+  await expect(visualsTab).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowRight");
   await expect(revealsTab).toBeFocused();
   await expect(revealsTab).toHaveAttribute("aria-selected", "true");
@@ -371,13 +375,14 @@ test("lays out knowledge and reveals at three desktop sizes", async ({ page }) =
     expect(revealMetrics.minFont).toBeGreaterThanOrEqual(10);
 
     const tabs = dialog.getByRole("tab");
-    await expect(tabs).toHaveCount(9);
+    await expect(tabs).toHaveCount(10);
     const tabTops: number[] = [];
     for (const name of [
       "Project",
       "Narrative structure",
       "World rules",
       "Themes & tone",
+      "Visuals",
       "Reveals",
       "Style profile",
       "Mentions",

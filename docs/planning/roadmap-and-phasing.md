@@ -24,7 +24,7 @@ Status at 2026-12-13: delivered except where marked.
 - revision snapshots and comparison (delivered in M2)
 - FTS5 search (delivered in M3)
 - DOCX/Markdown/TXT/PDF export (Markdown/TXT delivered; DOCX and PDF deferred)
-- local asset storage (folders exist; asset workflows deferred)
+- local asset storage (delivered in Phase 5.1: local PNG/JPEG/WebP imports, provenance, independent publication rights, entity links, and the Visuals gallery; boards, maps, and derived graphs remain later)
 
 Deferred items and their triggers are tracked in [`deferred-work.md`](deferred-work.md). Native
 Windows smoke automation is also deferred; the current user-flow gate runs Playwright against the
@@ -68,7 +68,8 @@ work.
 Extraction and automatic merge remain Phase 3. Dynamic world state begins in Phase 4 and is
 delivered through Phase 4.5, including scoped world rules, exceptions, interpretations,
 social responses, author-entered meaning records, and read-only canon review; Phase 4 is
-complete. Graph and timeline visualization is Phase 5. AI style analysis is Phase 6.
+complete. Phase 5.1 delivers the local visual asset foundation; native graphs, timelines, boards,
+maps, and retrieval remain later Phase 5 slices. AI style analysis is Phase 6.
 
 ## Phase 3 — Narrative extraction and retrieval
 
@@ -95,7 +96,10 @@ and event consequences, ADR 0027, and schema 16 in
 faction and social responses, and advisory rule notes with ADR 0028 and schema 17. Phase 4.5 is
 delivered in [`phase-4.5-plan.md`](phase-4.5-plan.md): author-entered meaning records, the
 **Themes & tone** tab, and read-only canon review with ADR 0029 and schema 18. Phase 4 is
-complete; Phase 5 visualization is next.
+complete. Phase 5.1 is delivered in [`phase-5.1-plan.md`](phase-5.1-plan.md): the local visual
+library, provenance, independent publication rights, entity links, and **Visuals** tab with
+ADR 0030 and schema 19; the remaining Phase 5 slices are outlined in
+[`phase-5-rest-plan.md`](phase-5-rest-plan.md).
 
 Historical note: Phase 4.3 was the previous checkpoint (ADR 0027, schema 16).
 
@@ -141,13 +145,23 @@ Phases 4.1–4.5 are delivered, so Phase 4 is complete. The closed outline is in
 
 ## Phase 5 — Visualization foundation
 
-- asset gallery and metadata
-- visual entity links
-- visual canon
-- mood boards
-- native graphs and timelines
-- maps from structured data
-- retrieved image providers after license review
+Status at 2026-12-16: Phase 5.1 delivered; 5.2–5.4 planned; 5.5 deferred.
+
+- 5.1 **Visual library foundation — delivered:** local PNG/JPEG/WebP imports under
+  `assets/images/<asset-id>/`, SQLite metadata and entity links, provenance, visual canon
+  lifecycle, independent publication-rights review, and the **Visuals** Project tab; ADR 0030,
+  schema 19. Delivers VZ-001 and VZ-002; see [`phase-5.1-plan.md`](phase-5.1-plan.md).
+- 5.2 **Native story graph and timeline — planned:** read-only views derived from entities,
+  relationships, scenes, events, frames, and timelines with filters, accessible table fallback,
+  no stored layout; prepares TP-004/TP-005 and starts VZ-003.
+- 5.3 **Visual canon boards and mood boards — planned:** author-curated boards from approved
+  assets and record cards with layout metadata and no automatic selection.
+- 5.4 **Maps from structured data — planned:** location maps derived from the location hierarchy
+  and world profiles with optional author placement metadata; continues VZ-003.
+- 5.5 **Retrieved image providers — deferred:** consent-gated provider interface and rights
+  review only after license review and ADR 0007; VZ-004 and VZ-005 stay deferred.
+
+See [`phase-5-rest-plan.md`](phase-5-rest-plan.md) for slice boundaries, non-goals, and triggers.
 
 ## Phase 6 — AI and editorial intelligence
 

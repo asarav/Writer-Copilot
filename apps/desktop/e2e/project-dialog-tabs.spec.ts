@@ -12,7 +12,19 @@ for (const viewport of [
     const dialog = await openProjectDialog(page);
     const tablist = dialog.getByRole("tablist", { name: "Project views" });
     await expect(tablist).toBeVisible();
-    await expect(dialog.getByRole("tab")).toHaveCount(9);
+    await expect(dialog.getByRole("tab")).toHaveCount(10);
+    await expect(dialog.getByRole("tab")).toHaveText([
+      "Project",
+      "Narrative structure",
+      "World rules",
+      "Themes & tone",
+      "Visuals",
+      "Reveals",
+      "Style profile",
+      "Mentions",
+      "Review",
+      "Continuity",
+    ]);
 
     const overflow = await tablist.evaluate((node) => node.scrollWidth - node.clientWidth);
     expect(overflow).toBeGreaterThan(1);

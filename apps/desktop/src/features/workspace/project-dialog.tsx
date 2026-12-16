@@ -43,6 +43,7 @@ import { ContinuityView } from "@/features/workspace/continuity-view";
 import { ReaderRevealsView } from "@/features/workspace/reader-reveals-view";
 import { WorldRulesView } from "@/features/workspace/world-rules-view";
 import { MeaningView } from "@/features/workspace/meaning-view";
+import { VisualAssetsView } from "@/features/workspace/visual-assets-view";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
 interface ProjectDialogProps {
@@ -69,6 +70,7 @@ export type View =
   | "narrative"
   | "rules"
   | "meaning"
+  | "visuals"
   | "reveals"
   | "style"
   | "mentions"
@@ -80,6 +82,7 @@ const PROJECT_TABS: Array<{ view: View; label: string }> = [
   { view: "narrative", label: "Narrative structure" },
   { view: "rules", label: "World rules" },
   { view: "meaning", label: "Themes & tone" },
+  { view: "visuals", label: "Visuals" },
   { view: "reveals", label: "Reveals" },
   { view: "style", label: "Style profile" },
   { view: "mentions", label: "Mentions" },
@@ -282,7 +285,7 @@ export function ProjectDialog({
             <DialogTitle>{project.name}</DialogTitle>
             <DialogDescription id="project-dialog-description">
               Local project settings and health, plus narrative structure, world rules, themes and
-              tone, reader reveals, style, mentions, canon review, and continuity.
+              tone, visuals, reader reveals, style, mentions, canon review, and continuity.
             </DialogDescription>
           </DialogHeader>
 
@@ -349,6 +352,8 @@ export function ProjectDialog({
               <WorldRulesView documents={documents} onOpenSource={onRulesSource} />
             ) : view === "meaning" ? (
               <MeaningView documents={documents} onOpenSource={onMeaningSource} />
+            ) : view === "visuals" ? (
+              <VisualAssetsView />
             ) : view === "review" ? (
               <ReviewQueueView
                 documents={documents}

@@ -80,13 +80,14 @@ test("scans, filters, reviews, jumps to both sides, and keeps decisions across r
     expect(metrics.minFont).toBeGreaterThanOrEqual(10);
 
     const tabs = dialog.getByRole("tab");
-    await expect(tabs).toHaveCount(9);
+    await expect(tabs).toHaveCount(10);
     const tabTops: number[] = [];
     for (const name of [
       "Project",
       "Narrative structure",
       "World rules",
       "Themes & tone",
+      "Visuals",
       "Reveals",
       "Style profile",
       "Mentions",

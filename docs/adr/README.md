@@ -36,16 +36,16 @@ requirements affected, and migration implications.
 | [0027](0027-world-state-transitions-and-consequences.md)  | Author-entered world state transitions and consequences        | accepted |
 | [0028](0028-world-rules-and-social-responses.md)          | Scoped world rules, exceptions, factions, and social responses | accepted |
 | [0029](0029-meaning-and-canon.md)                         | Author-entered meaning records and read-only canon review      | accepted |
+| [0030](0030-visual-assets-and-publication-rights.md)      | Local visual asset library and separate publication rights     | accepted |
 
 ## Still open
 
-The initial backlog still calls for decisions on:
+The initial backlog still calls for a decision on:
 
-- model/provider capability abstraction (ADR 0007);
-- visual asset metadata and project-directory storage (ADR 0008).
+- model/provider capability abstraction (ADR 0007).
 
-The temporal and narrative-frame topic once labelled ADR 0006 is resolved by ADR 0015. Do not
-write a separate ADR 0006.
+The visual asset metadata and project-directory storage topic (previously noted as open ADR 0008) is resolved by ADR 0030. The temporal and narrative-frame topic once labelled ADR 0006 is
+resolved by ADR 0015. Do not write separate ADR 0006 or ADR 0008 records.
 
 These are not implemented yet. Write the ADR before implementing the corresponding milestone.
 Do not treat a technology mentioned in the master specification as permanently decided until an

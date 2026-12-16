@@ -343,7 +343,27 @@ Do not derive a permanent preference from a single accepted edit.
 
 ## 12. Visual assets
 
-Store binaries in project asset directories, metadata in SQLite. Metadata includes origin, provider/model, prompt, source URL, attribution, license, generation settings, status, linked entities, and revision context. See the [visual asset lifecycle specification](../components/visual-asset-lifecycle.md).
+**Phase 5.1 implementation (schema 19):** `visual_assets` stores local image metadata:
+title, type (`character`, `location`, `environment`, `scene`, `event`, `object`, `map`,
+`diagram`, `mood_board`, `storyboard`, `cover`, `interior_illustration`, `promotional`,
+`other`), origin (`imported`, `retrieved`, `generated`, `application_rendered`), lifecycle
+status (`reference`, `exploratory`, `candidate`, `approved`, `production_ready`, `published`,
+`superseded`), independent publication status (`unreviewed`, `approved`, `not_approved`) with
+note and review time, description, alt text, project-relative file path, original file name,
+SHA-256 content hash, MIME type (`image/png`, `image/jpeg`, `image/webp`), byte size (≤12 MiB),
+source URL, creator, attribution, license, restrictions, future-origin provider/model/prompt/
+generation settings, and timestamps. `visual_asset_entities` links assets to entities with a
+composite unique pair, cascading asset cleanup, restrictive entity delete, and a project/entity
+index; writes accept active same-project entities only and reads resolve archived entities with
+labels. Binaries live under `assets/images/<asset-id>/`, not in SQLite. Imports validate PNG,
+JPEG, or WebP magic bytes, hash the file, and copy atomically; failed writes leave no orphan row
+or directory. Lifecycle approval and publication rights are independent: superseded is terminal
+and allowed only from approved or later, published requires publication approval, provenance
+edits reset publication review, and published assets cannot edit provenance until moved out of
+Published. Content reads return base64 only for safe same-project asset paths and report missing
+files clearly. No external provider, retrieval, generation, boards, graphs, or maps exist in
+this slice. See [ADR 0030](../adr/0030-visual-assets-and-publication-rights.md) and the
+[visual asset lifecycle specification](../components/visual-asset-lifecycle.md).
 
 ## 13. Derived data and rebuildability
 

@@ -4,6 +4,66 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-16 — Phase 5.1 visual library foundation delivered
+
+### Delivered
+
+- Phase 5 roadmap and detailed plan in `docs/planning/phase-5-rest-plan.md` and
+  `docs/planning/phase-5.1-plan.md`, plus accepted ADR 0030 covering local visual assets,
+  magic-byte import validation, atomic storage, and separate publication rights.
+- Schema 19: migration `0019_visual_assets.sql` adds `visual_assets` and
+  `visual_asset_entities` with checked types, origins, lifecycle and publication states,
+  required-field and ownership checks, unique paths, entity-link foreign keys, indexes, v18→v19
+  backup/upgrade coverage, and constraint tests. `LATEST_SCHEMA_VERSION` is 19.
+- Rust domain, DTO, and application modules for local PNG/JPEG/WebP imports under
+  `assets/images/<asset-id>/` (magic bytes, 12 MiB cap, basename-only original filename,
+  SHA-256, atomic write/rollback), provenance, entity links, lifecycle and publication rules,
+  read-only base64 content reads with path safety and missing-file errors, audit, isolation,
+  stable ordering, and no unrelated mutations. Provenance edits reset publication review and are
+  blocked while published; superseded is terminal; published requires publication approval.
+- Six typed commands wired through Tauri (`list_visual_assets`, `import_visual_asset`,
+  `update_visual_asset`, `set_visual_asset_lifecycle`, `review_visual_asset_publication`,
+  `get_visual_asset_content`) and regenerated contracts (228 types).
+- Browser mock `lib/mock/assets.ts` with parity validation/rules, internal database schema
+  18→19 load migration (manifest schema stays 1), deterministic seeded sample PNG assets and
+  content in `lib/visual-sample-images.ts`, router wiring, and parity tests.
+- UI: **Visuals** Project tab after **Themes & tone** in the data-driven ten-tab strip with
+  scroll affordances; `visual-asset-model.ts`, `visual-asset-card.tsx`,
+  `visual-asset-dialogs.tsx`, and `visual-assets-view.tsx`. Gallery cards use framed thumbnails,
+  distinct **Canon:** and **Rights:** badges, entity chips with archived labels, missing-file
+  placeholders, and read-only superseded cards. Type/canon filters with counts, result summary,
+  reset/no-match/empty/loading/error states, and Add visual. Detail dialog separates **Story
+  canon** and **Publication rights** with explicit gated actions, supersede confirmation, and
+  publication note controls. Import/edit dialogs support desktop picker or browser file/sample
+  chooser, metadata/provenance/entity picker, first-field focus, `Ctrl/Cmd+Enter`, inline alerts,
+  Escape and focus return, and published provenance locks.
+- Tests: 19 Rust visual tests (workspace 451 passed, 1 ignored), 9 mock parity tests, 7 RTL tests,
+  Playwright `visual-assets.spec.ts` (3 tests), updated ten-tab `project-dialog-tabs.spec.ts`,
+  `continuity.spec.ts`, `knowledge-reveals.spec.ts`, and Visuals axe coverage at 1440×1000,
+  1280×800, and 760×900 (24 a11y checks total).
+- UX cleanup from screenshot review: show only asset types present in the library in the type
+  filter chips so the gallery remains visible without scrolling at 760×900, while keeping all
+  lifecycle statuses with counts. Added bounded 20 s Vitest test/hook timeout headroom in
+  `vite.config.ts` after parallel Windows runs tripped the 5 s default on long RTL flows.
+- Docs: visual asset lifecycle specification, data model section 12, ADR index, roadmap,
+  Phase 5 outline/plan, traceability (VZ-001/VZ-002 implemented, VZ-003 planned, VZ-004/VZ-005
+  deferred), deferred work, handoff, README, AGENTS (synced), CHANGELOG, and this worklog.
+
+### Verification
+
+- `pnpm format` and `pnpm agents:sync`: clean; 39 generated agent files current.
+- `pnpm check`: passed (format, ESLint, cargo fmt/clippy, typecheck, Rust and web tests, agent
+  validation).
+- `pnpm contracts:check`: current, 228 types; `pnpm build`: passed.
+- `cargo test --workspace`: **451 passed, 0 failed, 1 ignored**.
+- `pnpm test:web`: **147 tests across 33 files passed**.
+- `pnpm test:e2e`: **79 passed, 1 skipped** (130k perf baseline).
+- `pnpm test:a11y`: **24 passed**.
+- Browser audit rerun at 1440×1000, 1280×800, and 760×900 with the temporary Playwright audit
+  and viewed screenshots of the Visuals gallery, detail, import, and edit dialogs: no console or
+  page errors, no external requests, no document overflow, no clipped actions, and no text below
+  10 px; tabs stayed single-row with the active Visuals tab visible.
+
 ## 2026-12-16 — Browser author audit and cleanup
 
 **Audit:** ran the real browser UI with Playwright Chromium at 1440×1000, 1280×800, and

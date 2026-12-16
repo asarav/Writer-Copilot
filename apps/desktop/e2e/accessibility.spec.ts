@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { createEntity, expect, test, type Locator } from "./support/fixtures";
+import { createEntity, expect, openProjectDialog, test, type Locator } from "./support/fixtures";
 import { openContinuity, seedContinuityFixtures } from "./support/continuity";
 
 test.use({ reducedMotion: "reduce" });
@@ -1009,4 +1009,80 @@ test("the themes & tone tab, meaning dialogs, and canon overview have no detecta
     await projectDialog.getByRole("button", { name: "Close dialog" }).click();
     await expect(projectDialog).toHaveCount(0);
   }
+});
+
+test("the visual library gallery and dialogs have no detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const projectDialog = await openProjectDialog(page);
+
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 1280, height: 800 },
+    { width: 760, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await projectDialog.getByRole("tab", { name: "Visuals" }).click();
+    await expect(projectDialog.getByRole("heading", { name: "Visuals" })).toBeVisible();
+    await expect(
+      projectDialog.getByRole("listitem", { name: "Visual asset: Mara at the tideline" }),
+    ).toBeVisible();
+    await expect(
+      projectDialog.getByRole("listitem", { name: "Visual asset: Chart of the missing road" }),
+    ).toBeVisible();
+
+    const tabTops = await projectDialog
+      .locator('[role="tab"]')
+      .evaluateAll((tabs) => tabs.map((tab) => Math.round(tab.getBoundingClientRect().top)));
+    expect(new Set(tabTops).size).toBe(1);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1),
+    ).toBe(false);
+    await waitForAnimations(projectDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    const shellBox = await projectDialog.boundingBox();
+    if (!shellBox) throw new Error("The project dialog should have a bounding box.");
+    expect(shellBox.y).toBeGreaterThanOrEqual(0);
+    expect(shellBox.y + shellBox.height).toBeLessThanOrEqual(viewport.height);
+
+    await projectDialog.getByRole("button", { name: "Add visual" }).click();
+    const importDialog = page.getByRole("dialog", { name: "Add a visual asset." });
+    await expect(importDialog).toBeVisible();
+    await expect(importDialog.getByLabel("Title")).toBeFocused();
+    const importBox = await importDialog.boundingBox();
+    if (!importBox) throw new Error("The import dialog should have a bounding box.");
+    expect(importBox.y).toBeGreaterThanOrEqual(0);
+    expect(importBox.y + importBox.height).toBeLessThanOrEqual(viewport.height);
+    expect(await importDialog.evaluate((node) => getComputedStyle(node).overflowY)).toBe("auto");
+    await waitForAnimations(importDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await importDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(importDialog).toHaveCount(0);
+
+    const card = projectDialog.getByRole("listitem", {
+      name: "Visual asset: Mara at the tideline",
+    });
+    await card.getByRole("button", { name: "View details" }).click();
+    const detailDialog = page.getByRole("dialog", { name: "Mara at the tideline" });
+    await expect(detailDialog).toBeVisible();
+    const detailBox = await detailDialog.boundingBox();
+    if (!detailBox) throw new Error("The detail dialog should have a bounding box.");
+    expect(detailBox.y).toBeGreaterThanOrEqual(0);
+    expect(detailBox.y + detailBox.height).toBeLessThanOrEqual(viewport.height);
+    expect(await detailDialog.evaluate((node) => getComputedStyle(node).overflowY)).toBe("auto");
+    await waitForAnimations(detailDialog);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await detailDialog.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(detailDialog).toHaveCount(0);
+  }
+
+  await projectDialog.getByRole("button", { name: "Close dialog" }).click();
+  await expect(projectDialog).toHaveCount(0);
 });

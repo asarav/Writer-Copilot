@@ -8,13 +8,15 @@ repository. Tool-specific files under `.github/`, `.cline/`, `.cursor/`, `.kilo/
 ## Project
 
 Writer Copilot is a local-first, open-source creative environment for fiction writers. The current
-implementation covers milestones M0–M3 and Phases 2.1–3.6 and 4.1–4.3: engineering foundation,
-project lifecycle, the writing core (editor, recovery drafts, append-only revisions, snapshots,
-restore, basic diff), document archival and ordering, in-editor find/replace, offline search,
-manuscript import/export, entities and aliases, facts and evidence, relationships, narrative
-frames and timelines, scenes and events, static world profiles, the project style profile,
-character profiles and states, author-entered character knowledge and reader reveals, and authored
-world state transitions and event consequences.
+implementation covers milestones M0–M3 and Phases 2.1–3.6, 4.1–4.5, and 5.1: engineering
+foundation, project lifecycle, the writing core (editor, recovery drafts, append-only revisions,
+snapshots, restore, basic diff), document archival and ordering, in-editor find/replace, offline
+search, manuscript import/export, entities and aliases, facts and evidence, relationships,
+narrative frames and timelines, scenes and events, static world profiles, the project style
+profile, character profiles and states, author-entered character knowledge and reader reveals,
+authored world state transitions and event consequences, scoped world rules and social
+responses, author-entered meaning records and read-only canon review, and the local visual asset
+library.
 Phase 3.1 is delivered: deterministic entity mentions with a review queue and source jump, ADR
 0019, and schema version 9. Phase 3.2 is delivered: deterministic scene and event proposals with a
 review queue, ADR 0020, and schema version 10. Phase 3.3 is delivered: deterministic dialogue
@@ -32,8 +34,14 @@ deterministic history ordering, ADR 0027, and schema version 16. Phase 4.4 is de
 author-entered scoped world rules, exceptions, interpretations, faction and social responses,
 and read-only advisory rule notes with ADR 0028 and schema version 17. Phase 4.5 is delivered:
 author-entered meaning records in the **Themes & tone** tab and read-only canon review in the
-**Review** tab with ADR 0029 and schema version 18. Phase 4 is complete. Phase 5 visualization is
-next; see [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md).
+**Review** tab with ADR 0029 and schema version 18. Phase 4 is complete. Phase 5.1 is delivered:
+local PNG/JPEG/WebP visual assets with magic-byte/size/path validation, SHA-256 hashing, atomic
+storage under `assets/images/<asset-id>/`, provenance, entity links, lifecycle canon approval,
+independent publication-rights review, read-only content reads with missing-file handling, the
+**Visuals** Project tab, and browser-mock schema 18→19 migration and sample assets; ADR 0030 and
+schema version 19. The remaining Phase 5 slices are planned in
+[`docs/planning/phase-5-rest-plan.md`](docs/planning/phase-5-rest-plan.md); see
+[`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md).
 The long-term product vision lives in
 [`MASTER-SPEC.md`](MASTER-SPEC.md) and the component specifications in
 [`docs/components/`](docs/components/).

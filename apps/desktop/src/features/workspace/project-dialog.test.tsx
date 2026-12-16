@@ -97,6 +97,7 @@ describe("ProjectDialog tabs", () => {
       "Narrative structure",
       "World rules",
       "Themes & tone",
+      "Visuals",
       "Reveals",
       "Style profile",
       "Mentions",
@@ -139,6 +140,16 @@ describe("ProjectDialog tabs", () => {
       "project-panel-meaning",
     );
     expect(await screen.findByRole("heading", { name: "Themes & tone" })).toBeInTheDocument();
+
+    await user.keyboard("{ArrowRight}");
+    const visualsTab = screen.getByRole("tab", { name: "Visuals" });
+    expect(visualsTab).toHaveFocus();
+    expect(visualsTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel", { name: "Visuals" })).toHaveAttribute(
+      "id",
+      "project-panel-visuals",
+    );
+    expect(await screen.findByRole("heading", { name: "Visuals" })).toBeInTheDocument();
 
     await user.keyboard("{ArrowRight}");
     const revealsTab = screen.getByRole("tab", { name: "Reveals" });
