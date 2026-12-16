@@ -1217,7 +1217,10 @@ impl ProjectSession {
         self.load_relationship(relationship_id)
     }
 
-    fn load_relationship(&self, relationship_id: &str) -> CoreResult<EntityRelationship> {
+    pub(crate) fn load_relationship(
+        &self,
+        relationship_id: &str,
+    ) -> CoreResult<EntityRelationship> {
         let project_id = self.manifest.project_id.to_string();
         let row: Option<RelationshipRow> = self.database.with_reader(|connection| {
             let row = connection

@@ -194,6 +194,7 @@ export type { SetVisualAssetLifecycleInput } from "./generated/SetVisualAssetLif
 export type { SnapshotSummary } from "./generated/SnapshotSummary";
 export type { SocialResponse } from "./generated/SocialResponse";
 export type { SocialResponseStance } from "./generated/SocialResponseStance";
+export type { StoryMap } from "./generated/StoryMap";
 export type { TimelineKind } from "./generated/TimelineKind";
 export type { UpdateEntityInput } from "./generated/UpdateEntityInput";
 export type { UpdateEventInput } from "./generated/UpdateEventInput";

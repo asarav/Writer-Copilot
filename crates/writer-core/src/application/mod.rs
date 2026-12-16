@@ -17,6 +17,7 @@ mod scene_extraction;
 mod scenes_and_events;
 mod search;
 mod social_responses;
+mod story_map;
 mod style_profile;
 mod visual_assets;
 mod world_profiles;

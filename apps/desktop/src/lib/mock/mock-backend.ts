@@ -28,6 +28,7 @@ import type {
   EntityEvidence,
   EntityFact,
   EntityFilter,
+  EntityKind,
   EntityMention,
   EntityMentionList,
   EntityReference,
@@ -71,6 +72,7 @@ import type {
   NarrativeEvent,
   NarrativeFrame,
   NarrativeStructure,
+  StoryMap,
   NarrativeTense,
   NarrativeTimeline,
   PointOfView,
@@ -229,6 +231,7 @@ import {
   parseEditorDocument,
 } from "@/lib/editor-content";
 import { IpcError } from "@/lib/errors";
+import { STORY_GRAPH_IDS } from "@/lib/mock/story-graph";
 
 const STORAGE_KEY = "writer-copilot.mock.v1";
 const DEFAULT_PARENT = "~/Documents/Writer Copilot";
@@ -531,6 +534,132 @@ function buildDocument(paragraphs: string[]): string {
   });
 }
 
+function seedMockStoryGraph(
+  project: MockProject,
+  timestamp: string,
+): { harbourId: string; boatId: string; cartographerId: string; officeId: string } {
+  const entity = (
+    entityId: string,
+    name: string,
+    kind: EntityKind,
+    description: string,
+  ): MockEntity => ({
+    id: entityId,
+    kind,
+    name,
+    description,
+    status: "active",
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    archivedAt: null,
+    aliases: [
+      {
+        id: id(),
+        entityId,
+        name,
+        isPrimary: true,
+        createdAt: timestamp,
+      },
+    ],
+    facts: [],
+  });
+  project.entities.push(
+    entity(
+      STORY_GRAPH_IDS.cartographer,
+      "Ivo Marrow",
+      "character",
+      "Mara's father, a mapmaker. He drew the coastline from memory and left the inland road off every map.",
+    ),
+    entity(
+      STORY_GRAPH_IDS.boat,
+      "The Salt Boat",
+      "object",
+      "The boat found keel up in the eelgrass, its old name still legible beneath a decade of salt.",
+    ),
+    entity(
+      STORY_GRAPH_IDS.harbour,
+      "Saltmere",
+      "location",
+      "The harbour village where every map in the house is wrong in the same place.",
+    ),
+    entity(
+      STORY_GRAPH_IDS.office,
+      "The Harbour Office",
+      "institution",
+      "Keeps the survey records that leave the inland road off the map.",
+    ),
+  );
+  const relationship = (
+    relationshipId: string,
+    sourceEntityId: string,
+    targetEntityId: string,
+    relationKind: string,
+    label: string,
+    inverseLabel: string,
+  ): MockRelationship => ({
+    id: relationshipId,
+    sourceEntityId,
+    targetEntityId,
+    relationKind,
+    label,
+    inverseLabel,
+    direction: "directed",
+    frame: "objective",
+    timeline: null,
+    validFrom: null,
+    validTo: null,
+    confidence: null,
+    origin: "author",
+    reviewStatus: "unreviewed",
+    reviewNote: "",
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    reviewedAt: null,
+    archivedAt: null,
+    evidence: [],
+  });
+  project.relationships.push(
+    relationship(
+      STORY_GRAPH_IDS.built,
+      STORY_GRAPH_IDS.cartographer,
+      STORY_GRAPH_IDS.boat,
+      "creator",
+      "built",
+      "built by",
+    ),
+    relationship(
+      STORY_GRAPH_IDS.moored,
+      STORY_GRAPH_IDS.boat,
+      STORY_GRAPH_IDS.harbour,
+      "location",
+      "moored at",
+      "moors",
+    ),
+    relationship(
+      STORY_GRAPH_IDS.oversees,
+      STORY_GRAPH_IDS.office,
+      STORY_GRAPH_IDS.harbour,
+      "authority",
+      "oversees",
+      "overseen by",
+    ),
+    relationship(
+      STORY_GRAPH_IDS.employed,
+      STORY_GRAPH_IDS.office,
+      STORY_GRAPH_IDS.cartographer,
+      "employment",
+      "employed",
+      "employed by",
+    ),
+  );
+  return {
+    harbourId: STORY_GRAPH_IDS.harbour,
+    boatId: STORY_GRAPH_IDS.boat,
+    cartographerId: STORY_GRAPH_IDS.cartographer,
+    officeId: STORY_GRAPH_IDS.office,
+  };
+}
+
 function seedProject(): MockProject {
   const createdAt = new Date(Date.now() - 1000 * 60 * 60 * 30).toISOString();
   const chapterOneId = id();
@@ -656,6 +785,7 @@ function seedProject(): MockProject {
   };
   ensureMockNarrativeDefaults(project);
   seedMockVisualAssets(project);
+  const storyGraph = seedMockStoryGraph(project, createdAt);
   const frame = project.narrativeFrames.find((entry) => entry.isDefault);
   if (frame && openingRevision) {
     const timestamp = new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString();
@@ -669,7 +799,7 @@ function seedProject(): MockProject {
       summary: "Mara comes home and finds the boat.",
       frameId: frame.id,
       timelineId: null,
-      locationEntityId: null,
+      locationEntityId: storyGraph.harbourId,
       storyOrder: 1,
       revealOrder: 1,
       manuscriptOrder: 1,
@@ -688,7 +818,7 @@ function seedProject(): MockProject {
       summary: "The sea gives back the Cartographer's Daughter.",
       frameId: frame.id,
       timelineId: null,
-      locationEntityId: null,
+      locationEntityId: storyGraph.harbourId,
       timeLabel: "Dawn",
       validFrom: null,
       validTo: null,
@@ -1896,6 +2026,54 @@ class MockBackend {
     }
   }
 
+  private storyMap(project: MockProject): StoryMap {
+    const structure = mockNarrativeStructure(project);
+    const entities = project.entities
+      .filter((entity) => entity.status === "active")
+      .sort((left, right) => left.name.localeCompare(right.name) || left.id.localeCompare(right.id))
+      .map((entity) => this.entitySummary(entity));
+    const activeIds = new Set(entities.map((entity) => entity.id));
+    const relationships = project.relationships
+      .filter(
+        (relationship) =>
+          !relationship.archivedAt &&
+          activeIds.has(relationship.sourceEntityId) &&
+          activeIds.has(relationship.targetEntityId),
+      )
+      .sort(
+        (left, right) =>
+          left.relationKind.localeCompare(right.relationKind) ||
+          left.label.localeCompare(right.label) ||
+          left.id.localeCompare(right.id),
+      )
+      .map((relationship) => this.mockRelationship(project, relationship));
+    const scenes = project.scenes
+      .filter((scene) => !scene.archivedAt)
+      .sort((left, right) => {
+        const leftDocument = project.documents.find((entry) => entry.id === left.documentId);
+        const rightDocument = project.documents.find((entry) => entry.id === right.documentId);
+        return (
+          (leftDocument?.title ?? "").localeCompare(rightDocument?.title ?? "") ||
+          (left.manuscriptOrder ?? Number.MAX_SAFE_INTEGER) -
+            (right.manuscriptOrder ?? Number.MAX_SAFE_INTEGER) ||
+          left.createdAt.localeCompare(right.createdAt) ||
+          left.id.localeCompare(right.id)
+        );
+      })
+      .map((scene) => this.mockScene(project, scene));
+    const events = project.events
+      .filter((event) => !event.archivedAt)
+      .sort(
+        (left, right) =>
+          (left.manuscriptOrder ?? Number.MAX_SAFE_INTEGER) -
+            (right.manuscriptOrder ?? Number.MAX_SAFE_INTEGER) ||
+          left.createdAt.localeCompare(right.createdAt) ||
+          left.id.localeCompare(right.id),
+      )
+      .map((event) => this.mockEvent(project, event));
+    return { ...structure, entities, relationships, scenes, events };
+  }
+
   private mockScene(project: MockProject, scene: MockScene): Scene {
     const document = project.documents.find((entry) => entry.id === scene.documentId);
     const revision = (project.revisions[scene.documentId] ?? []).find(
@@ -3076,6 +3254,9 @@ class MockBackend {
         const structure = mockNarrativeStructure(project);
         this.save();
         return structure;
+      }
+      case "get_story_map": {
+        return this.storyMap(this.currentProject);
       }
       case "create_narrative_frame": {
         const { input } = args as { input: CreateNarrativeFrameInput };

@@ -787,6 +787,21 @@ pub struct NarrativeStructure {
     pub default_frame_id: String,
 }
 
+/// Read-only snapshot derived from active story records. It stores no layout,
+/// coordinates, or inferred edges.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../packages/contracts/src/generated/")]
+pub struct StoryMap {
+    pub frames: Vec<NarrativeFrame>,
+    pub timelines: Vec<NarrativeTimeline>,
+    pub default_frame_id: String,
+    pub entities: Vec<EntitySummary>,
+    pub relationships: Vec<EntityRelationship>,
+    pub scenes: Vec<Scene>,
+    pub events: Vec<NarrativeEvent>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../packages/contracts/src/generated/")]

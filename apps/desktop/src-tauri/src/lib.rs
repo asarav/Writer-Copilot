@@ -71,6 +71,7 @@ pub fn run() {
             commands::unlink_fact_evidence,
             commands::list_committed_blocks,
             commands::get_narrative_structure,
+            commands::get_story_map,
             commands::create_narrative_frame,
             commands::update_narrative_frame,
             commands::set_default_narrative_frame,

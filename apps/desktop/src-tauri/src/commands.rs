@@ -36,7 +36,7 @@ use writer_core::dto::{
     ScanContinuityResult, ScanDialogueAttributionsResult, ScanEntityMentionsResult,
     ScanSceneEventProposalsResult, Scene, SceneEventProposal, SceneEventProposalList,
     SearchIndexStatus, SearchInput, SearchResponse, SetVisualAssetLifecycleInput, SnapshotSummary,
-    SocialResponse, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
+    SocialResponse, StoryMap, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
     UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput,
     UpdateRelationshipInput, UpdateSceneInput, UpdateVisualAssetInput, UpdateWorldProfileInput,
     VisualAsset, VisualAssetContent, WorkspaceSnapshot, WorldProfile, WorldRule,
@@ -504,6 +504,14 @@ pub async fn get_narrative_structure(
 ) -> CommandResult<NarrativeStructure> {
     run(service, |service| {
         service.with_session(|session| session.get_narrative_structure())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_story_map(service: State<'_, Arc<ProjectService>>) -> CommandResult<StoryMap> {
+    run(service, |service| {
+        service.with_session(|session| session.get_story_map())
     })
     .await
 }
