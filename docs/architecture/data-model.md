@@ -396,3 +396,19 @@ loses approval keep a warning. Writes never change visual assets, entities, scen
 meaning records, or the manuscript. Schema version is 20. See
 [ADR 0032](../adr/0032-visual-boards.md) and
 [visual-boards.md](../components/visual-boards.md).
+
+**Phase 5.4 location maps (schema 21):** `location_map_placements` stores optional author region
+overrides separately from referenced records: id, project_id, entity_id, required trimmed
+`region_label` ≤80 characters, created_at, and updated_at, with unique `(project_id, entity_id)`,
+restrictive entity delete, and a project lookup index. A row exists only while an explicit region
+is saved. Effective region is computed on read: explicit region, else nearest ancestor effective
+region, else root location name; descendants inherit unless they override, and clearing restores
+derivation. `get_location_map` returns active same-project locations with entity, active world
+profile (parent, summary, details, review, evidence), explicit/effective region, depth/path,
+active children, seated active organizations, active scenes and events at the location, and
+active transitions affecting it, in deterministic order. `save_location_map_placement` and
+`clear_location_map_placement` validate active locations and region labels, are project-isolated,
+and are audited as `location_map.placement_saved` or `location_map.placement_cleared`. Writes
+never change entities, world profiles, scenes, events, transitions, or the manuscript. Schema
+version is 21. See [ADR 0033](../adr/0033-location-maps.md) and
+[location-maps.md](../components/location-maps.md).

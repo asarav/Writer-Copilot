@@ -1,8 +1,8 @@
 # Component Specification: Visual Boards
 
 Status: Phase 5.3 implemented (schema 20, ADR 0032). VZ-002 is reinforced and boards are
-delivered; structured-data maps (5.4), retrieved images, and image generation remain later slices
-of Phase 5.
+delivered; structured-data maps are delivered in Phase 5.4 (schema 21, ADR 0033), while retrieved
+images and image generation remain later slices of Phase 5.
 
 ## Responsibility
 
@@ -121,4 +121,4 @@ list-first below the `md` breakpoint; no horizontal overflow is allowed.
 - Board image/PDF export until the project export/print pipeline exists; export must preserve
   canon warnings and separate publication-rights badges.
 - Project archive inclusion and reconciliation (WS-007).
-- Structured-data maps (Phase 5.4), retrieved providers and generation (Phase 5.5).
+- Retrieved providers and generation (Phase 5.5).

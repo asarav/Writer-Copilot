@@ -1,20 +1,23 @@
 # Narrative structure
 
 - **Status:** frames and timelines implemented in Phase 2.3; derived story graph and timeline
-  implemented in Phase 5.2
-- **Requirements:** NI-005, TP-001, TP-002, TP-003, VZ-003 (starts)
+  implemented in Phase 5.2; structured-data location maps implemented in Phase 5.4
+- **Requirements:** NI-005, TP-001, TP-002, TP-003, VZ-003 (completes in 5.4)
 - **Decisions:** [ADR 0015](../adr/0015-narrative-frames-and-time.md),
-  [ADR 0031](../adr/0031-derived-story-graph-and-timeline.md)
-- **Schema:** narrative tables migration 0005; current schema version 19; Phase 5.2 adds no
-  migration or stored layout
+  [ADR 0031](../adr/0031-derived-story-graph-and-timeline.md),
+  [ADR 0033](../adr/0033-location-maps.md)
+- **Schema:** narrative tables migration 0005; location map placements migration 0021; current
+  schema version 21; Phase 5.2 adds no migration or stored layout
 
 ## What it does
 
 The Project dialog has a **Narrative structure** tab with a segmented switcher: **Story graph**
-(new default), **Timeline**, and **Frames & timelines**. **Frames & timelines** shows the frame
-tree and the timeline tree; authors create, edit, set the default, and archive frames and
-timelines. **Story graph** and **Timeline** are read-only derived views of the active narrative
-records. They store no layout and infer no causal edges.
+(new default), **Timeline**, **Frames & timelines**, and **Map**. **Frames & timelines** shows
+the frame tree and the timeline tree; authors create, edit, set the default, and archive frames
+and timelines. **Story graph** and **Timeline** are read-only derived views of the active
+narrative records. They store no layout and infer no causal edges. **Map** derives a schematic
+from active locations and world profiles, with optional author region overrides stored in
+`location_map_placements` (schema 21).
 
 ## Frames
 
@@ -128,5 +131,7 @@ Every create, update, archive, and default change writes an audit event.
 - World rules, exceptions, and social responses require active frames and optional active timelines;
   archiving a frame/timeline preserves existing history, and new authoring requires an active
   choice. See [world-rules-and-social-response.md](world-rules-and-social-response.md).
-- Scenes and events are delivered in Phase 2.4 and visualized read-only here; structured-data maps
-  remain Phase 5.4 work.
+- Scenes and events are delivered in Phase 2.4 and visualized read-only here.
+- **Map** is schematic only: no x/y coordinates, drag placement, map tiles, geocoding, or
+  real-world geography. Region overrides are stored per location; effective regions derive from
+  the hierarchy unless overridden. See [location-maps.md](location-maps.md).

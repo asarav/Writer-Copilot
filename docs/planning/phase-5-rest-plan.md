@@ -15,14 +15,16 @@ delivered in [`phase-5.2-plan.md`](phase-5.2-plan.md) with
 [ADR 0031](../adr/0031-derived-story-graph-and-timeline.md), a read-only `get_story_map` snapshot,
 and no schema change (still version 19). Phase 5.3 is delivered in
 [`phase-5.3-plan.md`](phase-5.3-plan.md) with [ADR 0032](../adr/0032-visual-boards.md), schema
-version 20, and the **Visuals** Library/Boards studio.
+version 20, and the **Visuals** Library/Boards studio. Phase 5.4 is delivered in
+[`phase-5.4-plan.md`](phase-5.4-plan.md) with [ADR 0033](../adr/0033-location-maps.md), schema
+version 21, and the **Narrative structure** **Map** section.
 
 | Slice | Outcome                                                                                                             | Requirements                          | Decision    | Schema              | Depends on          |
 | ----- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------- | ------------------- | ------------------- |
 | 5.1   | Local visual library: imported images, provenance, lifecycle, separate publication rights, entity links, gallery UI | VZ-001, VZ-002                        | ADR 0030    | 0019                | Phase 2.1           |
 | 5.2   | Native story graph and timeline derived from existing records, with accessible table fallback                       | VZ-003 starts; TP-004/TP-005 prepared | ADR 0031    | derived / read-only | 5.1, Phases 2.3–2.4 |
 | 5.3   | Author-curated visual canon boards and mood boards from assets and record cards; explicit exploratory markers       | VZ-002                                | ADR 0032    | 0020                | 5.1                 |
-| 5.4   | Maps derived from location hierarchy and world profiles, with optional author placement metadata                    | VZ-003                                | ADR pending | pending             | 5.1, Phase 2.5      |
+| 5.4   | Location maps derived from location hierarchy and world profiles, with optional author region overrides             | VZ-003 completes                      | ADR 0033    | 0021                | 5.1, Phase 2.5      |
 | 5.5   | Retrieved image providers behind consent, license review, and rights attribution                                    | VZ-004, VZ-005                        | ADR pending | pending             | 5.1, ADR 0007       |
 
 ## 5.1 Visual library foundation
@@ -89,19 +91,25 @@ Delivered on 2026-12-16. Detailed scope, rules, commands, UI, tests, and verific
 Deferred: freeform drag placement and stored x/y coordinates, board image/PDF export until the
 Phase 8 export pipeline, collaborative boards, generative boards, and automatic image retrieval.
 
-## 5.4 Maps from structured data (planned)
+## 5.4 Maps from structured data (delivered)
 
-Goal: turn the existing location hierarchy and world profiles into a readable map without forcing
-an author to trace geography by hand.
+Delivered on 2026-12-16. Detailed scope, rules, commands, UI, tests, and verification live in
+[`phase-5.4-plan.md`](phase-5.4-plan.md), [ADR 0033](../adr/0033-location-maps.md), and the
+[location maps specification](../components/location-maps.md). VZ-003 completes.
 
-- Derive location maps from the existing location hierarchy and world profiles, with optional
-  author placement metadata for coordinates or regions when a derived layout is not enough.
-- No external map tiles, geocoding, or network fetches. Geography is an author-facing schematic,
-  not a claim about real-world coordinates.
-- Show location status, hierarchy, and linked events or world transitions using existing records.
-- Accessible table fallback for every derived map, keyboard navigation, and source links to
-  location profiles and evidence.
-- VZ-003 continues here. No automatic changes to location profiles or hierarchy.
+- Schema 21 `location_map_placements` stores optional author region overrides per active location.
+  Effective region derives from the explicit region, else the nearest ancestor effective region,
+  else the root location name; descendants inherit unless they override, and clearing restores
+  derivation. **No region** sorts last.
+- Three typed commands (`get_location_map`, `save_location_map_placement`,
+  `clear_location_map_placement`) return active locations with profiles, hierarchy, seated
+  organizations, scenes, events, transitions, and evidence; writes are validated,
+  project-isolated, audited, and never edit source records.
+- **Map** is the fourth **Narrative structure** section with region-grouped schematic, roving
+  keyboard focus, within-region SVG connectors, inspector, table fallback, region dialog with
+  existing-region suggestions, source return to Map, and list-first 760×900 layout.
+- No external map tiles, geocoding, network fetches, x/y coordinates, drag placement, or
+  automatic changes to location profiles or hierarchy.
 
 Out of scope: GIS import, live map tiles, latitude/longitude validation against real geography,
 automatic route generation, and model-generated maps.

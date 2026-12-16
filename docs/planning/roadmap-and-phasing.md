@@ -104,8 +104,9 @@ ADR 0030 and schema 19. Phase 5.2 is delivered in [`phase-5.2-plan.md`](phase-5.
 read-only derived story graph and timeline in **Narrative structure** with ADR 0031 and no schema
 change. Phase 5.3 is delivered in [`phase-5.3-plan.md`](phase-5.3-plan.md): author-curated
 visual canon boards and mood boards in the **Visuals** Library/Boards studio with ADR 0032 and
-schema 20. Phase 5.4 maps remains planned and is outlined in
-[`phase-5-rest-plan.md`](phase-5-rest-plan.md).
+schema 20. Phase 5.4 is delivered in [`phase-5.4-plan.md`](phase-5.4-plan.md): structured-data
+location maps in the **Narrative structure** **Map** section with region overrides, ADR 0033,
+and schema 21. VZ-003 completes. Phase 5.5 retrieved image providers remains deferred.
 
 Historical note: Phase 4.3 was the previous checkpoint (ADR 0027, schema 16).
 
@@ -151,7 +152,7 @@ Phases 4.1–4.5 are delivered, so Phase 4 is complete. The closed outline is in
 
 ## Phase 5 — Visualization foundation
 
-Status at 2026-12-16: Phases 5.1–5.3 delivered; 5.4 planned; 5.5 deferred.
+Status at 2026-12-16: Phases 5.1–5.4 delivered; 5.5 deferred.
 
 - 5.1 **Visual library foundation — delivered:** local PNG/JPEG/WebP imports under
   `assets/images/<asset-id>/`, SQLite metadata and entity links, provenance, visual canon
@@ -169,8 +170,12 @@ Status at 2026-12-16: Phases 5.1–5.3 delivered; 5.4 planned; 5.5 deferred.
   mark non-approved assets **Exploratory · Not canon approved**; explicit archival/unavailable
   labels, confirmation-guarded board deletion, no automatic selection; **Visuals** segmented
   Library/Boards studio, ADR 0032, schema 20. See [`phase-5.3-plan.md`](phase-5.3-plan.md).
-- 5.4 **Maps from structured data — planned (next):** location maps derived from the location
-  hierarchy and world profiles with optional author placement metadata; continues VZ-003.
+- 5.4 **Maps from structured data — delivered:** **Map** as the fourth **Narrative structure**
+  section, grouping active locations by derived or author-overridden region with roving keyboard
+  focus, within-region SVG connectors, inspector with linked organizations, scenes, events,
+  transitions, and evidence, table fallback, region dialog, source return to Map, and list-first
+  760×900 layout; schema 21 `location_map_placements`, three typed commands, mock parity and demo
+  seed, ADR 0033. Completes VZ-003. See [`phase-5.4-plan.md`](phase-5.4-plan.md).
 - 5.5 **Retrieved image providers — deferred:** consent-gated provider interface and rights
   review only after license review and ADR 0007; VZ-004 and VZ-005 stay deferred.
 

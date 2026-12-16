@@ -39,6 +39,7 @@ requirements affected, and migration implications.
 | [0030](0030-visual-assets-and-publication-rights.md)      | Local visual asset library and separate publication rights     | accepted |
 | [0031](0031-derived-story-graph-and-timeline.md)          | Derived read-only story graph and timeline; no stored layout   | accepted |
 | [0032](0032-visual-boards.md)                             | Author-curated visual canon boards and mood boards             | accepted |
+| [0033](0033-location-maps.md)                             | Structured-data location maps with author region overrides     | accepted |
 
 ## Still open
 

@@ -33,22 +33,21 @@ Status values: `deferred`, `planned`, `in progress`, `implemented`, `rejected`.
 | Global cross-tab record search                                                                             | Each record tab and drawer has its own search or filter. One cross-tab search needs a ranked result contract, navigation targets, and indexing decisions; manuscript search stays separate.                                                                                                                                                                                                                                          | WS-006, VZ-003                                 | When record volume or tab count makes local filters slow or hard to discover                   | deferred |
 | Editable story graph layout, authored causal edges, and plotline models                                    | Phase 5.2 derives a deterministic read-only graph and timeline from saved records. Moving nodes, storing coordinates, authoring causal edges, and generating plotlines need separate models and ADRs; chronology is not treated as cause.                                                                                                                                                                                            | VZ-003, TP-004, TP-005                         | After a causal/plotline authoring model and a layout/board decision are approved               | deferred |
 | Freeform board placement and board image/PDF export                                                        | Phase 5.3 delivers keyboard-accessible ordered visual canon and mood boards with groups, size presets, item notes, and confirmed deletion (ADR 0032, schema 20). Freeform drag placement and stored y coordinates need an accessible layout model; board image/PDF export waits for the Phase 8 project export pipeline and must preserve canon warnings and separate publication-rights badges.                                     | VZ-002, WS-007                                 | After a freeform layout decision or when project export/print exists                           | deferred |
-| Phase 5.4 maps from structured data                                                                        | Schematic location maps derived from the location hierarchy and world profiles, with optional author placement metadata and an accessible table fallback; no external map tiles or geocoding. Needs its own ADR and schema.                                                                                                                                                                                                          | VZ-003                                         | After Phase 5.2 and a map ADR                                                                  | planned  |
 | Phase 5.5 retrieved image providers and generation                                                         | Consent-gated provider interface, license review, rights attribution, and provider/model/provenance retention. No external requests, API keys, retrieval, or generation exist yet.                                                                                                                                                                                                                                                   | VZ-004, VZ-005, PR-004                         | After license review, ADR 0007, and a consent-gated provider contract                          | deferred |
 | Project tab grouping for a growing Project desk                                                            | Phase 5.1 adds a ten-tab single-row scrollable strip with left/right scroll affordances; tabs remain discoverable at the supported desktop sizes. Grouping is unnecessary unless the strip grows further.                                                                                                                                                                                                                            | Development tooling                            | If Project views grow beyond the ten current tabs or overflow controls stop being discoverable | deferred |
 
 ## Next milestone
 
-Phases 0–4, milestones M0–M3, and Phases 5.1–5.3 are delivered. Phase 5.1 is delivered in
+Phases 0–4, milestones M0–M3, and Phases 5.1–5.4 are delivered. Phase 5.1 is delivered in
 [`phase-5.1-plan.md`](phase-5.1-plan.md): the local visual library, provenance, independent
 publication rights, entity links, and **Visuals** Project tab with ADR 0030 and schema 19.
 Phase 5.2 is delivered in [`phase-5.2-plan.md`](phase-5.2-plan.md): the read-only derived story
 graph and timeline in **Narrative structure** with ADR 0031 and no schema change. Phase 5.3 is
 delivered in [`phase-5.3-plan.md`](phase-5.3-plan.md): author-curated visual canon boards and
-mood boards in the **Visuals** Library/Boards studio with ADR 0032 and schema 20. Phase 5.4
-(maps from structured data) is the next planned slice in
-[`phase-5-rest-plan.md`](phase-5-rest-plan.md). Phase 5.5 retrieved image providers and
-VZ-004/VZ-005 remain deferred.
+mood boards in the **Visuals** Library/Boards studio with ADR 0032 and schema 20. Phase 5.4 is
+delivered in [`phase-5.4-plan.md`](phase-5.4-plan.md): structured-data location maps in the
+**Narrative structure** **Map** section with region overrides, ADR 0033, and schema 21. VZ-003
+completes. Phase 5.5 retrieved image providers and VZ-004/VZ-005 remain deferred.
 
 Phase 5 deliberately keeps these out until their slices are planned and approved:
 
@@ -62,6 +61,9 @@ deferred. Writer Copilot is a desktop-only product for power-user writers.
 
 ## Resolved entries
 
+- Phase 5.4 structured-data location maps: resolved in Phase 5.4 with ADR 0033, schema 21
+  `location_map_placements`, three typed commands, mock parity and demo seed, the **Narrative
+  structure** **Map** section, accessible schematic/table/inspector/dialog, tests, and docs.
 - Phase 5.3 visual canon boards and mood boards: resolved in Phase 5.3 with ADR 0032, schema 20
   `visual_boards` and `visual_board_items`, eight typed commands, mock parity, the **Visuals**
   Library/Boards studio, accessible board actions, confirmed deletion, tests, and docs.

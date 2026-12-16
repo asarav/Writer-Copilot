@@ -15,8 +15,12 @@ Help writers imagine, inspect, and communicate their fictional worlds through re
 - Phase 5.3 delivers author-curated visual canon boards and mood boards in the **Visuals**
   Library/Boards studio with schema 20, eight typed commands, explicit exploratory markers,
   ordered group/size layout, item notes, and accessible actions (ADR 0032).
-- Structured-data maps (5.4), retrieved or generated imagery (5.5), freeform board coordinates,
-  board image/PDF export, and external map tiles or providers remain planned or deferred.
+- Phase 5.4 delivers structured-data location maps in the **Narrative structure** **Map**
+  section with schema 21, three typed commands, derived region inheritance, optional author
+  region overrides, keyboard schematic, inspector, table fallback, and region dialog (ADR 0033).
+  VZ-003 completes.
+- Retrieved or generated imagery (5.5), freeform board coordinates, board image/PDF export, and
+  external map tiles or providers remain planned or deferred.
 
 ## 2. Capability families
 
