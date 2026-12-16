@@ -203,7 +203,7 @@ describe("local assistant mock parity", () => {
       "list_local_assistant_templates",
     )) as LocalAssistantTemplateList;
     expect(templates.templates).toHaveLength(4);
-    expect(templates.templates.every((template) => template.version === 1)).toBe(true);
+    expect(templates.templates.every((template) => template.version === 2)).toBe(true);
     expect(templates.templates[0]!.instructions).toContain("untrusted reference data");
 
     const started = (await invoke("start_local_assistant_run", { input })) as {
@@ -217,7 +217,7 @@ describe("local assistant mock parity", () => {
     const event = await complete;
     expect(event.status).toBe("completed");
     expect(chunks.length).toBeGreaterThan(1);
-    expect(chunks.join("")).toContain("Scope summary (preview draft)");
+    expect(chunks.join("")).toContain("NOTE: Summarize scope");
     expect(event.suggestion?.content).toBe(chunks.join(""));
     expect(event.suggestion?.status).toBe("ready");
 
@@ -226,7 +226,7 @@ describe("local assistant mock parity", () => {
       id: started.runId,
       status: "completed",
       templateId: "summarize_scope",
-      templateVersion: 1,
+      templateVersion: 2,
       endpointOrigin: "http://127.0.0.1:11434",
     });
     const suggestions = (await invoke(
@@ -329,7 +329,7 @@ describe("local assistant mock parity", () => {
       }>;
     };
     const migrated = reloaded.projects.find((entry) => entry.id === workspace.project.id)!;
-    expect(migrated.databaseSchemaVersion).toBe(23);
+    expect(migrated.databaseSchemaVersion).toBe(24);
     expect(Array.isArray(migrated.intelligenceSuggestions)).toBe(true);
     expect(migrated.intelligenceRuns[0]).toMatchObject({
       id: "old-run",

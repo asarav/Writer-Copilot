@@ -3,6 +3,12 @@
 
 export type { AddEntityAliasInput } from "./generated/AddEntityAliasInput";
 export type { AddVisualBoardItemInput } from "./generated/AddVisualBoardItemInput";
+export type { AdvisoryAnchorKind } from "./generated/AdvisoryAnchorKind";
+export type { AdvisoryAnchorState } from "./generated/AdvisoryAnchorState";
+export type { AdvisoryNote } from "./generated/AdvisoryNote";
+export type { AdvisoryNoteAnchor } from "./generated/AdvisoryNoteAnchor";
+export type { AdvisoryNoteList } from "./generated/AdvisoryNoteList";
+export type { AdvisoryNoteStatus } from "./generated/AdvisoryNoteStatus";
 export type { AnchorStatus } from "./generated/AnchorStatus";
 export type { AppInfo } from "./generated/AppInfo";
 export type { ArchivedDocumentSummary } from "./generated/ArchivedDocumentSummary";
@@ -251,6 +257,7 @@ export type { SearchResponse } from "./generated/SearchResponse";
 export type { SearchResultItem } from "./generated/SearchResultItem";
 export type { SearchResultKind } from "./generated/SearchResultKind";
 export type { SearchRevisionScope } from "./generated/SearchRevisionScope";
+export type { SetAdvisoryNoteStatusInput } from "./generated/SetAdvisoryNoteStatusInput";
 export type { SetVisualAssetLifecycleInput } from "./generated/SetVisualAssetLifecycleInput";
 export type { SnapshotSummary } from "./generated/SnapshotSummary";
 export type { SocialResponse } from "./generated/SocialResponse";

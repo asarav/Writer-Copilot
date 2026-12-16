@@ -1,3 +1,4 @@
+mod advisory_notes;
 mod batch_review;
 mod canon_review;
 mod character_knowledge;
@@ -34,6 +35,7 @@ mod world_profiles;
 mod world_rules;
 mod world_transitions;
 
+pub use advisory_notes::{CitationCatalog, CitationEntry};
 pub use global_store::{GlobalStore, RecentProjectRecord};
 pub use local_assistant::{LocalPrompt, LocalRunFinish, PreparedLocalRun};
 pub use project_service::{ProjectService, ProjectSession};

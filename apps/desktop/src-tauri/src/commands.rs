@@ -7,19 +7,19 @@ use writer_core::application::LocalRunFinish;
 use writer_core::application::ProjectService;
 use writer_core::domain::error::CoreResult;
 use writer_core::dto::{
-    AddEntityAliasInput, AddVisualBoardItemInput, AppInfo, BatchResolveContinuityFindingsInput,
-    BatchResolveReviewItemsInput, BatchReviewResult, BookSummary, CanonReviewItemList,
-    CanonReviewSummary, CharacterKnowledge, CharacterProfile, CharacterState, CommandError,
-    CommandResult, CommitRevisionInput, CommittedBlocks, ContextPackage, ContextPackageInput,
-    ContinuityFinding, ContinuityFindingList, CreateBookInput, CreateDocumentInput,
-    CreateEntityInput, CreateEventInput, CreateFactInput, CreateNarrativeFrameInput,
-    CreateNarrativeTimelineInput, CreateProjectInput, CreateRelationshipInput, CreateSceneInput,
-    CreateSnapshotInput, CreateVisualBoardInput, CreateWorldProfileInput, DialogueAttribution,
-    DialogueAttributionList, DocumentContent, DocumentSummary, DuplicateProjectInput,
-    EditorialBrief, EditorialSignal, EditorialSignalList, EntityDetail, EntityFact, EntityFilter,
-    EntityMention, EntityMentionList, EntityRelationship, EntityRelationships, EntitySummary,
-    ExportProjectInput, ExportResult, ImportManuscriptInput, ImportPreview,
-    ImportProjectArchiveInput, ImportResult, ImportVisualAssetInput,
+    AddEntityAliasInput, AddVisualBoardItemInput, AdvisoryNote, AdvisoryNoteList, AppInfo,
+    BatchResolveContinuityFindingsInput, BatchResolveReviewItemsInput, BatchReviewResult,
+    BookSummary, CanonReviewItemList, CanonReviewSummary, CharacterKnowledge, CharacterProfile,
+    CharacterState, CommandError, CommandResult, CommitRevisionInput, CommittedBlocks,
+    ContextPackage, ContextPackageInput, ContinuityFinding, ContinuityFindingList, CreateBookInput,
+    CreateDocumentInput, CreateEntityInput, CreateEventInput, CreateFactInput,
+    CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
+    CreateRelationshipInput, CreateSceneInput, CreateSnapshotInput, CreateVisualBoardInput,
+    CreateWorldProfileInput, DialogueAttribution, DialogueAttributionList, DocumentContent,
+    DocumentSummary, DuplicateProjectInput, EditorialBrief, EditorialSignal, EditorialSignalList,
+    EntityDetail, EntityFact, EntityFilter, EntityMention, EntityMentionList, EntityRelationship,
+    EntityRelationships, EntitySummary, ExportProjectInput, ExportResult, ImportManuscriptInput,
+    ImportPreview, ImportProjectArchiveInput, ImportResult, ImportVisualAssetInput,
     LinkCharacterKnowledgeEvidenceInput, LinkCharacterProfileEvidenceInput,
     LinkCharacterStateEvidenceInput, LinkEventEvidenceInput, LinkEventParticipantInput,
     LinkEventSceneInput, LinkEvidenceInput, LinkMeaningRecordEvidenceInput,
@@ -48,13 +48,13 @@ use writer_core::dto::{
     SaveWorldTransitionInput, ScanContinuityResult, ScanDialogueAttributionsResult,
     ScanEditorialSignalsResult, ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene,
     SceneEventProposal, SceneEventProposalList, SearchIndexStatus, SearchInput, SearchRecordsInput,
-    SearchRecordsResult, SearchResponse, SetVisualAssetLifecycleInput, SnapshotSummary,
-    SocialResponse, SplitChapterInput, SplitChapterResult, StartLocalAssistantRunInput, StoryMap,
-    UpdateEntityInput, UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput,
-    UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput, UpdateRelationshipInput,
-    UpdateSceneInput, UpdateVisualAssetInput, UpdateVisualBoardInput, UpdateVisualBoardItemInput,
-    UpdateWorldProfileInput, VisualAsset, VisualAssetContent, VisualBoard, WorkspaceSnapshot,
-    WorldProfile, WorldRule, WorldRuleSuggestion, WorldTransition,
+    SearchRecordsResult, SearchResponse, SetAdvisoryNoteStatusInput, SetVisualAssetLifecycleInput,
+    SnapshotSummary, SocialResponse, SplitChapterInput, SplitChapterResult,
+    StartLocalAssistantRunInput, StoryMap, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
+    UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput,
+    UpdateRelationshipInput, UpdateSceneInput, UpdateVisualAssetInput, UpdateVisualBoardInput,
+    UpdateVisualBoardItemInput, UpdateWorldProfileInput, VisualAsset, VisualAssetContent,
+    VisualBoard, WorkspaceSnapshot, WorldProfile, WorldRule, WorldRuleSuggestion, WorldTransition,
 };
 use writer_core::infrastructure::local_runtime::{LocalStreamOutcome, stream_local_draft};
 
@@ -2149,7 +2149,11 @@ pub async fn start_local_assistant_run(
             },
         };
         let event = match service_arc.with_session(|session| {
-            session.finish_local_assistant_run(&prepared.started.run_id, finish)
+            session.finish_local_assistant_run_with_catalog(
+                &prepared.started.run_id,
+                finish,
+                Some(&prepared.citation_catalog),
+            )
         }) {
             Ok(event) => event,
             Err(error) => LocalAssistantRunEvent {
@@ -2208,6 +2212,28 @@ pub async fn dismiss_local_assistant_suggestion(
 ) -> CommandResult<LocalAssistantSuggestion> {
     run(service, move |service| {
         service.with_session(|session| session.dismiss_local_assistant_suggestion(&suggestion_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_advisory_notes(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<AdvisoryNoteList> {
+    run(service, |service| {
+        service.with_session(|session| session.list_advisory_notes())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn set_advisory_note_status(
+    service: State<'_, Arc<ProjectService>>,
+    input: SetAdvisoryNoteStatusInput,
+) -> CommandResult<AdvisoryNote> {
+    run(service, move |service| {
+        service
+            .with_session(|session| session.set_advisory_note_status(&input.note_id, input.status))
     })
     .await
 }

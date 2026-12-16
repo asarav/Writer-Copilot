@@ -2,4 +2,4 @@
 import type { LocalAssistantSuggestionStatus } from "./LocalAssistantSuggestionStatus";
 import type { LocalAssistantTemplateId } from "./LocalAssistantTemplateId";
 
-export type LocalAssistantSuggestion = { id: string, projectId: string, runId: string, templateId: LocalAssistantTemplateId, content: string, status: LocalAssistantSuggestionStatus, createdAt: string, dismissedAt: string | null, };
+export type LocalAssistantSuggestion = { id: string, projectId: string, runId: string, templateId: LocalAssistantTemplateId, content: string, status: LocalAssistantSuggestionStatus, createdAt: string, dismissedAt: string | null, advisoryNoteCount: number, };

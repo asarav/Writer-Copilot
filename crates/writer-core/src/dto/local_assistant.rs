@@ -193,6 +193,7 @@ pub struct LocalAssistantSuggestion {
     pub status: LocalAssistantSuggestionStatus,
     pub created_at: String,
     pub dismissed_at: Option<String>,
+    pub advisory_note_count: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

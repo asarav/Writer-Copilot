@@ -224,6 +224,8 @@ pub fn run() {
             commands::list_local_assistant_runs,
             commands::list_local_assistant_suggestions,
             commands::dismiss_local_assistant_suggestion,
+            commands::list_advisory_notes,
+            commands::set_advisory_note_status,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Writer Copilot");

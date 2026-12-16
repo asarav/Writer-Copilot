@@ -8,11 +8,14 @@
 use rusqlite::{OptionalExtension, Row, params};
 use uuid::Uuid;
 
+use crate::application::advisory_notes::{
+    CitationCatalog, extract_notes, insert_advisory_notes, label_context_package,
+};
 use crate::application::project_service::{ProjectService, ProjectSession};
 use crate::domain::error::{CoreError, CoreResult};
 use crate::domain::local_assistant::{
     LOCAL_ASSISTANT_DATA_END, LOCAL_ASSISTANT_DATA_START, LOCAL_ASSISTANT_MAX_PROMPT_CHARS,
-    LocalAssistantTemplateId, escape_context_data, template, template_instructions, templates,
+    LocalAssistantTemplateId, template, template_instructions, templates,
     validate_loopback_endpoint, validate_model_name, validate_settings_numbers,
 };
 use crate::domain::project::now_rfc3339;
@@ -29,6 +32,7 @@ pub struct LocalPrompt {
     pub system: String,
     pub user: String,
     pub character_count: usize,
+    pub catalog: CitationCatalog,
 }
 
 #[derive(Debug, Clone)]
@@ -36,6 +40,7 @@ pub struct PreparedLocalRun {
     pub started: LocalAssistantStarted,
     pub chat_request: LocalChatRequest,
     pub project_id: String,
+    pub citation_catalog: CitationCatalog,
 }
 
 #[derive(Debug, Clone)]
@@ -113,6 +118,7 @@ fn suggestion_from_row(row: &Row<'_>) -> rusqlite::Result<LocalAssistantSuggesti
         status: LocalAssistantSuggestionStatus::parse(&status),
         created_at: row.get(6)?,
         dismissed_at: row.get(7)?,
+        advisory_note_count: row.get(8)?,
     })
 }
 
@@ -121,44 +127,8 @@ const RUN_COLUMNS: &str = "id, project_id, template_id, template_version, status
     error_code, error_message, created_at, completed_at";
 
 const SUGGESTION_COLUMNS: &str = "id, project_id, run_id, template_id, content, status,
-    created_at, dismissed_at";
-
-fn build_package_data(package: &ContextPackage) -> String {
-    let mut lines = Vec::new();
-    for section in &package.sections {
-        lines.push(format!("## {}", escape_context_data(&section.title)));
-        for entry in &section.entries {
-            lines.push(format!("### {}", escape_context_data(&entry.title)));
-            let mut provenance = Vec::new();
-            if let Some(title) = &entry.source.document_title {
-                provenance.push(format!("document: {title}"));
-            }
-            if let Some(number) = entry.source.revision_number {
-                provenance.push(format!("revision: {number}"));
-            }
-            if let Some(index) = entry.source.block_index {
-                provenance.push(format!("block: {}", index + 1));
-            }
-            if let Some(kind) = &entry.source.record_kind
-                && kind != "manuscript_block"
-            {
-                provenance.push(format!("record: {kind}"));
-            }
-            if !provenance.is_empty() {
-                lines.push(format!(
-                    "source: {}",
-                    escape_context_data(&provenance.join("; "))
-                ));
-            }
-            lines.push(escape_context_data(&entry.content));
-        }
-    }
-    if lines.is_empty() {
-        "(No passages or records are included in this scope.)".to_string()
-    } else {
-        lines.join("\n\n")
-    }
-}
+    created_at, dismissed_at,
+    (SELECT COUNT(*) FROM advisory_notes WHERE suggestion_id = intelligence_suggestions.id)";
 
 pub fn build_local_prompt(
     template_id: LocalAssistantTemplateId,
@@ -166,7 +136,7 @@ pub fn build_local_prompt(
 ) -> LocalPrompt {
     let template = template(template_id);
     let system = template_instructions(template_id);
-    let data = build_package_data(package);
+    let (data, catalog) = label_context_package(package);
     let user = format!(
         "Template: {} (version {}).\n\n{LOCAL_ASSISTANT_DATA_START}\n{data}\n{LOCAL_ASSISTANT_DATA_END}",
         template.id.as_str(),
@@ -177,6 +147,7 @@ pub fn build_local_prompt(
         system,
         user,
         character_count,
+        catalog,
     }
 }
 
@@ -323,6 +294,7 @@ impl ProjectService {
             started,
             chat_request,
             project_id,
+            citation_catalog: prompt.catalog,
         })
     }
 }
@@ -389,6 +361,15 @@ impl ProjectSession {
         run_id: &str,
         outcome: LocalRunFinish,
     ) -> CoreResult<LocalAssistantRunEvent> {
+        self.finish_local_assistant_run_with_catalog(run_id, outcome, None)
+    }
+
+    pub fn finish_local_assistant_run_with_catalog(
+        &self,
+        run_id: &str,
+        outcome: LocalRunFinish,
+        catalog: Option<&CitationCatalog>,
+    ) -> CoreResult<LocalAssistantRunEvent> {
         let project_id = self.manifest.project_id.to_string();
         let run_template: Option<(String, u32)> = self.database.with_reader(|connection| {
             Ok(connection
@@ -400,7 +381,7 @@ impl ProjectSession {
                 )
                 .optional()?)
         })?;
-        let Some((template_id, _template_version)) = run_template else {
+        let Some((template_id, template_version)) = run_template else {
             return Err(CoreError::Validation(
                 "That local draft is no longer running in this project.".to_string(),
             ));
@@ -419,6 +400,11 @@ impl ProjectSession {
                     );
                 }
                 let suggestion_id = Uuid::now_v7().to_string();
+                let template_id_enum = template_id_from_db(&template_id);
+                let notes = catalog
+                    .map(|catalog| extract_notes(&content, template_id_enum, catalog))
+                    .unwrap_or_default();
+                let template_version = template_version.max(1);
                 self.database.with_writer(|connection| {
                     connection.execute(
                         "UPDATE intelligence_runs
@@ -431,6 +417,16 @@ impl ProjectSession {
                             (id, project_id, run_id, template_id, content, status, created_at)
                          VALUES (?1, ?2, ?3, ?4, ?5, 'ready', ?6);",
                         params![suggestion_id, project_id, run_id, template_id, content, now],
+                    )?;
+                    insert_advisory_notes(
+                        connection,
+                        &project_id,
+                        run_id,
+                        &suggestion_id,
+                        template_id_enum,
+                        template_version,
+                        &now,
+                        &notes,
                     )?;
                     Ok(())
                 })?;
@@ -579,20 +575,26 @@ impl ProjectSession {
             return Ok(existing);
         }
         let now = now_rfc3339();
-        self.database.with_writer(|connection| {
+        let dismissed_notes = self.database.with_writer(|connection| {
             connection.execute(
                 "UPDATE intelligence_suggestions
                  SET status = 'dismissed', dismissed_at = ?3
                  WHERE id = ?1 AND project_id = ?2;",
                 params![suggestion_id, project_id, now],
             )?;
-            Ok(())
+            let count = connection.execute(
+                "UPDATE advisory_notes
+                 SET status = 'dismissed', updated_at = ?3, decided_at = ?3
+                 WHERE suggestion_id = ?1 AND project_id = ?2 AND status = 'open';",
+                params![suggestion_id, project_id, now],
+            )?;
+            Ok(count)
         })?;
         self.record_audit(
             "local_assistant.suggestion_dismissed",
             Some("intelligence_suggestion"),
             Some(suggestion_id),
-            serde_json::json!({ "runId": existing.run_id }),
+            serde_json::json!({ "runId": existing.run_id, "dismissedNotes": dismissed_notes }),
         )?;
         self.get_local_assistant_suggestion(suggestion_id)
     }

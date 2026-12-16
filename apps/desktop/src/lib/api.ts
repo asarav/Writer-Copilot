@@ -2,6 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type {
   AddEntityAliasInput,
+  AdvisoryNote,
+  AdvisoryNoteList,
   BatchResolveContinuityFindingsInput,
   BatchResolveReviewItemsInput,
   BatchReviewResult,
@@ -12,6 +14,7 @@ import type {
   SplitChapterResult,
   SearchRecordsInput,
   SearchRecordsResult,
+  SetAdvisoryNoteStatusInput,
   AddVisualBoardItemInput,
   AppInfo,
   BookSummary,
@@ -304,6 +307,8 @@ interface CommandMap {
     args: { suggestionId: string };
     result: LocalAssistantSuggestion;
   };
+  list_advisory_notes: { args: undefined; result: AdvisoryNoteList };
+  set_advisory_note_status: { args: { input: SetAdvisoryNoteStatusInput }; result: AdvisoryNote };
   scan_editorial_signals: { args: undefined; result: ScanEditorialSignalsResult };
   list_editorial_signals: {
     args: { input: ListEditorialSignalsInput };
@@ -692,6 +697,7 @@ export const queryKeys = {
   localAssistantRuns: (projectId: string) => ["local-assistant-runs", projectId] as const,
   localAssistantSuggestions: (projectId: string) =>
     ["local-assistant-suggestions", projectId] as const,
+  advisoryNotes: (projectId: string) => ["advisory-notes", projectId] as const,
   editorialSignals: (input: ListEditorialSignalsInput) => ["editorial-signals", input] as const,
   projectArchivePreview: (path: string) => ["project-archive-preview", path] as const,
   worldProfile: (entityId: string) => ["world-profile", entityId] as const,

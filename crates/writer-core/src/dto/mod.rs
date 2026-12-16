@@ -53,6 +53,9 @@ pub use knowledge::*;
 mod local_assistant;
 pub use local_assistant::*;
 
+mod advisory_notes;
+pub use advisory_notes::*;
+
 mod location_maps;
 pub use location_maps::*;
 

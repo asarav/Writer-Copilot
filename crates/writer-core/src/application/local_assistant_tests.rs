@@ -299,7 +299,7 @@ fn completed_run_records_provenance_and_suggestion_without_editing_manuscript() 
             LocalAssistantTemplateId::SummarizeScope,
         ))
         .expect("prepared");
-    assert_eq!(prepared.started.template_version, 1);
+    assert_eq!(prepared.started.template_version, 2);
     assert_eq!(prepared.started.endpoint_origin, "http://127.0.0.1:11434");
     assert_eq!(prepared.started.model, "qwen2.5:7b");
     assert!(
@@ -518,7 +518,7 @@ fn finish_rejects_unknown_run_and_templates_are_listed() {
         templates
             .templates
             .iter()
-            .all(|template| template.version == 1 && template.instructions.contains("untrusted"))
+            .all(|template| template.version == 2 && template.instructions.contains("untrusted"))
     );
     let error = fixture
         .service

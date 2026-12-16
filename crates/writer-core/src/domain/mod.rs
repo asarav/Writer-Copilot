@@ -1,3 +1,4 @@
+pub mod advisory_notes;
 pub mod character_profiles;
 pub mod continuity;
 pub mod dialogue_attribution;

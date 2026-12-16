@@ -1,6 +1,9 @@
 import type {
   AddEntityAliasInput,
   AddVisualBoardItemInput,
+  AdvisoryNote,
+  AdvisoryNoteList,
+  AdvisoryNoteStatus,
   AppInfo,
   ArchivedDocumentSummary,
   BatchResolveContinuityFindingsInput,
@@ -243,6 +246,11 @@ import {
   type MockIntelligenceRun,
   type MockIntelligenceSuggestion,
 } from "@/lib/mock/local-assistant";
+import {
+  listMockAdvisoryNotes,
+  setMockAdvisoryNoteStatus,
+  type MockAdvisoryFreshness,
+} from "@/lib/mock/advisory-notes";
 import {
   getMockVisualAssetContent,
   importMockVisualAsset,
@@ -567,6 +575,7 @@ interface MockProject {
   localAssistantPermission: { allowed: boolean; updatedAt: string } | null;
   intelligenceRuns: MockIntelligenceRun[];
   intelligenceSuggestions: MockIntelligenceSuggestion[];
+  advisoryNotes: AdvisoryNote[];
 }
 
 interface MockState {
@@ -822,7 +831,7 @@ function seedProject(): MockProject {
     name: "The Cartographer's Daughter",
     path: `${DEFAULT_PARENT}/The Cartographer's Daughter`,
     schemaVersion: 1,
-    databaseSchemaVersion: 23,
+    databaseSchemaVersion: 24,
     createdAt,
     updatedAt: createdAt,
     lastOpenedAt: createdAt,
@@ -886,6 +895,7 @@ function seedProject(): MockProject {
     localAssistantPermission: null,
     intelligenceRuns: [],
     intelligenceSuggestions: [],
+    advisoryNotes: [],
   };
   ensureMockNarrativeDefaults(project);
   seedMockVisualAssets(project);
@@ -991,8 +1001,9 @@ function loadState(): MockState {
       migrateMockVisualAssets(project);
       migrateMockVisualBoards(project);
       migrateMockLocationMap(project);
+      project.advisoryNotes ??= [];
       migrateMockLocalAssistant(project);
-      project.databaseSchemaVersion = Math.max(project.databaseSchemaVersion ?? 23, 23);
+      project.databaseSchemaVersion = Math.max(project.databaseSchemaVersion ?? 23, 24);
     }
     return parsed;
   } catch {
@@ -1856,6 +1867,58 @@ class MockBackend {
     });
   }
 
+  private advisoryFreshness(project: MockProject): MockAdvisoryFreshness {
+    return {
+      documentActive: (documentId) => project.documents.some((entry) => entry.id === documentId),
+      currentRevisionId: (documentId) =>
+        project.revisions[documentId]?.find((revision) => revision.isCurrent)?.id ?? null,
+      blockText: (_documentId, revisionId, blockIndex) => {
+        const content = project.revisionContent[revisionId];
+        if (!content) return null;
+        const node = (parseEditorDocument(content).content ?? [])[blockIndex];
+        if (!node) return null;
+        const text = nodeText(node).trim();
+        return text || null;
+      },
+      recordActive: (kind, recordId) => {
+        const pool = (
+          {
+            entity: project.entities,
+            relationship: project.relationships,
+            scene: project.scenes,
+            event: project.events,
+            character_profile: project.characterProfiles,
+            character_state: project.characterStates,
+            character_knowledge: project.characterKnowledge,
+            reader_reveal: project.readerReveals,
+            continuity_finding: project.continuityFindings,
+            meaning_record: project.meaningRecords,
+            editorial_signal: project.editorialSignals,
+          } as unknown as Record<string, Array<Record<string, unknown>> | undefined>
+        )[kind === "fact" ? "entity" : kind];
+        if (kind === "fact") {
+          const owner = project.entities.find((entity) =>
+            entity.facts?.some((fact) => fact.id === recordId),
+          );
+          if (!owner) return false;
+          const fact = owner.facts?.find((entry) => entry.id === recordId);
+          return Boolean(fact) && !["rejected", "superseded"].includes(fact!.reviewStatus);
+        }
+        if (!pool) return false;
+        const found = pool.find((item) => item.id === recordId);
+        if (!found) return false;
+        if (found.archivedAt) return false;
+        if (found.status === "archived" || found.status === "dismissed") return false;
+        if (kind === "editorial_signal") return found.status === "open";
+        if (kind === "continuity_finding") {
+          return found.status === "possible" || found.status === "likely";
+        }
+        if (found.reviewStatus === "rejected" || found.reviewStatus === "superseded") return false;
+        return true;
+      },
+    };
+  }
+
   private buildContextPackage(input: ContextPackageInput): ContextPackage {
     const project = this.currentProject;
     const structure = mockNarrativeStructure(project);
@@ -2561,7 +2624,7 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
-          databaseSchemaVersion: 23,
+          databaseSchemaVersion: 24,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,
@@ -2603,6 +2666,7 @@ class MockBackend {
           localAssistantPermission: null,
           intelligenceRuns: [],
           intelligenceSuggestions: [],
+          advisoryNotes: [],
         };
         ensureMockNarrativeDefaults(project);
         this.state.projects.push(project);
@@ -2957,7 +3021,7 @@ class MockBackend {
           projectId: existing?.id ?? id(),
           name,
           schemaVersion: 1,
-          databaseSchemaVersion: existing?.databaseSchemaVersion ?? 23,
+          databaseSchemaVersion: existing?.databaseSchemaVersion ?? 24,
           compatible: true,
           documentCount: existing?.documents.length ?? 0,
           entityCount: existing?.entities.length ?? 0,
@@ -2991,7 +3055,7 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
-          databaseSchemaVersion: 23,
+          databaseSchemaVersion: 24,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,
@@ -3033,6 +3097,7 @@ class MockBackend {
           localAssistantPermission: null,
           intelligenceRuns: [],
           intelligenceSuggestions: [],
+          advisoryNotes: [],
         };
         ensureMockNarrativeDefaults(project);
         this.state.projects.push(project);
@@ -6155,6 +6220,37 @@ class MockBackend {
       case "dismiss_local_assistant_suggestion": {
         const { suggestionId } = args as { suggestionId: string };
         return this.assistant.dismissSuggestion(suggestionId);
+      }
+      case "list_advisory_notes": {
+        const project = this.currentProject;
+        return listMockAdvisoryNotes(project, this.advisoryFreshness(project)) as AdvisoryNoteList;
+      }
+      case "set_advisory_note_status": {
+        const { input } = args as { input: { noteId: string; status: AdvisoryNoteStatus } };
+        const project = this.currentProject;
+        if (!["open", "intentional", "dismissed"].includes(input.status)) {
+          throw new IpcError("validation_error", "Choose a valid advisory note decision.");
+        }
+        try {
+          setMockAdvisoryNoteStatus(project, input.noteId, input.status, now());
+        } catch {
+          throw new IpcError(
+            "validation_error",
+            "That advisory note is not available in this project.",
+          );
+        }
+        this.save();
+        const refreshed = listMockAdvisoryNotes(
+          project,
+          this.advisoryFreshness(project),
+        ).notes.find((note) => note.id === input.noteId);
+        if (!refreshed) {
+          throw new IpcError(
+            "validation_error",
+            "That advisory note is not available in this project.",
+          );
+        }
+        return refreshed;
       }
       default:
         throw new IpcError("unknown_command", `The preview bridge does not implement ${command}.`);
