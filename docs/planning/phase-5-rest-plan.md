@@ -13,13 +13,15 @@ schema version 19, and the updated
 [visual asset lifecycle specification](../components/visual-asset-lifecycle.md). Phase 5.2 is
 delivered in [`phase-5.2-plan.md`](phase-5.2-plan.md) with
 [ADR 0031](../adr/0031-derived-story-graph-and-timeline.md), a read-only `get_story_map` snapshot,
-and no schema change (still version 19).
+and no schema change (still version 19). Phase 5.3 is delivered in
+[`phase-5.3-plan.md`](phase-5.3-plan.md) with [ADR 0032](../adr/0032-visual-boards.md), schema
+version 20, and the **Visuals** Library/Boards studio.
 
 | Slice | Outcome                                                                                                             | Requirements                          | Decision    | Schema              | Depends on          |
 | ----- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------- | ------------------- | ------------------- |
 | 5.1   | Local visual library: imported images, provenance, lifecycle, separate publication rights, entity links, gallery UI | VZ-001, VZ-002                        | ADR 0030    | 0019                | Phase 2.1           |
 | 5.2   | Native story graph and timeline derived from existing records, with accessible table fallback                       | VZ-003 starts; TP-004/TP-005 prepared | ADR 0031    | derived / read-only | 5.1, Phases 2.3–2.4 |
-| 5.3   | Visual canon boards and mood boards curated by the author from approved assets and record cards                     | VZ-002                                | ADR pending | pending             | 5.1                 |
+| 5.3   | Author-curated visual canon boards and mood boards from assets and record cards; explicit exploratory markers       | VZ-002                                | ADR 0032    | 0020                | 5.1                 |
 | 5.4   | Maps derived from location hierarchy and world profiles, with optional author placement metadata                    | VZ-003                                | ADR pending | pending             | 5.1, Phase 2.5      |
 | 5.5   | Retrieved image providers behind consent, license review, and rights attribution                                    | VZ-004, VZ-005                        | ADR pending | pending             | 5.1, ADR 0007       |
 
@@ -64,23 +66,28 @@ Out of scope: editable graph layout, stored node coordinates, automatic causal i
 plotline generation, simulation, graph editing, timeline dragging, and schema changes for stored
 coordinates.
 
-## 5.3 Visual canon boards and mood boards (planned)
+## 5.3 Visual canon boards and mood boards (delivered)
 
-Goal: let the author arrange approved context into an intentional visual reference board.
+Delivered on 2026-12-16. Detailed scope, rules, commands, UI, tests, and verification live in
+[`phase-5.3-plan.md`](phase-5.3-plan.md), [ADR 0032](../adr/0032-visual-boards.md), and the
+[visual boards specification](../components/visual-boards.md).
 
-- Author-curated boards made from visual assets already in the library, entity cards, scene or
-  event cards, and meaning cards.
-- Board layout metadata (positions, sizes, grouping, notes) stored separately from the referenced
-  records; board changes never edit assets, entities, scenes, events, or meaning records.
-- Only assets marked canon approved are offered by default; unapproved assets may be shown only
-  with an explicit exploratory marker if a board is marked as a mood board, and the UI must say
-  which assets are not canon approved.
-- No automatic board composition, automatic selection, or publication approval changes.
-- Export and board deletion follow the same audit, project-isolation, and accessibility rules as
-  other authored records. A dedicated ADR and schema migration are required before implementation.
+- Author-curated visual canon boards and mood boards made from visual assets, entity cards, scene
+  or event cards, and meaning records.
+- Schema 20 `visual_boards` and `visual_board_items` store ordered slots inside optional named
+  groups, three size presets (Standard, Wide, Tall), and item notes separately from referenced
+  records. Board writes never edit assets, entities, scenes, events, or meaning records.
+- Visual canon boards accept only canon-approved assets. Mood boards accept active non-superseded
+  assets and mark non-approved assets **Exploratory · Not canon approved**. Existing canon-board
+  assets that lose approval keep an explicit warning. Archived/missing targets resolve with
+  labels; duplicates, archived/superseded targets, and more than 100 items are rejected.
+- **Visuals** uses segmented **Library** (default) and **Boards** views, keeping ten Project tabs.
+  Board cards expose Move earlier, Move later, Edit item, Remove, and View asset actions. Board
+  deletion is confirmed and audited and cascades board items only. No automatic selection,
+  composition, approval, retrieval, or generation exists.
 
-Out of scope: collaborative boards, freehand drawing tools, generative mood boards, and automatic
-image retrieval.
+Deferred: freeform drag placement and stored x/y coordinates, board image/PDF export until the
+Phase 8 export pipeline, collaborative boards, generative boards, and automatic image retrieval.
 
 ## 5.4 Maps from structured data (planned)
 

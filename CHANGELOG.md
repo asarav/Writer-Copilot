@@ -8,6 +8,26 @@ versioning once public releases begin.
 
 ### Added
 
+- Phase 5.3 visual canon boards and mood boards with schema version 20. Migration
+  `0020_visual_boards.sql` adds `visual_boards` and `visual_board_items` with immutable board
+  kinds, polymorphic item targets, three size presets, optional groups and notes, unique per-board
+  targets, cascade board deletion, checks, indexes, pre-migration backup, and v19→v20 upgrade
+  coverage. Eight typed commands (`list_visual_boards`, `create_visual_board`,
+  `update_visual_board`, `delete_visual_board`, `add_visual_board_item`,
+  `update_visual_board_item`, `move_visual_board_item`, `remove_visual_board_item`) are wired
+  through Tauri, regenerated contracts (241 types), the typed API, and browser-mock parity with
+  schema 19→20 migration and seeded canon/mood demo boards. **Visuals** becomes a Library/Boards
+  studio (ten Project tabs): boards support named group sections, Standard/Wide/Tall cards, asset
+  previews with separate canon/rights badges, explicit **Exploratory · Not canon approved** markers
+  on mood boards, approval warnings on canon boards, archived/unavailable labels, item notes,
+  visible keyboard actions (Move earlier/later, Edit item, Remove, View asset), confirmed audited
+  deletion, and create/edit board and add/edit item dialogs with required hints, inline alerts,
+  `Ctrl/Cmd+Enter`, focus return, and no automatic selection or record mutation. ADR 0032,
+  `phase-5.3-plan.md`, `visual-boards.md`, Rust/mock/RTL/Playwright/axe coverage.
+- Visuals library filter cleanup: compact labeled **Type**, **Rights**, and **Canon** selects with
+  counts replace three tall chip rows, keeping search, `/`, result summary, reset, and no-match
+  copy while bringing the gallery above the fold. The shortcut guide now says “Focus search or
+  filters in the open list or board view”. README screenshots added under `docs/screenshots/`.
 - Phase 5.2 read-only derived story graph and timeline with no schema change (still version 19).
   `application/story_map.rs` adds `get_story_map` over active entities, both-endpoints-active
   relationships with evidence, scenes, events, frames, and timelines; output is project-isolated,

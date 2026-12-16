@@ -1,7 +1,9 @@
 # Component Specification: Visual Asset Lifecycle
 
-Status: Phase 5.1 implemented (schema 19, ADR 0030). VZ-001 and VZ-002 are delivered; boards,
-graphs, maps, retrieved images, and image generation remain later slices of Phase 5.
+Status: Phase 5.1 implemented (schema 19, ADR 0030); Phase 5.3 visual boards implemented (schema
+20, ADR 0032). VZ-001 and VZ-002 are delivered; boards are delivered in
+[visual-boards.md](visual-boards.md); maps, retrieved images, and image generation remain later
+slices of Phase 5.
 
 ## Responsibility
 
@@ -119,7 +121,9 @@ The **Visuals** Project tab after **Themes & tone** provides:
 ## Deferred
 
 - Image replacement, deletion, and project archive reconciliation (WS-007).
-- Visual canon boards and mood boards (Phase 5.3).
+- Visual canon boards and mood boards are delivered in Phase 5.3; see
+  [visual-boards.md](visual-boards.md). Freeform board coordinates and board image/PDF export
+  remain deferred.
 - Structured-data maps (Phase 5.4), where VZ-003 continues after the Phase 5.2 derived story
   graph and timeline delivered in [ADR 0031](../adr/0031-derived-story-graph-and-timeline.md);
   remains planned.

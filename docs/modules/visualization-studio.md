@@ -12,8 +12,11 @@ Help writers imagine, inspect, and communicate their fictional worlds through re
 - Phase 5.2 delivers the read-only derived **Story graph** and **Timeline** inside **Narrative
   structure** (ADR 0031, schema unchanged at 19). Only saved relationships are drawn; chronology
   is not treated as cause; no layout or causal edge is stored.
-- Visual canon boards and mood boards (5.3), structured-data maps (5.4), retrieved or generated
-  imagery (5.5), and external map tiles or providers remain planned or deferred.
+- Phase 5.3 delivers author-curated visual canon boards and mood boards in the **Visuals**
+  Library/Boards studio with schema 20, eight typed commands, explicit exploratory markers,
+  ordered group/size layout, item notes, and accessible actions (ADR 0032).
+- Structured-data maps (5.4), retrieved or generated imagery (5.5), freeform board coordinates,
+  board image/PDF export, and external map tiles or providers remain planned or deferred.
 
 ## 2. Capability families
 

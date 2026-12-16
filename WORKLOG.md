@@ -4,6 +4,85 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-16 — Phase 5.3 visual canon boards, mood boards, and Visuals UX cleanup
+
+### Delivered
+
+- Schema 20: migration `0020_visual_boards.sql` adds `visual_boards` (required title ≤200,
+  description ≤2000, immutable `canon` or `mood` kind, timestamps) and `visual_board_items`
+  (polymorphic `visual_asset`, `entity`, `scene`, `event`, or `meaning_record` targets,
+  `standard`/`wide`/`tall` sizes, optional group label ≤80 and note ≤1000, sort order, unique
+  `(board_id, item_type, target_id)`, cascade board delete, checks, and indexes), with v19→v20
+  backup and upgrade coverage. `LATEST_SCHEMA_VERSION` is 20.
+- Rust domain, DTO, and application modules (`domain/visual_boards.rs`,
+  `dto/visual_boards.rs`, `application/visual_boards.rs`) with same-project target validation on
+  write, archived target resolution with labels, explicit unavailable items for missing targets,
+  canon boards accepting only approved-or-later assets, mood boards marking non-approved assets
+  exploratory, ordered groups and slots, audit, and no mutation of referenced records.
+- Eight typed commands (`list_visual_boards`, `create_visual_board`, `update_visual_board`,
+  `delete_visual_board`, `add_visual_board_item`, `update_visual_board_item`,
+  `move_visual_board_item`, `remove_visual_board_item`) wired through Tauri, regenerated
+  contracts (241 exported types), typed bridge, and `lib/mock/boards.ts` parity with schema
+  19→20 migration, seeded canon and mood demo boards, and mock tests. The mock logic stays out
+  of the `mock-backend.ts` router.
+- UI: **Visuals** is now a Library/Boards studio (`visual-studio-view.tsx`,
+  `visual-boards-view.tsx`, `visual-board-dialogs.tsx`, `visual-boards-model.ts`) without adding
+  an eleventh Project tab. Library remains the default. Boards support a segmented switcher,
+  board create/edit/delete with confirm and audit, grouped ordered slots, Standard/Wide/Tall
+  cards, asset previews with separate canon/rights badges, **Exploratory · Not canon approved**
+  markers on mood boards, approval warnings on canon boards, archived/unavailable labels, item
+  notes, visible keyboard actions (Move earlier/later, Edit item, Remove, View asset), dialogs
+  with `Ctrl/Cmd+Enter`, required hints, inline alerts, Escape, and focus return.
+- Visuals library filter wall replaced: compact labeled **Type**, **Rights**, and **Canon**
+  selects with counts and **All** options replace the three chip rows. Search, `/`, result
+  summary, reset, and no-match copy are kept. Add visual now sits beside search, and the
+  placeholder fits at small desktop widths.
+- Shortcut guide wording now matches all actual shortcuts, including Visuals Library/Boards:
+  “Focus search or filters in the open list or board view”. `/` acts only in the visible view;
+  nested dialogs keep their own keys. Updated the Playwright shortcut assertion that still
+  checked the old wording.
+- Browser audit at 1440×1000, 1280×800, and 760×900: the Project tab strip scrolls the active
+  tab into view on click and keyboard selection, including **Review** and **Continuity**. Fixed
+  compact layouts (title and Library/Boards toggle on one row, description below; board action
+  bar compacted; card badges after the title so previews appear sooner; selects in three
+  columns at small widths). Selected board persists across Library/Boards switching and reload
+  via `sessionStorage` key `writer-copilot.visuals-selected-board`. Moving an item tries the
+  requested direction action, then the opposite enabled move action, then the card.
+- Tests: Rust visual boards service tests (17) and migration/database tests; 18 mock tests; 6
+  `visual-boards.test.tsx` tests; 9 `visual-assets.test.tsx` tests; new Playwright
+  `e2e/visual-boards.spec.ts`; Boards axe test at three sizes in `e2e/accessibility.spec.ts`.
+- Docs: ADR 0032, `docs/planning/phase-5.3-plan.md`, `docs/components/visual-boards.md`, ADR
+  index, roadmap/phasing, Phase 5 rest plan, deferred work, traceability, data model,
+  visualization module, visual asset lifecycle, AGENTS (synced, 39 generated files), handoff,
+  CHANGELOG, README feature text and screenshot table, and refreshed `docs/screenshots/`
+  (`visuals.png`, `boards.png`, `boards-mood.png`, plus existing workspace/story graph/timeline).
+
+### Verification
+
+- `pnpm format`, `pnpm check`: passed (format, ESLint, cargo fmt/clippy, typecheck, Rust and
+  web tests, agent validation).
+- `pnpm contracts:check`: current, 241 types; `pnpm build`: passed.
+- Rust: **473 passed, 0 failed, 1 ignored**; web: **177 tests across 39 files passed**.
+- `pnpm test:e2e`: **83 passed, 1 skipped** (130k perf baseline), after fixing the stale
+  shortcut-guide assertion in `keyboard-shortcuts.spec.ts`.
+- `pnpm test:a11y`: **26 passed**.
+- Browser capture/audit at 1440×1000, 1280×800, and 760×900 with fresh demo storage: no console
+  or page errors, no failed or external requests, no horizontal overflow, no clipped controls,
+  no text below 10 px, and all ten Project tabs reachable.
+
+### Decisions and deferrals
+
+- Library filter selects keep counts and reset/no-match behavior; no freeform board canvas,
+  stored x/y coordinates, drag placement, zoom, collaborative boards, or board export in 5.3.
+- Phase 5.4 structured-data maps remain next; VZ-004/VZ-005 and TP-004/TP-005 remain deferred;
+  image providers are later Phase 5 work.
+
+### Delivery
+
+- Committed as `4eab43b` (schema 20 backend, commands, contracts, mock) and `5cc4207`
+  (Visuals studio UI, tests), with docs and this entry in the following docs commit and the
+  README screenshot table in the README commit. Pushed to `origin/main` after all gates passed.
+
 ## 2026-12-16 — Phase 5.2 derived story map, Visuals UX fixes, and browser audit
 
 ### Delivered

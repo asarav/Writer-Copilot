@@ -6,7 +6,7 @@ decisions live in [`docs/adr`](../adr/README.md).
 
 ## Current state
 
-Milestones M0–M3 and Phases 2.1–3.6, 4.1–4.5, and 5.1–5.2 are implemented:
+Milestones M0–M3 and Phases 2.1–3.6, 4.1–4.5, and 5.1–5.3 are implemented:
 
 - engineering foundation (Tauri 2, Rust, React, tooling, agent harness);
 - project lifecycle (manifest, lock, SQLite, create/open/close/recent, health, backup);
@@ -87,6 +87,13 @@ Milestones M0–M3 and Phases 2.1–3.6, 4.1–4.5, and 5.1–5.2 are implemente
   explicit **No order set** group, scene/event and relationship table fallbacks; pre-mutation
   Visuals search, publication-rights filtering, required Title hint, standalone Save note, and
   preview error retry; ADR 0031, schema unchanged at 19, VZ-003 in progress);
+- Phase 5.3 visual canon boards and mood boards (schema 20 `visual_boards` and `visual_board_items`;
+  eight typed commands; mock parity and seeded canon/mood demo boards; **Visuals** Library/Boards
+  studio with ordered group sections, Standard/Wide/Tall sizes, item notes, explicit
+  **Exploratory · Not canon approved** markers, canon approval warnings, archived/unavailable
+  labels, keyboard actions, confirmed deletion, and create/edit/add dialogs; compact Visuals
+  filter selects and updated shortcut guide wording; ADR 0032, schema version 20, boards
+  delivered and Phase 5.4 maps next);
 
 Writer Copilot is desktop-only for power-user writers. Phone-width layouts, touch-first or
 phone-specific UI, and mobile runtime support are out of scope and are not defects. A 760×900
@@ -123,8 +130,11 @@ with ADR 0030 and schema version 19: local visual assets, provenance, independen
 rights, entity links, and the **Visuals** Project tab. Phase 5.2 is delivered with ADR 0031 and
 no schema change: read-only `get_story_map`, the **Narrative structure** Story graph/Timeline/
 Frames & timelines switcher, accessible tables, and navigation back to existing records; VZ-003
-is in progress and TP-004/TP-005 remain deferred. The remaining Phase 5 slices (5.3 boards, 5.4
-maps) are planned in [`phase-5-rest-plan.md`](../planning/phase-5-rest-plan.md). DOCX/PDF/EPUB export, project
+is in progress and TP-004/TP-005 remain deferred. Phase 5.3 is delivered with ADR 0032 and schema
+version 20: visual canon and mood boards in the **Visuals** Library/Boards studio, eight commands,
+mock parity, explicit exploratory markers, accessible ordered layout, and confirmed audited
+deletion; boards delivered, and maps are next in
+[`phase-5-rest-plan.md`](../planning/phase-5-rest-plan.md). DOCX/PDF/EPUB export, project
 archive, AI, character arcs, simulations and automatic rule evaluation, and publication are
 later. Deferred work and its triggers live in
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
@@ -132,10 +142,10 @@ later. Deferred work and its triggers live in
 ## Next actions
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
-2. Implement the next approved Phase 5 slice from
-   [`phase-5-rest-plan.md`](../planning/phase-5-rest-plan.md): 5.3 visual canon boards, then 5.4
-   maps, reusing existing structured records, provenance, and review conventions. Keep
-   VZ-004/VZ-005 deferred until their triggers.
+2. Plan and implement Phase 5.4 maps from structured data from
+   [`phase-5-rest-plan.md`](../planning/phase-5-rest-plan.md), reusing existing structured
+   records, provenance, accessibility, and review conventions. Keep VZ-004/VZ-005 deferred until
+   their triggers.
 3. Keep mention, extraction, dialogue, and continuity scans explicit. They never run on open,
    typing, autosave, or commit.
 
@@ -162,10 +172,10 @@ The browser preview is a design and test harness. It uses `localStorage` and a m
 
 ```sh
 pnpm check               # format, lint, typecheck, Rust + web tests, agent config
-pnpm test:rust           # cargo test --workspace (455 pass, 1 ignored)
-pnpm test:web            # Vitest (162 tests across 37 files)
-pnpm test:e2e            # Playwright flows (81 pass, 1 opt-in perf skip)
-pnpm test:a11y           # Playwright + axe (25 checks, reduced motion)
+pnpm test:rust           # cargo test --workspace (473 pass, 1 ignored)
+pnpm test:web            # Vitest (177 tests across 39 files)
+pnpm test:e2e            # Playwright flows (83 pass, 1 opt-in perf skip)
+pnpm test:a11y           # Playwright + axe (26 checks, reduced motion)
 pnpm contracts:check     # generated DTO freshness
 pnpm agents:check        # generated agent adapter freshness and links
 pnpm perf:aggregate      # summarize the last five 130k baseline runs

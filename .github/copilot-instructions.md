@@ -10,15 +10,15 @@ repository. Tool-specific files under `.github/`, `.cline/`, `.cursor/`, `.kilo/
 ## Project
 
 Writer Copilot is a local-first, open-source creative environment for fiction writers. The current
-implementation covers milestones M0–M3 and Phases 2.1–3.6, 4.1–4.5, and 5.1–5.2: engineering
+implementation covers milestones M0–M3 and Phases 2.1–3.6, 4.1–4.5, and 5.1–5.3: engineering
 foundation, project lifecycle, the writing core (editor, recovery drafts, append-only revisions,
 snapshots, restore, basic diff), document archival and ordering, in-editor find/replace, offline
 search, manuscript import/export, entities and aliases, facts and evidence, relationships,
 narrative frames and timelines, scenes and events, static world profiles, the project style
 profile, character profiles and states, author-entered character knowledge and reader reveals,
 authored world state transitions and event consequences, scoped world rules and social
-responses, author-entered meaning records and read-only canon review, and the local visual asset
-library.
+responses, author-entered meaning records and read-only canon review, the local visual asset
+library, derived story graph and timeline, and author-curated visual canon and mood boards.
 Phase 3.1 is delivered: deterministic entity mentions with a review queue and source jump, ADR
 0019, and schema version 9. Phase 3.2 is delivered: deterministic scene and event proposals with a
 review queue, ADR 0020, and schema version 10. Phase 3.3 is delivered: deterministic dialogue
@@ -46,8 +46,15 @@ relationships, scenes, events, frames, and timelines, plus the **Narrative struc
 **Story graph** (default), **Timeline**, and **Frames & timelines** with deterministic keyboard
 nodes, filters/search, inspector and record navigation, **No order set** grouping, accessible
 table fallbacks, and no stored layout or causal inference; ADR 0031, no schema change (still 19),
-and VZ-003 in progress with Phase 5.4 maps remaining. TP-004 and TP-005 stay deferred. The
-remaining Phase 5 slices are planned in
+and VZ-003 in progress with Phase 5.4 maps remaining. TP-004 and TP-005 stay deferred. Phase 5.3
+is delivered: author-curated visual canon boards and mood boards with schema 20
+(`visual_boards`, `visual_board_items`), eight typed commands, browser-mock schema 19→20 migration
+and seeded demo boards, and the **Visuals** Library/Boards studio with explicit exploratory
+markers, ordered group/size layout, item notes, accessible card actions, and confirmed audited
+board deletion that never changes referenced records; ADR 0032 and
+[`phase-5.3-plan.md`](docs/planning/phase-5.3-plan.md). Phase 5.3 also replaces the visual library
+chip filters with compact labeled selects and updates the `/` shortcut wording. Phase 5.4 maps is
+the next planned slice in
 [`docs/planning/phase-5-rest-plan.md`](docs/planning/phase-5-rest-plan.md); see
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md).
 The long-term product vision lives in

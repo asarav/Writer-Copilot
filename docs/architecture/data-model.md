@@ -379,3 +379,20 @@ coordinate is stored. Schema version remains 19. See
 ## 13. Derived data and rebuildability
 
 Embeddings, search indexes, generated summaries, extraction candidates, and model caches are derived. Their model/version/configuration must be recorded. They must be rebuildable without deleting author-confirmed facts or manually curated records.
+
+**Phase 5.3 visual boards (schema 20):** `visual_boards` stores each author-curated visual canon
+or mood board (id, project_id, required trimmed title ≤200, description ≤2000, immutable
+`board_kind` `canon` or `mood`, created/updated timestamps, project/title index).
+`visual_board_items` stores ordered layout metadata separately from the records it references:
+id, project_id, board_id foreign key cascading on board deletion, `item_type` (`visual_asset`,
+`entity`, `scene`, `event`, `meaning_record`), target_id, size (`standard`, `wide`, `tall`),
+optional group_label ≤80, note ≤1000, sort_order ≥0, and timestamps, with unique
+`(board_id, item_type, target_id)` and indexes on board order and target. Targets are validated
+polymorphically in Rust on write against active same-project records; there are no cross-type
+foreign keys. Reads resolve archived targets with labels and missing targets as explicit
+unavailable items. Canon boards accept only canon-approved visual assets; mood boards accept
+non-superseded assets and mark unapproved assets exploratory; existing canon items whose asset
+loses approval keep a warning. Writes never change visual assets, entities, scenes, events,
+meaning records, or the manuscript. Schema version is 20. See
+[ADR 0032](../adr/0032-visual-boards.md) and
+[visual-boards.md](../components/visual-boards.md).
