@@ -42,6 +42,9 @@ pub use world_transitions::*;
 mod visual_assets;
 pub use visual_assets::*;
 
+mod visual_boards;
+pub use visual_boards::*;
+
 mod scene_extraction;
 pub use scene_extraction::*;
 

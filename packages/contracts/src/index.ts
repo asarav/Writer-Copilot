@@ -2,6 +2,7 @@
 // Do not edit the generated files by hand.
 
 export type { AddEntityAliasInput } from "./generated/AddEntityAliasInput";
+export type { AddVisualBoardItemInput } from "./generated/AddVisualBoardItemInput";
 export type { AnchorStatus } from "./generated/AnchorStatus";
 export type { AppInfo } from "./generated/AppInfo";
 export type { ArchivedDocumentSummary } from "./generated/ArchivedDocumentSummary";
@@ -46,6 +47,7 @@ export type { CreateProjectInput } from "./generated/CreateProjectInput";
 export type { CreateRelationshipInput } from "./generated/CreateRelationshipInput";
 export type { CreateSceneInput } from "./generated/CreateSceneInput";
 export type { CreateSnapshotInput } from "./generated/CreateSnapshotInput";
+export type { CreateVisualBoardInput } from "./generated/CreateVisualBoardInput";
 export type { CreateWorldProfileInput } from "./generated/CreateWorldProfileInput";
 export type { DialogueAttribution } from "./generated/DialogueAttribution";
 export type { DialogueAttributionCounts } from "./generated/DialogueAttributionCounts";
@@ -110,6 +112,7 @@ export type { MentionCounts } from "./generated/MentionCounts";
 export type { MentionMatchKind } from "./generated/MentionMatchKind";
 export type { MentionResolutionAction } from "./generated/MentionResolutionAction";
 export type { MentionStatus } from "./generated/MentionStatus";
+export type { MoveVisualBoardItemInput } from "./generated/MoveVisualBoardItemInput";
 export type { NarrativeDistance } from "./generated/NarrativeDistance";
 export type { NarrativeEvent } from "./generated/NarrativeEvent";
 export type { NarrativeFrame } from "./generated/NarrativeFrame";
@@ -205,6 +208,8 @@ export type { UpdateProjectStyleProfileInput } from "./generated/UpdateProjectSt
 export type { UpdateRelationshipInput } from "./generated/UpdateRelationshipInput";
 export type { UpdateSceneInput } from "./generated/UpdateSceneInput";
 export type { UpdateVisualAssetInput } from "./generated/UpdateVisualAssetInput";
+export type { UpdateVisualBoardInput } from "./generated/UpdateVisualBoardInput";
+export type { UpdateVisualBoardItemInput } from "./generated/UpdateVisualBoardItemInput";
 export type { UpdateWorldProfileInput } from "./generated/UpdateWorldProfileInput";
 export type { VisualAsset } from "./generated/VisualAsset";
 export type { VisualAssetContent } from "./generated/VisualAssetContent";
@@ -213,6 +218,13 @@ export type { VisualAssetLifecycleStatus } from "./generated/VisualAssetLifecycl
 export type { VisualAssetOrigin } from "./generated/VisualAssetOrigin";
 export type { VisualAssetPublicationStatus } from "./generated/VisualAssetPublicationStatus";
 export type { VisualAssetType } from "./generated/VisualAssetType";
+export type { VisualBoard } from "./generated/VisualBoard";
+export type { VisualBoardAssetRef } from "./generated/VisualBoardAssetRef";
+export type { VisualBoardItem } from "./generated/VisualBoardItem";
+export type { VisualBoardItemSize } from "./generated/VisualBoardItemSize";
+export type { VisualBoardItemType } from "./generated/VisualBoardItemType";
+export type { VisualBoardKind } from "./generated/VisualBoardKind";
+export type { VisualBoardMoveDirection } from "./generated/VisualBoardMoveDirection";
 export type { WorkspaceSnapshot } from "./generated/WorkspaceSnapshot";
 export type { WorldProfile } from "./generated/WorldProfile";
 export type { WorldProfileKind } from "./generated/WorldProfileKind";

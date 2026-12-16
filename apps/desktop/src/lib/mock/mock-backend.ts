@@ -1,5 +1,6 @@
 import type {
   AddEntityAliasInput,
+  AddVisualBoardItemInput,
   AppInfo,
   ArchivedDocumentSummary,
   BookSummary,
@@ -17,6 +18,7 @@ import type {
   CreateProjectInput,
   CreateRelationshipInput,
   CreateSceneInput,
+  CreateVisualBoardInput,
   CreateSnapshotInput,
   CreateWorldProfileInput,
   DialogueAttribution,
@@ -63,6 +65,7 @@ import type {
   LinkEvidenceInput,
   LinkRelationshipEvidenceInput,
   LinkSceneParticipantInput,
+  MoveVisualBoardItemInput,
   LinkWorldProfileEvidenceInput,
   ListContinuityFindingsInput,
   ListDialogueAttributionsInput,
@@ -121,6 +124,8 @@ import type {
   UpdateRelationshipInput,
   UpdateSceneInput,
   UpdateVisualAssetInput,
+  UpdateVisualBoardInput,
+  UpdateVisualBoardItemInput,
   UpdateWorldProfileInput,
   WorkspaceSnapshot,
   WorldProfile,
@@ -210,6 +215,19 @@ import {
   type MockVisualAsset,
   type MockVisualAssetContent,
 } from "@/lib/mock/assets";
+import {
+  addMockVisualBoardItem,
+  createMockVisualBoard,
+  deleteMockVisualBoard,
+  listMockVisualBoards,
+  migrateMockVisualBoards,
+  moveMockVisualBoardItem,
+  removeMockVisualBoardItem,
+  seedMockVisualBoards,
+  updateMockVisualBoard,
+  updateMockVisualBoardItem,
+  type MockVisualBoard,
+} from "@/lib/mock/boards";
 import {
   archiveMockWorldRule,
   archiveMockWorldRuleException,
@@ -470,6 +488,7 @@ interface MockProject {
   meaningRecords: MockMeaningRecord[];
   visualAssets: MockVisualAsset[];
   visualAssetContents: Record<string, MockVisualAssetContent>;
+  visualBoards: MockVisualBoard[];
   readerReveals: MockReaderReveal[];
   styleProfile: ProjectStyleProfile | null;
   mentions: MockMention[];
@@ -725,7 +744,7 @@ function seedProject(): MockProject {
     name: "The Cartographer's Daughter",
     path: `${DEFAULT_PARENT}/The Cartographer's Daughter`,
     schemaVersion: 1,
-    databaseSchemaVersion: 19,
+    databaseSchemaVersion: 20,
     createdAt,
     updatedAt: createdAt,
     lastOpenedAt: createdAt,
@@ -775,6 +794,7 @@ function seedProject(): MockProject {
     meaningRecords: [],
     visualAssets: [],
     visualAssetContents: {},
+    visualBoards: [],
     readerReveals: [],
     styleProfile: null,
     mentions: [],
@@ -836,6 +856,7 @@ function seedProject(): MockProject {
       evidence: [],
     });
   }
+  seedMockVisualBoards(project);
   return project;
 }
 
@@ -878,6 +899,7 @@ function loadState(): MockState {
       project.continuityFindings ??= [];
       ensureMockNarrativeDefaults(project);
       migrateMockVisualAssets(project);
+      migrateMockVisualBoards(project);
     }
     return parsed;
   } catch {
@@ -2282,7 +2304,7 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
-          databaseSchemaVersion: 19,
+          databaseSchemaVersion: 20,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,
@@ -2310,6 +2332,7 @@ class MockBackend {
           meaningRecords: [],
           visualAssets: [],
           visualAssetContents: {},
+          visualBoards: [],
           readerReveals: [],
           styleProfile: null,
           mentions: [],
@@ -4391,6 +4414,58 @@ class MockBackend {
       case "get_visual_asset_content": {
         const { assetId } = args as { assetId: string };
         return getMockVisualAssetContent(this.currentProject, assetId);
+      }
+      case "list_visual_boards": {
+        return listMockVisualBoards(this.currentProject);
+      }
+      case "create_visual_board": {
+        const { input } = args as { input: CreateVisualBoardInput };
+        const project = this.currentProject;
+        const result = createMockVisualBoard(project, input);
+        this.save();
+        return result;
+      }
+      case "update_visual_board": {
+        const { input } = args as { input: UpdateVisualBoardInput };
+        const project = this.currentProject;
+        const result = updateMockVisualBoard(project, input);
+        this.save();
+        return result;
+      }
+      case "delete_visual_board": {
+        const { boardId } = args as { boardId: string };
+        const project = this.currentProject;
+        deleteMockVisualBoard(project, boardId);
+        this.save();
+        return null;
+      }
+      case "add_visual_board_item": {
+        const { input } = args as { input: AddVisualBoardItemInput };
+        const project = this.currentProject;
+        const result = addMockVisualBoardItem(project, input);
+        this.save();
+        return result;
+      }
+      case "update_visual_board_item": {
+        const { input } = args as { input: UpdateVisualBoardItemInput };
+        const project = this.currentProject;
+        const result = updateMockVisualBoardItem(project, input);
+        this.save();
+        return result;
+      }
+      case "move_visual_board_item": {
+        const { input } = args as { input: MoveVisualBoardItemInput };
+        const project = this.currentProject;
+        const result = moveMockVisualBoardItem(project, input);
+        this.save();
+        return result;
+      }
+      case "remove_visual_board_item": {
+        const { itemId } = args as { itemId: string };
+        const project = this.currentProject;
+        const result = removeMockVisualBoardItem(project, itemId);
+        this.save();
+        return result;
       }
       case "list_meaning_records": {
         const project = this.currentProject;

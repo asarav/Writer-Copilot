@@ -5,42 +5,43 @@ use tauri::State;
 use writer_core::application::ProjectService;
 use writer_core::domain::error::CoreResult;
 use writer_core::dto::{
-    AddEntityAliasInput, AppInfo, BookSummary, CanonReviewItemList, CanonReviewSummary,
-    CharacterKnowledge, CharacterProfile, CharacterState, CommandError, CommandResult,
-    CommitRevisionInput, CommittedBlocks, ContinuityFinding, ContinuityFindingList,
+    AddEntityAliasInput, AddVisualBoardItemInput, AppInfo, BookSummary, CanonReviewItemList,
+    CanonReviewSummary, CharacterKnowledge, CharacterProfile, CharacterState, CommandError,
+    CommandResult, CommitRevisionInput, CommittedBlocks, ContinuityFinding, ContinuityFindingList,
     CreateBookInput, CreateDocumentInput, CreateEntityInput, CreateEventInput, CreateFactInput,
     CreateNarrativeFrameInput, CreateNarrativeTimelineInput, CreateProjectInput,
-    CreateRelationshipInput, CreateSceneInput, CreateSnapshotInput, CreateWorldProfileInput,
-    DialogueAttribution, DialogueAttributionList, DocumentContent, DocumentSummary, EntityDetail,
-    EntityFact, EntityFilter, EntityMention, EntityMentionList, EntityRelationship,
-    EntityRelationships, EntitySummary, ExportProjectInput, ExportResult, ImportManuscriptInput,
-    ImportPreview, ImportResult, ImportVisualAssetInput, LinkCharacterKnowledgeEvidenceInput,
-    LinkCharacterProfileEvidenceInput, LinkCharacterStateEvidenceInput, LinkEventEvidenceInput,
-    LinkEventParticipantInput, LinkEventSceneInput, LinkEvidenceInput,
-    LinkMeaningRecordEvidenceInput, LinkRelationshipEvidenceInput, LinkSceneParticipantInput,
-    LinkSocialResponseEvidenceInput, LinkWorldProfileEvidenceInput, LinkWorldRuleEvidenceInput,
-    LinkWorldTransitionEvidenceInput, ListCanonReviewItemsInput, ListContinuityFindingsInput,
-    ListDialogueAttributionsInput, ListEntityMentionsInput, ListSceneEventProposalsInput,
-    MeaningRecord, NarrativeEvent, NarrativeFrame, NarrativeStructure, NarrativeTimeline,
-    ProjectHealth, ProjectStyleProfile, ProjectSummary, ReaderReveal, RecentProject,
-    RenameDocumentInput, ReorderDocumentInput, ResolveContinuityFindingInput,
-    ResolveDialogueAttributionInput, ResolveEntityMentionInput, ResolveEventProposalInput,
-    ResolveSceneProposalInput, ReviewCharacterKnowledgeInput, ReviewEventInput, ReviewFactInput,
-    ReviewMeaningRecordInput, ReviewQueueInput, ReviewQueueResponse, ReviewRelationshipInput,
-    ReviewSceneInput, ReviewSocialResponseInput, ReviewVisualAssetPublicationInput,
-    ReviewWorldProfileInput, ReviewWorldRuleInput, ReviewWorldTransitionInput, RevisionContent,
-    RevisionSummary, SaveCharacterKnowledgeInput, SaveCharacterProfileInput,
-    SaveCharacterStateInput, SaveDraftInput, SaveDraftResult, SaveMeaningRecordInput,
-    SaveReaderRevealInput, SaveSocialResponseInput, SaveWorldRuleExceptionInput,
-    SaveWorldRuleInput, SaveWorldRuleInterpretationInput, SaveWorldTransitionInput,
-    ScanContinuityResult, ScanDialogueAttributionsResult, ScanEntityMentionsResult,
-    ScanSceneEventProposalsResult, Scene, SceneEventProposal, SceneEventProposalList,
-    SearchIndexStatus, SearchInput, SearchResponse, SetVisualAssetLifecycleInput, SnapshotSummary,
-    SocialResponse, StoryMap, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
-    UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput,
-    UpdateRelationshipInput, UpdateSceneInput, UpdateVisualAssetInput, UpdateWorldProfileInput,
-    VisualAsset, VisualAssetContent, WorkspaceSnapshot, WorldProfile, WorldRule,
-    WorldRuleSuggestion, WorldTransition,
+    CreateRelationshipInput, CreateSceneInput, CreateSnapshotInput, CreateVisualBoardInput,
+    CreateWorldProfileInput, DialogueAttribution, DialogueAttributionList, DocumentContent,
+    DocumentSummary, EntityDetail, EntityFact, EntityFilter, EntityMention, EntityMentionList,
+    EntityRelationship, EntityRelationships, EntitySummary, ExportProjectInput, ExportResult,
+    ImportManuscriptInput, ImportPreview, ImportResult, ImportVisualAssetInput,
+    LinkCharacterKnowledgeEvidenceInput, LinkCharacterProfileEvidenceInput,
+    LinkCharacterStateEvidenceInput, LinkEventEvidenceInput, LinkEventParticipantInput,
+    LinkEventSceneInput, LinkEvidenceInput, LinkMeaningRecordEvidenceInput,
+    LinkRelationshipEvidenceInput, LinkSceneParticipantInput, LinkSocialResponseEvidenceInput,
+    LinkWorldProfileEvidenceInput, LinkWorldRuleEvidenceInput, LinkWorldTransitionEvidenceInput,
+    ListCanonReviewItemsInput, ListContinuityFindingsInput, ListDialogueAttributionsInput,
+    ListEntityMentionsInput, ListSceneEventProposalsInput, MeaningRecord, MoveVisualBoardItemInput,
+    NarrativeEvent, NarrativeFrame, NarrativeStructure, NarrativeTimeline, ProjectHealth,
+    ProjectStyleProfile, ProjectSummary, ReaderReveal, RecentProject, RenameDocumentInput,
+    ReorderDocumentInput, ResolveContinuityFindingInput, ResolveDialogueAttributionInput,
+    ResolveEntityMentionInput, ResolveEventProposalInput, ResolveSceneProposalInput,
+    ReviewCharacterKnowledgeInput, ReviewEventInput, ReviewFactInput, ReviewMeaningRecordInput,
+    ReviewQueueInput, ReviewQueueResponse, ReviewRelationshipInput, ReviewSceneInput,
+    ReviewSocialResponseInput, ReviewVisualAssetPublicationInput, ReviewWorldProfileInput,
+    ReviewWorldRuleInput, ReviewWorldTransitionInput, RevisionContent, RevisionSummary,
+    SaveCharacterKnowledgeInput, SaveCharacterProfileInput, SaveCharacterStateInput,
+    SaveDraftInput, SaveDraftResult, SaveMeaningRecordInput, SaveReaderRevealInput,
+    SaveSocialResponseInput, SaveWorldRuleExceptionInput, SaveWorldRuleInput,
+    SaveWorldRuleInterpretationInput, SaveWorldTransitionInput, ScanContinuityResult,
+    ScanDialogueAttributionsResult, ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene,
+    SceneEventProposal, SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResponse,
+    SetVisualAssetLifecycleInput, SnapshotSummary, SocialResponse, StoryMap, UpdateEntityInput,
+    UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput,
+    UpdateProjectStyleProfileInput, UpdateRelationshipInput, UpdateSceneInput,
+    UpdateVisualAssetInput, UpdateVisualBoardInput, UpdateVisualBoardItemInput,
+    UpdateWorldProfileInput, VisualAsset, VisualAssetContent, VisualBoard, WorkspaceSnapshot,
+    WorldProfile, WorldRule, WorldRuleSuggestion, WorldTransition,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -1750,6 +1751,93 @@ pub async fn get_visual_asset_content(
 ) -> CommandResult<VisualAssetContent> {
     run(service, move |service| {
         service.with_session(|session| session.get_visual_asset_content(&asset_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_visual_boards(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<Vec<VisualBoard>> {
+    run(service, |service| {
+        service.with_session(|session| session.list_visual_boards())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn create_visual_board(
+    service: State<'_, Arc<ProjectService>>,
+    input: CreateVisualBoardInput,
+) -> CommandResult<VisualBoard> {
+    run(service, move |service| {
+        service.with_session(|session| session.create_visual_board(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn update_visual_board(
+    service: State<'_, Arc<ProjectService>>,
+    input: UpdateVisualBoardInput,
+) -> CommandResult<VisualBoard> {
+    run(service, move |service| {
+        service.with_session(|session| session.update_visual_board(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn delete_visual_board(
+    service: State<'_, Arc<ProjectService>>,
+    board_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.delete_visual_board(&board_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn add_visual_board_item(
+    service: State<'_, Arc<ProjectService>>,
+    input: AddVisualBoardItemInput,
+) -> CommandResult<VisualBoard> {
+    run(service, move |service| {
+        service.with_session(|session| session.add_visual_board_item(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn update_visual_board_item(
+    service: State<'_, Arc<ProjectService>>,
+    input: UpdateVisualBoardItemInput,
+) -> CommandResult<VisualBoard> {
+    run(service, move |service| {
+        service.with_session(|session| session.update_visual_board_item(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn move_visual_board_item(
+    service: State<'_, Arc<ProjectService>>,
+    input: MoveVisualBoardItemInput,
+) -> CommandResult<VisualBoard> {
+    run(service, move |service| {
+        service.with_session(|session| session.move_visual_board_item(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn remove_visual_board_item(
+    service: State<'_, Arc<ProjectService>>,
+    item_id: String,
+) -> CommandResult<VisualBoard> {
+    run(service, move |service| {
+        service.with_session(|session| session.remove_visual_board_item(&item_id))
     })
     .await
 }

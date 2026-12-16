@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import type {
   AddEntityAliasInput,
+  AddVisualBoardItemInput,
   AppInfo,
   BookSummary,
   CanonReviewItemList,
@@ -23,6 +24,7 @@ import type {
   CreateDocumentInput,
   CreateProjectInput,
   CreateSnapshotInput,
+  CreateVisualBoardInput,
   CreateWorldProfileInput,
   DialogueAttribution,
   DialogueAttributionList,
@@ -63,6 +65,7 @@ import type {
   ListEntityMentionsInput,
   ListSceneEventProposalsInput,
   MeaningRecord,
+  MoveVisualBoardItemInput,
   NarrativeEvent,
   NarrativeFrame,
   NarrativeStructure,
@@ -128,8 +131,11 @@ import type {
   UpdateRelationshipInput,
   UpdateSceneInput,
   UpdateVisualAssetInput,
+  UpdateVisualBoardInput,
+  UpdateVisualBoardItemInput,
   UpdateWorldProfileInput,
   VisualAsset,
+  VisualBoard,
   VisualAssetContent,
   WorkspaceSnapshot,
   WorldProfile,
@@ -412,6 +418,20 @@ interface CommandMap {
     result: VisualAsset;
   };
   get_visual_asset_content: { args: { assetId: string }; result: VisualAssetContent };
+  list_visual_boards: { args: undefined; result: VisualBoard[] };
+  create_visual_board: { args: { input: CreateVisualBoardInput }; result: VisualBoard };
+  update_visual_board: { args: { input: UpdateVisualBoardInput }; result: VisualBoard };
+  delete_visual_board: { args: { boardId: string }; result: null };
+  add_visual_board_item: { args: { input: AddVisualBoardItemInput }; result: VisualBoard };
+  update_visual_board_item: {
+    args: { input: UpdateVisualBoardItemInput };
+    result: VisualBoard;
+  };
+  move_visual_board_item: {
+    args: { input: MoveVisualBoardItemInput };
+    result: VisualBoard;
+  };
+  remove_visual_board_item: { args: { itemId: string }; result: VisualBoard };
   list_meaning_records: { args: undefined; result: MeaningRecord[] };
   save_meaning_record: { args: { input: SaveMeaningRecordInput }; result: MeaningRecord };
   review_meaning_record: { args: { input: ReviewMeaningRecordInput }; result: MeaningRecord };
@@ -528,6 +548,7 @@ export const queryKeys = {
   worldRules: ["world-rules"] as const,
   meaningRecords: ["meaning-records"] as const,
   visualAssets: ["visual-assets"] as const,
+  visualBoards: ["visual-boards"] as const,
   visualAssetContent: (assetId: string) => ["visual-asset-content", assetId] as const,
   canonReviewSummary: ["canon-review-summary"] as const,
   canonReviewItems: (

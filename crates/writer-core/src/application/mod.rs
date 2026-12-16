@@ -20,6 +20,7 @@ mod social_responses;
 mod story_map;
 mod style_profile;
 mod visual_assets;
+mod visual_boards;
 mod world_profiles;
 mod world_rules;
 mod world_transitions;

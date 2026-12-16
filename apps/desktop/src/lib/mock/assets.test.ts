@@ -143,7 +143,7 @@ describe("visual asset mock parity", () => {
     expect(content.dataBase64.startsWith("iVBORw0KGgo")).toBe(true);
   });
 
-  it("migrates database schema 18 to 19 once and does not re-seed a 19 project", async () => {
+  it("migrates older projects to the visual asset schema once and does not re-seed visual assets", async () => {
     const legacyState = storedState();
     const legacyProject = legacyState.projects.find(
       (entry) => entry.name === "The Cartographer's Daughter",
@@ -160,7 +160,7 @@ describe("visual asset mock parity", () => {
       SAMPLE_IDS.character,
       SAMPLE_IDS.environment,
     ]);
-    expect(storedProject().databaseSchemaVersion).toBe(19);
+    expect(storedProject().databaseSchemaVersion).toBe(20);
 
     const currentState = storedState();
     const emptied = currentState.projects.find(
@@ -172,7 +172,7 @@ describe("visual asset mock parity", () => {
     await reloadBackend();
     await openDemoProject();
     expect(await listAssets()).toEqual([]);
-    expect(storedProject().databaseSchemaVersion).toBe(19);
+    expect(storedProject().databaseSchemaVersion).toBe(20);
   });
 
   it("validates fields, provenance URL schemes, publication notes, and entity links", async () => {

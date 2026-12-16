@@ -91,6 +91,8 @@ id_type!(WorldRuleId, "world rule");
 id_type!(SocialResponseId, "social response");
 id_type!(MeaningRecordId, "meaning record");
 id_type!(VisualAssetId, "visual asset");
+id_type!(VisualBoardId, "visual board");
+id_type!(VisualBoardItemId, "visual board item");
 
 #[cfg(test)]
 mod tests {
