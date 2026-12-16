@@ -218,8 +218,11 @@ provider is implemented.
   automatic call or edit; ADR 0040 and [`phase-6.3-plan.md`](phase-6.3-plan.md).
 - 6.4 **External provider adapters with per-transfer consent — planned:** replaceable adapters,
   explicit scope and approval, secrets outside project folders, no telemetry.
-- 6.5 **Revision-aware advisory notes with citations — planned:** anchored to committed
-  revisions and records, stale handling, author decisions, no automatic edits.
+- 6.5 **Revision-aware advisory notes with citations — delivered:** schema 24 `advisory_notes`
+  and `advisory_note_anchors`, template v2 cited output, **Review → Advisory notes**, fail-closed
+  manuscript/record freshness, Copy/Intentional/Dismiss/Reopen decisions, dismissal cascade, no
+  automatic edits; ADR 0041 and [`phase-6.5-plan.md`](phase-6.5-plan.md).
+- 6.5 legacy note: **Revision-aware advisory notes with citations — delivered.**
 - 6.6 **Contextual prose/style checks and cliché guidance — planned:** style-profile and
   scope-aware observations, no automatic trope defect or objective quality score.
 - 6.7 **Context-grounded creative analysis — planned:** multi-dimensional exploratory analysis

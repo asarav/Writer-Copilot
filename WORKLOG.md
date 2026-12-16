@@ -4,6 +4,29 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-16 — Phase 6.5 revision-aware advisory notes
+
+- **Schema 24:** migration `0024_advisory_notes.sql` adds `advisory_notes` and
+  `advisory_note_anchors` (exactly-one-kind check, cascading run/suggestion/note links, project
+  indexes, snapshot excerpts and SHA-256 block hashes); manifest stays 1; pre-migration backup.
+- **Core:** DTOs and commands `list_advisory_notes` and `set_advisory_note_status`; template v2
+  deterministic `[C#]` citation catalog carried only in memory; pure bounded parser with citation
+  stripping and fallback; notes/anchor transactional insert on run completion; fail-closed
+  manuscript/record freshness with memoized lookups; decisions, audit metadata only, and raw
+  draft dismissal cascade preserving intentional notes; no manuscript or canon mutation.
+- **Contracts, mock, UI:** generated contracts include Advisory* types and
+  `LocalAssistantSuggestion.advisoryNoteCount`; modular mock parity in
+  `src/lib/mock/advisory-notes.ts` with schema 23→24 defaults; **Review → Advisory notes** fifth
+  section with filters, source cards, Copy, Open passage/record, Mark intentional, Dismiss,
+  Reopen, and stale-source disabling; Local draft note count/link and no-citation message.
+- **UX audit fixes:** platform-aware `modShortcut("Enter")` save hints in all eight dialogs and
+  clarified Context preview privacy copy about opt-in loopback Local drafts; Terms glossary adds
+  Local draft and Advisory note.
+- **Docs/tests:** ADR 0041, `phase-6.5-plan.md`, `components/advisory-notes.md`, plus data-model,
+  local assistant, context preview, editorial brief, roadmap, traceability, deferred register,
+  product assessment, README, and handoff updates. Rust, mock, RTL, Playwright, and axe coverage;
+  split of `mock-backend.ts` recorded as deferred with an explicit trigger.
+
 ## 2026-12-16 — Phase 6.3 opt-in local model runtime
 
 ### Delivered

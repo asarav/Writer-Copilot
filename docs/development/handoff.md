@@ -162,9 +162,12 @@ schema change, no provider calls). Phase 6.2 delivers the scoped deterministic c
 in **Review** → **Context preview** (ADR 0039, no schema change, no provider calls). Phase 6.3 is
 delivered in [`phase-6.3-plan.md`](../planning/phase-6.3-plan.md): opt-in loopback-only local
 assistant with schema 23 provenance, versioned templates, a **Local assistant** settings
-dialog, and an untrusted **Local draft** panel with Copy and Dismiss only (ADR 0040). ADR 0007
-fixes the provider/consent boundary and enables no external provider; later external provider
-slices are planned in [`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md). PDF, EPUB, freeform board layout,
+dialog, and an untrusted **Local draft** panel with Copy and Dismiss only (ADR 0040). Phase 6.5 is
+delivered in [`phase-6.5-plan.md`](../planning/phase-6.5-plan.md): schema 24 cited advisory notes
+with fail-closed manuscript/record anchors, template v2 structured output, **Review → Advisory
+notes** decisions, and no automatic edits (ADR 0041). ADR 0007 fixes the provider/consent boundary
+and enables no external provider; later external provider slices are planned in
+[`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md). PDF, EPUB, freeform board layout,
 external model or generative AI, and native Windows smoke/performance CI remain deferred. See
 [`docs/planning/product-assessment.md`](../planning/product-assessment.md) and
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
@@ -173,10 +176,11 @@ external model or generative AI, and native Windows smoke/performance CI remain 
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
 2. Keep the delivered product gap slices, Phase 6.1 editorial brief, Phase 6.2 context preview,
-   and Phase 6.3 opt-in local assistant stable, and follow the remaining triggers in
-   [`docs/planning/deferred-work.md`](../planning/deferred-work.md): start Phase 6.5 cited
-   advisory notes on the local runtime, keep external provider work (Phase 6.4) behind a
-   recorded human license/privacy review, ADR 0007 consent, and a separate plan, defer PDF/EPUB
+   Phase 6.3 opt-in local assistant, and Phase 6.5 cited advisory notes stable, and follow the
+   remaining triggers in [`docs/planning/deferred-work.md`](../planning/deferred-work.md):
+   continue with Phase 6.6–6.8 local-first intelligence, keep external provider work (Phase 6.4)
+   behind a recorded human license/privacy review, ADR 0007 consent, and a separate plan, defer
+   PDF/EPUB
    to Publication Studio,
    freeform board layout behind a layout ADR, and native Windows smoke/performance CI to a
    dedicated runner. Keep Phase 5.5 retrieved image providers and VZ-004/VZ-005 deferred until

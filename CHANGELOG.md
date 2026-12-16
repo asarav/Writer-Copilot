@@ -8,6 +8,17 @@ versioning once public releases begin.
 
 ### Added
 
+- Phase 6.5 revision-aware advisory notes (2026-12-16): schema 24 `advisory_notes` and
+  `advisory_note_anchors` with cascading provenance and fail-closed manuscript revision/block
+  hash or active-record freshness; version 2 local drafts with deterministic `[C#]` citation
+  labels and bounded `NOTE/OBSERVATION/SUGGESTION/SOURCES` parsing that ignores uncited or
+  non-anchorable output; commands `list_advisory_notes` and `set_advisory_note_status` with
+  id/status-only audit, dismissal cascade preserving intentional notes, and no manuscript or canon
+  mutation; **Review → Advisory notes** fifth section with Open/Intentional/Dismissed filters,
+  source cards, Copy, Open passage/record, Mark intentional, Dismiss, and Reopen; Local draft
+  note count/link; mock parity in `lib/mock/advisory-notes.ts`; platform-aware Ctrl/Cmd+Enter
+  hints in eight dialogs and clarified Context preview privacy copy. No external provider, no
+  automatic edit.
 - Phase 6.3 opt-in local assistant (2026-12-16): app-level `localAssistant` settings in
   `state.json` (off by default, loopback plain HTTP only, bounded context/timeout/output limits)
   and per-project allow permission; schema 23 migration `0023_local_assistant.sql` adding

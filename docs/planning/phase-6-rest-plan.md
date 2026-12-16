@@ -1,7 +1,7 @@
 # Phase 6 Rest Plan: Optional Editorial Intelligence Beyond the Deterministic Brief
 
 - **Date:** 2026-12-16
-- **Status:** planned; 6.1 and 6.2 delivered
+- **Status:** planned; 6.1–6.3 and 6.5 delivered
 - **Boundary:** ADR 0007 (provider and consent boundary), ADR 0035 (signals), ADR 0038 (brief)
 - **Goal:** add optional, citation-backed editorial assistance on top of the deterministic
   workspace without changing the offline core or editing author content silently.
@@ -18,7 +18,7 @@ No provider is enabled today; Phase 6.1's brief is deterministic and read-only.
 | 6.2   | Scoped context package read model and preview (delivered) | ADR 0007, ADR 0038, ADR 0039 | none      | no              |
 | 6.3   | Local model runtime and provider registry, opt-in         | ADR 0007, 6.2                | likely 23 | local only      |
 | 6.4   | External provider adapters with per-transfer consent      | 6.3, license review          | maybe 23  | optional        |
-| 6.5   | Revision-aware advisory notes with citations              | 6.2–6.3                      | 23+       | local first     |
+| 6.5   | Revision-aware advisory notes with citations (delivered)  | 6.2–6.3                      | 24        | local only      |
 | 6.6   | Contextual prose/style checks and cliché guidance         | 6.5, style profile           | maybe     | local first     |
 | 6.7   | Context-grounded creative analysis                        | 6.5                          | maybe     | local first     |
 | 6.8   | Optional research workspace with provenance               | 6.1, consent boundary        | 23+       | optional        |
@@ -97,7 +97,12 @@ call by default.
 - Trigger: only after 6.3 is stable, a human license/privacy review is recorded, and provider
   setup UX is designed. No vendor is chosen by this plan.
 
-## 6.5 Revision-aware advisory notes with citations
+## 6.5 Revision-aware advisory notes with citations — delivered
+
+Delivered in [`phase-6.5-plan.md`](phase-6.5-plan.md) with ADR 0041 and schema 24. Templates
+v2 request cited `NOTE / OBSERVATION / SUGGESTION / SOURCES` output; **Review → Advisory notes**
+shows source cards, fail-closed staleness, Copy/Dismiss/Intentional/Reopen decisions, and no
+automatic edits. **Local draft** links to extracted notes and explains when citations are absent.
 
 **Purpose:** turn model output into useful editorial notes without lowering author control.
 
@@ -152,7 +157,7 @@ call by default.
 
 ## Immediate next slice recommendation
 
-Phase 6.3 is delivered. Start **Phase 6.5 revision-aware advisory notes with citations** next:
+Phase 6.3 and Phase 6.5 are delivered. Keep Phase 6.4 gated and continue with local-first 6.6–6.8:
 attach local drafts to committed revisions and records with excerpt hashes, stale handling,
 and explicit author decisions. External provider adapters (Phase 6.4) stay gated on a recorded
 human license/privacy review, provider setup UX, and a separate plan under ADR 0007; later

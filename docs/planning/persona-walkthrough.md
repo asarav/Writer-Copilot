@@ -103,6 +103,26 @@ it. It fixed these additional issues:
 | Start here step 5 and “Select all eligible” wording were misleading                   | Conditional step 5 copy; **Select all shown**                                                                                  |
 | Editor footer wrapped at 760 px                                                       | Hide duplicate word count below 768 px and shortcut hint below 1024 px                                                         |
 
+## Author audit follow-up (2026-12-16)
+
+A follow-up code and browser-test review of the author journeys (first run, writing loop,
+Project desk views, Review/local draft) confirmed two concrete issues and one documentation gap:
+
+- **Platform shortcut hints:** eight dialogs (characters, knowledge, local assistant settings,
+  social responses, visual assets, visual boards, world rules, world transitions) showed literal
+  `Ctrl/Cmd+Enter` text instead of the platform-aware shortcut label. All now use
+  `modShortcut("Enter")`; RTL assertions were updated.
+- **Privacy wording:** Context preview said "No content leaves this device." without naming the
+  opt-in loopback Local draft panel. The copy now states that nothing leaves the device unless
+  the author enables and runs the optional Local draft panel against a loopback address.
+- **Learning curve:** the Terms glossary now defines **Local draft** and **Advisory note** so the
+  Review section is understandable without reading developer docs.
+
+Verification used the existing Vite mock at `http://localhost:1420` through Playwright Chromium
+(desktop widths 1440×1000, 1280×800, 760×900) and RTL. No console errors, non-loopback requests,
+clipping, contrast, or focus regressions were found beyond these items; novices still benefit
+from the Start here card and Terms glossary.
+
 ## Verification
 
 - Five persona scenarios ran through the browser preview in Chromium at 1440×1000.

@@ -39,11 +39,11 @@
 
 ## Remaining gaps
 
-1. **Intelligence depth.** Phase 6.3 delivers an opt-in loopback-only local draft panel with
-   four versioned templates, bounded/cancellable runs, provenance, and Copy/Dismiss, but output
-   is still unanchored plain text. There are no citation-backed advisory notes anchored to
-   committed revisions and records, no contextual cliché/trope guidance, no creative
-   exploration, and no external provider or per-transfer consent UI. ADR 0007 defines that
+1. **Intelligence depth.** Phase 6.3 delivers an opt-in loopbac loopback-only local draft panel with four versioned templates, bounded/cancellable runs,
+   provenance, and Copy/Dismiss. Phase 6.5 adds **Review → Advisory notes** with schema 24 cited
+   notes, fail-closed manuscript/record freshness, source passage jumps, and
+   intentional/dismissed/reopen decisions. There is still no contextual cliché/trope guidance,
+   creative exploration, or external provider or per-transfer consent UI. ADR 0007 defines that
    boundary; Phase 6.4 still needs a human license/privacy review and provider setup UX.
 2. **Publication Studio.** PDF and EPUB export, TOC/glossary/summary/synopsis/blurb generation,
    front/back matter, cover composition, and print preflight remain unimplemented. Export is
@@ -65,11 +65,12 @@
 
 ## Recommended next order
 
-1. **Phase 6.5 revision-aware advisory notes with citations.** Turn Phase 6.3 local drafts into
-   anchored notes tied to committed revisions and records with excerpt hashes, stale handling,
-   explicit author decisions, and no automatic manuscript or canon edits. Do Phase 6.4 external
+1. **Phase 6.5 revision-aware advisory notes with citations — delivered.** Local drafts now
+   produce schema 24 cited notes in **Review → Advisory notes** with fail-closed staleness and
+   explicit decisions. Next: 6.6 contextual prose/style checks and cliché guidance on the local
+   runtime, then 6.7 creative analysis and 6.8 optional research workspace. Do Phase 6.4 external
    providers only after a recorded human license/privacy review, provider setup UX, and a
-   separate consent-gated plan under ADR 0007; later 6.6–6.8 slices follow.
+   separate consent-gated plan under ADR 0007.
 2. **Publication export slice.** Add PDF/EPUB generation with explicit layout/font/preflight
    constraints after the intelligence boundary is stable, or in parallel if a publication-focused
    milestone is chosen.

@@ -158,6 +158,13 @@ context preview, and the delivered Phase 6.3 opt-in local assistant**:
   provider, automatic call, secret in project data, or automatic edit; see
   [`phase-6.3-plan.md`](docs/planning/phase-6.3-plan.md) and
   [`local-assistant.md`](docs/components/local-assistant.md).
+- **Advisory notes (Phase 6.5, delivered; ADR 0041):** template v2 local drafts extract cited
+  notes linked to committed manuscript blocks or active records with fail-closed staleness.
+  **Review** → **Advisory notes** is a fifth Review section with Open/Intentional/Dismissed
+  filters, source cards, Copy, Open passage, Mark intentional, Dismiss, and Reopen. Schema 24;
+  no Apply/insert action, external provider, or automatic manuscript/canon edit; see
+  [`phase-6.5-plan.md`](docs/planning/phase-6.5-plan.md) and
+  [`advisory-notes.md`](docs/components/advisory-notes.md).
 - **Visual library filter cleanup:** the Visuals library filters are compact labeled Type, Rights,
   and Canon selects with counts, keeping search, reset, and result summary without pushing the
   gallery below the fold.
@@ -235,7 +242,9 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/planning/phase-6.2-plan.md`](docs/planning/phase-6.2-plan.md): delivered scoped context preview plan and verification.
 - [`docs/components/local-assistant.md`](docs/components/local-assistant.md): local assistant settings, permissions, loopback runtime, schema 23 provenance, templates, and Local draft panel.
 - [`docs/planning/phase-6.3-plan.md`](docs/planning/phase-6.3-plan.md): delivered opt-in local model runtime plan and verification.
-- [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md): planned Phase 6.4–6.8 external provider consent, cited notes, and advisory intelligence slices.
+- [`docs/components/advisory-notes.md`](docs/components/advisory-notes.md): cited advisory notes, schema 24 anchors, staleness, and Review surface.
+- [`docs/planning/phase-6.5-plan.md`](docs/planning/phase-6.5-plan.md): delivered revision-aware advisory notes plan and verification.
+- [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md): planned Phase 6.4 and 6.6–6.8 external provider consent and advisory intelligence slices.
 - [`docs/components/record-search-and-learning.md`](docs/components/record-search-and-learning.md): record search bounds, Start here card, and Terms glossary.
 - [`docs/components/batch-review.md`](docs/components/batch-review.md): batch outcomes, skip reasons, and audit behavior.
 - [`docs/modules/writing-studio.md`](docs/modules/writing-studio.md): manuscript editing, project organization, imports, revisions, and exports.

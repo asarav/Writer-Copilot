@@ -8,8 +8,8 @@ repository. Tool-specific files under `.github/`, `.cline/`, `.cursor/`, `.kilo/
 ## Project
 
 Writer Copilot is a local-first, open-source creative environment for fiction writers. The current
-implementation covers milestones M0–M3, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4, and the 2026-12-16
-product gap slices: engineering
+implementation covers milestones M0–M3, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4, 6.1–6.3, 6.5, and
+the 2026-12-16 product gap slices: engineering
 foundation, project lifecycle, the writing core (editor, recovery drafts, append-only revisions,
 snapshots, restore, basic diff), document archival and ordering, in-editor find/replace, offline
 search, manuscript import/export, entities and aliases, facts and evidence, relationships,
@@ -70,7 +70,10 @@ change, no provider calls). Phase 6.2 delivers the scoped deterministic context 
 delivered in [`phase-6.3-plan.md`](docs/planning/phase-6.3-plan.md): opt-in, loopback-only local
 model drafts, schema 23 provenance, versioned templates, a **Local assistant** settings dialog,
 and an untrusted **Local draft** panel with Copy and Dismiss only; no automatic call or edit
-(ADR 0040). ADR 0007 fixes the provider/consent boundary and enables no external provider;
+(ADR 0040). Phase 6.5 is delivered in [`phase-6.5-plan.md`](docs/planning/phase-6.5-plan.md):
+schema 24 cited advisory notes with fail-closed manuscript/record anchors, template v2
+structured output, and **Review → Advisory notes** decisions (ADR 0041). ADR 0007 fixes the
+provider/consent boundary and enables no external provider;
 later external provider slices are planned in
 [`phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md). See
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md)
