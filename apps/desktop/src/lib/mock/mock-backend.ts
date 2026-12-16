@@ -20,7 +20,10 @@ import type {
   SplitChapterResult,
   CommitRevisionInput,
   CommittedBlocks,
+  ContextPackage,
   ContextPackageInput,
+  LocalAssistantSettings,
+  StartLocalAssistantRunInput,
   ContinuityFinding,
   ContinuityFindingList,
   CreateBookInput,
@@ -233,6 +236,13 @@ import {
 import { getMockCanonReviewSummary, listMockCanonReviewItems } from "@/lib/mock/canon";
 import { buildMockEditorialBrief } from "@/lib/mock/editorial-brief";
 import { buildMockContextPackage } from "@/lib/mock/context-package";
+import {
+  MockLocalAssistant,
+  defaultLocalAssistantSettings,
+  migrateMockLocalAssistant,
+  type MockIntelligenceRun,
+  type MockIntelligenceSuggestion,
+} from "@/lib/mock/local-assistant";
 import {
   getMockVisualAssetContent,
   importMockVisualAsset,
@@ -554,12 +564,16 @@ interface MockProject {
   dialogueAttributions: DialogueAttribution[];
   continuityFindings: MockContinuityFinding[];
   editorialSignals: MockEditorialSignal[];
+  localAssistantPermission: { allowed: boolean; updatedAt: string } | null;
+  intelligenceRuns: MockIntelligenceRun[];
+  intelligenceSuggestions: MockIntelligenceSuggestion[];
 }
 
 interface MockState {
   version: 1;
   currentId: string | null;
   projects: MockProject[];
+  localAssistantSettings: LocalAssistantSettings;
 }
 
 function now(): string {
@@ -808,7 +822,7 @@ function seedProject(): MockProject {
     name: "The Cartographer's Daughter",
     path: `${DEFAULT_PARENT}/The Cartographer's Daughter`,
     schemaVersion: 1,
-    databaseSchemaVersion: 22,
+    databaseSchemaVersion: 23,
     createdAt,
     updatedAt: createdAt,
     lastOpenedAt: createdAt,
@@ -869,6 +883,9 @@ function seedProject(): MockProject {
     dialogueAttributions: [],
     continuityFindings: [],
     editorialSignals: [],
+    localAssistantPermission: null,
+    intelligenceRuns: [],
+    intelligenceSuggestions: [],
   };
   ensureMockNarrativeDefaults(project);
   seedMockVisualAssets(project);
@@ -933,6 +950,7 @@ function initialState(): MockState {
     version: 1,
     currentId: null,
     projects: [seedProject()],
+    localAssistantSettings: defaultLocalAssistantSettings(),
   };
 }
 
@@ -942,6 +960,8 @@ function loadState(): MockState {
     if (!stored) return initialState();
     const parsed = JSON.parse(stored) as MockState;
     if (parsed.version !== 1 || !Array.isArray(parsed.projects)) return initialState();
+    parsed.localAssistantSettings =
+      parsed.localAssistantSettings ?? defaultLocalAssistantSettings();
     for (const project of parsed.projects) {
       project.archived ??= [];
       project.entities ??= [];
@@ -971,7 +991,8 @@ function loadState(): MockState {
       migrateMockVisualAssets(project);
       migrateMockVisualBoards(project);
       migrateMockLocationMap(project);
-      project.databaseSchemaVersion = Math.max(project.databaseSchemaVersion ?? 22, 22);
+      migrateMockLocalAssistant(project);
+      project.databaseSchemaVersion = Math.max(project.databaseSchemaVersion ?? 23, 23);
     }
     return parsed;
   } catch {
@@ -1819,9 +1840,85 @@ function validateOrder(order: {
 
 class MockBackend {
   private state: MockState;
+  private readonly assistant: MockLocalAssistant;
 
   constructor() {
     this.state = loadState();
+    this.assistant = new MockLocalAssistant({
+      settings: () => this.state.localAssistantSettings,
+      saveSettings: (settings) => {
+        this.state.localAssistantSettings = settings;
+        this.save();
+      },
+      currentProject: () => this.currentProject,
+      save: () => this.save(),
+      buildContextPackage: (input) => this.buildContextPackage(input),
+    });
+  }
+
+  private buildContextPackage(input: ContextPackageInput): ContextPackage {
+    const project = this.currentProject;
+    const structure = mockNarrativeStructure(project);
+    const storyMap = this.storyMap(project);
+    const canon = getMockCanonReviewSummary(project, (entry) => this.mockEvidence(project, entry));
+    const evidence = (entry: MockFactEvidence) => this.mockEvidence(project, entry);
+    const entityDetails = storyMap.entities.map((summary) => {
+      const entity = project.entities.find((entry) => entry.id === summary.id);
+      if (!entity) {
+        throw new IpcError("validation_error", "That entity no longer exists in this project.");
+      }
+      return this.mockEntityDetail(project, entity);
+    });
+    const characterProfiles = [];
+    const characterStates = [];
+    const characterKnowledge = [];
+    for (const summary of storyMap.entities) {
+      if (summary.kind !== "character") continue;
+      const profile = getMockCharacterProfile(project, summary.id, evidence);
+      if (profile) characterProfiles.push(profile);
+      characterStates.push(...listMockCharacterStates(project, summary.id, evidence));
+      characterKnowledge.push(...listMockCharacterKnowledge(project, summary.id, evidence));
+    }
+    const openContinuity = listMockContinuity(project, {
+      status: "open",
+      limit: 100,
+      offset: 0,
+    } as ListContinuityFindingsInput);
+    const allContinuity = listMockContinuity(project, {
+      limit: 1,
+    } as ListContinuityFindingsInput);
+    const signals = this.invoke("list_editorial_signals", {
+      input: {},
+    }) as EditorialSignalList;
+    return buildMockContextPackage(
+      {
+        projectId: project.id,
+        documents: project.documents,
+        archivedDocuments: project.archived.map((entry) => ({ id: entry.document.id })),
+        books: project.books,
+        revisions: project.revisions,
+        revisionContent: project.revisionContent,
+        draftDocumentIds: Object.keys(project.drafts),
+        styleProfile: project.styleProfile,
+        brief: buildMockEditorialBrief(project, canon.counts),
+        frames: structure.frames,
+        timelines: structure.timelines,
+        defaultFrameId: structure.defaultFrameId,
+        entityDetails,
+        relationships: storyMap.relationships,
+        scenes: storyMap.scenes,
+        events: storyMap.events,
+        characterProfiles,
+        characterStates,
+        characterKnowledge,
+        readerReveals: listMockReaderReveals(project),
+        meaningRecords: listMockMeaningRecords(project, evidence),
+        continuityOpen: openContinuity.items,
+        continuityResolvedCount: allContinuity.counts.confirmed + allContinuity.counts.dismissed,
+        signals: signals.items,
+      },
+      input,
+    );
   }
 
   private save() {
@@ -2464,7 +2561,7 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
-          databaseSchemaVersion: 22,
+          databaseSchemaVersion: 23,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,
@@ -2503,6 +2600,9 @@ class MockBackend {
           dialogueAttributions: [],
           continuityFindings: [],
           editorialSignals: [],
+          localAssistantPermission: null,
+          intelligenceRuns: [],
+          intelligenceSuggestions: [],
         };
         ensureMockNarrativeDefaults(project);
         this.state.projects.push(project);
@@ -2857,7 +2957,7 @@ class MockBackend {
           projectId: existing?.id ?? id(),
           name,
           schemaVersion: 1,
-          databaseSchemaVersion: existing?.databaseSchemaVersion ?? 22,
+          databaseSchemaVersion: existing?.databaseSchemaVersion ?? 23,
           compatible: true,
           documentCount: existing?.documents.length ?? 0,
           entityCount: existing?.entities.length ?? 0,
@@ -2891,7 +2991,7 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
-          databaseSchemaVersion: 22,
+          databaseSchemaVersion: 23,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,
@@ -2930,6 +3030,9 @@ class MockBackend {
           dialogueAttributions: [],
           continuityFindings: [],
           editorialSignals: [],
+          localAssistantPermission: null,
+          intelligenceRuns: [],
+          intelligenceSuggestions: [],
         };
         ensureMockNarrativeDefaults(project);
         this.state.projects.push(project);
@@ -2950,71 +3053,7 @@ class MockBackend {
       }
       case "get_context_package": {
         const { input } = args as { input: ContextPackageInput };
-        const project = this.currentProject;
-        const structure = mockNarrativeStructure(project);
-        const storyMap = this.storyMap(project);
-        const canon = getMockCanonReviewSummary(project, (entry) =>
-          this.mockEvidence(project, entry),
-        );
-        const evidence = (entry: MockFactEvidence) => this.mockEvidence(project, entry);
-        const entityDetails = storyMap.entities.map((summary) => {
-          const entity = project.entities.find((entry) => entry.id === summary.id);
-          if (!entity) {
-            throw new IpcError("validation_error", "That entity no longer exists in this project.");
-          }
-          return this.mockEntityDetail(project, entity);
-        });
-        const characterProfiles = [];
-        const characterStates = [];
-        const characterKnowledge = [];
-        for (const summary of storyMap.entities) {
-          if (summary.kind !== "character") continue;
-          const profile = getMockCharacterProfile(project, summary.id, evidence);
-          if (profile) characterProfiles.push(profile);
-          characterStates.push(...listMockCharacterStates(project, summary.id, evidence));
-          characterKnowledge.push(...listMockCharacterKnowledge(project, summary.id, evidence));
-        }
-        const openContinuity = listMockContinuity(project, {
-          status: "open",
-          limit: 100,
-          offset: 0,
-        } as ListContinuityFindingsInput);
-        const allContinuity = listMockContinuity(project, {
-          limit: 1,
-        } as ListContinuityFindingsInput);
-        const signals = this.invoke("list_editorial_signals", {
-          input: {},
-        }) as EditorialSignalList;
-        return buildMockContextPackage(
-          {
-            projectId: project.id,
-            documents: project.documents,
-            archivedDocuments: project.archived.map((entry) => ({ id: entry.document.id })),
-            books: project.books,
-            revisions: project.revisions,
-            revisionContent: project.revisionContent,
-            draftDocumentIds: Object.keys(project.drafts),
-            styleProfile: project.styleProfile,
-            brief: buildMockEditorialBrief(project, canon.counts),
-            frames: structure.frames,
-            timelines: structure.timelines,
-            defaultFrameId: structure.defaultFrameId,
-            entityDetails,
-            relationships: storyMap.relationships,
-            scenes: storyMap.scenes,
-            events: storyMap.events,
-            characterProfiles,
-            characterStates,
-            characterKnowledge,
-            readerReveals: listMockReaderReveals(project),
-            meaningRecords: listMockMeaningRecords(project, evidence),
-            continuityOpen: openContinuity.items,
-            continuityResolvedCount:
-              allContinuity.counts.confirmed + allContinuity.counts.dismissed,
-            signals: signals.items,
-          },
-          input,
-        );
+        return this.buildContextPackage(input);
       }
       case "scan_editorial_signals": {
         const project = this.currentProject;
@@ -6085,6 +6124,37 @@ class MockBackend {
           revisionNumber: revision.revisionNumber,
           blocks,
         } satisfies CommittedBlocks;
+      }
+      case "get_local_assistant_settings":
+        return this.assistant.getSettings();
+      case "save_local_assistant_settings": {
+        const { settings } = args as { settings: LocalAssistantSettings };
+        return this.assistant.saveSettings(settings);
+      }
+      case "get_project_local_assistant_permission":
+        return this.assistant.getPermission();
+      case "set_project_local_assistant_permission": {
+        const { allowed } = args as { allowed: boolean };
+        return this.assistant.setPermission(allowed);
+      }
+      case "list_local_assistant_templates":
+        return this.assistant.listTemplates();
+      case "start_local_assistant_run": {
+        const { input } = args as { input: StartLocalAssistantRunInput };
+        return this.assistant.startRun(input);
+      }
+      case "cancel_local_assistant_run": {
+        const { runId } = args as { runId: string };
+        this.assistant.cancelRun(runId);
+        return null;
+      }
+      case "list_local_assistant_runs":
+        return this.assistant.listRuns();
+      case "list_local_assistant_suggestions":
+        return this.assistant.listSuggestions();
+      case "dismiss_local_assistant_suggestion": {
+        const { suggestionId } = args as { suggestionId: string };
+        return this.assistant.dismissSuggestion(suggestionId);
       }
       default:
         throw new IpcError("unknown_command", `The preview bridge does not implement ${command}.`);

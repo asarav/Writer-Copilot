@@ -1,7 +1,9 @@
 mod commands;
+mod local_runs;
 
 use std::sync::Arc;
 
+use local_runs::LocalRunManager;
 use tauri::Manager;
 use tracing_subscriber::EnvFilter;
 use writer_core::application::ProjectService;
@@ -24,6 +26,7 @@ pub fn run() {
                 env!("CARGO_PKG_VERSION"),
             )?);
             app.manage(service);
+            app.manage(Arc::new(LocalRunManager::new()));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -211,6 +214,16 @@ pub fn run() {
             commands::unlink_event_participant,
             commands::link_event_evidence,
             commands::unlink_event_evidence,
+            commands::get_local_assistant_settings,
+            commands::save_local_assistant_settings,
+            commands::get_project_local_assistant_permission,
+            commands::set_project_local_assistant_permission,
+            commands::list_local_assistant_templates,
+            commands::start_local_assistant_run,
+            commands::cancel_local_assistant_run,
+            commands::list_local_assistant_runs,
+            commands::list_local_assistant_suggestions,
+            commands::dismiss_local_assistant_suggestion,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Writer Copilot");

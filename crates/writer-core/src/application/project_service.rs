@@ -76,6 +76,7 @@ impl ProjectSession {
             _lock: lock,
         };
         session.ensure_narrative_defaults()?;
+        session.recover_interrupted_local_runs()?;
         if let Err(error) = session.ensure_search_index() {
             tracing::warn!(?error, "could not prepare the search index");
         }

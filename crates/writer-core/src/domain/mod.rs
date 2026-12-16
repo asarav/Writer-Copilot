@@ -6,6 +6,7 @@ pub mod entity_mentions;
 pub mod error;
 pub mod ids;
 pub mod knowledge;
+pub mod local_assistant;
 pub mod location_maps;
 pub mod manuscript;
 pub mod meaning;

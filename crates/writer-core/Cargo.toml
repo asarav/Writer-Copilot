@@ -24,6 +24,7 @@ tracing.workspace = true
 dunce.workspace = true
 zip.workspace = true
 quick-xml.workspace = true
+ureq.workspace = true
 tempfile.workspace = true
 ts-rs.workspace = true
 

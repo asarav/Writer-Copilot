@@ -11,6 +11,7 @@ mod editorial_signals;
 mod entity_mentions;
 mod global_store;
 mod import_export;
+mod local_assistant;
 mod location_maps;
 mod manuscript_service;
 mod meaning;
@@ -34,4 +35,5 @@ mod world_rules;
 mod world_transitions;
 
 pub use global_store::{GlobalStore, RecentProjectRecord};
+pub use local_assistant::{LocalPrompt, LocalRunFinish, PreparedLocalRun};
 pub use project_service::{ProjectService, ProjectSession};

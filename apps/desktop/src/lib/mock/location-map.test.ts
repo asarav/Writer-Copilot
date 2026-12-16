@@ -208,7 +208,7 @@ describe("location map mock parity", () => {
     ]);
   });
 
-  it("migrates schema 20 to schema 22 once, seeds only the demo, and preserves placements", async () => {
+  it("migrates schema 20 to schema 23 once, seeds only the demo, and preserves placements", async () => {
     const legacy = storedState();
     const legacyProject = legacy.projects.find(
       (entry) => entry.name === "The Cartographer's Daughter",
@@ -233,7 +233,7 @@ describe("location map mock parity", () => {
       "Saltmere",
       "The Inland Road",
     ]);
-    expect(storedDemo().databaseSchemaVersion).toBe(22);
+    expect(storedDemo().databaseSchemaVersion).toBe(23);
 
     await invoke("save_location_map_placement", {
       input: { entityId: STORY_GRAPH_IDS.inlandRoad, regionLabel: "The coast" },
@@ -251,7 +251,7 @@ describe("location map mock parity", () => {
     });
     const emptyState = storedState();
     const emptyProject = emptyState.projects.find((entry) => entry.name === "Empty old book")!;
-    expect(emptyProject.databaseSchemaVersion).toBe(22);
+    expect(emptyProject.databaseSchemaVersion).toBe(23);
     expect(emptyProject.locationMapPlacements).toEqual([]);
     expect((await getMap()).locations).toEqual([]);
   });

@@ -7,6 +7,7 @@ use time::OffsetDateTime;
 
 use crate::domain::error::{CoreError, CoreResult};
 use crate::domain::project::now_rfc3339;
+use crate::dto::LocalAssistantSettings;
 use crate::infrastructure::filesystem::atomic_write_json;
 
 const GLOBAL_STATE_VERSION: u32 = 1;
@@ -28,6 +29,8 @@ pub struct RecentProjectRecord {
 struct GlobalStateFile {
     version: u32,
     recent_projects: Vec<RecentProjectRecord>,
+    #[serde(default)]
+    local_assistant: LocalAssistantSettings,
 }
 
 impl Default for GlobalStateFile {
@@ -35,6 +38,7 @@ impl Default for GlobalStateFile {
         Self {
             version: GLOBAL_STATE_VERSION,
             recent_projects: Vec::new(),
+            local_assistant: LocalAssistantSettings::default(),
         }
     }
 }
@@ -108,6 +112,28 @@ impl GlobalStore {
             .filter(|entry| entry.archived)
             .cloned()
             .collect())
+    }
+
+    pub fn assistant_settings(&self) -> CoreResult<LocalAssistantSettings> {
+        let state = self
+            .state
+            .lock()
+            .map_err(|_| CoreError::Internal("global state lock was poisoned".to_string()))?;
+        Ok(state.local_assistant.clone())
+    }
+
+    pub fn save_assistant_settings(
+        &self,
+        settings: LocalAssistantSettings,
+    ) -> CoreResult<LocalAssistantSettings> {
+        let mut state = self
+            .state
+            .lock()
+            .map_err(|_| CoreError::Internal("global state lock was poisoned".to_string()))?;
+        state.local_assistant = settings.clone();
+        state.version = GLOBAL_STATE_VERSION;
+        atomic_write_json(&self.path, &*state)?;
+        Ok(settings)
     }
 
     pub fn record_opened(&self, record: RecentProjectRecord) -> CoreResult<()> {
@@ -245,5 +271,47 @@ mod tests {
 
         let reloaded = GlobalStore::load(dir.path().join("state.json")).expect("reload");
         assert_eq!(reloaded.recent_projects().expect("recent").len(), 2);
+    }
+
+    #[test]
+    fn local_assistant_settings_default_off_and_persist() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("state.json");
+        let store = GlobalStore::load(path.clone()).expect("load store");
+        let defaults = store.assistant_settings().expect("defaults");
+        assert!(!defaults.enabled);
+        assert_eq!(defaults.context_limit_tokens, 8000);
+        assert_eq!(defaults.timeout_seconds, 30);
+        assert_eq!(defaults.max_output_tokens, 600);
+
+        let updated = LocalAssistantSettings {
+            enabled: true,
+            endpoint: "http://127.0.0.1:11434/v1/chat/completions".to_string(),
+            model: "qwen2.5:7b".to_string(),
+            ..LocalAssistantSettings::default()
+        };
+        store
+            .save_assistant_settings(updated.clone())
+            .expect("save settings");
+
+        let reloaded = GlobalStore::load(path).expect("reload");
+        assert_eq!(reloaded.assistant_settings().expect("settings"), updated);
+    }
+
+    #[test]
+    fn existing_state_without_assistant_fields_loads_with_defaults() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("state.json");
+        fs::write(
+            &path,
+            r#"{"version":1,"recentProjects":[{"id":"p1","name":"Book","path":"/tmp/book","lastOpenedAt":"2026-01-01T00:00:00Z"}]}"#,
+        )
+        .expect("write legacy state");
+        let store = GlobalStore::load(path).expect("load store");
+        assert_eq!(store.recent_projects().expect("recent").len(), 1);
+        let settings = store.assistant_settings().expect("settings");
+        assert!(!settings.enabled);
+        assert_eq!(settings.endpoint, "");
+        assert_eq!(settings.context_limit_tokens, 8000);
     }
 }

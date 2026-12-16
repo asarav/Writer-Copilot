@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import type {
   AddEntityAliasInput,
   BatchResolveContinuityFindingsInput,
@@ -23,6 +24,16 @@ import type {
   CommittedBlocks,
   ContextPackage,
   ContextPackageInput,
+  LocalAssistantChunkEvent,
+  LocalAssistantRunEvent,
+  LocalAssistantRunList,
+  LocalAssistantSettings,
+  LocalAssistantStarted,
+  LocalAssistantSuggestion,
+  LocalAssistantSuggestionList,
+  LocalAssistantTemplateList,
+  ProjectLocalAssistantPermission,
+  StartLocalAssistantRunInput,
   ContinuityFinding,
   ContinuityFindingList,
   CreateEntityInput,
@@ -268,6 +279,31 @@ interface CommandMap {
   };
   get_editorial_brief: { args: undefined; result: EditorialBrief };
   get_context_package: { args: { input: ContextPackageInput }; result: ContextPackage };
+  get_local_assistant_settings: { args: undefined; result: LocalAssistantSettings };
+  save_local_assistant_settings: {
+    args: { settings: LocalAssistantSettings };
+    result: LocalAssistantSettings;
+  };
+  get_project_local_assistant_permission: {
+    args: undefined;
+    result: ProjectLocalAssistantPermission;
+  };
+  set_project_local_assistant_permission: {
+    args: { allowed: boolean };
+    result: ProjectLocalAssistantPermission;
+  };
+  list_local_assistant_templates: { args: undefined; result: LocalAssistantTemplateList };
+  start_local_assistant_run: {
+    args: { input: StartLocalAssistantRunInput };
+    result: LocalAssistantStarted;
+  };
+  cancel_local_assistant_run: { args: { runId: string }; result: null };
+  list_local_assistant_runs: { args: undefined; result: LocalAssistantRunList };
+  list_local_assistant_suggestions: { args: undefined; result: LocalAssistantSuggestionList };
+  dismiss_local_assistant_suggestion: {
+    args: { suggestionId: string };
+    result: LocalAssistantSuggestion;
+  };
   scan_editorial_signals: { args: undefined; result: ScanEditorialSignalsResult };
   list_editorial_signals: {
     args: { input: ListEditorialSignalsInput };
@@ -576,6 +612,48 @@ export async function command<K extends keyof CommandMap>(
   }
 }
 
+export type LocalAssistantStreamEvent =
+  | { type: "chunk"; payload: LocalAssistantChunkEvent }
+  | { type: "complete"; payload: LocalAssistantRunEvent };
+
+export function subscribeLocalAssistantEvents(
+  handler: (event: LocalAssistantStreamEvent) => void,
+): () => void {
+  let disposed = false;
+  let unsubscribe: (() => void) | undefined;
+  if (isDesktop) {
+    void (async () => {
+      const unlistenChunk = await listen<LocalAssistantChunkEvent>(
+        "local-assistant-chunk",
+        (event) => handler({ type: "chunk", payload: event.payload }),
+      );
+      const unlistenComplete = await listen<LocalAssistantRunEvent>(
+        "local-assistant-complete",
+        (event) => handler({ type: "complete", payload: event.payload }),
+      );
+      if (disposed) {
+        unlistenChunk();
+        unlistenComplete();
+        return;
+      }
+      unsubscribe = () => {
+        unlistenChunk();
+        unlistenComplete();
+      };
+    })();
+  } else {
+    void import("@/lib/mock/local-assistant").then((module) => {
+      if (disposed) return;
+      unsubscribe = module.subscribeMockLocalAssistantEvents(handler);
+    });
+  }
+  return () => {
+    disposed = true;
+    unsubscribe?.();
+    unsubscribe = undefined;
+  };
+}
+
 export const queryKeys = {
   currentProject: ["current-project"] as const,
   recentProjects: ["recent-projects"] as const,
@@ -607,6 +685,13 @@ export const queryKeys = {
   editorialBrief: (projectId: string) => ["editorial-brief", projectId] as const,
   contextPackage: (projectId: string, input: ContextPackageInput) =>
     ["context-package", projectId, input] as const,
+  localAssistantSettings: ["local-assistant-settings"] as const,
+  localAssistantTemplates: ["local-assistant-templates"] as const,
+  localAssistantPermission: (projectId: string) =>
+    ["local-assistant-permission", projectId] as const,
+  localAssistantRuns: (projectId: string) => ["local-assistant-runs", projectId] as const,
+  localAssistantSuggestions: (projectId: string) =>
+    ["local-assistant-suggestions", projectId] as const,
   editorialSignals: (input: ListEditorialSignalsInput) => ["editorial-signals", input] as const,
   projectArchivePreview: (path: string) => ["project-archive-preview", path] as const,
   worldProfile: (entityId: string) => ["world-profile", entityId] as const,

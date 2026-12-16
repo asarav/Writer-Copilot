@@ -1,7 +1,9 @@
 use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 
-use tauri::Manager;
-use tauri::State;
+use crate::local_runs::LocalRunManager;
+use tauri::{Emitter, Manager, State};
+use writer_core::application::LocalRunFinish;
 use writer_core::application::ProjectService;
 use writer_core::domain::error::CoreResult;
 use writer_core::dto::{
@@ -24,10 +26,14 @@ use writer_core::dto::{
     LinkRelationshipEvidenceInput, LinkSceneParticipantInput, LinkSocialResponseEvidenceInput,
     LinkWorldProfileEvidenceInput, LinkWorldRuleEvidenceInput, LinkWorldTransitionEvidenceInput,
     ListCanonReviewItemsInput, ListContinuityFindingsInput, ListDialogueAttributionsInput,
-    ListEditorialSignalsInput, ListEntityMentionsInput, ListSceneEventProposalsInput, LocationMap,
-    LocationMapPlacement, MeaningRecord, MoveVisualBoardItemInput, NarrativeEvent, NarrativeFrame,
-    NarrativeStructure, NarrativeTimeline, ProjectArchiveExportResult, ProjectArchiveImportResult,
-    ProjectArchivePreview, ProjectHealth, ProjectStyleProfile, ProjectSummary, ReaderReveal,
+    ListEditorialSignalsInput, ListEntityMentionsInput, ListSceneEventProposalsInput,
+    LocalAssistantChunkEvent, LocalAssistantRunEvent, LocalAssistantRunList,
+    LocalAssistantRunStatus, LocalAssistantSettings, LocalAssistantStarted,
+    LocalAssistantSuggestion, LocalAssistantSuggestionList, LocalAssistantTemplateList,
+    LocationMap, LocationMapPlacement, MeaningRecord, MoveVisualBoardItemInput, NarrativeEvent,
+    NarrativeFrame, NarrativeStructure, NarrativeTimeline, ProjectArchiveExportResult,
+    ProjectArchiveImportResult, ProjectArchivePreview, ProjectHealth,
+    ProjectLocalAssistantPermission, ProjectStyleProfile, ProjectSummary, ReaderReveal,
     RecentProject, RelocateProjectInput, RenameDocumentInput, RenameProjectInput,
     ReorderDocumentInput, ResolveContinuityFindingInput, ResolveDialogueAttributionInput,
     ResolveEditorialSignalInput, ResolveEntityMentionInput, ResolveEventProposalInput,
@@ -43,13 +49,14 @@ use writer_core::dto::{
     ScanEditorialSignalsResult, ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene,
     SceneEventProposal, SceneEventProposalList, SearchIndexStatus, SearchInput, SearchRecordsInput,
     SearchRecordsResult, SearchResponse, SetVisualAssetLifecycleInput, SnapshotSummary,
-    SocialResponse, SplitChapterInput, SplitChapterResult, StoryMap, UpdateEntityInput,
-    UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput,
-    UpdateProjectStyleProfileInput, UpdateRelationshipInput, UpdateSceneInput,
-    UpdateVisualAssetInput, UpdateVisualBoardInput, UpdateVisualBoardItemInput,
+    SocialResponse, SplitChapterInput, SplitChapterResult, StartLocalAssistantRunInput, StoryMap,
+    UpdateEntityInput, UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput,
+    UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput, UpdateRelationshipInput,
+    UpdateSceneInput, UpdateVisualAssetInput, UpdateVisualBoardInput, UpdateVisualBoardItemInput,
     UpdateWorldProfileInput, VisualAsset, VisualAssetContent, VisualBoard, WorkspaceSnapshot,
     WorldProfile, WorldRule, WorldRuleSuggestion, WorldTransition,
 };
+use writer_core::infrastructure::local_runtime::{LocalStreamOutcome, stream_local_draft};
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
 where
@@ -2053,6 +2060,154 @@ pub async fn remove_visual_board_item(
 ) -> CommandResult<VisualBoard> {
     run(service, move |service| {
         service.with_session(|session| session.remove_visual_board_item(&item_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_local_assistant_settings(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<LocalAssistantSettings> {
+    run(service, |service| service.get_local_assistant_settings()).await
+}
+
+#[tauri::command]
+pub async fn save_local_assistant_settings(
+    service: State<'_, Arc<ProjectService>>,
+    settings: LocalAssistantSettings,
+) -> CommandResult<LocalAssistantSettings> {
+    run(service, move |service| {
+        service.save_local_assistant_settings(settings)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_project_local_assistant_permission(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<ProjectLocalAssistantPermission> {
+    run(service, |service| {
+        service.with_session(|session| session.project_local_assistant_permission())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn set_project_local_assistant_permission(
+    service: State<'_, Arc<ProjectService>>,
+    allowed: bool,
+) -> CommandResult<ProjectLocalAssistantPermission> {
+    run(service, move |service| {
+        service.with_session(|session| session.set_project_local_assistant_permission(allowed))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_local_assistant_templates(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<LocalAssistantTemplateList> {
+    run(service, |service| service.list_local_assistant_templates()).await
+}
+
+#[tauri::command]
+pub async fn start_local_assistant_run(
+    app: tauri::AppHandle,
+    service: State<'_, Arc<ProjectService>>,
+    runs: State<'_, Arc<LocalRunManager>>,
+    input: StartLocalAssistantRunInput,
+) -> CommandResult<LocalAssistantStarted> {
+    let service_arc = Arc::clone(service.inner());
+    let prepared = run(service, move |service| {
+        service.start_local_assistant_run(input)
+    })
+    .await?;
+    let cancel = Arc::new(AtomicBool::new(false));
+    let run_id = prepared.started.run_id.clone();
+    runs.register(run_id.clone(), Arc::clone(&cancel));
+    let manager = Arc::clone(runs.inner());
+    let app_handle = app.clone();
+    let started = prepared.started.clone();
+    // Detach the streaming task; it reports progress through Tauri events.
+    let _stream_task = tauri::async_runtime::spawn_blocking(move || {
+        let event_run_id = run_id.clone();
+        let mut on_delta = |delta: &str| {
+            let _ = app_handle.emit(
+                "local-assistant-chunk",
+                LocalAssistantChunkEvent {
+                    run_id: event_run_id.clone(),
+                    delta: delta.to_string(),
+                },
+            );
+        };
+        let finish = match stream_local_draft(&prepared.chat_request, &cancel, &mut on_delta) {
+            Ok(LocalStreamOutcome::Completed(content)) => LocalRunFinish::Completed(content),
+            Ok(LocalStreamOutcome::Cancelled) => LocalRunFinish::Cancelled,
+            Err(error) => LocalRunFinish::Failed {
+                code: error.code.to_string(),
+                message: error.message,
+            },
+        };
+        let event = match service_arc.with_session(|session| {
+            session.finish_local_assistant_run(&prepared.started.run_id, finish)
+        }) {
+            Ok(event) => event,
+            Err(error) => LocalAssistantRunEvent {
+                run_id: prepared.started.run_id.clone(),
+                status: LocalAssistantRunStatus::Failed,
+                suggestion: None,
+                error_code: Some(error.code().to_string()),
+                error_message: Some(error.to_string()),
+            },
+        };
+        let _ = app_handle.emit("local-assistant-complete", event);
+        manager.remove(&prepared.started.run_id);
+    });
+    Ok(started)
+}
+
+#[tauri::command]
+pub fn cancel_local_assistant_run(
+    runs: State<'_, Arc<LocalRunManager>>,
+    run_id: String,
+) -> CommandResult<()> {
+    if runs.cancel(&run_id) {
+        Ok(())
+    } else {
+        Err(CommandError::new(
+            "validation_error",
+            "That local draft is no longer running.",
+        ))
+    }
+}
+
+#[tauri::command]
+pub async fn list_local_assistant_runs(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<LocalAssistantRunList> {
+    run(service, |service| {
+        service.with_session(|session| session.list_local_assistant_runs())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_local_assistant_suggestions(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<LocalAssistantSuggestionList> {
+    run(service, |service| {
+        service.with_session(|session| session.list_local_assistant_suggestions())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn dismiss_local_assistant_suggestion(
+    service: State<'_, Arc<ProjectService>>,
+    suggestion_id: String,
+) -> CommandResult<LocalAssistantSuggestion> {
+    run(service, move |service| {
+        service.with_session(|session| session.dismiss_local_assistant_suggestion(&suggestion_id))
     })
     .await
 }

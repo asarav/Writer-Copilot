@@ -50,6 +50,9 @@ pub use entity_mentions::*;
 mod knowledge;
 pub use knowledge::*;
 
+mod local_assistant;
+pub use local_assistant::*;
+
 mod location_maps;
 pub use location_maps::*;
 
