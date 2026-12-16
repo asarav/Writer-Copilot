@@ -4,6 +4,27 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-16 — Author browser audit
+
+- **Method:** temporary Playwright Chromium automation against the running Vite mock at
+  `http://localhost:1420` across 1440×1000, 1280×800, and 760×900: first run/new project, writing
+  loop (draft/save/commit, split, search, Go to, shortcuts, keyboard save/close), all 10 Project
+  desk views through the View picker, and Review/Context preview/local assistant cancel/fail/
+  retry/copy/dismiss/notes across three widths. 246 evidence records; zero console/page errors and
+  zero non-loopback requests.
+- **Confirmed defect fixed:** Keyboard shortcuts dialog scrollable shortcut list at 1280×800 was
+  not keyboard-focusable (`scrollable-region-focusable`, serious). Added a focusable **Shortcut
+  list** region with visible focus outline; RTL checks `tabindex`, Playwright checks PageDown
+  scrolls the list, and axe checks the dialog at all three widths.
+- **Docs/screenshot:** refreshed `docs/screenshots/local-assistant.png` (cited draft, note handoff,
+  recent drafts), replaced the persona walkthrough audit section with the real browser evidence
+  and friction observations, updated captions. All 10 views and 5 Review sections: 0 px horizontal
+  overflow and 0 axe violations at all three widths.
+- **Verification:** `pnpm check` passed (253 Vitest tests plus Rust/clippy/format/agents checks);
+  `pnpm contracts:check` passed (309 types); `pnpm build` passed; `pnpm test:e2e` passed (116
+  passed, 1 skipped); `pnpm test:a11y` passed (36 passed, including Keyboard shortcuts at three
+  widths).
+
 ## 2026-12-16 — Phase 6.5 revision-aware advisory notes
 
 - **Schema 24:** migration `0024_advisory_notes.sql` adds `advisory_notes` and

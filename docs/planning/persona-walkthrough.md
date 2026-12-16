@@ -103,25 +103,111 @@ it. It fixed these additional issues:
 | Start here step 5 and “Select all eligible” wording were misleading                   | Conditional step 5 copy; **Select all shown**                                                                                  |
 | Editor footer wrapped at 760 px                                                       | Hide duplicate word count below 768 px and shortcut hint below 1024 px                                                         |
 
-## Author audit follow-up (2026-12-16)
+## Author browser audit (2026-12-16)
 
-A follow-up code and browser-test review of the author journeys (first run, writing loop,
-Project desk views, Review/local draft) confirmed two concrete issues and one documentation gap:
+A real browser pass ran against the existing Vite mock at `http://localhost:1420` (server left
+running) with temporary Playwright Chromium automation. Twelve journeys ran at **1440×1000,
+1280×800, and 760×900** — four journeys per viewport: first run, writing loop, all 10 Project desk
+views, and Review/Context preview/local assistant. The run recorded 246 structured measurements
+and assertions and temporary screenshots for each state. Every audit check reported zero console
+errors, zero page errors, and zero non-loopback requests.
 
-- **Platform shortcut hints:** eight dialogs (characters, knowledge, local assistant settings,
-  social responses, visual assets, visual boards, world rules, world transitions) showed literal
-  `Ctrl/Cmd+Enter` text instead of the platform-aware shortcut label. All now use
-  `modShortcut("Enter")`; RTL assertions were updated.
-- **Privacy wording:** Context preview said "No content leaves this device." without naming the
-  opt-in loopback Local draft panel. The copy now states that nothing leaves the device unless
-  the author enables and runs the optional Local draft panel against a loopback address.
-- **Learning curve:** the Terms glossary now defines **Local draft** and **Advisory note** so the
-  Review section is understandable without reading developer docs.
+### First run and learning curve (all three viewports)
 
-Verification used the existing Vite mock at `http://localhost:1420` through Playwright Chromium
-(desktop widths 1440×1000, 1280×800, 760×900) and RTL. No console errors, non-loopback requests,
-clipping, contrast, or focus regressions were found beyond these items; novices still benefit
-from the Start here card and Terms glossary.
+- Home showed the heading **Write the thing** with **New project** and **Open demo project**.
+  **New project** opened **Give the work a name.**, focused the **Project name** field, and showed
+  **Give the project a name first.** when submitted empty. The dialog fit inside the viewport at
+  all three sizes with no horizontal overflow or axe violations.
+- Creating **Audit Novel 1440**, **Audit Novel 1280**, and **Audit Novel 760** with location `~`
+  opened an empty workspace whose primary action was **Begin Chapter One**, with the copy “This
+  project is empty. Start a chapter — the desk will keep every version of it.” The next step is
+  clear.
+- **Project desk → Overview** showed the **Start here** card and **Terms**. Terms fit at all three
+  widths and included the new **Local draft** and **Advisory note** entries. No dialog clipped or
+  overflowed.
+
+### Writing loop (all three viewports)
+
+- Typed a new paragraph, observed **Draft saved**, clicked **Save revision**, and observed
+  **Revision 2 committed**.
+- **Split chapter…** opened from Overview with **The Salt Road continued** prefilled; renaming it
+  to **Audit Harbour** created the chapter and returned focus to the workspace.
+- Searching for `harbour` returned 2 committed-revision results (one from **Audit Harbour**).
+  `Ctrl+K` opened **Go to**, filtering `Timeline` showed the Timeline destination, and Enter opened
+  **Narrative structure → Timeline**. `?` opened **Keyboard shortcuts**; Escape closed it.
+- Keyboard-only dialog save was verified in **Local assistant settings** with `Ctrl+Enter`
+  (the visible hint read “Press Ctrl+Enter to save. Escape closes this dialog.”), and Escape closed
+  dialogs with focus kept inside the open dialog.
+
+### Project desk: all 10 views at all three viewports
+
+The **Jump to project view** picker selected each view in turn. At every viewport the active tab
+stayed inside the tab row, the dialog and panel stayed inside the viewport, and the document and
+panel horizontal overflow were both 0 px. axe (WCAG 2 A/AA) reported 0 violations for all 30
+view checks:
+
+| View                | 1440×1000            | 1280×800             | 760×900              |
+| ------------------- | -------------------- | -------------------- | -------------------- |
+| Overview            | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
+| Narrative structure | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
+| World rules         | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
+| Themes & tone       | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
+| Visuals             | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
+| Reveals             | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
+| Style profile       | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
+| Mentions            | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
+| Review              | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
+| Continuity          | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
+
+Repeated Tab from the open Overview kept focus inside the dialog and reached the view picker,
+Start here controls, Terms, canon/chapter actions, Local assistant settings, archive/import, and
+Rename/Duplicate/Relocate/Archive at all three widths. The tab row itself scrolls horizontally by
+design at narrow widths; the active tab stays visible and the picker lists every view.
+
+### Review, Context preview, and local assistant (all three viewports)
+
+- **Review** sections **Review queue, Editorial signals, Canon overview, Context preview, and
+  Advisory notes** were each opened at each width (15 checks): 0 px horizontal overflow and 0 axe
+  violations. The section switcher wrapped to two rows at 760px without clipping.
+- Context preview showed **No content leaves this device.** together with the clarification that
+  the optional Local draft panel sends nothing until the user runs it, then only to a loopback
+  address on this computer.
+- The local assistant flow verified the off state, settings permission, a cancelled run
+  (**Draft cancelled. No text was kept.**), an endpoint failure (**Could not reach the local
+  endpoint**) followed by **Retry**, the streamed untrusted draft, **Copy**, **Dismiss**, recent
+  draft statuses, the cited-note count, and **View advisory notes**. There was no Apply or Insert
+  button, and the mock never sent a non-loopback request.
+- `docs/screenshots/local-assistant.png` was refreshed at 1440×1000 from this run, showing the
+  template choice, untrusted cited draft, the “2 cited notes saved to Review → Advisory notes”
+  handoff with **View advisory notes**, and recent drafts.
+
+### Confirmed defect fixed
+
+**Keyboard shortcuts dialog at 1280×800:** the shortcut list was a scrollable region with no
+focusable content, so axe reported `scrollable-region-focusable` (serious) and keyboard users
+could not scroll the hidden lower shortcuts. Fixed by making the list a focusable **Shortcut
+list** region (`tabIndex={0}`) with the standard vermilion focus outline. Regression coverage:
+RTL checks the region and `tabindex`; `keyboard-shortcuts.spec.ts` focuses the list and verifies
+PageDown moves `scrollTop`; the accessibility spec now checks the dialog at 1440×1000, 1280×800,
+and 760×900. After the fix, all audits report 0 axe violations.
+
+The previously fixed platform-aware `Ctrl/Cmd+Enter` hints (eight dialogs), Context preview
+privacy wording, and glossary entries for **Local draft** and **Advisory note** were confirmed in
+this pass.
+
+### Friction and aesthetics observed (no code change)
+
+- On completion, the Local draft text begins below the Run button and needs a small scroll at
+  1440×1000 to read the whole draft and note handoff. It is announced through the live region; no
+  automatic scroll was added because auto-motion would fight the reduced-motion preference.
+- At 760×900 the top toolbar actions become icon-only (with accessible names and titles); the
+  sidebar keeps labeled **Go to…**, **Search manuscript**, **History & snapshots**, and
+  **Keyboard shortcuts** actions.
+- The project-created toast can briefly overlap the lower edge of the Terms dialog at 760×900.
+  It is transient, does not block any control, and cleared before the next action.
+- Warm paper, ink, and vermilion hierarchy held up in every view; long excerpts and Review
+  section buttons wrapped cleanly. axe color-contrast warnings seen while dialog entrance
+  animations were mid-flight disappeared once the animations settled, so they were not defects.
 
 ## Verification
 
@@ -129,3 +215,7 @@ from the Start here card and Terms glossary.
 - `pnpm check` passed after formatting.
 - Focused Playwright runs for `e2e/app.spec.ts` and `e2e/product-gaps.spec.ts` passed (11 tests).
 - The focused axe test for Start here, Terms, the split dialog, and record search passed.
+- The 2026-12-16 audit ran 12 Playwright journeys at 1440×1000, 1280×800, and 760×900 with
+  zero console errors, zero non-loopback requests, and zero axe violations after the Keyboard
+  shortcuts fix. `pnpm check`, `pnpm contracts:check`, `pnpm build`, `pnpm test:e2e`, and
+  `pnpm test:a11y` passed on the final change.

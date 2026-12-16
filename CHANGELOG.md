@@ -6,6 +6,13 @@ versioning once public releases begin.
 
 ## [Unreleased]
 
+### Fixed
+
+- Keyboard shortcuts dialog (2026-12-16): the scrollable shortcut list is now a focusable
+  **Shortcut list** region with a visible focus outline, so keyboard users can scroll the hidden
+  shortcuts at 1280×800 and 760×900; verified with RTL, Playwright PageDown, and axe at three
+  desktop sizes.
+
 ### Added
 
 - Phase 6.5 revision-aware advisory notes (2026-12-16): schema 24 `advisory_notes` and

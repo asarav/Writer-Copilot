@@ -6,7 +6,7 @@ loopback-only HTTP request, and streams untrusted advisory draft text into a pan
 Dismiss only. It never edits the manuscript, canon, review states, or revision files, and it
 makes no external request.
 
-![Local draft panel under Context preview with scope digest, template choice, untrusted draft, and recent drafts](../screenshots/local-assistant.png)
+![Local draft panel with template choice, untrusted cited draft, saved-note handoff, and recent drafts](../screenshots/local-assistant.png)
 
 ## Settings and permissions
 
