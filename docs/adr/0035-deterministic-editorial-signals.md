@@ -16,8 +16,8 @@ manuscript edits.
 
 - **Deterministic signals only.** Scan active committed revisions for long paragraphs, long
   sentences, repeated sentence openings, possible filler phrases, and chapter metrics (average
-  sentence length and dialogue share). Thresholds are fixed and versioned. No score claims
-  literary quality.
+  sentence length and dialogue share). Thresholds are fixed and versioned (ruleset version 1).
+  No score claims literary quality.
 - **Author control.** Signals cite document, revision, block, character range, and excerpt.
   Authors can mark a signal **Intentional** or **Dismissed**. Rescans keep terminal decisions and
   mark changed anchors stale. Scans and decisions never change manuscript text.
@@ -33,6 +33,7 @@ manuscript edits.
 
 ## Consequences
 
-- Mock parity mirrors the same rules and schema 21→22 migration.
+- Mock parity mirrors the same rules and schema version 22; the Rust migration test covers
+  schema 21→22 with its backup.
 - Future provider work can add an optional layer without changing these signals or the offline
   core.

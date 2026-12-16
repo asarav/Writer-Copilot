@@ -2433,14 +2433,19 @@ writing desk`). No release tag yet. `CHANGELOG.md` tracks unreleased changes.
 - `pnpm format`: clean.
 - `pnpm check`: passes (format check, ESLint, Tauri clippy with `-D warnings`, typecheck, Rust
   workspace tests, Vitest, and agent validation).
-- `pnpm test:rust`: **526 passed, 1 ignored** (130k search baseline).
-- `pnpm test:web`: **211 passed across 47 files**.
+- `pnpm test:rust`: **528 passed, 1 ignored** (130k search baseline).
+- `pnpm test:web`: **216 passed across 47 files**.
 - `pnpm contracts:check`: **274 types current**.
-- `pnpm build`: passes; main chunk 470.48 kB, editor chunk 424.66 kB, browser mock chunk
-  227.92 kB, entities drawer chunk 66.40 kB, Project dialog chunk 299.32 kB; no Vite >500 kB
+- `pnpm build`: passes; main chunk 470.74 kB, editor chunk 424.66 kB, browser mock chunk
+  228.15 kB, entities drawer chunk 66.40 kB, Project dialog chunk 299.32 kB; no Vite >500 kB
   warning.
-- `pnpm test:e2e`: **96 passed, 1 skipped** (opt-in 130k perf baseline).
+- `pnpm test:e2e`: **97 passed, 1 skipped** (opt-in 130k perf baseline).
 - `pnpm test:a11y`: **30 passed** with reduced motion.
+- Post-delivery plan audit: closed deferred-work drift, added explicit symlink/oversized archive and
+  missing-asset health tests, lifecycle collision and failure-recovery coverage, editorial ruleset
+  version audit metadata, mock open-project import refusal, and a working Overview import flow
+  that closes and reopens the current project around restore. Added RTL/Playwright/axe coverage
+  for archive and DOCX, batch continuity, and lifecycle dialogs.
 - Manual screenshot/audit refresh at 1440×1000, 1280×800, and 760×900: refreshed
   `docs/screenshots/` and checked new Overview/Review surfaces for overflow and bounds.
 

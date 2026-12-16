@@ -19,7 +19,10 @@ versioning once public releases begin.
   audit; and project rename, duplicate, app-level archive/restore, relocation, and chapter split
   with appended revisions and preserved block IDs. ADRs 0034–0037,
   `product-gap-plan.md`, component docs, Rust/mock/RTL/Playwright/axe coverage. No external
-  requests, telemetry, model calls, or automatic manuscript changes.
+  requests, telemetry, model calls, or automatic manuscript changes. A post-delivery audit
+  added explicit symlink/oversized archive and missing-asset health tests, lifecycle failure
+  recovery, ruleset version metadata, mock parity for open-project import refusal, and a
+  working Overview import flow with extra mock/RTL/Playwright/axe coverage.
 
 - Phase 5.4 structured-data location maps with schema version 21. Migration
   `0021_location_map_placements.sql` adds `location_map_placements` with one optional region

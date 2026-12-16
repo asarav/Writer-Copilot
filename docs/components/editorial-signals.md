@@ -11,6 +11,9 @@ replace open signals, keep terminal decisions, and mark changed anchors stale on
 
 ## Rules
 
+The fixed threshold set is ruleset version 1 (`EDITORIAL_RULESET_VERSION`), recorded in scan audit
+metadata. Changing a threshold requires a version change.
+
 - `long_paragraph`: paragraphs over 180 words.
 - `long_sentence`: sentences over 45 words.
 - `repeated_opening`: three consecutive sentences with the same first word.

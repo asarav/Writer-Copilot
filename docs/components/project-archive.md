@@ -4,10 +4,11 @@
 
 - `export_project_archive` writes a `.wcparchive` into `exports/` and returns path, entry count,
   byte total, and missing-file errors.
-- `inspect_project_archive` validates a `.wcparchive` without changing it and returns project
-  name/identity, schema version, counts, checksum status, and missing asset warnings.
+- `inspect_project_archive` validates checksums without changing the archive and returns project
+  name/identity, schema version, counts, compatibility, and missing asset/required-file reports.
 - `import_project_archive` validates, stages, migrates with a backup, and renames a restored copy
   into an empty destination. It refuses an open project, lock files, and existing destinations.
+  The import dialog closes the open project first and reopens it if the import fails.
 
 ## Archive rules
 
