@@ -22,8 +22,14 @@ const SHORTCUT_GROUPS: Array<{
     items: [
       { keys: ["Ctrl/Cmd", "Shift", "F"], description: "Search the manuscript" },
       { keys: ["Ctrl/Cmd", "Shift", "E"], description: "Open story entities" },
-      { keys: ["/"], description: "Filter the entity, scene, or event list" },
-      { keys: ["Arrow keys", "Home", "End"], description: "Move through lists and Project tabs" },
+      {
+        keys: ["/"],
+        description: "Filter the entity, scene, event, visual, or story map list",
+      },
+      {
+        keys: ["Arrow keys", "Home", "End"],
+        description: "Move through lists, story graph nodes, and Project tabs",
+      },
     ],
   },
   {

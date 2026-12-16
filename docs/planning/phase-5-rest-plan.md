@@ -10,15 +10,18 @@ Each slice needs its own execution plan, ADR, schema migration when it stores ne
 mock, Vitest, Playwright, and accessibility coverage. Phase 5.1 is delivered in
 [`phase-5.1-plan.md`](phase-5.1-plan.md) with [ADR 0030](../adr/0030-visual-assets-and-publication-rights.md),
 schema version 19, and the updated
-[visual asset lifecycle specification](../components/visual-asset-lifecycle.md).
+[visual asset lifecycle specification](../components/visual-asset-lifecycle.md). Phase 5.2 is
+delivered in [`phase-5.2-plan.md`](phase-5.2-plan.md) with
+[ADR 0031](../adr/0031-derived-story-graph-and-timeline.md), a read-only `get_story_map` snapshot,
+and no schema change (still version 19).
 
-| Slice | Outcome                                                                                                             | Requirements                   | Decision    | Schema              | Depends on          |
-| ----- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ----------- | ------------------- | ------------------- |
-| 5.1   | Local visual library: imported images, provenance, lifecycle, separate publication rights, entity links, gallery UI | VZ-001, VZ-002                 | ADR 0030    | 0019                | Phase 2.1           |
-| 5.2   | Native story graph and timeline derived from existing records, with accessible table fallback                       | VZ-003 prepares TP-004, TP-005 | ADR pending | derived / read-only | 5.1, Phases 2.3–2.4 |
-| 5.3   | Visual canon boards and mood boards curated by the author from approved assets and record cards                     | VZ-002                         | ADR pending | pending             | 5.1                 |
-| 5.4   | Maps derived from location hierarchy and world profiles, with optional author placement metadata                    | VZ-003                         | ADR pending | pending             | 5.1, Phase 2.5      |
-| 5.5   | Retrieved image providers behind consent, license review, and rights attribution                                    | VZ-004, VZ-005                 | ADR pending | pending             | 5.1, ADR 0007       |
+| Slice | Outcome                                                                                                             | Requirements                          | Decision    | Schema              | Depends on          |
+| ----- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------- | ------------------- | ------------------- |
+| 5.1   | Local visual library: imported images, provenance, lifecycle, separate publication rights, entity links, gallery UI | VZ-001, VZ-002                        | ADR 0030    | 0019                | Phase 2.1           |
+| 5.2   | Native story graph and timeline derived from existing records, with accessible table fallback                       | VZ-003 starts; TP-004/TP-005 prepared | ADR 0031    | derived / read-only | 5.1, Phases 2.3–2.4 |
+| 5.3   | Visual canon boards and mood boards curated by the author from approved assets and record cards                     | VZ-002                                | ADR pending | pending             | 5.1                 |
+| 5.4   | Maps derived from location hierarchy and world profiles, with optional author placement metadata                    | VZ-003                                | ADR pending | pending             | 5.1, Phase 2.5      |
+| 5.5   | Retrieved image providers behind consent, license review, and rights attribution                                    | VZ-004, VZ-005                        | ADR pending | pending             | 5.1, ADR 0007       |
 
 ## 5.1 Visual library foundation
 
@@ -37,24 +40,29 @@ and provenance) and VZ-002 (visual canon requires author approval).
 - No network access, external provider, image generation, retrieved images, boards, graphs, or
   automatic approval.
 
-## 5.2 Native story graph and timeline (planned)
+## 5.2 Native story graph and timeline (delivered)
 
-Goal: let the author see the current story structure without storing a second copy of it.
+Delivered on 2026-12-16. Detailed scope, contract, rules, UI, tests, and verification live in
+[`phase-5.2-plan.md`](phase-5.2-plan.md). VZ-003 starts here and completes in 5.4; TP-004 and
+TP-005 remain prepared, not delivered.
 
-- Read-only graph and timeline views derived on demand from existing entities, relationships,
-  scenes, events, narrative frames, and timelines.
-- Filters for entity kind, relationship kind, frame, timeline, and story event scope.
-- A graph view for relationships and causal links, and a timeline view for story, reveal, and
-  manuscript order. These views prepare TP-004 (causality distinct from chronology) and TP-005
-  (plotlines independent of chapter structure) without claiming either as delivered.
-- No stored layout, manual node positions, automatic inference, or model-generated edges.
-- Deterministic layout order from stable IDs and existing order fields; an accessible table
-  fallback for every view and keyboard access to nodes and connections.
-- Author navigation from a node or relation to its existing record surface and source evidence.
-- VZ-003 starts here and continues in 5.4; no external requests are required.
+- Read-only `get_story_map` derives one active, project-isolated snapshot from existing entities,
+  relationships, scenes, events, narrative frames, and timelines. No migration; schema stays 19.
+- **Narrative structure** has a segmented switcher: **Story graph** (default), **Timeline**, and
+  **Frames & timelines** (existing management unchanged).
+- Story graph draws only saved relationships (not chronology as cause) with deterministic layout,
+  keyboard nodes and Enter selection, connection buttons, relationship table fallback, search,
+  entity/relationship kind, frame and timeline filters, counts, reset, inspector, record
+  navigation, and evidence source jumps.
+- Timeline shows story, reveal, and manuscript order with frame/timeline/scope filters, search,
+  ordered rows, an explicit **No order set** group, scene/event table fallbacks, and status badges.
+- Empty/error/no-match states point to Entities or Scenes & events; `/` focuses search; layout is
+  list-first at 760×900 with no horizontal overflow; Rust, mock, RTL, Playwright, and axe tests
+  cover the slice.
 
-Out of scope: editable graph layout, automatic causal inference, simulation, graph editing,
-generated plotlines, timeline dragging, and schema changes for stored coordinates.
+Out of scope: editable graph layout, stored node coordinates, automatic causal inference,
+plotline generation, simulation, graph editing, timeline dragging, and schema changes for stored
+coordinates.
 
 ## 5.3 Visual canon boards and mood boards (planned)
 

@@ -84,17 +84,21 @@ part of Phase 5.1. Retrieved images (VZ-004) and generation providers (VZ-005) s
 
 The **Visuals** Project tab after **Themes & tone** provides:
 
-- type and canon-status filters with independent counts, **All** options, result summary, reset
-  action, empty project state, and no-match state;
+- text search across title, description, provenance, and linked entity names; type,
+  publication-rights, and canon-status filters with independent counts, **All** options, result
+  summary, reset action, empty project state, and no-match state;
 - gallery cards with framed local thumbnails, title, type, separate **Canon:** and **Rights:**
-  badges, linked entity chips (including archived labels), missing-file warning, and read-only
-  superseded state;
+  badges, linked entity chips (including archived labels), missing-file warning, read-only
+  superseded state, and a visible preview content error with **Retry preview** when the file
+  exists but its content request fails;
 - a detail dialog with larger preview, full metadata/provenance, separate **Story canon** and
-  **Publication rights** sections, explicit lifecycle and rights actions, supersede confirmation,
-  and read-only locks;
+  **Publication rights** sections, explicit lifecycle and rights actions, standalone **Save
+  note** enabled only when the note changed with saved feedback, supersede confirmation, and
+  read-only locks;
 - import and edit dialogs with desktop PNG/JPEG/WebP picker or browser file/sample chooser,
-  metadata, provenance, active-entity picker with filter, `Ctrl/Cmd+Enter` save, first-field
-  focus, inline `role="alert"` errors, Escape close, and focus return;
+  metadata, visible required Title hint and `aria-required`, provenance, active-entity picker
+  with filter, `Ctrl/Cmd+Enter` save, first-field focus, inline `role="alert"` errors, Escape
+  close, and focus return;
 - accessible image alternatives using alt text with the title as fallback, 10 px minimum text,
   viewport-fit internal scrolling, and no horizontal overflow at 1440×1000, 1280×800, and
   760×900.
@@ -116,6 +120,7 @@ The **Visuals** Project tab after **Themes & tone** provides:
 
 - Image replacement, deletion, and project archive reconciliation (WS-007).
 - Visual canon boards and mood boards (Phase 5.3).
-- Native graphs and timelines (Phase 5.2) and structured-data maps (Phase 5.4), where VZ-003
+- Structured-data maps (Phase 5.4), where VZ-003 continues after the Phase 5.2 derived story
+  graph and timeline delivered in [ADR 0031](../adr/0031-derived-story-graph-and-timeline.md);
   remains planned.
 - Retrieved image providers and generation with consent (Phase 5.5; VZ-004 and VZ-005 deferred).

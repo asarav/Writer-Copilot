@@ -72,6 +72,7 @@ test("Escape closes only the topmost reusable nested dialog", async ({ page }) =
   await page.getByRole("button", { name: "Project health and settings" }).click();
   const project = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await project.getByRole("tab", { name: "Narrative structure" }).click();
+  await project.getByRole("button", { name: "Frames & timelines" }).click();
   const addRoot = project.getByRole("button", { name: "Add root frame" });
   await addRoot.focus();
   await addRoot.click();

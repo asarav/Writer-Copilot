@@ -49,6 +49,7 @@ test("writes, edits, persists, and archives a character profile with ordered sta
   await page.getByRole("button", { name: "Project health and settings" }).click();
   const projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await projectDialog.getByRole("tab", { name: "Narrative structure" }).click();
+  await projectDialog.getByRole("button", { name: "Frames & timelines" }).click();
   await projectDialog.getByRole("button", { name: "Add story timeline" }).click();
   const timelineDialog = page.getByRole("dialog", { name: "Add a timeline." });
   await timelineDialog.getByLabel("Label").fill("Main line");
@@ -180,12 +181,16 @@ test("supports workspace shortcuts, dialog submit, focus return, and entity list
   }
 
   const maraRow = drawer.getByRole("button", { name: /^Mara/ }).first();
+  const salmereRow = drawer.getByRole("button", { name: /^Saltmere/ }).first();
+  const firstRow = drawer.getByRole("button", { name: /^Ivo Marrow/ }).first();
   const tomasRow = drawer.getByRole("button", { name: /^Tomas/ }).first();
   await maraRow.focus();
   await page.keyboard.press("ArrowDown");
-  await expect(tomasRow).toBeFocused();
-  await page.keyboard.press("Home");
+  await expect(salmereRow).toBeFocused();
+  await page.keyboard.press("ArrowUp");
   await expect(maraRow).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(firstRow).toBeFocused();
   await page.keyboard.press("End");
   await expect(tomasRow).toBeFocused();
   await page.keyboard.press("/");

@@ -1,15 +1,20 @@
 # Narrative structure
 
-- **Status:** implemented in Phase 2.3
-- **Requirements:** NI-005, TP-001, TP-002, TP-003
-- **Decision:** [ADR 0015](../adr/0015-narrative-frames-and-time.md)
-- **Schema:** version 5, `narrative_frames` and `narrative_timelines`
+- **Status:** frames and timelines implemented in Phase 2.3; derived story graph and timeline
+  implemented in Phase 5.2
+- **Requirements:** NI-005, TP-001, TP-002, TP-003, VZ-003 (starts)
+- **Decisions:** [ADR 0015](../adr/0015-narrative-frames-and-time.md),
+  [ADR 0031](../adr/0031-derived-story-graph-and-timeline.md)
+- **Schema:** narrative tables migration 0005; current schema version 19; Phase 5.2 adds no
+  migration or stored layout
 
 ## What it does
 
-The Project dialog has a **Narrative structure** view. It shows the frame tree and the timeline
-tree. Authors create, edit, set the default, and archive frames and timelines. There is no graph
-and no timeline canvas.
+The Project dialog has a **Narrative structure** tab with a segmented switcher: **Story graph**
+(new default), **Timeline**, and **Frames & timelines**. **Frames & timelines** shows the frame
+tree and the timeline tree; authors create, edit, set the default, and archive frames and
+timelines. **Story graph** and **Timeline** are read-only derived views of the active narrative
+records. They store no layout and infer no causal edges.
 
 ## Frames
 
@@ -57,18 +62,45 @@ The shared order fields are `storyOrder`, `revealOrder`, and `manuscriptOrder`. 
 independent axes. The same value may appear on different axes. Phase 2.3 provides the DTO and the
 validator. Phase 2.4 adds the columns and unique indexes per timeline and axis.
 
+## Derived story graph and timeline (Phase 5.2)
+
+`get_story_map` returns `StoryMap { frames, timelines, defaultFrameId, entities, relationships,
+scenes, events }` from active project records only. It reuses existing DTOs and loaders, keeps
+relationship evidence, excludes archived entities/relationships/scenes/events, includes a
+relationship only when both endpoints are active, and orders output deterministically. It is
+read-only and project-isolated; there is no schema change or stored coordinate.
+
+- **Story graph** draws only saved relationships. Nodes and connection buttons are HTML controls
+  with a deterministic grid; SVG lines are decorative and hidden from assistive technology.
+  Nodes support roving arrow/Home/End focus and Enter selection. Search covers entity labels;
+  filters cover entity kind, relationship kind, frame, and timeline; counts, reset, legend, a
+  relationship table fallback, and `/` search focus are available. The view states: “Only saved
+  relationships are drawn; chronology is not treated as cause.”
+- **Timeline** switches story, reveal, and manuscript order; filters by scope (scenes and events,
+  scenes only, events only), frame, timeline, and search; lists ordered rows with status badges;
+  and keeps missing values under an explicit **No order set** group with edit guidance. Scenes and
+  events have table fallbacks. `/` focuses timeline search.
+- **Inspector** shows the selected entity, relationship, scene, or event with status,
+  frame/timeline/order fields, and connections. **Open entity** closes the Project dialog and
+  focuses that entity in the Entities drawer; **Open scene** and **Open event** focus the record
+  in the Scenes & events drawer. Current relationship and event evidence can open the existing
+  source jump with **Back to story map**; stale evidence stays disabled.
+- Empty states point to Entities or Scenes & events. Loading, error with Retry, and no-match states
+  are explicit. The layout is list-first at 760×900 with no page horizontal overflow.
+
 ## API
 
-| Command                       | Purpose                                                           |
-| ----------------------------- | ----------------------------------------------------------------- |
-| `get_narrative_structure`     | Return active frames, active timelines, and the default frame ID. |
-| `create_narrative_frame`      | Add a root or child frame.                                        |
-| `update_narrative_frame`      | Edit a frame or move it under another parent.                     |
-| `set_default_narrative_frame` | Set an active objective root as default.                          |
-| `archive_narrative_frame`     | Hide a non-default frame with no active children.                 |
-| `create_narrative_timeline`   | Add a story timeline or a branch.                                 |
-| `update_narrative_timeline`   | Edit a timeline or move a branch.                                 |
-| `archive_narrative_timeline`  | Hide a timeline with no active child branches.                    |
+| Command                       | Purpose                                                            |
+| ----------------------------- | ------------------------------------------------------------------ |
+| `get_narrative_structure`     | Return active frames, active timelines, and the default frame ID.  |
+| `get_story_map`               | Return the derived read-only active story graph and timeline data. |
+| `create_narrative_frame`      | Add a root or child frame.                                         |
+| `update_narrative_frame`      | Edit a frame or move it under another parent.                      |
+| `set_default_narrative_frame` | Set an active objective root as default.                           |
+| `archive_narrative_frame`     | Hide a non-default frame with no active children.                  |
+| `create_narrative_timeline`   | Add a story timeline or a branch.                                  |
+| `update_narrative_timeline`   | Edit a timeline or move a branch.                                  |
+| `archive_narrative_timeline`  | Hide a timeline with no active child branches.                     |
 
 Every create, update, archive, and default change writes an audit event.
 
@@ -86,9 +118,15 @@ Every create, update, archive, and default change writes an audit event.
 
 - No restore for archived frames or timelines.
 - No drag-and-drop or ordering controls. New records append to the end of the sibling list.
-- No graph or timeline visualization.
-- Existing fact and relationship frame/timeline values are not linked by foreign key in this slice.
+- Story graph layout is deterministic and read-only: no stored node coordinates, dragging, graph
+  editing, inferred causality, or plotline model. Causal and plotline requirements TP-004 and
+  TP-005 remain deferred.
+- Timeline has no drag reordering; edit order on the scene or event record. Missing order stays
+  visible under **No order set**.
+- Existing fact and relationship frame/timeline values are not linked by foreign key in the
+  frame-management slice.
 - World rules, exceptions, and social responses require active frames and optional active timelines;
   archiving a frame/timeline preserves existing history, and new authoring requires an active
   choice. See [world-rules-and-social-response.md](world-rules-and-social-response.md).
-- Scenes and events remain Phase 2.4 work.
+- Scenes and events are delivered in Phase 2.4 and visualized read-only here; structured-data maps
+  remain Phase 5.4 work.

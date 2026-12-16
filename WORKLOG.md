@@ -4,6 +4,77 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-16 — Phase 5.2 derived story map, Visuals UX fixes, and browser audit
+
+### Delivered
+
+- Read-only Phase 5.2 backend: `application/story_map.rs` adds `get_story_map` over the open
+  project's active frames, timelines, entities, relationships, scenes, and events. Relationships
+  require both endpoints active and keep their evidence. Output is project-isolated, deterministic,
+  excludes archived records, and adds no schema migration, stored layout, or inferred causal edge;
+  `LATEST_SCHEMA_VERSION` stays 19. Rust tests cover empty state, isolation, archived exclusion,
+  evidence preservation, deterministic output, and no synthetic edges.
+- Tauri command registration, regenerated contracts (`StoryMap`, 229 exported types), typed
+  `CommandMap` entry, query key, and browser mock handler plus seeded demo graph (Ivo Marrow, The
+  Salt Boat, Saltmere, The Harbour Office; four saved relationships; Saltmere on the existing
+  scene and event) with mock parity tests.
+- **Narrative structure** now has a segmented switcher with **Story graph** default, **Timeline**,
+  and **Frames & timelines** (existing management kept; still ten Project tabs). New UI modules
+  `story-map-model.ts`, `story-map-view.tsx`, `story-map-graph.tsx`, `story-map-timeline.tsx`,
+  `story-map-tables.tsx`, and `story-map-inspector.tsx` provide deterministic keyboard graph nodes,
+  connection buttons, relationship table fallback, kind/frame/timeline filters, search with `/`,
+  counts/reset, inspector with record navigation and evidence source jumps, timeline story/reveal/
+  manuscript axes, scope/frame/timeline filters, ordered rows, explicit **No order set**, and
+  scene/event table fallbacks. Empty, loading, error-with-retry, and no-match states are explicit.
+- Visuals UX fixes: text search across titles, descriptions, provenance, and linked entities;
+  publication-rights filter chips with counts; both included in reset, result summary, and
+  no-match copy; visible **Required** hint and `aria-required` on Title while keeping the exact
+  **Title** label; standalone **Save note** enabled only when changed with pending and saved
+  feedback; and a visible preview content-load error with **Retry preview** separate from the
+  missing-file state.
+- Browser audit findings fixed: story graph grid keeps every node inside the panel at desktop
+  widths, panel height uses the same grid row count as node placement, SVG edges use non-scaling
+  strokes, selected nodes stay opaque, graph filter selects align when labels wrap, and the
+  `/` search hint stays on one line beside the input instead of wrapping or pushing the graph
+  below the fold.
+- Test/tooling cleanup: added `story-map-model.test.ts` for layout bounds and grid dimensions;
+  added `visual-asset-preview.test.tsx` for preview failure and retry; updated Playwright specs for
+  the default story graph, shortcuts, visual search/rights, and nested dialogs; added a story graph,
+  timeline, table, and 760px axe check. Raised the Playwright per-test timeout to 60 s because long
+  multi-viewport specs took 28–29 s alone and crossed the 30 s default under parallel local load;
+  accessibility and search animation waits now use `Promise.allSettled` so a canceled transient
+  animation (for example an unmounting loading spinner) does not fail with `AbortError`.
+- Docs: ADR 0031, `phase-5.2-plan.md`, ADR index, Phase 5 outline/roadmap, deferred work,
+  traceability, narrative/timeline/scene/relationship/visual components, visualization module,
+  data model, README, AGENTS (synced), handoff, CHANGELOG, and this worklog.
+
+### Verification
+
+- `pnpm format`, `pnpm agents:sync` (39 generated adapter files), and `pnpm check`: passed (format,
+  ESLint, cargo fmt/clippy, typecheck, Rust and web tests, agent validation).
+- `pnpm contracts:check`: current, 229 types; `pnpm build`: passed.
+- `cargo test --workspace`: **455 passed, 0 failed, 1 ignored**.
+- `pnpm test:web`: **162 tests across 37 files passed**.
+- `pnpm test:e2e`: **81 passed, 1 skipped** (130k perf baseline).
+- `pnpm test:a11y`: **25 passed**.
+- Real-browser author walkthrough at 1440×1000, 1280×800, and 760×900 with fresh storage:
+  opened the demo, wrote and committed a revision, created an entity, fact with evidence, and
+  relationship with evidence, created a scene and event with evidence, used story graph search,
+  filters, keyboard node navigation, inspector, record jump, timeline axes and **No order set**,
+  graph/timeline tables, and Frames & timelines, imported a sample visual, linked an entity,
+  checked the required hint, saved a publication note, approved canon, cleared publication rights,
+  edited provenance, authored a rule and meaning with evidence, jumped to Review canon source
+  and returned, and checked the shortcut guide (`/`, arrows, `?`, Escape focus return after
+  transition). Viewed screenshots at all sizes: no console or page errors, no failed or external
+  requests, no horizontal overflow, no clipped dialogs or controls, no text below 10 px, tabs on
+  one row, and every graph node inside its panel.
+
+### Next actions
+
+1. Commit and push this Phase 5.2 slice and watch the five required CI jobs.
+2. Implement the next approved Phase 5 slice: 5.3 visual canon boards and mood boards, then 5.4
+   maps. Keep VZ-004/VZ-005 and TP-004/TP-005 deferred until their triggers.
+
 ## 2026-12-16 — Phase 5.1 visual library foundation delivered
 
 ### Delivered

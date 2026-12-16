@@ -6,7 +6,9 @@ test.use({ reducedMotion: "reduce" });
 
 async function waitForAnimations(locator: Locator) {
   await locator.evaluate((node) =>
-    Promise.all(node.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+    Promise.allSettled(
+      node.getAnimations({ subtree: true }).map((animation) => animation.finished),
+    ),
   );
 }
 
@@ -196,6 +198,7 @@ test("the narrative structure dialogs have no detectable accessibility violation
   await page.getByRole("button", { name: "Project health and settings" }).click();
   const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await dialog.getByRole("tab", { name: "Narrative structure" }).click();
+  await dialog.getByRole("button", { name: "Frames & timelines" }).click();
   await expect(dialog.getByText("Outer frame")).toBeVisible();
   await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
 
@@ -228,6 +231,49 @@ test("the narrative structure dialogs have no detectable accessibility violation
   await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 10_000 });
   const archiveResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(archiveResults.violations).toEqual([]);
+});
+
+test("the story graph, timeline, and relationship table have no detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await page.getByRole("button", { name: "Project health and settings" }).click();
+  const dialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
+  await dialog.getByRole("tab", { name: "Narrative structure" }).click();
+  await expect(dialog.getByText(/Only saved relationships are drawn/)).toBeVisible();
+  await expect(dialog.getByText("Showing 4 of 4 entities · 4 of 4 relationships")).toBeVisible();
+  await waitForAnimations(dialog);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+
+  await dialog.getByRole("button", { name: "Timeline", exact: true }).click();
+  await expect(dialog.getByText("Showing 2 of 2 items by story order")).toBeVisible();
+  await waitForAnimations(dialog);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+
+  await dialog.getByRole("button", { name: "Story graph" }).click();
+  await dialog.getByRole("button", { name: "Table view" }).click();
+  await expect(dialog.getByRole("region", { name: "Relationships table" })).toBeVisible();
+  await waitForAnimations(dialog);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+
+  await page.setViewportSize({ width: 760, height: 900 });
+  await dialog.getByRole("button", { name: "Show graph" }).click();
+  await expect(dialog.getByRole("group", { name: "Story graph" })).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1),
+  ).toBe(false);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
 });
 
 test("the style profile tab and form have no detectable accessibility violations", async ({

@@ -4,7 +4,8 @@ A local-first, open-source creative environment for fiction writers. The product
 
 ## Implementation status
 
-The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6, 4.1–4.5, and 5.1**:
+The repository currently implements the **M0–M3 foundation and Phases 2.1–3.6, 4.1–4.5, and
+5.1–5.2**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -69,13 +70,25 @@ The repository currently implements the **M0–M3 foundation and Phases 2.1–3.
 - **Visual library foundation:** local PNG/JPEG/WebP imports with magic-byte validation, 12 MiB
   cap, SHA-256 hashing, and atomic storage under `assets/images/<asset-id>/`; provenance and
   entity links; lifecycle visual canon approval kept separate from publication-rights clearance;
-  read-only preview content with missing-file handling; and the **Visuals** Project tab with
-  type/canon filters, gallery cards, detail, import, and edit dialogs. No external requests,
-  retrieval, or generation exist. ADR 0030 and schema 19 cover this slice; native graphs,
-  timelines, boards, maps, and retrieved providers remain later Phase 5 work.
+  read-only preview content with missing-file handling and preview-error retry; and the
+  **Visuals** Project tab with text search across titles/descriptions/provenance/linked entities,
+  type/publication-rights/canon filters with counts, gallery cards, detail, standalone **Save
+  note**, import, and edit dialogs with visible required Title hints. No external requests,
+  retrieval, or generation exist. ADR 0030 and schema 19 cover this slice.
+- **Derived story graph and timeline:** a read-only `get_story_map` snapshot over active entities,
+  saved relationships, scenes, events, frames, and timelines with deterministic ordering and no
+  schema change. **Narrative structure** has **Story graph** (default), **Timeline**, and **Frames
+  & timelines** sections: deterministic keyboard-accessible graph nodes, connection buttons, a
+  relationship table fallback, entity/relationship/frame/timeline filters and search; timeline
+  story/reveal/manuscript axes, scope/frame/timeline/search filters, ordered rows, an explicit
+  **No order set** group, and scene/event tables; inspector details with record navigation and
+  evidence source jumps. Only saved relationships are drawn; chronology is not treated as cause.
+  ADR 0031 covers this slice with schema unchanged at 19; boards, maps, causal/plotline models, and
+  retrieved providers remain later Phase 5 work.
 
-Phase 4 is complete. Phase 5.1 visual library foundation is delivered; the remaining Phase 5
-slices are planned in [`docs/planning/phase-5-rest-plan.md`](docs/planning/phase-5-rest-plan.md).
+Phase 4 is complete. Phase 5.1 visual library foundation and Phase 5.2 derived story graph and
+timeline are delivered; the remaining Phase 5 slices are planned in
+[`docs/planning/phase-5-rest-plan.md`](docs/planning/phase-5-rest-plan.md).
 Simulations, automatic rule evaluation, publication, and AI capabilities are **not implemented
 yet**.
 DOCX/PDF export and other deferred work are tracked in

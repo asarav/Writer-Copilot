@@ -61,6 +61,10 @@ interface ProjectDialogProps {
   onCanonNavigate: (navigation: CanonReviewNavigation) => void;
   onContinuitySource: SourceOpenHandler;
   onRevealSource: SourceOpenHandler;
+  onOpenStoryEntity: (entityId: string | null) => void;
+  onOpenStoryScene: (sceneId: string | null, documentId: string | null) => void;
+  onOpenStoryEvent: (eventId: string | null) => void;
+  onStoryMapSource: SourceOpenHandler;
   view: View;
   onViewChange: (view: View) => void;
 }
@@ -107,6 +111,10 @@ export function ProjectDialog({
   onCanonNavigate,
   onContinuitySource,
   onRevealSource,
+  onOpenStoryEntity,
+  onOpenStoryScene,
+  onOpenStoryEvent,
+  onStoryMapSource,
   view,
   onViewChange,
 }: ProjectDialogProps) {
@@ -239,8 +247,15 @@ export function ProjectDialog({
     staleTime: 0,
   });
 
+  const storyMap = useQuery({
+    queryKey: queryKeys.storyMap,
+    queryFn: () => command("get_story_map"),
+    enabled: open && view === "narrative",
+    staleTime: 0,
+  });
+
   const refresh = async () => {
-    await Promise.all([structure.refetch(), health.refetch()]);
+    await Promise.all([structure.refetch(), storyMap.refetch(), health.refetch()]);
   };
 
   const setDefaultFrame = useMutation({
@@ -366,6 +381,11 @@ export function ProjectDialog({
             ) : (
               <NarrativeView
                 structure={structure}
+                storyMap={storyMap}
+                onOpenStoryEntity={onOpenStoryEntity}
+                onOpenStoryScene={onOpenStoryScene}
+                onOpenStoryEvent={onOpenStoryEvent}
+                onOpenStorySource={onStoryMapSource}
                 onAddRootFrame={() => setFrameEditor({ parentId: null })}
                 onAddChildFrame={(parentId) => setFrameEditor({ parentId })}
                 onEditFrame={(frame) => setFrameEditor({ frame, parentId: frame.parentId })}

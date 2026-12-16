@@ -10,7 +10,7 @@ repository. Tool-specific files under `.github/`, `.cline/`, `.cursor/`, `.kilo/
 ## Project
 
 Writer Copilot is a local-first, open-source creative environment for fiction writers. The current
-implementation covers milestones M0–M3 and Phases 2.1–3.6, 4.1–4.5, and 5.1: engineering
+implementation covers milestones M0–M3 and Phases 2.1–3.6, 4.1–4.5, and 5.1–5.2: engineering
 foundation, project lifecycle, the writing core (editor, recovery drafts, append-only revisions,
 snapshots, restore, basic diff), document archival and ordering, in-editor find/replace, offline
 search, manuscript import/export, entities and aliases, facts and evidence, relationships,
@@ -41,7 +41,13 @@ local PNG/JPEG/WebP visual assets with magic-byte/size/path validation, SHA-256 
 storage under `assets/images/<asset-id>/`, provenance, entity links, lifecycle canon approval,
 independent publication-rights review, read-only content reads with missing-file handling, the
 **Visuals** Project tab, and browser-mock schema 18→19 migration and sample assets; ADR 0030 and
-schema version 19. The remaining Phase 5 slices are planned in
+schema version 19. Phase 5.2 is delivered: read-only `get_story_map` over active entities, saved
+relationships, scenes, events, frames, and timelines, plus the **Narrative structure** sections
+**Story graph** (default), **Timeline**, and **Frames & timelines** with deterministic keyboard
+nodes, filters/search, inspector and record navigation, **No order set** grouping, accessible
+table fallbacks, and no stored layout or causal inference; ADR 0031, no schema change (still 19),
+and VZ-003 in progress with Phase 5.4 maps remaining. TP-004 and TP-005 stay deferred. The
+remaining Phase 5 slices are planned in
 [`docs/planning/phase-5-rest-plan.md`](docs/planning/phase-5-rest-plan.md); see
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md).
 The long-term product vision lives in

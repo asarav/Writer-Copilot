@@ -37,6 +37,7 @@ requirements affected, and migration implications.
 | [0028](0028-world-rules-and-social-responses.md)          | Scoped world rules, exceptions, factions, and social responses | accepted |
 | [0029](0029-meaning-and-canon.md)                         | Author-entered meaning records and read-only canon review      | accepted |
 | [0030](0030-visual-assets-and-publication-rights.md)      | Local visual asset library and separate publication rights     | accepted |
+| [0031](0031-derived-story-graph-and-timeline.md)          | Derived read-only story graph and timeline; no stored layout   | accepted |
 
 ## Still open
 

@@ -9,7 +9,9 @@ async function openSearch(page: Page): Promise<Locator> {
 
 async function settle(locator: Locator): Promise<void> {
   await locator.evaluate((node) =>
-    Promise.all(node.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+    Promise.allSettled(
+      node.getAnimations({ subtree: true }).map((animation) => animation.finished),
+    ),
   );
 }
 

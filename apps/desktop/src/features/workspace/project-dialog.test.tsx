@@ -18,6 +18,10 @@ function renderDialog(
   onMeaningSource: (...args: unknown[]) => void = () => undefined,
   onCanonSource: (...args: unknown[]) => void = () => undefined,
   onCanonNavigate: (...args: unknown[]) => void = () => undefined,
+  onOpenStoryEntity: (...args: unknown[]) => void = () => undefined,
+  onOpenStoryScene: (...args: unknown[]) => void = () => undefined,
+  onOpenStoryEvent: (...args: unknown[]) => void = () => undefined,
+  onStoryMapSource: (...args: unknown[]) => void = () => undefined,
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -45,6 +49,10 @@ function renderDialog(
           onCanonNavigate={onCanonNavigate}
           onContinuitySource={onContinuitySource}
           onRevealSource={onRevealSource}
+          onOpenStoryEntity={onOpenStoryEntity}
+          onOpenStoryScene={onOpenStoryScene}
+          onOpenStoryEvent={onOpenStoryEvent}
+          onStoryMapSource={onStoryMapSource}
           view={view}
           onViewChange={setView}
         />
@@ -348,6 +356,7 @@ describe("ProjectDialog narrative structure", () => {
     renderDialog(workspace.project);
 
     await user.click(screen.getByRole("tab", { name: "Narrative structure" }));
+    await user.click(await screen.findByRole("button", { name: "Frames & timelines" }));
     expect(await screen.findByText("Outer frame")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Add root frame" }));
@@ -384,6 +393,7 @@ describe("ProjectDialog narrative structure", () => {
     renderDialog(workspace.project);
 
     await user.click(screen.getByRole("tab", { name: "Narrative structure" }));
+    await user.click(await screen.findByRole("button", { name: "Frames & timelines" }));
     await screen.findByText("No timelines yet. Add a story timeline to begin.");
 
     await user.click(screen.getByRole("button", { name: "Add story timeline" }));

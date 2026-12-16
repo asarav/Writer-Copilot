@@ -24,7 +24,7 @@ Status at 2026-12-13: delivered except where marked.
 - revision snapshots and comparison (delivered in M2)
 - FTS5 search (delivered in M3)
 - DOCX/Markdown/TXT/PDF export (Markdown/TXT delivered; DOCX and PDF deferred)
-- local asset storage (delivered in Phase 5.1: local PNG/JPEG/WebP imports, provenance, independent publication rights, entity links, and the Visuals gallery; boards, maps, and derived graphs remain later)
+- local asset storage (delivered in Phase 5.1: local PNG/JPEG/WebP imports, provenance, independent publication rights, entity links, and the Visuals gallery; derived story graph and timeline delivered in Phase 5.2; boards and maps remain later)
 
 Deferred items and their triggers are tracked in [`deferred-work.md`](deferred-work.md). Native
 Windows smoke automation is also deferred; the current user-flow gate runs Playwright against the
@@ -68,8 +68,9 @@ work.
 Extraction and automatic merge remain Phase 3. Dynamic world state begins in Phase 4 and is
 delivered through Phase 4.5, including scoped world rules, exceptions, interpretations,
 social responses, author-entered meaning records, and read-only canon review; Phase 4 is
-complete. Phase 5.1 delivers the local visual asset foundation; native graphs, timelines, boards,
-maps, and retrieval remain later Phase 5 slices. AI style analysis is Phase 6.
+complete. Phase 5.1 delivers the local visual asset foundation and Phase 5.2 delivers the derived
+read-only story graph and timeline; boards, maps, and retrieval remain later Phase 5 slices. AI
+style analysis is Phase 6.
 
 ## Phase 3 — Narrative extraction and retrieval
 
@@ -98,7 +99,9 @@ delivered in [`phase-4.5-plan.md`](phase-4.5-plan.md): author-entered meaning re
 **Themes & tone** tab, and read-only canon review with ADR 0029 and schema 18. Phase 4 is
 complete. Phase 5.1 is delivered in [`phase-5.1-plan.md`](phase-5.1-plan.md): the local visual
 library, provenance, independent publication rights, entity links, and **Visuals** tab with
-ADR 0030 and schema 19; the remaining Phase 5 slices are outlined in
+ADR 0030 and schema 19. Phase 5.2 is delivered in [`phase-5.2-plan.md`](phase-5.2-plan.md): the
+read-only derived story graph and timeline in **Narrative structure** with ADR 0031 and no schema
+change. The remaining Phase 5 slices are outlined in
 [`phase-5-rest-plan.md`](phase-5-rest-plan.md).
 
 Historical note: Phase 4.3 was the previous checkpoint (ADR 0027, schema 16).
@@ -145,15 +148,18 @@ Phases 4.1–4.5 are delivered, so Phase 4 is complete. The closed outline is in
 
 ## Phase 5 — Visualization foundation
 
-Status at 2026-12-16: Phase 5.1 delivered; 5.2–5.4 planned; 5.5 deferred.
+Status at 2026-12-16: Phases 5.1–5.2 delivered; 5.3–5.4 planned; 5.5 deferred.
 
 - 5.1 **Visual library foundation — delivered:** local PNG/JPEG/WebP imports under
   `assets/images/<asset-id>/`, SQLite metadata and entity links, provenance, visual canon
   lifecycle, independent publication-rights review, and the **Visuals** Project tab; ADR 0030,
   schema 19. Delivers VZ-001 and VZ-002; see [`phase-5.1-plan.md`](phase-5.1-plan.md).
-- 5.2 **Native story graph and timeline — planned:** read-only views derived from entities,
-  relationships, scenes, events, frames, and timelines with filters, accessible table fallback,
-  no stored layout; prepares TP-004/TP-005 and starts VZ-003.
+- 5.2 **Native story graph and timeline — delivered:** read-only derived snapshot from active
+  entities, relationships, scenes, events, frames, and timelines in the **Narrative structure**
+  sections **Story graph**, **Timeline**, and **Frames & timelines**; filters, search, keyboard
+  nodes, inspector, record navigation, **No order set** group, accessible table fallbacks, no
+  stored layout or causal inference; ADR 0031, schema unchanged at 19. Starts VZ-003; prepares
+  TP-004/TP-005, which stay deferred. See [`phase-5.2-plan.md`](phase-5.2-plan.md).
 - 5.3 **Visual canon boards and mood boards — planned:** author-curated boards from approved
   assets and record cards with layout metadata and no automatic selection.
 - 5.4 **Maps from structured data — planned:** location maps derived from the location hierarchy

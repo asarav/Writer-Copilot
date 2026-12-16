@@ -105,5 +105,7 @@ and unique indexes per timeline and axis.
 - Every frame and timeline create, update, archive, and default change writes an audit event.
 - The Project dialog gains a Narrative structure view. It is desktop-only and has no graph or
   timeline canvas.
-- Scenes, events, extraction, inference, and graph visualization remain out of scope.
+- Scenes, events, extraction, inference, and graph visualization remain out of scope for Phase
+  2.3. Phase 5.2 later adds a read-only derived story graph and timeline without changing these
+  tables; see [ADR 0031](0031-derived-story-graph-and-timeline.md).
 - ADR 0006's temporal-model topic is resolved by this ADR. Do not write a separate ADR 0006.

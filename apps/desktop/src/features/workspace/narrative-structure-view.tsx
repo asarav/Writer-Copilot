@@ -6,12 +6,16 @@ import type {
   NarrativeFrame,
   NarrativeStructure,
   NarrativeTimeline,
+  StoryMap,
   TimelineKind,
 } from "@writer-copilot/contracts";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { command } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
+import type { SourceOpenHandler } from "@/features/workspace/source-target";
+import type { StoryMapSection } from "@/features/workspace/story-map-model";
+import { StoryMapView } from "@/features/workspace/story-map-view";
 import {
   Dialog,
   DialogContent,
@@ -41,8 +45,19 @@ const TIMELINE_KIND_LABELS: Record<TimelineKind, string> = {
   branch: "Branch",
 };
 
+const NARRATIVE_SECTIONS: Array<{ value: StoryMapSection; label: string }> = [
+  { value: "graph", label: "Story graph" },
+  { value: "timeline", label: "Timeline" },
+  { value: "structure", label: "Frames & timelines" },
+];
+
 export function NarrativeView({
   structure,
+  storyMap,
+  onOpenStoryEntity,
+  onOpenStoryScene,
+  onOpenStoryEvent,
+  onOpenStorySource,
   onAddRootFrame,
   onAddChildFrame,
   onEditFrame,
@@ -55,6 +70,11 @@ export function NarrativeView({
   settingDefault,
 }: {
   structure: UseQueryResult<NarrativeStructure>;
+  storyMap: UseQueryResult<StoryMap>;
+  onOpenStoryEntity: (entityId: string | null) => void;
+  onOpenStoryScene: (sceneId: string | null, documentId: string | null) => void;
+  onOpenStoryEvent: (eventId: string | null) => void;
+  onOpenStorySource: SourceOpenHandler;
   onAddRootFrame: () => void;
   onAddChildFrame: (parentId: string) => void;
   onEditFrame: (frame: NarrativeFrame) => void;
@@ -66,6 +86,7 @@ export function NarrativeView({
   onArchiveTimeline: (timeline: NarrativeTimeline) => void;
   settingDefault: boolean;
 }) {
+  const [section, setSection] = useState<StoryMapSection>("graph");
   return (
     <div
       role="tabpanel"
@@ -73,72 +94,105 @@ export function NarrativeView({
       aria-labelledby="project-tab-narrative"
       className="mt-5"
     >
-      {structure.isPending ? (
-        <div className="flex items-center gap-2 py-10 text-sm text-ink-soft">
-          <Loader2 className="h-4 w-4 animate-spin text-vermilion" aria-hidden="true" />
-          Reading narrative structure…
-        </div>
-      ) : structure.isError ? (
-        <p className="border-l-2 border-vermilion bg-vermilion/[0.05] px-3 py-2 text-sm text-vermilion-deep">
-          {errorMessage(structure.error)}
-        </p>
-      ) : structure.data ? (
-        <div className="scroll-thin max-h-[58vh] space-y-7 overflow-y-auto pr-1">
-          <section aria-labelledby="frames-heading">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h3 id="frames-heading" className="font-serif text-xl text-ink">
-                  Frames
-                </h3>
-                <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-soft">
-                  Accounts, legends, dreams, and stories inside the story. One objective frame is
-                  the default.
-                </p>
-              </div>
-              <Button size="sm" variant="outline" onClick={onAddRootFrame}>
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                Add root frame
-              </Button>
-            </div>
-            <FrameTree
-              frames={structure.data.frames}
-              defaultFrameId={structure.data.defaultFrameId}
-              parentId={null}
-              depth={0}
-              settingDefault={settingDefault}
-              onAddChild={onAddChildFrame}
-              onEdit={onEditFrame}
-              onSetDefault={onSetDefaultFrame}
-              onArchive={onArchiveFrame}
-            />
-          </section>
+      <div
+        role="group"
+        aria-label="Narrative structure sections"
+        className="inline-flex flex-wrap border border-rule bg-paper-raised p-0.5"
+      >
+        {NARRATIVE_SECTIONS.map((entry) => (
+          <button
+            key={entry.value}
+            type="button"
+            aria-pressed={section === entry.value}
+            onClick={() => setSection(entry.value)}
+            className={`border px-2.5 py-1.5 font-mono text-micro uppercase tracking-[0.09em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion ${
+              section === entry.value
+                ? "border-ink bg-ink text-paper"
+                : "border-transparent text-ink-soft hover:text-ink"
+            }`}
+          >
+            {entry.label}
+          </button>
+        ))}
+      </div>
 
-          <section aria-labelledby="timelines-heading">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h3 id="timelines-heading" className="font-serif text-xl text-ink">
-                  Timelines
-                </h3>
-                <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-soft">
-                  Story roots and branches. A branch needs a parent timeline.
-                </p>
+      <div className="mt-4">
+        {section !== "structure" ? (
+          <StoryMapView
+            section={section}
+            storyMap={storyMap}
+            onOpenEntity={onOpenStoryEntity}
+            onOpenScene={onOpenStoryScene}
+            onOpenEvent={onOpenStoryEvent}
+            onOpenSource={onOpenStorySource}
+          />
+        ) : structure.isPending ? (
+          <div className="flex items-center gap-2 py-10 text-sm text-ink-soft">
+            <Loader2 className="h-4 w-4 animate-spin text-vermilion" aria-hidden="true" />
+            Reading narrative structure…
+          </div>
+        ) : structure.isError ? (
+          <p className="border-l-2 border-vermilion bg-vermilion/[0.05] px-3 py-2 text-sm text-vermilion-deep">
+            {errorMessage(structure.error)}
+          </p>
+        ) : structure.data ? (
+          <div className="scroll-thin max-h-[58vh] space-y-7 overflow-y-auto pr-1">
+            <section aria-labelledby="frames-heading">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h3 id="frames-heading" className="font-serif text-xl text-ink">
+                    Frames
+                  </h3>
+                  <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-soft">
+                    Accounts, legends, dreams, and stories inside the story. One objective frame is
+                    the default.
+                  </p>
+                </div>
+                <Button size="sm" variant="outline" onClick={onAddRootFrame}>
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Add root frame
+                </Button>
               </div>
-              <Button size="sm" variant="outline" onClick={onAddStory}>
-                <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
-                Add story timeline
-              </Button>
-            </div>
-            <TimelineTree
-              timelines={structure.data.timelines}
-              parentId={null}
-              depth={0}
-              onAddBranch={onAddBranch}
-              onEdit={onEditTimeline}
-              onArchive={onArchiveTimeline}
-            />
-          </section>
-        </div>
-      ) : null}
+              <FrameTree
+                frames={structure.data.frames}
+                defaultFrameId={structure.data.defaultFrameId}
+                parentId={null}
+                depth={0}
+                settingDefault={settingDefault}
+                onAddChild={onAddChildFrame}
+                onEdit={onEditFrame}
+                onSetDefault={onSetDefaultFrame}
+                onArchive={onArchiveFrame}
+              />
+            </section>
+
+            <section aria-labelledby="timelines-heading">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h3 id="timelines-heading" className="font-serif text-xl text-ink">
+                    Timelines
+                  </h3>
+                  <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-soft">
+                    Story roots and branches. A branch needs a parent timeline.
+                  </p>
+                </div>
+                <Button size="sm" variant="outline" onClick={onAddStory}>
+                  <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
+                  Add story timeline
+                </Button>
+              </div>
+              <TimelineTree
+                timelines={structure.data.timelines}
+                parentId={null}
+                depth={0}
+                onAddBranch={onAddBranch}
+                onEdit={onEditTimeline}
+                onArchive={onArchiveTimeline}
+              />
+            </section>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

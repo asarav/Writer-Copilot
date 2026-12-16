@@ -32,6 +32,9 @@ beforeEach(async () => {
 describe("EntitiesDrawer", () => {
   it("shows the empty state, creates an entity, and adds an alias", async () => {
     const user = userEvent.setup();
+    await mockInvoke("create_project", {
+      input: { name: "Empty entity project", parentDirectory: "~" },
+    });
     const workspace = (await mockInvoke("get_workspace")) as {
       documents: DocumentSummary[];
     };

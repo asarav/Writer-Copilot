@@ -8,6 +8,24 @@ versioning once public releases begin.
 
 ### Added
 
+- Phase 5.2 read-only derived story graph and timeline with no schema change (still version 19).
+  `application/story_map.rs` adds `get_story_map` over active entities, both-endpoints-active
+  relationships with evidence, scenes, events, frames, and timelines; output is project-isolated,
+  deterministic, excludes archived records, and stores no layout or causal edge. The command is
+  wired through Tauri, regenerated contracts (229 types), typed API bindings, query keys, and a
+  browser mock with seeded demo records and parity tests. **Narrative structure** adds a segmented
+  switcher with **Story graph** default, **Timeline**, and **Frames & timelines** (ten Project
+  tabs): graph nodes are keyboard-focusable with roving arrows/Home/End and Enter selection,
+  connections are buttons with a relationship table fallback, and filters cover entity kind,
+  relationship kind, frame, timeline, and label search; inspector details navigate to entities,
+  scenes, and events; timeline supports story/reveal/manuscript axes, scope/frame/timeline/search
+  filters, ordered rows, explicit **No order set**, and scene/event tables; empty/loading/error
+  with Retry/no-match states and `/` search focus are included. ADR 0031 and `phase-5.2-plan.md`.
+- Visuals UX improvements: text search across titles, descriptions, provenance, and linked
+  entities; publication-rights filter chips with counts; combined reset and updated no-match
+  copy; visible **Required** hint and `aria-required` on Title; standalone **Save note** enabled
+  only when changed with pending and saved feedback; and a visible preview content-load error with
+  **Retry preview** separate from missing-file handling.
 - Phase 5.1 visual library foundation with schema version 19. Migration `0019_visual_assets.sql` adds
   `visual_assets` and `visual_asset_entities` with checked types, origins, lifecycle and publication
   states, required-field and ownership constraints, unique file paths, entity-link foreign keys,
@@ -479,6 +497,11 @@ versioning once public releases begin.
 
 ### Changed
 
+- Playwright now allows 60 seconds per test so long multi-viewport accessibility and author-flow
+  specs do not exceed the 30-second default under parallel local load; accessibility and search
+  animation waits settle canceled transient animations instead of rejecting with `AbortError`.
+- Story graph filter selects align when a label wraps, and the `/` hint stays beside the graph and
+  timeline search inputs instead of wrapping or pushing the graph below the fold.
 - World-state cards use sentence-case metadata badges, plain no-evidence copy, and unified
   author-entered wording; event consequence dialogs focus Prior state and lock the preselected
   event; new cards receive focus after saving. Documentation current-state lines and counts were
@@ -519,6 +542,10 @@ versioning once public releases begin.
 
 ### Fixed
 
+- Story graph layout from the Phase 5.2 browser audit: the deterministic grid keeps outer nodes
+  inside the panel at desktop widths, panel height uses the same row count as node placement, SVG
+  edges use non-scaling strokes, and selected nodes remain opaque over edge lines. Added
+  `story-map-model.test.ts` coverage for grid bounds and dimensions.
 - Phase 4.2 author audit fixes: entity evidence and matching-reveal source jumps now pass the full `SourceTarget` (revision and character range) through the workspace revision guard, reject a source whose revision changed before the click, and offer **Back to entities**. Reader reveals require an explicit committed block, and both evidence and reveal dialogs show **Revision N · block-0** using the new `revisionNumber` on `CommittedBlocks` instead of a truncated revision UUID. Knowledge dialogs zero story-context cache time, disable frame, timeline, and event selectors while loading, and withhold archived labels until structure and events resolve so existing context never flickers as archived. Conflict warnings now list each conflicting record's stance, accuracy, and review with a **Go to record** focus jump; Confirm, Reject, Defer, Supersede, Archive, and Cancel keep focus on the card, Edit button, or Add button. The Reveals tab adds All/Current/Stale/No match status filters with counts and an empty-filter reset, and the matching-rule explanation appears once per section. Accuracy helper text clarifies that accuracy describes the story, not the character's belief.
 - Removed the redundant archive-state success toast that covered state controls at 760 px; the
   updated list and restored focus now confirm the archive.

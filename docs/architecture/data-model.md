@@ -365,6 +365,17 @@ files clearly. No external provider, retrieval, generation, boards, graphs, or m
 this slice. See [ADR 0030](../adr/0030-visual-assets-and-publication-rights.md) and the
 [visual asset lifecycle specification](../components/visual-asset-lifecycle.md).
 
+**Phase 5.2 derived story map (read model):** `get_story_map` adds no table, column, migration, or
+stored layout. It derives `StoryMap { frames, timelines, defaultFrameId, entities,
+relationships, scenes, events }` on read from active records in the open project using existing
+DTOs and loaders. Active relationships are included only when both endpoints are active, active
+scene and event records keep their existing links, order axes, review state, and evidence, and
+archived records are excluded. Output order uses stable field/name/id tie-breakers. Project scope
+comes from the open session; output is deterministic; no edge is inferred from chronology and no
+coordinate is stored. Schema version remains 19. See
+[ADR 0031](../adr/0031-derived-story-graph-and-timeline.md) and
+[phase-5.2-plan.md](../planning/phase-5.2-plan.md).
+
 ## 13. Derived data and rebuildability
 
 Embeddings, search indexes, generated summaries, extraction candidates, and model caches are derived. Their model/version/configuration must be recorded. They must be rebuildable without deleting author-confirmed facts or manually curated records.

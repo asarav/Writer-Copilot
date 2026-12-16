@@ -17,7 +17,9 @@ Relationships are grouped for the open entity:
 - **incoming** — the open entity is the target of a directed link;
 - **mutual** — a symmetric link, stored once and shown to both endpoints.
 
-There is no graph, extraction, automatic inference, or merge. Same-name entities stay separate.
+Saved relationships are also drawn in the read-only **Story graph** in **Narrative structure**
+(Phase 5.2, ADR 0031) with a table fallback and record navigation. There is no extraction,
+automatic inference, or merge. Same-name entities stay separate.
 
 ## Fields
 
@@ -91,7 +93,8 @@ The browser mock implements the same commands, validation, and terminal rule.
 ## Limitations
 
 - Author-entered only. No extraction or inference.
-- No graph view.
+- Graph view is derived and read-only (Phase 5.2); no graph editing, stored layout, or inferred
+  causal edges.
 - No restore for archived relationships.
 - Whole-block evidence in the UI; character-range selection is later work.
 - Scenes and events remain Phase 2.4 work. The timeline canvas is later work.

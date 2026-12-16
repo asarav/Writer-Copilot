@@ -622,6 +622,60 @@ export function WorkspaceScreen() {
     else setProjectView("review");
   };
 
+  const handleStoryEntity = (entityId: string | null) => {
+    setProjectOpen(false);
+    setSceneFocusId(null);
+    setSceneFocusDocumentId(null);
+    setEventFocusId(null);
+    setEntityFocusId(entityId);
+    setEntitiesOpen(true);
+  };
+
+  const handleStoryScene = (sceneId: string | null, documentId: string | null) => {
+    setProjectOpen(false);
+    setEntityFocusId(null);
+    if (sceneId) {
+      setScenesView("scenes");
+      setSceneFocusId(sceneId);
+      setSceneFocusDocumentId(documentId);
+      setEventFocusId(null);
+    } else {
+      setSceneFocusId(null);
+      setSceneFocusDocumentId(null);
+      setEventFocusId(null);
+    }
+    setScenesOpen(true);
+  };
+
+  const handleStoryEvent = (eventId: string | null) => {
+    setProjectOpen(false);
+    setEntityFocusId(null);
+    setSceneFocusId(null);
+    setSceneFocusDocumentId(null);
+    if (eventId) {
+      setScenesView("events");
+      setEventFocusId(eventId);
+    } else {
+      setEventFocusId(null);
+    }
+    setScenesOpen(true);
+  };
+
+  const handleStoryMapSource: SourceOpenHandler = (target) => {
+    void openSource({
+      target,
+      close: () => setProjectOpen(false),
+      backLabel: "Back to story map",
+      onBack: () => {
+        setProjectOpen(true);
+        setProjectView("narrative");
+      },
+      description: sourceDescription(target),
+      staleMessage: "The chapter changed since this evidence was saved.",
+      staleHelp: "Review the record and choose a current committed source.",
+    });
+  };
+
   const handleContinuitySource: SourceOpenHandler = (target) => {
     void openSource({
       target,
@@ -986,6 +1040,10 @@ export function WorkspaceScreen() {
           onCanonNavigate={handleCanonNavigate}
           onContinuitySource={handleContinuitySource}
           onRevealSource={handleRevealSource}
+          onOpenStoryEntity={handleStoryEntity}
+          onOpenStoryScene={handleStoryScene}
+          onOpenStoryEvent={handleStoryEvent}
+          onStoryMapSource={handleStoryMapSource}
           view={projectView}
           onViewChange={setProjectView}
         />

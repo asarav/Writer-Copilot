@@ -3,6 +3,7 @@ import { expect, openProjectDialog, test } from "./support/fixtures";
 async function openNarrativeStructure(page: import("@playwright/test").Page) {
   const dialog = await openProjectDialog(page);
   await dialog.getByRole("tab", { name: "Narrative structure" }).click();
+  await dialog.getByRole("button", { name: "Frames & timelines" }).click();
   return dialog;
 }
 

@@ -22,7 +22,12 @@ test("shows keyboard shortcuts and filters entity, scene, and event lists", asyn
   const shortcuts = page.getByRole("dialog", { name: "Keyboard shortcuts" });
   await expect(shortcuts).toBeVisible();
   await expect(shortcuts.getByText("Commit a revision of the open chapter")).toBeVisible();
-  await expect(shortcuts.getByText("Filter the entity, scene, or event list")).toBeVisible();
+  await expect(
+    shortcuts.getByText("Filter the entity, scene, event, visual, or story map list"),
+  ).toBeVisible();
+  await expect(
+    shortcuts.getByText("Move through lists, story graph nodes, and Project tabs"),
+  ).toBeVisible();
   await expect(shortcuts.getByText("Show this shortcut guide")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(shortcuts).toHaveCount(0);

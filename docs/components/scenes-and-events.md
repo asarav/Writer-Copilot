@@ -1,6 +1,7 @@
 # Scenes and Events
 
-- **Status:** implemented in Phase 2.4; extraction proposals added in Phase 3.2
+- **Status:** implemented in Phase 2.4; extraction proposals added in Phase 3.2; derived timeline
+  and table fallback added in Phase 5.2
 - **Requirements:** NI-004, NI-005, TP-001, TP-003
 - **Decisions:** [ADR 0016](../adr/0016-scenes-and-events.md),
   [ADR 0020](../adr/0020-scene-and-event-extraction.md)
@@ -143,5 +144,10 @@ An Event record also carries **World consequences** (Phase 4.3, see
 fields, with review, evidence, and source jumps; archived events keep that history readable but
 read-only.
 
-There is no graph, timeline canvas, drag-and-drop, automatic ordering, model extraction, or mobile
-layout. The drawer is checked at 1440×1000, 1280×800, and 760×900.
+Scenes and events also feed the read-only **Timeline** in the Project dialog **Narrative
+structure** tab (Phase 5.2, ADR 0031). Story, reveal, and manuscript order appear as separate
+axes with scope, frame, timeline, and search filters; records without the selected order stay
+under **No order set** with guidance to edit the record; scene and event table fallbacks are
+available; selecting a row opens the inspector with **Open scene** or **Open event** focusing the
+record in this drawer. There is no timeline canvas, drag-and-drop, automatic ordering, model
+extraction, or mobile layout. The drawer is checked at 1440×1000, 1280×800, and 760×900.

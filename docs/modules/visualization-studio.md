@@ -4,6 +4,17 @@
 
 Help writers imagine, inspect, and communicate their fictional worlds through retrieved imagery, AI-generated imagery, and native structured visualizations.
 
+## Implementation status (2026-12-16)
+
+- Phase 5.1 delivers the local visual asset library and **Visuals** Project tab with local image
+  imports, provenance, separate visual canon and publication rights, entity links, and search,
+  rights filtering, standalone publication-note saving, and preview error retry (ADR 0030).
+- Phase 5.2 delivers the read-only derived **Story graph** and **Timeline** inside **Narrative
+  structure** (ADR 0031, schema unchanged at 19). Only saved relationships are drawn; chronology
+  is not treated as cause; no layout or causal edge is stored.
+- Visual canon boards and mood boards (5.3), structured-data maps (5.4), retrieved or generated
+  imagery (5.5), and external map tiles or providers remain planned or deferred.
+
 ## 2. Capability families
 
 ### Character visualization

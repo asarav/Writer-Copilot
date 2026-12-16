@@ -273,7 +273,9 @@ test("handles missing image files and stays usable without overflow or clipped c
   let dialog = page.getByRole("dialog", { name: "Add a visual asset." });
   await expect(dialog).toBeVisible();
   await expect(
-    dialog.getByText("No active entities yet. Create an entity under Entities to link it."),
+    dialog
+      .getByRole("group", { name: "Story entities" })
+      .getByRole("button", { name: "Ivo Marrow" }),
   ).toBeVisible();
   const importBox = await dialog.boundingBox();
   expect(importBox).not.toBeNull();
