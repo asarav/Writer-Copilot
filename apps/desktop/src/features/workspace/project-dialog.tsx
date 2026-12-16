@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ProjectHealthView } from "@/features/workspace/project-health-view";
+import { LocalAssistantSettingsDialog } from "@/features/workspace/local-assistant-settings-dialog";
 import {
   ArchiveNarrativeDialog,
   FrameDialog,
@@ -131,6 +132,7 @@ export function ProjectDialog({
     id: string;
     label: string;
   } | null>(null);
+  const [assistantSettingsOpen, setAssistantSettingsOpen] = useState(false);
   const [internalNarrativeSection, setInternalNarrativeSection] =
     useState<StoryMapSection>("graph");
   const [internalReviewSection, setInternalReviewSection] = useState<ReviewSection>("queue");
@@ -324,6 +326,7 @@ export function ProjectDialog({
                   onViewChange("review");
                 }}
                 onOpenContinuity={() => onViewChange("continuity")}
+                onOpenLocalAssistantSettings={() => setAssistantSettingsOpen(true)}
               />
             ) : view === "reveals" ? (
               <ReaderRevealsView documents={documents} onOpenSource={onRevealSource} />
@@ -409,6 +412,13 @@ export function ProjectDialog({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <LocalAssistantSettingsDialog
+        open={assistantSettingsOpen}
+        onOpenChange={setAssistantSettingsOpen}
+        projectId={project.id}
+        projectName={project.name}
+      />
 
       {frameEditor ? (
         <FrameDialog

@@ -14,12 +14,14 @@ export function ProjectHealthView({
   project,
   health,
   onOpenChapter,
+  onOpenLocalAssistantSettings,
   onOpenSplitChapter,
   onOpenReviewSection,
   onOpenContinuity,
 }: {
   project: ProjectSummary;
   health: UseQueryResult<ProjectHealth>;
+  onOpenLocalAssistantSettings: () => void;
   onOpenChapter: (documentId: string) => void;
   onOpenSplitChapter: () => void;
   onOpenReviewSection: (section: ReviewSection) => void;
@@ -77,6 +79,24 @@ export function ProjectHealthView({
           </ul>
         ) : null}
       </div>
+
+      <section className="mt-6 border-t border-rule/60 pt-4">
+        <h3 className="font-serif text-lg text-ink">Local assistant</h3>
+        <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-soft">
+          Off by default. Local drafts use a local network address on this computer and stay
+          advisory. Open settings to choose an endpoint, model, limits, and whether this project
+          allows runs.
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="mt-3"
+          onClick={onOpenLocalAssistantSettings}
+        >
+          Local assistant settings…
+        </Button>
+      </section>
 
       <ProjectArchiveActions />
       <ProjectLifecycleActions project={project} />

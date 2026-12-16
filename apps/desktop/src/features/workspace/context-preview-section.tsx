@@ -7,6 +7,7 @@ import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { LocalDraftPanel } from "@/features/workspace/local-draft-panel";
 import {
   buildContextPackageInput,
   CONTEXT_RECORD_FLAGS,
@@ -465,6 +466,12 @@ export function ContextPreviewSection({
             Scope: {chapterIds.map((id) => selectedDocumentTitles.get(id) ?? id).join(", ")}.
             Nothing is sent or saved by this preview.
           </p>
+
+          <LocalDraftPanel
+            projectId={projectId}
+            packageInput={input}
+            contextPackage={preview.data}
+          />
         </div>
       ) : null}
     </section>
