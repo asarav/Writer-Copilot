@@ -21,21 +21,22 @@ use writer_core::dto::{
     LinkRelationshipEvidenceInput, LinkSceneParticipantInput, LinkSocialResponseEvidenceInput,
     LinkWorldProfileEvidenceInput, LinkWorldRuleEvidenceInput, LinkWorldTransitionEvidenceInput,
     ListCanonReviewItemsInput, ListContinuityFindingsInput, ListDialogueAttributionsInput,
-    ListEntityMentionsInput, ListSceneEventProposalsInput, MeaningRecord, MoveVisualBoardItemInput,
-    NarrativeEvent, NarrativeFrame, NarrativeStructure, NarrativeTimeline, ProjectHealth,
-    ProjectStyleProfile, ProjectSummary, ReaderReveal, RecentProject, RenameDocumentInput,
-    ReorderDocumentInput, ResolveContinuityFindingInput, ResolveDialogueAttributionInput,
-    ResolveEntityMentionInput, ResolveEventProposalInput, ResolveSceneProposalInput,
-    ReviewCharacterKnowledgeInput, ReviewEventInput, ReviewFactInput, ReviewMeaningRecordInput,
-    ReviewQueueInput, ReviewQueueResponse, ReviewRelationshipInput, ReviewSceneInput,
-    ReviewSocialResponseInput, ReviewVisualAssetPublicationInput, ReviewWorldProfileInput,
-    ReviewWorldRuleInput, ReviewWorldTransitionInput, RevisionContent, RevisionSummary,
-    SaveCharacterKnowledgeInput, SaveCharacterProfileInput, SaveCharacterStateInput,
-    SaveDraftInput, SaveDraftResult, SaveMeaningRecordInput, SaveReaderRevealInput,
-    SaveSocialResponseInput, SaveWorldRuleExceptionInput, SaveWorldRuleInput,
-    SaveWorldRuleInterpretationInput, SaveWorldTransitionInput, ScanContinuityResult,
-    ScanDialogueAttributionsResult, ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene,
-    SceneEventProposal, SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResponse,
+    ListEntityMentionsInput, ListSceneEventProposalsInput, LocationMap, LocationMapPlacement,
+    MeaningRecord, MoveVisualBoardItemInput, NarrativeEvent, NarrativeFrame, NarrativeStructure,
+    NarrativeTimeline, ProjectHealth, ProjectStyleProfile, ProjectSummary, ReaderReveal,
+    RecentProject, RenameDocumentInput, ReorderDocumentInput, ResolveContinuityFindingInput,
+    ResolveDialogueAttributionInput, ResolveEntityMentionInput, ResolveEventProposalInput,
+    ResolveSceneProposalInput, ReviewCharacterKnowledgeInput, ReviewEventInput, ReviewFactInput,
+    ReviewMeaningRecordInput, ReviewQueueInput, ReviewQueueResponse, ReviewRelationshipInput,
+    ReviewSceneInput, ReviewSocialResponseInput, ReviewVisualAssetPublicationInput,
+    ReviewWorldProfileInput, ReviewWorldRuleInput, ReviewWorldTransitionInput, RevisionContent,
+    RevisionSummary, SaveCharacterKnowledgeInput, SaveCharacterProfileInput,
+    SaveCharacterStateInput, SaveDraftInput, SaveDraftResult, SaveLocationMapPlacementInput,
+    SaveMeaningRecordInput, SaveReaderRevealInput, SaveSocialResponseInput,
+    SaveWorldRuleExceptionInput, SaveWorldRuleInput, SaveWorldRuleInterpretationInput,
+    SaveWorldTransitionInput, ScanContinuityResult, ScanDialogueAttributionsResult,
+    ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene, SceneEventProposal,
+    SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResponse,
     SetVisualAssetLifecycleInput, SnapshotSummary, SocialResponse, StoryMap, UpdateEntityInput,
     UpdateEventInput, UpdateFactInput, UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput,
     UpdateProjectStyleProfileInput, UpdateRelationshipInput, UpdateSceneInput,
@@ -513,6 +514,38 @@ pub async fn get_narrative_structure(
 pub async fn get_story_map(service: State<'_, Arc<ProjectService>>) -> CommandResult<StoryMap> {
     run(service, |service| {
         service.with_session(|session| session.get_story_map())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_location_map(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<LocationMap> {
+    run(service, |service| {
+        service.with_session(|session| session.get_location_map())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn save_location_map_placement(
+    service: State<'_, Arc<ProjectService>>,
+    input: SaveLocationMapPlacementInput,
+) -> CommandResult<LocationMapPlacement> {
+    run(service, move |service| {
+        service.with_session(|session| session.save_location_map_placement(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn clear_location_map_placement(
+    service: State<'_, Arc<ProjectService>>,
+    entity_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.clear_location_map_placement(&entity_id))
     })
     .await
 }

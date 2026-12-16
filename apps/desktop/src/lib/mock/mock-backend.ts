@@ -51,6 +51,7 @@ import type {
   ReviewSocialResponseInput,
   ReviewWorldRuleInput,
   ReviewWorldTransitionInput,
+  SaveLocationMapPlacementInput,
   SaveMeaningRecordInput,
   SaveSocialResponseInput,
   SaveWorldRuleExceptionInput,
@@ -250,6 +251,14 @@ import {
 } from "@/lib/editor-content";
 import { IpcError } from "@/lib/errors";
 import { STORY_GRAPH_IDS } from "@/lib/mock/story-graph";
+import {
+  clearMockLocationMapPlacement,
+  getMockLocationMap,
+  migrateMockLocationMap,
+  saveMockLocationMapPlacement,
+  seedMockLocationMap,
+  type MockLocationMapPlacement,
+} from "@/lib/mock/location-map";
 
 const STORAGE_KEY = "writer-copilot.mock.v1";
 const DEFAULT_PARENT = "~/Documents/Writer Copilot";
@@ -489,6 +498,7 @@ interface MockProject {
   visualAssets: MockVisualAsset[];
   visualAssetContents: Record<string, MockVisualAssetContent>;
   visualBoards: MockVisualBoard[];
+  locationMapPlacements: MockLocationMapPlacement[];
   readerReveals: MockReaderReveal[];
   styleProfile: ProjectStyleProfile | null;
   mentions: MockMention[];
@@ -604,8 +614,14 @@ function seedMockStoryGraph(
     entity(
       STORY_GRAPH_IDS.office,
       "The Harbour Office",
-      "institution",
+      "organization",
       "Keeps the survey records that leave the inland road off the map.",
+    ),
+    entity(
+      STORY_GRAPH_IDS.inlandRoad,
+      "The Inland Road",
+      "location",
+      "The road inland that the survey maps leave off. It curves toward a village that no longer exists.",
     ),
   );
   const relationship = (
@@ -744,7 +760,7 @@ function seedProject(): MockProject {
     name: "The Cartographer's Daughter",
     path: `${DEFAULT_PARENT}/The Cartographer's Daughter`,
     schemaVersion: 1,
-    databaseSchemaVersion: 20,
+    databaseSchemaVersion: 21,
     createdAt,
     updatedAt: createdAt,
     lastOpenedAt: createdAt,
@@ -795,6 +811,7 @@ function seedProject(): MockProject {
     visualAssets: [],
     visualAssetContents: {},
     visualBoards: [],
+    locationMapPlacements: [],
     readerReveals: [],
     styleProfile: null,
     mentions: [],
@@ -857,6 +874,7 @@ function seedProject(): MockProject {
     });
   }
   seedMockVisualBoards(project);
+  seedMockLocationMap(project);
   return project;
 }
 
@@ -900,6 +918,7 @@ function loadState(): MockState {
       ensureMockNarrativeDefaults(project);
       migrateMockVisualAssets(project);
       migrateMockVisualBoards(project);
+      migrateMockLocationMap(project);
     }
     return parsed;
   } catch {
@@ -2304,7 +2323,7 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
-          databaseSchemaVersion: 20,
+          databaseSchemaVersion: 21,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,
@@ -2333,6 +2352,7 @@ class MockBackend {
           visualAssets: [],
           visualAssetContents: {},
           visualBoards: [],
+          locationMapPlacements: [],
           readerReveals: [],
           styleProfile: null,
           mentions: [],
@@ -3280,6 +3300,28 @@ class MockBackend {
       }
       case "get_story_map": {
         return this.storyMap(this.currentProject);
+      }
+      case "get_location_map": {
+        const project = this.currentProject;
+        return getMockLocationMap(
+          project,
+          (profile) => this.mockWorldProfile(project, profile),
+          (entry) => this.mockEvidence(project, entry),
+        );
+      }
+      case "save_location_map_placement": {
+        const { input } = args as { input: SaveLocationMapPlacementInput };
+        const project = this.currentProject;
+        const result = saveMockLocationMapPlacement(project, input);
+        this.save();
+        return result;
+      }
+      case "clear_location_map_placement": {
+        const { entityId } = args as { entityId: string };
+        const project = this.currentProject;
+        clearMockLocationMapPlacement(project, entityId);
+        this.save();
+        return null;
       }
       case "create_narrative_frame": {
         const { input } = args as { input: CreateNarrativeFrameInput };

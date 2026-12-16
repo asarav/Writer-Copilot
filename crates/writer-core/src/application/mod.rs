@@ -7,6 +7,7 @@ mod document_tree;
 mod entity_mentions;
 mod global_store;
 mod import_export;
+mod location_maps;
 mod manuscript_service;
 mod meaning;
 mod narrative;

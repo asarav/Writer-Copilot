@@ -31,6 +31,7 @@ describe("mock get_story_map", () => {
       "Ivo Marrow",
       "Saltmere",
       "The Harbour Office",
+      "The Inland Road",
       "The Salt Boat",
     ]);
     expect(first.relationships).toHaveLength(4);

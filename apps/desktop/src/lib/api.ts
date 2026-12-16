@@ -64,6 +64,8 @@ import type {
   ListDialogueAttributionsInput,
   ListEntityMentionsInput,
   ListSceneEventProposalsInput,
+  LocationMap,
+  LocationMapPlacement,
   MeaningRecord,
   MoveVisualBoardItemInput,
   NarrativeEvent,
@@ -99,6 +101,7 @@ import type {
   SaveCharacterKnowledgeInput,
   SaveCharacterProfileInput,
   SaveCharacterStateInput,
+  SaveLocationMapPlacementInput,
   SaveMeaningRecordInput,
   SaveReaderRevealInput,
   SaveSocialResponseInput,
@@ -265,6 +268,12 @@ interface CommandMap {
   };
   get_narrative_structure: { args: undefined; result: NarrativeStructure };
   get_story_map: { args: undefined; result: StoryMap };
+  get_location_map: { args: undefined; result: LocationMap };
+  save_location_map_placement: {
+    args: { input: SaveLocationMapPlacementInput };
+    result: LocationMapPlacement;
+  };
+  clear_location_map_placement: { args: { entityId: string }; result: null };
   create_narrative_frame: {
     args: { input: CreateNarrativeFrameInput };
     result: NarrativeFrame;
@@ -538,6 +547,7 @@ export const queryKeys = {
   relationships: (entityId: string) => ["relationships", entityId] as const,
   narrativeStructure: ["narrativeStructure"] as const,
   storyMap: ["story-map"] as const,
+  locationMap: ["location-map"] as const,
   worldProfile: (entityId: string) => ["world-profile", entityId] as const,
   characterProfile: (entityId: string) => ["character-profile", entityId] as const,
   characterStates: (entityId: string) => ["character-states", entityId] as const,

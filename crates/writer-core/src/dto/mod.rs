@@ -29,6 +29,9 @@ pub use entity_mentions::*;
 mod knowledge;
 pub use knowledge::*;
 
+mod location_maps;
+pub use location_maps::*;
+
 mod meaning;
 pub use meaning::*;
 

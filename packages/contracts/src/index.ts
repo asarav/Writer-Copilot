@@ -103,6 +103,10 @@ export type { ListContinuityFindingsInput } from "./generated/ListContinuityFind
 export type { ListDialogueAttributionsInput } from "./generated/ListDialogueAttributionsInput";
 export type { ListEntityMentionsInput } from "./generated/ListEntityMentionsInput";
 export type { ListSceneEventProposalsInput } from "./generated/ListSceneEventProposalsInput";
+export type { LocationMap } from "./generated/LocationMap";
+export type { LocationMapLocation } from "./generated/LocationMapLocation";
+export type { LocationMapPlacement } from "./generated/LocationMapPlacement";
+export type { LocationMapSceneReference } from "./generated/LocationMapSceneReference";
 export type { MeaningRecord } from "./generated/MeaningRecord";
 export type { MeaningRecordKind } from "./generated/MeaningRecordKind";
 export type { MeaningTarget } from "./generated/MeaningTarget";
@@ -164,6 +168,7 @@ export type { SaveCharacterProfileInput } from "./generated/SaveCharacterProfile
 export type { SaveCharacterStateInput } from "./generated/SaveCharacterStateInput";
 export type { SaveDraftInput } from "./generated/SaveDraftInput";
 export type { SaveDraftResult } from "./generated/SaveDraftResult";
+export type { SaveLocationMapPlacementInput } from "./generated/SaveLocationMapPlacementInput";
 export type { SaveMeaningRecordInput } from "./generated/SaveMeaningRecordInput";
 export type { SaveMeaningTargetInput } from "./generated/SaveMeaningTargetInput";
 export type { SaveReaderRevealInput } from "./generated/SaveReaderRevealInput";
