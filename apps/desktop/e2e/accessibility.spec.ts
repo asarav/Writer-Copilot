@@ -366,7 +366,7 @@ test("the shared review queue and its dialogs have no detectable accessibility v
   const queueResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(queueResults.violations).toEqual([]);
 
-  await dialog.getByRole("button", { name: "Select all eligible" }).click();
+  await dialog.getByRole("button", { name: "Select all shown" }).click();
   await dialog.getByRole("button", { name: "Reject selected" }).click();
   const batchDialog = page.getByRole("dialog", { name: "Reject selected review items" });
   await expect(batchDialog).toBeVisible();
@@ -1069,6 +1069,7 @@ test("the themes & tone tab, meaning dialogs, and canon overview have no detecta
     await expect(meaningDialog).toHaveCount(0);
 
     await projectDialog.getByRole("tab", { name: "Review" }).click();
+    await projectDialog.getByRole("button", { name: "Canon overview" }).click();
     await expect(projectDialog.getByRole("heading", { name: "Canon overview" })).toBeVisible();
     await expect(projectDialog.getByText("Accessible tide theme").first()).toBeVisible();
     await waitForAnimations(projectDialog);

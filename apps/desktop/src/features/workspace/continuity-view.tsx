@@ -68,6 +68,11 @@ export function ContinuityView({ onOpenSource }: { onOpenSource: SourceOpenHandl
   };
   const items = findings.data?.items ?? [];
   const total = findings.data?.total ?? 0;
+  const batchLabels = Object.fromEntries(
+    items
+      .filter((finding) => selected.has(finding.id))
+      .map((finding) => [`continuity:${finding.id}`, finding.title]),
+  );
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ["continuity-findings"] });
@@ -193,7 +198,7 @@ export function ContinuityView({ onOpenSource }: { onOpenSource: SourceOpenHandl
               )
             }
           >
-            Select all eligible
+            Select all shown
           </Button>
           {selected.size > 0 ? (
             <>
@@ -291,6 +296,7 @@ export function ContinuityView({ onOpenSource }: { onOpenSource: SourceOpenHandl
         description={`${selected.size} selected finding${selected.size === 1 ? "" : "s"}. Each runs in its own transaction, so one failure does not undo the others.`}
         confirmLabel={batchAction === "confirm" ? "Confirm selected" : "Dismiss selected"}
         skippedHelp="Already-decided and stale findings are skipped with a reason. Confirm and dismiss follow the same terminal rules as the single-finding dialog."
+        labels={batchLabels}
         onRun={(noteText) =>
           command("batch_resolve_continuity_findings", {
             input: {

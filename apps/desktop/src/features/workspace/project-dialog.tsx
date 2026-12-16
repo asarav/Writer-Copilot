@@ -49,6 +49,7 @@ import type { StoryMapSection } from "@/features/workspace/story-map-model";
 import {
   PROJECT_TABS,
   type ProjectView,
+  type ReviewSection,
   type VisualsSection,
 } from "@/features/workspace/workspace-navigation";
 
@@ -75,6 +76,8 @@ interface ProjectDialogProps {
   onViewChange: (view: View) => void;
   narrativeSection?: StoryMapSection;
   onNarrativeSectionChange?: (section: StoryMapSection) => void;
+  reviewSection?: ReviewSection;
+  onReviewSectionChange?: (section: ReviewSection) => void;
   visualsSection?: VisualsSection;
   onVisualsSectionChange?: (section: VisualsSection) => void;
 }
@@ -106,6 +109,8 @@ export function ProjectDialog({
   onViewChange,
   narrativeSection,
   onNarrativeSectionChange,
+  reviewSection,
+  onReviewSectionChange,
   visualsSection,
   onVisualsSectionChange,
 }: ProjectDialogProps) {
@@ -384,6 +389,8 @@ export function ProjectDialog({
             ) : view === "review" ? (
               <ReviewQueueView
                 documents={documents}
+                section={reviewSection}
+                onSectionChange={onReviewSectionChange}
                 onOpenSource={onReviewSource}
                 onCanonSource={onCanonSource}
                 onCanonNavigate={onCanonNavigate}

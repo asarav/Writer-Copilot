@@ -178,12 +178,15 @@ export function EditorialSignalsSection({ onOpenSource }: { onOpenSource: Source
                 <p className="text-[0.72rem] font-medium text-ink">
                   {RULE_LABELS[signal.rule]}
                   <span className="ml-2 font-normal text-ink-soft">
-                    {signal.documentTitle} · revision {signal.revisionNumber} · {signal.blockId}
+                    {signal.documentTitle} · revision {signal.revisionNumber}
+                    {signal.rule === "chapter_metrics"
+                      ? " · summary"
+                      : ` · block ${signal.blockIndex + 1}`}
                   </span>
                 </p>
                 <span
                   className={cn(
-                    "rounded-sm border px-1.5 py-0.5 text-[0.62rem] uppercase tracking-wide",
+                    "rounded-sm border px-1.5 py-0.5 text-micro uppercase tracking-wide",
                     signal.isStale
                       ? "border-amber-500/60 text-amber-800"
                       : "border-rule text-ink-soft",
@@ -194,7 +197,7 @@ export function EditorialSignalsSection({ onOpenSource }: { onOpenSource: Source
                     : STATUS_LABELS[signal.status]}
                 </span>
               </div>
-              {signal.excerpt ? (
+              {signal.excerpt && signal.rule !== "chapter_metrics" ? (
                 <blockquote className="mt-2 border-l-2 border-rule pl-3 text-[0.78rem] leading-relaxed text-ink">
                   {signal.excerpt}
                 </blockquote>
@@ -212,18 +215,20 @@ export function EditorialSignalsSection({ onOpenSource }: { onOpenSource: Source
                   size="sm"
                   variant="outline"
                   disabled={signal.isStale}
-                  onClick={() =>
+                  onClick={() => {
+                    const wholeChapter = signal.rule === "chapter_metrics";
                     onOpenSource({
                       documentId: signal.documentId,
                       blockIndex: signal.blockIndex,
-                      excerpt: signal.excerpt,
+                      excerpt: wholeChapter ? "" : signal.excerpt,
                       revisionId: signal.revisionId,
-                      charStart: signal.rule === "chapter_metrics" ? null : signal.charStart,
-                      charEnd: signal.rule === "chapter_metrics" ? null : signal.charEnd,
-                    })
-                  }
+                      charStart: wholeChapter ? null : signal.charStart,
+                      charEnd: wholeChapter ? null : signal.charEnd,
+                      noSearch: wholeChapter,
+                    });
+                  }}
                 >
-                  Open source
+                  {signal.rule === "chapter_metrics" ? "Open chapter" : "Open source"}
                 </Button>
                 {signal.status === "open" ? (
                   <>

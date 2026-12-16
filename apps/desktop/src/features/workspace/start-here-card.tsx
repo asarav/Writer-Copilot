@@ -115,10 +115,17 @@ export function StartHereCard({
             reject mentions, proposals, continuity findings, and editorial signals in Review.
           </li>
           <li>
-            <span className="font-medium text-ink">
-              5. {documentCount > 0 ? "Export or archive." : "Start writing or import."}
-            </span>{" "}
-            Export a copy or archive; archived projects stay on disk and can be restored.
+            {documentCount > 0 ? (
+              <>
+                <span className="font-medium text-ink">5. Export or archive.</span> Export a copy or
+                archive; archived projects stay on disk and can be restored.
+              </>
+            ) : (
+              <>
+                <span className="font-medium text-ink">5. Start writing or import.</span> Begin a
+                chapter or bring in a draft; export or archive when you are ready.
+              </>
+            )}
           </li>
         </ol>
       ) : null}

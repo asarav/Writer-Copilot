@@ -22,6 +22,7 @@ import {
   Pilcrow,
   Quote,
   Redo2,
+  Save as SaveIcon,
   TriangleAlert,
   Underline as UnderlineIcon,
   Undo2,
@@ -99,6 +100,7 @@ export function EditorPane({
   const [findOpen, setFindOpen] = useState(Boolean(findRequest));
   const [findTick, setFindTick] = useState(0);
   const [save, setSave] = useState<SaveState>(() => initialSaveState(document));
+  const [hasUncommittedChanges, setHasUncommittedChanges] = useState(document.recovered);
 
   const contentRef = useRef(document.contentJson);
   const dirtyRef = useRef(document.recovered);
@@ -173,6 +175,7 @@ export function EditorPane({
     onUpdate: ({ editor: instance }) => {
       contentRef.current = JSON.stringify(instance.getJSON());
       dirtyRef.current = true;
+      setHasUncommittedChanges(true);
       sequenceRef.current += 1;
       setFindTick((value) => value + 1);
       refreshCounts(instance);
@@ -211,6 +214,7 @@ export function EditorPane({
         setRevisionNumber(revision.revisionNumber);
         if (sequence === sequenceRef.current) {
           dirtyRef.current = false;
+          setHasUncommittedChanges(false);
           setSave({
             tone: "saved",
             label: `Revision ${revision.revisionNumber} committed`,
@@ -498,12 +502,27 @@ export function EditorPane({
         </article>
       </main>
 
-      <footer className="flex h-11 shrink-0 items-center justify-between gap-4 border-t border-rule bg-paper-raised px-4 sm:px-6">
+      <footer className="flex min-h-11 shrink-0 items-center justify-between gap-3 border-t border-rule bg-paper-raised px-4 py-1.5 sm:px-6">
         <SaveIndicator tone={save.tone} label={save.label} detail={save.detail} />
-        <div className="flex items-center gap-4 text-meta text-ink-faint sm:gap-6">
-          <span className="font-mono uppercase tracking-[0.12em]">{formatNumber(words)} words</span>
-          <span className="hidden font-mono uppercase tracking-[0.12em] sm:inline">
-            Ctrl+S commit · Ctrl+F find
+        <div className="flex items-center gap-3 text-meta text-ink-faint sm:gap-5">
+          {hasUncommittedChanges ? (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => void commit("manual").catch(() => undefined)}
+              disabled={save.label === "Committing revision…"}
+              title="Save this draft as a revision in history (Ctrl+S)"
+              aria-keyshortcuts="Control+S Meta+S"
+            >
+              <SaveIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              {save.label === "Committing revision…" ? "Saving…" : "Save revision"}
+            </Button>
+          ) : null}
+          <span className="hidden font-mono uppercase tracking-[0.12em] md:inline">
+            {formatNumber(words)} words
+          </span>
+          <span className="hidden font-mono uppercase tracking-[0.12em] lg:inline">
+            Ctrl+S save revision · Ctrl+F find
           </span>
         </div>
       </footer>

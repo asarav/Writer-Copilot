@@ -39,8 +39,8 @@ test("shows read-only canon overview, filters items, opens the record surface, a
   projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await expect(projectDialog).toBeVisible();
   await projectDialog.getByRole("tab", { name: "Review" }).click();
+  await projectDialog.getByRole("button", { name: "Canon overview" }).click();
   await expect(projectDialog.getByRole("heading", { name: "Canon overview" })).toBeVisible();
-  await expect(projectDialog.getByRole("heading", { name: "Review queue" })).toBeVisible();
   const issueFilters = projectDialog.getByRole("group", { name: "Filter canon items by issue" });
   await expect(issueFilters.getByRole("button", { name: /^Unreviewed · [1-9]/ })).toBeVisible();
   const canonItem = projectDialog.getByRole("listitem", { name: "Canon item: Homecoming" });
@@ -64,6 +64,7 @@ test("shows read-only canon overview, filters items, opens the record surface, a
   );
   await expect(projectDialog.getByRole("heading", { name: "Themes & tone" })).toBeVisible();
   await projectDialog.getByRole("tab", { name: "Review" }).click();
+  await projectDialog.getByRole("button", { name: "Canon overview" }).click();
   await expect(projectDialog.getByRole("heading", { name: "Canon overview" })).toBeVisible();
 
   const reopenItem = projectDialog.getByRole("listitem", { name: "Canon item: Homecoming" });

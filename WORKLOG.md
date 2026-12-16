@@ -4,6 +4,51 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-16 — Author browser audit of product-gap slices and persona fixes
+
+### Findings and fixes
+
+- **Review tab overload:** Canon overview, Editorial signals, and Review queue were stacked in one
+  long scroll, so the queue and signals were easy to miss. Review now uses a segmented
+  **Review queue** (default), **Editorial signals**, and **Canon overview** switcher, matching the
+  Narrative structure and Visuals patterns. Section state is lifted to the workspace so source
+  jumps return to the same section, and Go to lists the three sections.
+- **Chapter metrics source jump:** **Open source** on a chapter metrics signal searched the
+  manuscript for the label “Chapter reading metrics” and repeated it as a quote. It is now
+  **Open chapter**, opens the chapter without a find query, and shows only the metrics detail.
+- **Signal and block readability:** editorial signal status badges were 9.92 px; they now use
+  the 11 px metadata scale. Signal and review-queue block references use 1-based numbering and no
+  longer show raw `block-N` IDs in the signal header.
+- **Archive and folder pickers:** desktop archive import now has **Choose archive** and destination
+  **Browse** pickers; browser preview has **Use sample archive** instead of requiring a typed path.
+  Lifecycle duplicate and relocate have a destination folder picker too.
+- **Lifecycle validation:** Duplicate and Relocate allowed submission with an empty name or
+  destination. Actions now stay disabled with a visible destination hint, and lifecycle dialogs
+  submit with `Ctrl/Cmd+Enter`.
+- **Copy and layout:** fixed the Start here step 5 mismatch on empty projects, renamed page-level
+  **Select all eligible** to **Select all shown** in Review and Continuity, corrected Go-to export
+  keywords, and hid duplicate word count and shortcut hints in the editor footer below desktop
+  widths.
+- **Tests:** added RTL coverage for sample archive restore, lifecycle validation, Start here copy,
+  and chapter metrics source payloads; updated Canon review, product gaps, accessibility, and
+  continuity tests for the Review sections and wording.
+
+### Verification
+
+- Browser audit at 1440×1000 and 760×900 with fresh mock storage: no console or page errors, no
+  external requests, no horizontal overflow, and no visible text under 10 px. Temporary audit spec
+  and screenshots were removed.
+- `pnpm check`: passed (Prettier, ESLint, cargo fmt/clippy, typecheck, Rust and web tests, agents).
+  Rust: **529 passed, 1 ignored**. Web: **219 tests across 47 files passed**.
+- `pnpm test:e2e`: **98 passed, 1 skipped** (opt-in 130k perf baseline).
+- `pnpm test:a11y`: **30 passed**.
+- `pnpm contracts:check`: current, **274 types**.
+
+### Delivery
+
+- Committed with the persona walkthrough fixes as `fix(desktop): polish author workflows after
+persona audit` and pushed to `origin/main`.
+
 ## 2026-12-16 — Phase 5.4 structured-data maps, author UX cleanup, and product assessment
 
 ### Delivered
@@ -2456,3 +2501,34 @@ writing desk`). No release tag yet. `CHANGELOG.md` tracks unreleased changes.
 - Browser mock archive export returns a deterministic preview result rather than a real ZIP;
   real checksum/migration behavior is covered by Rust tests.
 - Native Windows desktop smoke tests are still documented but not implemented.
+
+## 2026-12-16 — Beginner persona walkthrough fixes
+
+### Delivered
+
+- Recorded the five personas, scenarios, observations, and fixes in
+  `docs/planning/persona-walkthrough.md`.
+- Ran five beginner personas through the browser preview without prior app knowledge: first-time
+  novelist (create project, write, save, add chapter, close/reopen), worldbuilder (entity, fact,
+  scene, event, story graph), developmental editor (edit, Go to search, proposals, editorial
+  signals, batch review), continuity/production editor (continuity scan, batch dismiss, DOCX
+  export), and returning author (Start here/Terms, manuscript import, archive export/import,
+  rename, chapter split, close/reopen).
+- Added a visible **Save revision** button beside the draft status whenever text has uncommitted
+  changes, kept enabled during draft autosave, with a matching `Ctrl+S save revision` footer hint
+  so new writers can commit without knowing the shortcut.
+- Split chapter now prefills `<source chapter> continued` as the new chapter title, and shows an
+  explicit hint when the title is emptied, so the dialog no longer opens with an unexplained
+  disabled action.
+- Batch results in Review and Continuity now show human-readable item labels (kind, chapter and
+  excerpt for queue records; finding title for continuity) instead of raw UUIDs.
+- Added regression coverage: Playwright visible save-button flow and split-title default,
+  RTL split-dialog test, and batch result label assertions.
+
+### Verification
+
+- Verified the five persona walkthroughs in Chromium at 1440×1000 through the browser preview.
+- `pnpm check` passes.
+- `pnpm --filter @writer-copilot/desktop test:e2e e2e/app.spec.ts e2e/product-gaps.spec.ts --reporter=line` passes.
+- Browser preview archive restore remains a labelled sample restore; real archive file I/O and
+  migration are covered by Rust tests, not the browser preview.

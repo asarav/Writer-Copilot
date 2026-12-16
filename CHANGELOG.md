@@ -8,6 +8,19 @@ versioning once public releases begin.
 
 ### Added
 
+- Author browser audit (2026-12-16): **Review** now has **Review queue** (default), **Editorial
+  signals**, and **Canon overview** sections with preserved return state and Go-to destinations;
+  chapter metrics open the chapter without a failed passage search; signal badges use the 11 px
+  metadata scale and block references are 1-based; desktop archive and destination folder pickers plus
+  a browser **Use sample archive** action; lifecycle duplicate and relocate validate required fields
+  and support `Ctrl/Cmd+Enter`; clearer Start here step 5, **Select all shown** wording, corrected
+  Go-to export keywords, and a compact editor footer at narrow widths.
+
+- Beginner persona usability pass (2026-12-16): visible **Save revision** action beside the draft
+  status for uncommitted text (with updated footer shortcut hint), Split chapter title prefilled
+  from the source chapter with an empty-title hint, and human-readable Review/Continuity batch
+  result labels instead of raw IDs. Playwright/RTL coverage added.
+
 - Product gap slices (2026-12-16): portable `.wcparchive` export/inspect/import with SHA-256 and
   size checks, safe path rules, staged migration with a pre-migration backup, no overwrite, and
   missing-file reconciliation; deterministic local DOCX export from committed reading order with

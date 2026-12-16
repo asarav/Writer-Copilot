@@ -188,12 +188,12 @@ Start here and Terms, batch review (ADR 0036), and project lifecycle plus chapte
 
 ### Verification references
 
-- Rust domain and persistence: `cargo test --workspace` (526 passed, 1 ignored 130k search baseline).
-- Client logic and mock: `pnpm test:web` (211 tests across 47 files).
-- User flows and accessibility: `pnpm test:e2e` (96 pass, 1 opt-in perf skip); `pnpm test:a11y` (30 checks).
+- Rust domain and persistence: `cargo test --workspace` (529 passed, 1 ignored 130k search baseline).
+- Client logic and mock: `pnpm test:web` (219 tests across 47 files).
+- User flows and accessibility: `pnpm test:e2e` (98 pass, 1 opt-in perf skip); `pnpm test:a11y` (30 checks).
 - Contract bindings: `pnpm contracts:check` (274 types current).
-- Production build: main chunk 470.48 kB, editor chunk 424.66 kB, browser mock chunk 227.92 kB,
-  entities drawer chunk 66.40 kB, Project dialog chunk 299.32 kB, no Vite >500 kB warning.
+- Production build: main chunk 472.70 kB, editor chunk 425.42 kB, browser mock chunk 228.15 kB,
+  entities drawer chunk 66.42 kB, Project dialog chunk 302.27 kB, no Vite >500 kB warning.
 - Performance method: `apps/desktop/e2e/perf.spec.ts`; aggregate with `pnpm perf:aggregate`.
 - Current commands, results, and limitations: `WORKLOG.md`.
 - Repository CI: the latest pushed `main` commit and its five required jobs, including the

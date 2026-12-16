@@ -89,6 +89,7 @@ describe("ProjectDialog tabs", () => {
       scroller.scrollTop = 240;
       await user.click(screen.getByRole("tab", { name: "Review" }));
       await waitFor(() => expect(scroller.scrollTop).toBe(0));
+      await user.click(screen.getByRole("button", { name: "Canon overview" }));
       expect(await screen.findByRole("heading", { name: "Canon overview" })).toBeInTheDocument();
     } finally {
       HTMLElement.prototype.scrollIntoView = original;

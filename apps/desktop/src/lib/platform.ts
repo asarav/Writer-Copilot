@@ -47,3 +47,15 @@ export async function chooseParentFolder(): Promise<string | null> {
   });
   return typeof selected === "string" ? selected : null;
 }
+
+export async function chooseArchiveFile(): Promise<string | null> {
+  if (!isDesktop) return null;
+  const { open } = await import("@tauri-apps/plugin-dialog");
+  const selected = await open({
+    multiple: false,
+    directory: false,
+    title: "Choose a project archive",
+    filters: [{ name: "Writer Copilot archive", extensions: ["wcparchive"] }],
+  });
+  return typeof selected === "string" ? selected : null;
+}

@@ -17,6 +17,7 @@ export function BatchReviewDialog({
   description,
   confirmLabel,
   skippedHelp,
+  labels,
   onRun,
   onDone,
 }: {
@@ -26,6 +27,7 @@ export function BatchReviewDialog({
   description: string;
   confirmLabel: string;
   skippedHelp: string;
+  labels?: Record<string, string>;
   onRun: (note: string) => Promise<BatchReviewResult>;
   onDone?: () => void | Promise<void>;
 }) {
@@ -33,6 +35,7 @@ export function BatchReviewDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BatchReviewResult | null>(null);
+  const [resultLabels, setResultLabels] = useState<Record<string, string>>({});
 
   const handleOpenChange = (next: boolean) => {
     if (!next) {
@@ -40,6 +43,7 @@ export function BatchReviewDialog({
       setBusy(false);
       setError(null);
       setResult(null);
+      setResultLabels({});
     }
     onOpenChange(next);
   };
@@ -49,6 +53,7 @@ export function BatchReviewDialog({
     setError(null);
     try {
       const next = await onRun(note.trim());
+      setResultLabels(labels ?? {});
       setResult(next);
       await onDone?.();
     } catch (cause) {
@@ -79,8 +84,15 @@ export function BatchReviewDialog({
                   className="border border-rule bg-paper-raised px-2 py-1.5 text-[0.72rem]"
                 >
                   <span className="font-medium capitalize text-ink">{outcome.status}</span>
-                  <span className="ml-2 font-mono text-micro text-ink-soft">
-                    {outcome.kind} · {outcome.id}
+                  <span
+                    className={
+                      resultLabels[`${outcome.kind}:${outcome.id}`]
+                        ? "ml-2 text-micro text-ink-soft"
+                        : "ml-2 font-mono text-micro text-ink-soft"
+                    }
+                  >
+                    {resultLabels[`${outcome.kind}:${outcome.id}`] ??
+                      `${outcome.kind.replace(/_/g, " ")} · ${outcome.id}`}
                   </span>
                   {outcome.reason ? (
                     <span className="mt-0.5 block text-ink-soft">{outcome.reason}</span>

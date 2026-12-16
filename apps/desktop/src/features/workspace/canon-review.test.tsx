@@ -77,6 +77,7 @@ describe("Canon overview", () => {
       </QueryClientProvider>,
     );
 
+    await user.click(await screen.findByRole("button", { name: "Canon overview" }));
     expect(await screen.findByRole("heading", { name: "Canon overview" })).toBeInTheDocument();
     const issueFilters = await screen.findByRole("group", {
       name: "Filter canon items by issue",
@@ -130,6 +131,7 @@ describe("Canon overview", () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Category")).toHaveValue("all");
 
+    await user.click(screen.getByRole("button", { name: "Review queue" }));
     expect(await screen.findByRole("heading", { name: "Review queue" })).toBeInTheDocument();
     expect(JSON.stringify(await mockInvoke("list_meaning_records"))).toBe(before);
   });

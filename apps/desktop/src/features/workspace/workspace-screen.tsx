@@ -46,7 +46,9 @@ import type { StoryMapSection } from "@/features/workspace/story-map-model";
 import {
   NARRATIVE_SECTIONS,
   PROJECT_TABS,
+  REVIEW_SECTIONS,
   VISUALS_SECTIONS,
+  type ReviewSection,
   type VisualsSection,
 } from "@/features/workspace/workspace-navigation";
 import {
@@ -145,6 +147,7 @@ export function WorkspaceScreen() {
   const [selectionRequest, setSelectionRequest] = useState<EditorSelectionRequest | null>(null);
   const [projectView, setProjectView] = useState<ProjectView>("project");
   const [narrativeSection, setNarrativeSection] = useState<StoryMapSection>("graph");
+  const [reviewSection, setReviewSection] = useState<ReviewSection>("queue");
   const [visualsSection, setVisualsSection] = useState<VisualsSection>("library");
   const [scenesView, setScenesView] = useState<ScenesView>("scenes");
   const [switching, setSwitching] = useState(false);
@@ -470,6 +473,7 @@ export function WorkspaceScreen() {
         await editorActions.current?.commit("switch");
       }
       const { documentId, blockIndex, excerpt, charStart, charEnd, surface } = target;
+      const wholeChapter = target.noSearch === true;
       const resolved = await resolveSourceRevision(target, () =>
         command("load_document", { documentId }),
       );
@@ -481,7 +485,10 @@ export function WorkspaceScreen() {
         const content = resolved.content;
         queryClient.setQueryData(queryKeys.document(content.documentId), content);
         setSelectedId(content.documentId);
-        if (charStart != null && charEnd != null && surface) {
+        if (wholeChapter) {
+          setFindRequest(null);
+          setSelectionRequest(null);
+        } else if (charStart != null && charEnd != null && surface) {
           setFindRequest(null);
           setSelectionRequest({
             documentId,
@@ -503,15 +510,19 @@ export function WorkspaceScreen() {
       } else {
         setSelectedId(documentId);
         setSelectionRequest(null);
-        setFindRequest({
-          query: findQueryForExcerpt(excerpt),
-          token: nextRequestToken(),
-          blockId: `block-${blockIndex}`,
-        });
+        if (wholeChapter) {
+          setFindRequest(null);
+        } else {
+          setFindRequest({
+            query: findQueryForExcerpt(excerpt),
+            token: nextRequestToken(),
+            blockId: `block-${blockIndex}`,
+          });
+        }
       }
       close();
       toast("Source opened.", {
-        description,
+        description: wholeChapter ? sourceDescription(target) : description,
         action: { label: backLabel, onClick: onBack },
       });
     } catch (error) {
@@ -521,7 +532,8 @@ export function WorkspaceScreen() {
 
   const sourceDescription = (target: SourceTarget) => {
     const title = documents.find((document) => document.id === target.documentId)?.title;
-    return title ? `${title}, block ${target.blockIndex}.` : undefined;
+    if (!title) return undefined;
+    return target.noSearch ? `${title}.` : `${title}, block ${target.blockIndex + 1}.`;
   };
 
   const handleScenesSource: SourceOpenHandler = (target) => {
@@ -868,7 +880,7 @@ export function WorkspaceScreen() {
       id: "tool-export",
       group: "Tools",
       label: "Export project",
-      keywords: ["backup", "markdown", "json"],
+      keywords: ["docx", "markdown", "text", "manuscript"],
       run: () => setExportOpen(true),
     },
     {
@@ -888,6 +900,18 @@ export function WorkspaceScreen() {
       run: () => {
         setProjectOpen(true);
         setProjectView(tab.view);
+      },
+    })),
+    ...REVIEW_SECTIONS.map((section) => ({
+      id: `review-${section.value}`,
+      group: "Review",
+      label: section.label,
+      hint: "Review section",
+      keywords: ["review", "signals", "canon", section.value],
+      run: () => {
+        setProjectOpen(true);
+        setProjectView("review");
+        setReviewSection(section.value);
       },
     })),
     ...NARRATIVE_SECTIONS.map((section) => ({
@@ -1199,6 +1223,8 @@ export function WorkspaceScreen() {
           onViewChange={setProjectView}
           narrativeSection={narrativeSection}
           onNarrativeSectionChange={setNarrativeSection}
+          reviewSection={reviewSection}
+          onReviewSectionChange={setReviewSection}
           visualsSection={visualsSection}
           onVisualsSectionChange={setVisualsSection}
         />

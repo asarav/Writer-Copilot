@@ -43,6 +43,25 @@ test("opens the demo project, autosaves, commits, and shows history", async ({ p
   await expect(history.getByText(/Against the open editor/)).toBeVisible();
 });
 
+test("saves a draft to history with the visible Save revision button", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+
+  const editor = page.locator(".tiptap");
+  await editor.click();
+  await editor.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("A visible save action keeps this line in history.");
+  await expect(page.getByRole("status")).toContainText(/Draft saved/, { timeout: 10_000 });
+
+  await page.getByRole("button", { name: "Save revision" }).click();
+  await expect(page.getByRole("status")).toContainText(/Revision 2 committed/, {
+    timeout: 10_000,
+  });
+  await expect(page.getByRole("button", { name: "Save revision" })).toBeHidden();
+});
+
 test("creates a snapshot and restores an earlier one without losing history", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /open demo project/i }).click();

@@ -63,6 +63,7 @@ test("scans editorial signals in Review, keeps a decision, and returns to source
   const project = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await expect(project).toBeVisible();
   await project.getByRole("tab", { name: "Review" }).click();
+  await project.getByRole("button", { name: "Editorial signals" }).click();
   await project.getByRole("button", { name: "Scan committed text" }).click();
   await expect(project.getByRole("status")).toContainText(/Scan complete/i);
   const signal = project
@@ -81,6 +82,7 @@ test("scans editorial signals in Review, keeps a decision, and returns to source
     "aria-selected",
     "true",
   );
+  await expect(project.getByRole("heading", { name: "Editorial signals" })).toBeVisible();
 });
 
 test("batch rejects selected review items and reports per-item results", async ({ page }) => {
@@ -98,7 +100,7 @@ test("batch rejects selected review items and reports per-item results", async (
   await expect(project).toBeVisible();
   await project.getByRole("tab", { name: "Review" }).click();
   await project.getByRole("button", { name: "Scene proposal" }).click();
-  await project.getByRole("button", { name: "Select all eligible" }).click();
+  await project.getByRole("button", { name: "Select all shown" }).click();
   await expect(project.getByText(/\d+ selected/)).toBeVisible();
   await project.getByRole("button", { name: "Reject selected" }).click();
   const batch = page.getByRole("dialog", { name: "Reject selected review items" });
@@ -150,6 +152,7 @@ test("splits a chapter, renames, duplicates, and archives from the lifecycle act
   await project.getByRole("button", { name: "Split chapter…" }).click();
   const split = page.getByRole("dialog", { name: "Split chapter" });
   await expect(split).toBeVisible();
+  await expect(split.getByLabel("New chapter title")).toHaveValue("The Salt Road continued");
   await split.getByLabel("New chapter title").fill("The Inland Road");
   await split.getByRole("button", { name: "Split chapter" }).click();
   await expect(split.getByRole("status")).toContainText(/Created “The Inland Road”/);

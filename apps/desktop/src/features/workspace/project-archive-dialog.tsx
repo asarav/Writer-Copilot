@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, Download, Loader2, Upload } from "lucide-react";
+import { Archive, Download, FolderOpen, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import type { ProjectArchiveImportResult, ProjectArchivePreview } from "@writer-copilot/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
+import { chooseArchiveFile, chooseParentFolder, isDesktop } from "@/lib/platform";
 import { formatNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,6 +32,7 @@ export function ProjectArchiveImportDialog({
   const [destinationParent, setDestinationParent] = useState<string | null>(null);
   const [preview, setPreview] = useState<ProjectArchivePreview | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
 
   const defaultParent = useQuery({
     queryKey: ["default-project-parent"],
@@ -41,7 +43,7 @@ export function ProjectArchiveImportDialog({
   const destination = destinationParent ?? defaultParent.data ?? "";
 
   const inspect = useMutation({
-    mutationFn: () => command("inspect_project_archive", { path: archivePath.trim() }),
+    mutationFn: (path: string) => command("inspect_project_archive", { path }),
     onSuccess: (data) => {
       setPreview(data);
       setError(null);
@@ -93,6 +95,41 @@ export function ProjectArchiveImportDialog({
     setError(null);
   };
 
+  const pickArchive = async () => {
+    setError(null);
+    if (isDesktop) {
+      setPicking(true);
+      try {
+        const selected = await chooseArchiveFile();
+        if (!selected) return;
+        setArchivePath(selected);
+        setPreview(null);
+        inspect.mutate(selected);
+      } catch (pickError) {
+        setError(errorMessage(pickError));
+      } finally {
+        setPicking(false);
+      }
+      return;
+    }
+    const sample = "exports/sample-project.wcparchive";
+    setArchivePath(sample);
+    setPreview(null);
+    inspect.mutate(sample);
+  };
+
+  const pickDestination = async () => {
+    try {
+      const selected = await chooseParentFolder();
+      if (selected) {
+        setDestinationParent(selected);
+        setError(null);
+      }
+    } catch (pickError) {
+      setError(errorMessage(pickError));
+    }
+  };
+
   return (
     <Dialog
       open={open}
@@ -118,39 +155,75 @@ export function ProjectArchiveImportDialog({
             <label htmlFor="archive-import-path" className="eyebrow block text-ink-faint">
               Archive file
             </label>
-            <Input
-              id="archive-import-path"
-              value={archivePath}
-              onChange={(event) => {
-                setArchivePath(event.target.value);
-                setPreview(null);
-                setError(null);
-              }}
-              placeholder="exports/my-novel.wcparchive"
-              className="mt-1.5 font-mono text-sm"
-            />
+            <div className="mt-1.5 flex items-end gap-2">
+              <Input
+                id="archive-import-path"
+                value={archivePath}
+                onChange={(event) => {
+                  setArchivePath(event.target.value);
+                  setPreview(null);
+                  setError(null);
+                }}
+                placeholder="exports/my-novel.wcparchive"
+                className="min-w-0 flex-1 font-mono text-sm"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                className="shrink-0"
+                onClick={() => void pickArchive()}
+                disabled={inspect.isPending || importArchive.isPending || picking}
+              >
+                {picking ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <FolderOpen className="h-4 w-4" aria-hidden="true" />
+                )}
+                {picking ? "Choosing…" : isDesktop ? "Choose archive" : "Use sample archive"}
+              </Button>
+            </div>
+            {!isDesktop ? (
+              <p className="mt-1.5 text-meta leading-relaxed text-ink-faint">
+                Browser preview uses a sample archive. The desktop app reads the archive you choose.
+              </p>
+            ) : null}
           </div>
           <div>
             <label htmlFor="archive-import-parent" className="eyebrow block text-ink-faint">
               Destination folder
             </label>
-            <Input
-              id="archive-import-parent"
-              value={destination}
-              onChange={(event) => {
-                setDestinationParent(event.target.value);
-                setError(null);
-              }}
-              placeholder="Choose a folder that already exists"
-              className="mt-1.5 font-mono text-sm"
-            />
+            <div className="mt-1.5 flex items-end gap-2">
+              <Input
+                id="archive-import-parent"
+                value={destination}
+                onChange={(event) => {
+                  setDestinationParent(event.target.value);
+                  setError(null);
+                }}
+                placeholder="Choose a folder that already exists"
+                className="min-w-0 flex-1 font-mono text-sm"
+              />
+              {isDesktop ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="shrink-0"
+                  onClick={() => void pickDestination()}
+                  disabled={inspect.isPending || importArchive.isPending}
+                >
+                  <FolderOpen className="h-4 w-4" aria-hidden="true" />
+                  Browse
+                </Button>
+              ) : null}
+            </div>
             <p className="mt-1.5 text-meta leading-relaxed text-ink-faint">
               The project is restored into a new folder named after the project.
             </p>
           </div>
           <Button
+            type="button"
             variant="outline"
-            onClick={() => inspect.mutate()}
+            onClick={() => inspect.mutate(archivePath.trim())}
             disabled={!archivePath.trim() || inspect.isPending || importArchive.isPending}
           >
             {inspect.isPending ? (

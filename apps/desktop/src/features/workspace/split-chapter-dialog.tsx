@@ -26,7 +26,7 @@ export function SplitChapterDialog({
   const chapters = documents.filter((document) => document.kind === "chapter");
   const [documentId, setDocumentId] = useState("");
   const [blockIndex, setBlockIndex] = useState(1);
-  const [newTitle, setNewTitle] = useState("");
+  const [newTitle, setNewTitle] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
@@ -35,13 +35,15 @@ export function SplitChapterDialog({
     documentId && chapters.some((chapter) => chapter.id === documentId)
       ? documentId
       : (chapters[0]?.id ?? "");
+  const selectedChapter = chapters.find((chapter) => chapter.id === selectedDocumentId);
+  const effectiveTitle = newTitle ?? (selectedChapter ? `${selectedChapter.title} continued` : "");
 
   const handleOpenChange = (next: boolean) => {
     if (!next) {
       setBusy(false);
       setError(null);
       setResult(null);
-      setNewTitle("");
+      setNewTitle(null);
       setBlockIndex(1);
       setDocumentId("");
     }
@@ -68,7 +70,11 @@ export function SplitChapterDialog({
     setError(null);
     try {
       const split = await command("split_chapter", {
-        input: { documentId: selectedDocumentId, blockIndex: safeBoundary, newTitle },
+        input: {
+          documentId: selectedDocumentId,
+          blockIndex: safeBoundary,
+          newTitle: effectiveTitle,
+        },
       });
       setResult(
         `Created “${split.newDocument.title}” after “${split.sourceDocument.title}”. Old revisions are preserved.`,
@@ -118,7 +124,7 @@ export function SplitChapterDialog({
                   onChange={(event) => {
                     setDocumentId(event.target.value);
                     setBlockIndex(1);
-                    setNewTitle(`${event.target.selectedOptions[0]?.text ?? "Chapter"} continued`);
+                    setNewTitle(null);
                   }}
                   className="mt-1 h-9 w-full border border-rule bg-paper px-2 text-sm text-ink"
                 >
@@ -143,14 +149,23 @@ export function SplitChapterDialog({
                   ))}
                 </select>
               </label>
-              <label className="block text-[0.72rem] text-ink-soft">
-                New chapter title
+              <div>
+                <label htmlFor="split-new-title" className="block text-[0.72rem] text-ink-soft">
+                  New chapter title
+                </label>
                 <input
-                  value={newTitle}
+                  id="split-new-title"
+                  value={effectiveTitle}
                   onChange={(event) => setNewTitle(event.target.value)}
+                  aria-describedby={!effectiveTitle.trim() ? "split-new-title-hint" : undefined}
                   className="mt-1 h-9 w-full border border-rule bg-paper px-2 text-sm text-ink"
                 />
-              </label>
+                {!effectiveTitle.trim() ? (
+                  <p id="split-new-title-hint" className="mt-1 text-meta text-ink-faint">
+                    Enter a title for the new chapter.
+                  </p>
+                ) : null}
+              </div>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="border border-rule bg-paper-raised p-3">
@@ -203,7 +218,7 @@ export function SplitChapterDialog({
                 disabled={
                   busy ||
                   !content.data ||
-                  !newTitle.trim() ||
+                  !effectiveTitle.trim() ||
                   beforeBlocks.length === 0 ||
                   afterBlocks.length === 0
                 }

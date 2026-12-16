@@ -6,6 +6,8 @@ export interface SourceTarget {
   charStart?: number | null;
   charEnd?: number | null;
   surface?: string | null;
+  /** Open the chapter without running a passage search, for chapter-wide records. */
+  noSearch?: boolean;
 }
 
 export type SourceOpenHandler = (target: SourceTarget) => void;
