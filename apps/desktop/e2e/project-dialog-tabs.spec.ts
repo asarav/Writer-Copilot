@@ -39,15 +39,26 @@ for (const viewport of [
     await left.click();
     await expect.poll(() => tablist.evaluate((node) => node.scrollLeft)).toBe(0);
 
+    const expectActiveTabInView = async (name: string) => {
+      const tab = dialog.getByRole("tab", { name });
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+      const box = await tab.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width);
+    };
+
+    await dialog.getByRole("tab", { name: "Review" }).click();
+    await expectActiveTabInView("Review");
     await dialog.getByRole("tab", { name: "Continuity" }).click();
-    await expect(dialog.getByRole("tab", { name: "Continuity" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    const selectedBox = await dialog.getByRole("tab", { name: "Continuity" }).boundingBox();
-    expect(selectedBox).not.toBeNull();
-    expect(selectedBox!.x).toBeGreaterThanOrEqual(0);
-    expect(selectedBox!.x + selectedBox!.width).toBeLessThanOrEqual(viewport.width);
+    await expectActiveTabInView("Continuity");
+
+    await page.keyboard.press("ArrowLeft");
+    await expectActiveTabInView("Review");
+    await expect(dialog.getByRole("tab", { name: "Review" })).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expectActiveTabInView("Continuity");
+    await expect(dialog.getByRole("tab", { name: "Continuity" })).toBeFocused();
     const tops = await dialog
       .getByRole("tab")
       .evaluateAll((tabs) => tabs.map((tab) => Math.round(tab.getBoundingClientRect().y)));

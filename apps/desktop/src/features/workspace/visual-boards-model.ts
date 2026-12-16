@@ -80,12 +80,16 @@ export function boardItemSizeClass(size: VisualBoardItemSize): string {
   return "";
 }
 
+export function assetLifecycleIsApproved(status: VisualAssetLifecycleStatus): boolean {
+  return isApprovedLifecycle(status);
+}
+
 export function boardAssetExploratory(boardKind: VisualBoardKind, item: VisualBoardItem): boolean {
   return (
     boardKind === "mood" &&
     item.itemType === "visualAsset" &&
     item.asset !== null &&
-    !isApprovedLifecycle(item.asset.lifecycleStatus)
+    !assetLifecycleIsApproved(item.asset.lifecycleStatus)
   );
 }
 
@@ -97,28 +101,14 @@ export function boardAssetNeedsApprovalWarning(
     boardKind === "canon" &&
     item.itemType === "visualAsset" &&
     item.asset !== null &&
-    !isApprovedLifecycle(item.asset.lifecycleStatus)
+    !assetLifecycleIsApproved(item.asset.lifecycleStatus)
   );
 }
 
 export function canAddAssetToBoard(boardKind: VisualBoardKind, asset: VisualAsset): boolean {
   if (asset.lifecycleStatus === "superseded") return false;
-  if (boardKind === "canon") return isApprovedLifecycle(asset.lifecycleStatus);
+  if (boardKind === "canon") return assetLifecycleIsApproved(asset.lifecycleStatus);
   return true;
-}
-
-export function assetLifecycleIsApproved(status: VisualAssetLifecycleStatus): boolean {
-  return isApprovedLifecycle(status);
-}
-
-export function countBoardItemsByType(
-  board: VisualBoard,
-): Partial<Record<VisualBoardItemType, number>> {
-  const counts: Partial<Record<VisualBoardItemType, number>> = {};
-  for (const item of board.items) {
-    counts[item.itemType] = (counts[item.itemType] ?? 0) + 1;
-  }
-  return counts;
 }
 
 export function boardGroupLabels(board: VisualBoard): string[] {

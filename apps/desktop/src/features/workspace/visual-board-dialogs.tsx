@@ -36,6 +36,8 @@ import {
   BOARD_KIND_DESCRIPTIONS,
   BOARD_KIND_LABELS,
   BOARD_KINDS,
+  assetLifecycleIsApproved,
+  boardGroupLabels,
   canAddAssetToBoard,
 } from "@/features/workspace/visual-boards-model";
 
@@ -394,9 +396,7 @@ export function BoardItemFormDialog({
       candidate.title.toLocaleLowerCase().includes(query) ||
       candidate.detail.toLocaleLowerCase().includes(query),
   );
-  const existingGroups = [
-    ...new Set(board.items.map((entry) => entry.groupLabel).filter(Boolean)),
-  ] as string[];
+  const existingGroups = boardGroupLabels(board);
 
   const save = useMutation({
     mutationFn: () => {
@@ -599,9 +599,7 @@ export function BoardItemFormDialog({
                                   <CanonBadge status={candidate.asset.lifecycleStatus} />
                                   <RightsBadge status={candidate.asset.publicationStatus} />
                                   {board.boardKind === "mood" &&
-                                  candidate.asset.lifecycleStatus !== "approved" &&
-                                  candidate.asset.lifecycleStatus !== "productionReady" &&
-                                  candidate.asset.lifecycleStatus !== "published" ? (
+                                  !assetLifecycleIsApproved(candidate.asset.lifecycleStatus) ? (
                                     <span className="inline-flex items-center border border-brass/50 bg-brass/[0.08] px-2 py-0.5 font-mono text-micro uppercase tracking-[0.08em] text-brass-deep">
                                       Exploratory · Not canon approved
                                     </span>

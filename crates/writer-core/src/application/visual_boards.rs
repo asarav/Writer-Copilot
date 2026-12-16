@@ -882,6 +882,7 @@ mod tests {
 
     struct BoardFixture {
         service: ProjectService,
+        document_id: String,
         entity_id: String,
         second_entity_id: String,
         scene_id: String,
@@ -1089,6 +1090,7 @@ mod tests {
             .expect("lifecycle setup");
         BoardFixture {
             service,
+            document_id: document.id.clone(),
             entity_id: entity.id,
             second_entity_id: second_entity.id,
             scene_id: scene.id,
@@ -1100,6 +1102,25 @@ mod tests {
             superseded_asset_id,
             project_path: project.path,
         }
+    }
+
+    fn board_audit_events(fixture: &BoardFixture) -> Vec<String> {
+        fixture
+            .service
+            .with_session(|session| {
+                session.database.with_reader(|connection| {
+                    let mut statement = connection.prepare(
+                        "SELECT event_type FROM audit_events
+                         WHERE entity_type = 'visual_board'
+                         ORDER BY rowid ASC;",
+                    )?;
+                    let rows = statement
+                        .query_map([], |row| row.get(0))?
+                        .collect::<Result<Vec<String>, _>>()?;
+                    Ok(rows)
+                })
+            })
+            .expect("board audit events")
     }
 
     fn create_board(fixture: &BoardFixture, title: &str, kind: VisualBoardKind) -> VisualBoard {
@@ -1210,6 +1231,19 @@ mod tests {
             .with_session(|session| session.list_visual_boards())
             .expect("other boards");
         assert!(other_boards.is_empty());
+        let other_board = create_board(&fixture, "Other board", VisualBoardKind::Mood);
+        let cross_project_target = add_item(
+            &fixture,
+            &other_board.id,
+            DtoItemType::Entity,
+            &fixture.entity_id,
+            DtoSize::Standard,
+            None,
+            "",
+        );
+        assert!(
+            matches!(cross_project_target, Err(CoreError::Validation(message)) if message == "Choose a story entity from this project.")
+        );
         let missing = fixture.service.with_session(|session| {
             session.update_visual_board(UpdateVisualBoardInput {
                 board_id: first.id.clone(),
@@ -1235,6 +1269,15 @@ mod tests {
         assert_eq!(restored.len(), 1);
         assert_eq!(restored[0].id, first.id);
         assert_eq!(restored[0].title, "Renamed board");
+        assert_eq!(
+            board_audit_events(&fixture),
+            vec![
+                "visual_board.created",
+                "visual_board.created",
+                "visual_board.updated",
+                "visual_board.deleted"
+            ]
+        );
     }
 
     #[test]
@@ -1567,6 +1610,16 @@ mod tests {
     fn updates_moves_removes_and_deletes_without_touching_targets() {
         let dir = tempfile::tempdir().expect("temp");
         let fixture = setup(dir.path(), "Board layout");
+        let revisions_before = fixture
+            .service
+            .with_session(|session| {
+                Ok(session
+                    .list_revisions(&fixture.document_id)?
+                    .into_iter()
+                    .map(|revision| revision.id)
+                    .collect::<Vec<_>>())
+            })
+            .expect("revisions before");
         let board = create_board(&fixture, "Layout board", VisualBoardKind::Mood);
         let board = add_item(
             &fixture,
@@ -1748,6 +1801,31 @@ mod tests {
             })
             .expect("orphan count");
         assert_eq!(orphan_count, 0);
+        let revisions_after = fixture
+            .service
+            .with_session(|session| {
+                Ok(session
+                    .list_revisions(&fixture.document_id)?
+                    .into_iter()
+                    .map(|revision| revision.id)
+                    .collect::<Vec<_>>())
+            })
+            .expect("revisions after");
+        assert_eq!(revisions_before, revisions_after);
+        assert_eq!(
+            board_audit_events(&fixture),
+            vec![
+                "visual_board.created",
+                "visual_board.item_added",
+                "visual_board.item_added",
+                "visual_board.item_added",
+                "visual_board.item_updated",
+                "visual_board.item_moved",
+                "visual_board.item_moved",
+                "visual_board.item_removed",
+                "visual_board.deleted"
+            ]
+        );
     }
 
     #[test]
