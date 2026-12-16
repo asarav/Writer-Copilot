@@ -14,7 +14,7 @@ use writer_core::dto::{
     DialogueAttribution, DialogueAttributionList, DocumentContent, DocumentSummary, EntityDetail,
     EntityFact, EntityFilter, EntityMention, EntityMentionList, EntityRelationship,
     EntityRelationships, EntitySummary, ExportProjectInput, ExportResult, ImportManuscriptInput,
-    ImportPreview, ImportResult, LinkCharacterKnowledgeEvidenceInput,
+    ImportPreview, ImportResult, ImportVisualAssetInput, LinkCharacterKnowledgeEvidenceInput,
     LinkCharacterProfileEvidenceInput, LinkCharacterStateEvidenceInput, LinkEventEvidenceInput,
     LinkEventParticipantInput, LinkEventSceneInput, LinkEvidenceInput,
     LinkMeaningRecordEvidenceInput, LinkRelationshipEvidenceInput, LinkSceneParticipantInput,
@@ -27,18 +27,20 @@ use writer_core::dto::{
     ResolveDialogueAttributionInput, ResolveEntityMentionInput, ResolveEventProposalInput,
     ResolveSceneProposalInput, ReviewCharacterKnowledgeInput, ReviewEventInput, ReviewFactInput,
     ReviewMeaningRecordInput, ReviewQueueInput, ReviewQueueResponse, ReviewRelationshipInput,
-    ReviewSceneInput, ReviewSocialResponseInput, ReviewWorldProfileInput, ReviewWorldRuleInput,
-    ReviewWorldTransitionInput, RevisionContent, RevisionSummary, SaveCharacterKnowledgeInput,
-    SaveCharacterProfileInput, SaveCharacterStateInput, SaveDraftInput, SaveDraftResult,
-    SaveMeaningRecordInput, SaveReaderRevealInput, SaveSocialResponseInput,
-    SaveWorldRuleExceptionInput, SaveWorldRuleInput, SaveWorldRuleInterpretationInput,
-    SaveWorldTransitionInput, ScanContinuityResult, ScanDialogueAttributionsResult,
-    ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene, SceneEventProposal,
-    SceneEventProposalList, SearchIndexStatus, SearchInput, SearchResponse, SnapshotSummary,
+    ReviewSceneInput, ReviewSocialResponseInput, ReviewVisualAssetPublicationInput,
+    ReviewWorldProfileInput, ReviewWorldRuleInput, ReviewWorldTransitionInput, RevisionContent,
+    RevisionSummary, SaveCharacterKnowledgeInput, SaveCharacterProfileInput,
+    SaveCharacterStateInput, SaveDraftInput, SaveDraftResult, SaveMeaningRecordInput,
+    SaveReaderRevealInput, SaveSocialResponseInput, SaveWorldRuleExceptionInput,
+    SaveWorldRuleInput, SaveWorldRuleInterpretationInput, SaveWorldTransitionInput,
+    ScanContinuityResult, ScanDialogueAttributionsResult, ScanEntityMentionsResult,
+    ScanSceneEventProposalsResult, Scene, SceneEventProposal, SceneEventProposalList,
+    SearchIndexStatus, SearchInput, SearchResponse, SetVisualAssetLifecycleInput, SnapshotSummary,
     SocialResponse, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
     UpdateNarrativeFrameInput, UpdateNarrativeTimelineInput, UpdateProjectStyleProfileInput,
-    UpdateRelationshipInput, UpdateSceneInput, UpdateWorldProfileInput, WorkspaceSnapshot,
-    WorldProfile, WorldRule, WorldRuleSuggestion, WorldTransition,
+    UpdateRelationshipInput, UpdateSceneInput, UpdateVisualAssetInput, UpdateWorldProfileInput,
+    VisualAsset, VisualAssetContent, WorkspaceSnapshot, WorldProfile, WorldRule,
+    WorldRuleSuggestion, WorldTransition,
 };
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
@@ -1675,6 +1677,71 @@ pub async fn list_canon_review_items(
 ) -> CommandResult<CanonReviewItemList> {
     run(service, move |service| {
         service.with_session(|session| session.list_canon_review_items(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_visual_assets(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<Vec<VisualAsset>> {
+    run(service, |service| {
+        service.with_session(|session| session.list_visual_assets())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn import_visual_asset(
+    service: State<'_, Arc<ProjectService>>,
+    input: ImportVisualAssetInput,
+) -> CommandResult<VisualAsset> {
+    run(service, move |service| {
+        service.with_session(|session| session.import_visual_asset(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn update_visual_asset(
+    service: State<'_, Arc<ProjectService>>,
+    input: UpdateVisualAssetInput,
+) -> CommandResult<VisualAsset> {
+    run(service, move |service| {
+        service.with_session(|session| session.update_visual_asset(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn set_visual_asset_lifecycle(
+    service: State<'_, Arc<ProjectService>>,
+    input: SetVisualAssetLifecycleInput,
+) -> CommandResult<VisualAsset> {
+    run(service, move |service| {
+        service.with_session(|session| session.set_visual_asset_lifecycle(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn review_visual_asset_publication(
+    service: State<'_, Arc<ProjectService>>,
+    input: ReviewVisualAssetPublicationInput,
+) -> CommandResult<VisualAsset> {
+    run(service, move |service| {
+        service.with_session(|session| session.review_visual_asset_publication(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_visual_asset_content(
+    service: State<'_, Arc<ProjectService>>,
+    asset_id: String,
+) -> CommandResult<VisualAssetContent> {
+    run(service, move |service| {
+        service.with_session(|session| session.get_visual_asset_content(&asset_id))
     })
     .await
 }

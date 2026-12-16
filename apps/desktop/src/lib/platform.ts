@@ -25,6 +25,18 @@ export async function chooseManuscriptFile(): Promise<string | null> {
   return typeof selected === "string" ? selected : null;
 }
 
+export async function chooseVisualImageFile(): Promise<string | null> {
+  if (!isDesktop) return null;
+  const { open } = await import("@tauri-apps/plugin-dialog");
+  const selected = await open({
+    multiple: false,
+    directory: false,
+    title: "Choose an image for the visual library",
+    filters: [{ name: "Images", extensions: ["png", "jpg", "jpeg", "webp"] }],
+  });
+  return typeof selected === "string" ? selected : null;
+}
+
 export async function chooseParentFolder(): Promise<string | null> {
   if (!isDesktop) return null;
   const { open } = await import("@tauri-apps/plugin-dialog");

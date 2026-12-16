@@ -18,6 +18,7 @@ mod scenes_and_events;
 mod search;
 mod social_responses;
 mod style_profile;
+mod visual_assets;
 mod world_profiles;
 mod world_rules;
 mod world_transitions;

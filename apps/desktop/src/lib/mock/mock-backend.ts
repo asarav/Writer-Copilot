@@ -37,6 +37,7 @@ import type {
   ExportResult,
   ImportPreview,
   ImportResult,
+  ImportVisualAssetInput,
   LinkCharacterKnowledgeEvidenceInput,
   LinkMeaningRecordEvidenceInput,
   LinkSocialResponseEvidenceInput,
@@ -90,6 +91,7 @@ import type {
   ResolveEntityMentionInput,
   ResolveEventProposalInput,
   ResolveSceneProposalInput,
+  ReviewVisualAssetPublicationInput,
   ReviewWorldProfileInput,
   ReorderDocumentInput,
   RevisionContent,
@@ -101,6 +103,7 @@ import type {
   SaveDraftResult,
   SaveReaderRevealInput,
   ScanContinuityResult,
+  SetVisualAssetLifecycleInput,
   ScanDialogueAttributionsResult,
   ScanEntityMentionsResult,
   Scene,
@@ -115,6 +118,7 @@ import type {
   UpdateProjectStyleProfileInput,
   UpdateRelationshipInput,
   UpdateSceneInput,
+  UpdateVisualAssetInput,
   UpdateWorldProfileInput,
   WorkspaceSnapshot,
   WorldProfile,
@@ -192,6 +196,18 @@ import {
   unlinkMockMeaningRecordEvidence,
 } from "@/lib/mock/meaning";
 import { getMockCanonReviewSummary, listMockCanonReviewItems } from "@/lib/mock/canon";
+import {
+  getMockVisualAssetContent,
+  importMockVisualAsset,
+  listMockVisualAssets,
+  migrateMockVisualAssets,
+  reviewMockVisualAssetPublication,
+  seedMockVisualAssets,
+  setMockVisualAssetLifecycle,
+  updateMockVisualAsset,
+  type MockVisualAsset,
+  type MockVisualAssetContent,
+} from "@/lib/mock/assets";
 import {
   archiveMockWorldRule,
   archiveMockWorldRuleException,
@@ -423,6 +439,7 @@ interface MockProject {
   name: string;
   path: string;
   schemaVersion: number;
+  databaseSchemaVersion: number;
   createdAt: string;
   updatedAt: string;
   lastOpenedAt: string;
@@ -448,6 +465,8 @@ interface MockProject {
   worldRules: MockWorldRule[];
   socialResponses: MockSocialResponse[];
   meaningRecords: MockMeaningRecord[];
+  visualAssets: MockVisualAsset[];
+  visualAssetContents: Record<string, MockVisualAssetContent>;
   readerReveals: MockReaderReveal[];
   styleProfile: ProjectStyleProfile | null;
   mentions: MockMention[];
@@ -577,6 +596,7 @@ function seedProject(): MockProject {
     name: "The Cartographer's Daughter",
     path: `${DEFAULT_PARENT}/The Cartographer's Daughter`,
     schemaVersion: 1,
+    databaseSchemaVersion: 19,
     createdAt,
     updatedAt: createdAt,
     lastOpenedAt: createdAt,
@@ -624,6 +644,8 @@ function seedProject(): MockProject {
     worldRules: [],
     socialResponses: [],
     meaningRecords: [],
+    visualAssets: [],
+    visualAssetContents: {},
     readerReveals: [],
     styleProfile: null,
     mentions: [],
@@ -633,6 +655,7 @@ function seedProject(): MockProject {
     continuityFindings: [],
   };
   ensureMockNarrativeDefaults(project);
+  seedMockVisualAssets(project);
   const frame = project.narrativeFrames.find((entry) => entry.isDefault);
   if (frame && openingRevision) {
     const timestamp = new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString();
@@ -724,6 +747,7 @@ function loadState(): MockState {
       project.dialogueAttributions ??= [];
       project.continuityFindings ??= [];
       ensureMockNarrativeDefaults(project);
+      migrateMockVisualAssets(project);
     }
     return parsed;
   } catch {
@@ -2080,6 +2104,7 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
+          databaseSchemaVersion: 19,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,
@@ -2105,6 +2130,8 @@ class MockBackend {
           worldRules: [],
           socialResponses: [],
           meaningRecords: [],
+          visualAssets: [],
+          visualAssetContents: {},
           readerReveals: [],
           styleProfile: null,
           mentions: [],
@@ -4148,6 +4175,41 @@ class MockBackend {
         );
         this.save();
         return result;
+      }
+      case "list_visual_assets": {
+        return listMockVisualAssets(this.currentProject);
+      }
+      case "import_visual_asset": {
+        const { input } = args as { input: ImportVisualAssetInput };
+        const project = this.currentProject;
+        const result = importMockVisualAsset(project, input);
+        this.save();
+        return result;
+      }
+      case "update_visual_asset": {
+        const { input } = args as { input: UpdateVisualAssetInput };
+        const project = this.currentProject;
+        const result = updateMockVisualAsset(project, input);
+        this.save();
+        return result;
+      }
+      case "set_visual_asset_lifecycle": {
+        const { input } = args as { input: SetVisualAssetLifecycleInput };
+        const project = this.currentProject;
+        const result = setMockVisualAssetLifecycle(project, input);
+        this.save();
+        return result;
+      }
+      case "review_visual_asset_publication": {
+        const { input } = args as { input: ReviewVisualAssetPublicationInput };
+        const project = this.currentProject;
+        const result = reviewMockVisualAssetPublication(project, input);
+        this.save();
+        return result;
+      }
+      case "get_visual_asset_content": {
+        const { assetId } = args as { assetId: string };
+        return getMockVisualAssetContent(this.currentProject, assetId);
       }
       case "list_meaning_records": {
         const project = this.currentProject;

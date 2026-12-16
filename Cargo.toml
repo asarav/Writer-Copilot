@@ -21,6 +21,7 @@ r2d2 = "0.8"
 r2d2_sqlite = { version = "0.38", features = ["bundled"] }
 sha2 = "0.10"
 hex = "0.4"
+base64 = "0.22"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 dunce = "1"

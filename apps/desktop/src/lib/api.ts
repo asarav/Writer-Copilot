@@ -42,6 +42,7 @@ import type {
   ImportManuscriptInput,
   ImportPreview,
   ImportResult,
+  ImportVisualAssetInput,
   LinkCharacterKnowledgeEvidenceInput,
   LinkCharacterProfileEvidenceInput,
   LinkCharacterStateEvidenceInput,
@@ -85,6 +86,7 @@ import type {
   ResolveEntityMentionInput,
   ResolveEventProposalInput,
   ResolveSceneProposalInput,
+  ReviewVisualAssetPublicationInput,
   ReviewWorldProfileInput,
   ReviewSocialResponseInput,
   ReviewWorldRuleInput,
@@ -100,6 +102,7 @@ import type {
   SaveWorldRuleInput,
   SaveWorldRuleInterpretationInput,
   SaveWorldTransitionInput,
+  SetVisualAssetLifecycleInput,
   RevisionContent,
   RevisionSummary,
   SaveDraftInput,
@@ -123,7 +126,10 @@ import type {
   UpdateProjectStyleProfileInput,
   UpdateRelationshipInput,
   UpdateSceneInput,
+  UpdateVisualAssetInput,
   UpdateWorldProfileInput,
+  VisualAsset,
+  VisualAssetContent,
   WorkspaceSnapshot,
   WorldProfile,
   SocialResponse,
@@ -392,6 +398,18 @@ interface CommandMap {
     args: { responseId: string; evidenceId: string };
     result: SocialResponse;
   };
+  list_visual_assets: { args: undefined; result: VisualAsset[] };
+  import_visual_asset: { args: { input: ImportVisualAssetInput }; result: VisualAsset };
+  update_visual_asset: { args: { input: UpdateVisualAssetInput }; result: VisualAsset };
+  set_visual_asset_lifecycle: {
+    args: { input: SetVisualAssetLifecycleInput };
+    result: VisualAsset;
+  };
+  review_visual_asset_publication: {
+    args: { input: ReviewVisualAssetPublicationInput };
+    result: VisualAsset;
+  };
+  get_visual_asset_content: { args: { assetId: string }; result: VisualAssetContent };
   list_meaning_records: { args: undefined; result: MeaningRecord[] };
   save_meaning_record: { args: { input: SaveMeaningRecordInput }; result: MeaningRecord };
   review_meaning_record: { args: { input: ReviewMeaningRecordInput }; result: MeaningRecord };
@@ -506,6 +524,8 @@ export const queryKeys = {
     ["world-transitions", entityId, eventId] as const,
   worldRules: ["world-rules"] as const,
   meaningRecords: ["meaning-records"] as const,
+  visualAssets: ["visual-assets"] as const,
+  visualAssetContent: (assetId: string) => ["visual-asset-content", assetId] as const,
   canonReviewSummary: ["canon-review-summary"] as const,
   canonReviewItems: (
     filter: string | null,

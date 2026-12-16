@@ -90,6 +90,7 @@ id_type!(WorldTransitionId, "world state transition");
 id_type!(WorldRuleId, "world rule");
 id_type!(SocialResponseId, "social response");
 id_type!(MeaningRecordId, "meaning record");
+id_type!(VisualAssetId, "visual asset");
 
 #[cfg(test)]
 mod tests {

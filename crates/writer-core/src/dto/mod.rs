@@ -39,6 +39,9 @@ pub use world_rules::*;
 mod world_transitions;
 pub use world_transitions::*;
 
+mod visual_assets;
+pub use visual_assets::*;
+
 mod scene_extraction;
 pub use scene_extraction::*;
 
