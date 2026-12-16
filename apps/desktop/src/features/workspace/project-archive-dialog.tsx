@@ -53,10 +53,24 @@ export function ProjectArchiveImportDialog({
   });
 
   const importArchive = useMutation({
-    mutationFn: () =>
-      command("import_project_archive", {
-        input: { archivePath: archivePath.trim(), destinationParent: destination.trim() },
-      }),
+    mutationFn: async () => {
+      const current = await command("current_project");
+      if (current) {
+        await command("close_project");
+      }
+      try {
+        return await command("import_project_archive", {
+          input: { archivePath: archivePath.trim(), destinationParent: destination.trim() },
+        });
+      } catch (cause) {
+        if (current) {
+          await command("open_project", { path: current.path }).catch(async () => {
+            await queryClient.invalidateQueries({ queryKey: queryKeys.currentProject });
+          });
+        }
+        throw cause;
+      }
+    },
     onSuccess: async (result) => {
       setError(null);
       await Promise.all([
@@ -95,7 +109,7 @@ export function ProjectArchiveImportDialog({
           <DialogDescription id="archive-import-description">
             A .wcparchive contains the project database, revision files, preserved imports, and
             visual assets. Import validates every checksum, upgrades older schemas with a backup,
-            and never overwrites an existing folder.
+            and never overwrites an existing folder. If another project is open, it closes first.
           </DialogDescription>
         </DialogHeader>
 

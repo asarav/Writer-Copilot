@@ -366,6 +366,17 @@ test("the shared review queue and its dialogs have no detectable accessibility v
   const queueResults = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(queueResults.violations).toEqual([]);
 
+  await dialog.getByRole("button", { name: "Select all eligible" }).click();
+  await dialog.getByRole("button", { name: "Reject selected" }).click();
+  const batchDialog = page.getByRole("dialog", { name: "Reject selected review items" });
+  await expect(batchDialog).toBeVisible();
+  await waitForAnimations(batchDialog);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+  await batchDialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(batchDialog).toBeHidden();
+
   await dialog.getByRole("button", { name: "Review", exact: true }).first().click();
   const review = page.getByRole("dialog", { name: "Review this scene." });
   await expect(review).toBeVisible();
@@ -1309,6 +1320,17 @@ test("the Start here card, Terms, split dialog, and record search have no detect
   ).toEqual([]);
   await page.keyboard.press("Escape");
   await expect(split).toBeHidden();
+
+  await project.getByRole("button", { name: "Rename", exact: true }).click();
+  const rename = page.getByRole("dialog", { name: "Rename project" });
+  await expect(rename).toBeVisible();
+  await waitForAnimations(rename);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(rename).toBeHidden();
+
   await page.keyboard.press("Escape");
   await expect(project).toBeHidden();
 

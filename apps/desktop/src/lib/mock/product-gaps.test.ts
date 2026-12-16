@@ -43,6 +43,36 @@ describe("product gap mock parity", () => {
     expect(docx.format).toBe("docx");
     expect(docx.path).toMatch(/\.docx$/);
     await expect(invoke("export_project", { input: { format: "pdf" } })).rejects.toThrow();
+
+    await invoke("close_project");
+    const imported = (await invoke("import_project_archive", {
+      input: {
+        archivePath: "exports/imported-story.wcparchive",
+        destinationParent: "~/Documents/Writer Copilot/Restored",
+      },
+    })) as { project: { name: string; path: string } };
+    expect(imported.project.name).toBe("imported story");
+    expect(imported.project.path).toBe("~/Documents/Writer Copilot/Restored/imported story");
+    await invoke("close_project");
+    await expect(
+      invoke("import_project_archive", {
+        input: {
+          archivePath: "exports/imported-story.wcparchive",
+          destinationParent: "~/Documents/Writer Copilot/Restored",
+        },
+      }),
+    ).rejects.toThrow(/already exists/);
+  });
+
+  it("refuses archive import while a project is open", async () => {
+    await expect(
+      invoke("import_project_archive", {
+        input: {
+          archivePath: "exports/imported-story.wcparchive",
+          destinationParent: "~/Documents/Writer Copilot/Restored",
+        },
+      }),
+    ).rejects.toThrow(/Close the open project/);
   });
 
   it("scans editorial signals, keeps decisions on rescan, and marks newer revisions stale", async () => {

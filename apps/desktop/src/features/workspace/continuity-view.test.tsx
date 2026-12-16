@@ -297,4 +297,27 @@ describe("ContinuityView", () => {
     await user.click(jumpButtons[0]!);
     expect(onOpenSource).not.toHaveBeenCalled();
   });
+
+  it("dismisses selected continuity findings in a batch and reports per-item results", async () => {
+    const user = userEvent.setup();
+    await seedContinuity();
+    renderView();
+
+    await user.click(await screen.findByRole("button", { name: "Scan continuity" }));
+    await waitFor(() => expect(screen.getAllByRole("article").length).toBeGreaterThan(0));
+    await user.click(screen.getByRole("button", { name: "Select all eligible" }));
+    expect(await screen.findByText(/\d+ selected/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Dismiss selected" }));
+    const confirm = await screen.findByRole("dialog", { name: "Dismiss selected findings" });
+    await user.type(within(confirm).getByLabelText(/Optional note/i), "Batch continuity dismiss");
+    await user.click(within(confirm).getByRole("button", { name: "Dismiss selected" }));
+    const results = await screen.findByRole("dialog", { name: "Batch results" });
+    expect(within(results).getByRole("status")).toHaveTextContent(
+      /[1-9]\d* updated · 0 skipped · 0 failed/,
+    );
+    await user.click(within(results).getByRole("button", { name: "Close" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Open · 0" })).toBeInTheDocument(),
+    );
+  });
 });

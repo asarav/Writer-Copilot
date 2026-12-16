@@ -1,13 +1,26 @@
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { RecordSearchResult, SearchRecordsResult } from "@writer-copilot/contracts";
+import type {
+  ProjectSummary,
+  RecordSearchResult,
+  SearchRecordsResult,
+} from "@writer-copilot/contracts";
 import { GoToPalette } from "@/features/workspace/go-to-palette";
 import { StartHereCard } from "@/features/workspace/start-here-card";
 import { EditorialSignalsSection } from "@/features/workspace/editorial-signals-section";
+import { ProjectArchiveActions } from "@/features/workspace/project-archive-dialog";
+import { ProjectLifecycleActions } from "@/features/workspace/project-lifecycle-dialog";
+import { BatchReviewDialog } from "@/features/workspace/batch-review-dialog";
 import { mockInvoke } from "@/lib/mock/mock-backend";
+
+function testClient() {
+  return new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+}
 
 const record: RecordSearchResult = {
   id: "entity-1",
@@ -119,5 +132,94 @@ describe("product gap UI", () => {
     const dismiss = (await screen.findAllByRole("button", { name: "Dismiss" }))[0]!;
     await user.click(dismiss);
     await waitFor(() => expect(screen.getByText(/Dismissed 1/i)).toBeInTheDocument());
+  });
+
+  it("exports and restores a project archive after closing the open project", async () => {
+    await mockInvoke("open_project", {
+      path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+    });
+    const user = userEvent.setup();
+    render(
+      <QueryClientProvider client={testClient()}>
+        <ProjectArchiveActions />
+      </QueryClientProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Export project archive" }));
+    expect(await screen.findByText(/Archive ready:/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Import project archive" }));
+    const dialog = screen.getByRole("dialog", { name: "Import a project archive" });
+    await user.type(
+      within(dialog).getByLabelText("Archive file"),
+      "exports/restored-book.wcparchive",
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Check archive" }));
+    expect(await within(dialog).findByText("restored book")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Import archive" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "Import a project archive" }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(await mockInvoke("current_project")).toMatchObject({ name: "restored book" });
+  });
+
+  it("renames a project from lifecycle actions without changing its folder", async () => {
+    await mockInvoke("open_project", {
+      path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+    });
+    const project = (await mockInvoke("current_project")) as ProjectSummary;
+    const user = userEvent.setup();
+    render(
+      <QueryClientProvider client={testClient()}>
+        <ProjectLifecycleActions project={project} />
+      </QueryClientProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: /^Rename$/ }));
+    const dialog = screen.getByRole("dialog", { name: "Rename project" });
+    await user.clear(within(dialog).getByLabelText("Project name"));
+    await user.type(within(dialog).getByLabelText("Project name"), "Renamed in test");
+    await user.click(within(dialog).getByRole("button", { name: "Rename project" }));
+    expect(await screen.findByText(/Project renamed/i)).toBeInTheDocument();
+    expect(await mockInvoke("current_project")).toMatchObject({
+      name: "Renamed in test",
+      path: project.path,
+    });
+  });
+
+  it("shows per-item batch outcomes and runs the confirmed action with a note", async () => {
+    const user = userEvent.setup();
+    const onRun = vi.fn().mockResolvedValue({
+      updated: 1,
+      skipped: 1,
+      failed: 0,
+      outcomes: [
+        { kind: "mention", id: "mention-1", status: "updated", reason: null },
+        {
+          kind: "scene_proposal",
+          id: "proposal-1",
+          status: "skipped",
+          reason: "Needs an unambiguous record first.",
+        },
+      ],
+    });
+    const onDone = vi.fn();
+    render(
+      <BatchReviewDialog
+        open
+        onOpenChange={vi.fn()}
+        title="Reject selected review items"
+        description="Each selected item is reviewed separately."
+        confirmLabel="Reject selected"
+        skippedHelp="Some items may be skipped."
+        onRun={onRun}
+        onDone={onDone}
+      />,
+    );
+    await user.type(screen.getByLabelText(/Optional note/i), "Batch note");
+    await user.click(screen.getByRole("button", { name: "Reject selected" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("1 updated · 1 skipped · 0 failed");
+    expect(onRun).toHaveBeenCalledWith("Batch note");
+    expect(onDone).toHaveBeenCalled();
+    expect(screen.getByText("Needs an unambiguous record first.")).toBeInTheDocument();
   });
 });

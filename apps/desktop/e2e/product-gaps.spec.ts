@@ -111,6 +111,33 @@ test("batch rejects selected review items and reports per-item results", async (
   await results.getByRole("button", { name: "Close", exact: true }).click();
 });
 
+test("exports DOCX and a project archive, then restores an archive from Overview", async ({
+  page,
+}) => {
+  await openDemo(page);
+  await page.getByRole("button", { name: "Export project" }).click();
+  const exportDialog = page.getByRole("dialog");
+  await exportDialog.getByRole("radio", { name: /DOCX/i }).check();
+  await exportDialog.getByRole("button", { name: "Export project" }).click();
+  await expect(exportDialog.getByText(/exports\/.*\.docx/)).toBeVisible();
+  await exportDialog.getByRole("button", { name: "Close", exact: true }).click();
+
+  await page.getByRole("button", { name: "Project desk" }).click();
+  const project = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
+  await project.getByRole("tab", { name: "Overview" }).click();
+  await project.getByRole("button", { name: "Export project archive" }).click();
+  await expect(project.getByText(/Archive ready: exports\/.*\.wcparchive/)).toBeVisible();
+  await project.getByRole("button", { name: "Import project archive" }).click();
+  const importDialog = page.getByRole("dialog", { name: "Import a project archive" });
+  await importDialog.getByLabel("Archive file").fill("exports/restored-book.wcparchive");
+  await importDialog.getByRole("button", { name: "Check archive" }).click();
+  await expect(importDialog.getByText("restored book")).toBeVisible();
+  await importDialog.getByRole("button", { name: "Import archive" }).click();
+  await expect(importDialog).toBeHidden();
+  await page.getByRole("button", { name: "Project desk" }).click();
+  await expect(page.getByRole("dialog", { name: "restored book" })).toBeVisible();
+});
+
 test("splits a chapter, renames, duplicates, and archives from the lifecycle actions", async ({
   page,
 }) => {

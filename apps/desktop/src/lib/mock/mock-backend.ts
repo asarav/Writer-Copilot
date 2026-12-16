@@ -2552,6 +2552,12 @@ class MockBackend {
               status: drafts > 0 ? "warning" : "ok",
               detail: `${drafts} recovery draft(s), 0 pending write marker(s)`,
             },
+            {
+              id: "asset-files",
+              label: "Visual asset files",
+              status: "ok",
+              detail: "All referenced visual asset files are present",
+            },
           ],
         } satisfies ProjectHealth;
       }
@@ -2861,6 +2867,12 @@ class MockBackend {
       }
       case "import_project_archive": {
         const { input } = args as { input: ImportProjectArchiveInput };
+        if (this.state.currentId) {
+          throw new IpcError(
+            "project_already_open",
+            "Close the open project before importing an archive.",
+          );
+        }
         const name = importTitle(input.archivePath.trim());
         const path = `${input.destinationParent.trim()}/${name}`;
         if (this.state.projects.some((project) => project.path === path)) {
