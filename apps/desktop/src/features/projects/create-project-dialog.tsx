@@ -1,7 +1,6 @@
 import { useState, type FormEvent, type RefObject } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FolderOpen } from "lucide-react";
-import { toast } from "sonner";
 import { command, isDesktop, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { chooseParentFolder } from "@/lib/platform";
@@ -60,10 +59,7 @@ export function CreateProjectDialog({
           name: name.trim(),
         },
       }),
-    onSuccess: async (project) => {
-      toast.success(`“${project.name}” is ready.`, {
-        description: "A quiet room, just for this book.",
-      });
+    onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.currentProject }),
         queryClient.invalidateQueries({ queryKey: queryKeys.recentProjects }),

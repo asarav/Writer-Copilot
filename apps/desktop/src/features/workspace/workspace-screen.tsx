@@ -1031,10 +1031,11 @@ export function WorkspaceScreen() {
             <Button
               variant="ghost"
               size="sm"
+              className="icon-tooltip"
+              data-tooltip={`Search (${modShortcut("Shift+F")})`}
               onClick={() => setSearchOpen(true)}
               aria-label="Search manuscript"
               aria-keyshortcuts="Control+Shift+F Meta+Shift+F"
-              title={`Search manuscript (${modShortcut("Shift+F")})`}
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Search</span>
@@ -1042,9 +1043,10 @@ export function WorkspaceScreen() {
             <Button
               variant="ghost"
               size="sm"
+              className="icon-tooltip"
+              data-tooltip="Scenes & events"
               onClick={() => setScenesOpen(true)}
               aria-label="Open Scenes & events"
-              title="Open Scenes & events"
             >
               <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden xl:inline">Scenes &amp; events</span>
@@ -1052,10 +1054,11 @@ export function WorkspaceScreen() {
             <Button
               variant="ghost"
               size="sm"
+              className="icon-tooltip"
+              data-tooltip={`Entities (${modShortcut("Shift+E")})`}
               onClick={() => setEntitiesOpen(true)}
               aria-label="Open Entities"
               aria-keyshortcuts="Control+Shift+E Meta+Shift+E"
-              title={`Open Entities (${modShortcut("Shift+E")})`}
             >
               <Users className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Entities</span>
@@ -1063,9 +1066,10 @@ export function WorkspaceScreen() {
             <Button
               variant="ghost"
               size="sm"
+              className="icon-tooltip"
+              data-tooltip="Import manuscript"
               onClick={() => setImportOpen(true)}
               aria-label="Import manuscript file"
-              title="Import manuscript file"
             >
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Import</span>
@@ -1073,9 +1077,10 @@ export function WorkspaceScreen() {
             <Button
               variant="ghost"
               size="sm"
+              className="icon-tooltip"
+              data-tooltip="Export project"
               onClick={() => setExportOpen(true)}
               aria-label="Export project"
-              title="Export project"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Export</span>
@@ -1083,10 +1088,12 @@ export function WorkspaceScreen() {
             <Button
               variant="ghost"
               size="sm"
+              className="icon-tooltip"
+              data-tooltip="History & snapshots"
+              data-label-from="md"
               onClick={() => setHistoryOpen(true)}
               disabled={!activeId}
               aria-label="Open history and snapshots"
-              title="Open history and snapshots"
             >
               <History className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden md:inline">History</span>
@@ -1094,9 +1101,11 @@ export function WorkspaceScreen() {
             <Button
               variant="ghost"
               size="sm"
+              className="icon-tooltip"
+              data-tooltip="Project desk"
+              data-label-from="md"
               onClick={() => setProjectOpen(true)}
               aria-label="Project desk"
-              title="Project desk"
             >
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden md:inline">Project desk</span>

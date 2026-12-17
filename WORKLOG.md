@@ -25,6 +25,21 @@ see [`docs/development/handoff.md`](docs/development/handoff.md).
   passed, 1 skipped); `pnpm test:a11y` passed (36 passed, including Keyboard shortcuts at three
   widths).
 
+## 2026-12-16 — Friction follow-up from the author audit
+
+- **Local draft visibility:** completing a local run now scrolls the untrusted draft section into
+  view with `scrollIntoView({ block: "nearest", behavior: "auto" })`, so the draft text and
+  cited-note handoff are visible without manual scrolling. RTL checks the call and Playwright
+  asserts `Local draft text` is in the viewport.
+- **Icon-only toolbar labels:** top-bar icon actions show a styled hover/focus label (including
+  shortcuts where present) below 1024px; History and Project desk show it below 768px while their
+  text labels return at wider breakpoints. Playwright checks the hover label at 760px.
+- **Toast overlap:** removed the redundant project-created toast; the workspace heading and empty
+  state confirm creation. Playwright creates a project at 760px, opens Project desk → Terms, and
+  asserts no toast is present.
+- **Verification:** `pnpm check`, `pnpm contracts:check`, `pnpm build`, `pnpm test:e2e`, and
+  `pnpm test:a11y` passed after the friction changes.
+
 ## 2026-12-16 — Phase 6.5 revision-aware advisory notes
 
 - **Schema 24:** migration `0024_advisory_notes.sql` adds `advisory_notes` and

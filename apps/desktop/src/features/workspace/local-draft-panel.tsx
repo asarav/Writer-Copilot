@@ -53,6 +53,7 @@ export function LocalDraftPanel({
   const startingRef = useRef(false);
   const activeRunRef = useRef<string | null>(null);
   const earlyEventsRef = useRef<LocalAssistantStreamEvent[]>([]);
+  const outputRef = useRef<HTMLElement | null>(null);
 
   const settings = useQuery({
     queryKey: queryKeys.localAssistantSettings,
@@ -118,6 +119,11 @@ export function LocalDraftPanel({
   useEffect(() => {
     applyEventRef.current = applyEvent;
   });
+
+  useEffect(() => {
+    if (suggestion?.status !== "ready") return;
+    outputRef.current?.scrollIntoView?.({ block: "nearest", behavior: "auto" });
+  }, [suggestion?.id, suggestion?.status]);
 
   useEffect(() => {
     return subscribeLocalAssistantEvents((event) => {
@@ -374,6 +380,7 @@ export function LocalDraftPanel({
 
             {draft || running || suggestion ? (
               <section
+                ref={outputRef}
                 aria-labelledby="local-draft-output-heading"
                 aria-busy={running}
                 className="min-w-0 border border-rule bg-paper px-3 py-3"

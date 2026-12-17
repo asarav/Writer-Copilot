@@ -124,6 +124,11 @@ describe("LocalDraftPanel", () => {
     const { workspace, contextPackage } = await setup();
     await enable(workspace.project.id);
     const user = userEvent.setup();
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(Element.prototype, "scrollIntoView", {
+      configurable: true,
+      value: scrollIntoView,
+    });
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", {
       value: { writeText },
@@ -148,6 +153,9 @@ describe("LocalDraftPanel", () => {
       ),
     );
     await screen.findByRole("button", { name: "Dismiss" });
+    await waitFor(() =>
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest", behavior: "auto" }),
+    );
     expect(screen.queryByRole("button", { name: /apply|insert/i })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Copy" }));
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining("NOTE: Summarize scope"));

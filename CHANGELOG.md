@@ -8,6 +8,10 @@ versioning once public releases begin.
 
 ### Fixed
 
+- Author audit friction follow-up (2026-12-16): completed Local draft output scrolls into view so
+  the full draft and cited-note handoff are visible; top-bar icon actions show hover/focus labels
+  below 1024px (and History/Project desk below 768px); the redundant new-project toast was removed
+  so it cannot cover a dialog at 760px. RTL and Playwright regressions added.
 - Keyboard shortcuts dialog (2026-12-16): the scrollable shortcut list is now a focusable
   **Shortcut list** region with a visible focus outline, so keyboard users can scroll the hidden
   shortcuts at 1280×800 and 760×900; verified with RTL, Playwright PageDown, and axe at three

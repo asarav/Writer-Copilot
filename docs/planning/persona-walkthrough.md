@@ -195,16 +195,25 @@ The previously fixed platform-aware `Ctrl/Cmd+Enter` hints (eight dialogs), Cont
 privacy wording, and glossary entries for **Local draft** and **Advisory note** were confirmed in
 this pass.
 
-### Friction and aesthetics observed (no code change)
+### Friction handled after the audit
 
-- On completion, the Local draft text begins below the Run button and needs a small scroll at
-  1440×1000 to read the whole draft and note handoff. It is announced through the live region; no
-  automatic scroll was added because auto-motion would fight the reduced-motion preference.
-- At 760×900 the top toolbar actions become icon-only (with accessible names and titles); the
-  sidebar keeps labeled **Go to…**, **Search manuscript**, **History & snapshots**, and
+- **Local draft below the fold:** on completion, the untrusted draft section now calls
+  `scrollIntoView({ block: "nearest", behavior: "auto" })` so the full draft and saved-note
+  handoff are visible without manual scrolling. The scroll is instant (no motion), and the draft
+  region still announces through its live region. RTL checks the call; Playwright asserts the
+  Local draft text is in the viewport after completion.
+- **Icon-only toolbar at 760×900:** the seven top-bar actions now show an editorial hover/focus
+  label (with the keyboard shortcut where one exists) while keeping their accessible names and
+  the existing responsive text labels at wider widths. Playwright checks the hover label at
+  760px; the sidebar keeps labeled **Go to…**, **Search manuscript**, **History & snapshots**, and
   **Keyboard shortcuts** actions.
-- The project-created toast can briefly overlap the lower edge of the Terms dialog at 760×900.
-  It is transient, does not block any control, and cleared before the next action.
+- **Project-created toast overlap:** removed the redundant “is ready” toast from new-project
+  creation. The workspace heading, project name, and empty-state **Begin Chapter One** action
+  already confirm the new project. A 760×900 Playwright test checks that no toast is present when
+  the Project desk and Terms dialog open after creation.
+
+### Aesthetics observed
+
 - Warm paper, ink, and vermilion hierarchy held up in every view; long excerpts and Review
   section buttons wrapped cleanly. axe color-contrast warnings seen while dialog entrance
   animations were mid-flight disappeared once the animations settled, so they were not defects.

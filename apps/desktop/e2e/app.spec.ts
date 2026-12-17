@@ -1,4 +1,4 @@
-import { expect, test } from "./support/fixtures";
+import { expect, openDemo, test } from "./support/fixtures";
 
 test("returns focus to the New project button after Escape", async ({ page }) => {
   await page.goto("/");
@@ -8,6 +8,42 @@ test("returns focus to the New project button after Escape", async ({ page }) =>
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(newProject).toBeFocused();
+});
+
+test("creates a project at 760px without a toast covering the next dialog", async ({ page }) => {
+  await page.setViewportSize({ width: 760, height: 900 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /new project/i }).click();
+  const create = page.getByRole("dialog", { name: "Give the work a name." });
+  await create.getByLabel("Project name").fill("Quiet Harbour Book");
+  await create.getByLabel("Project location").fill("~");
+  await create.getByRole("button", { name: "Create project" }).click();
+  await expect(create).toBeHidden();
+  await expect(page.getByText(/This project is empty/)).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Project desk" }).click();
+  const project = page.getByRole("dialog", { name: "Quiet Harbour Book" });
+  await expect(project).toBeVisible();
+  await project.getByRole("button", { name: "Terms" }).click();
+  const terms = page.getByRole("dialog", { name: "Terms" });
+  await expect(terms).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
+});
+
+test("shows icon action labels on hover at 760px", async ({ page }) => {
+  await page.setViewportSize({ width: 760, height: 900 });
+  await openDemo(page);
+  const entities = page.getByRole("button", { name: "Open Entities" });
+  await expect(entities).toBeVisible();
+  await expect(entities).toHaveAttribute("data-tooltip", /Entities/);
+  await entities.hover();
+  await expect
+    .poll(() => entities.evaluate((element) => getComputedStyle(element, "::after").display))
+    .toBe("block");
+  expect(
+    await entities.evaluate((element) => getComputedStyle(element, "::after").content),
+  ).toContain("Entities");
 });
 
 test("opens the demo project, autosaves, commits, and shows history", async ({ page }) => {

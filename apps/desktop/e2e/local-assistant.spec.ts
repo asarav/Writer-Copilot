@@ -167,6 +167,7 @@ test("runs a streamed local draft, copies and dismisses it, and never inserts it
   await expect(project.getByRole("region", { name: "Local draft text" })).toContainText(
     "NOTE: Summarize scope",
   );
+  await expect(project.getByRole("region", { name: "Local draft text" })).toBeInViewport();
   await expect(project.getByRole("button", { name: "Dismiss" })).toBeVisible();
   await expect(project.getByRole("button", { name: /apply|insert/i })).toHaveCount(0);
 
@@ -273,6 +274,7 @@ test("shows endpoint errors and digest changes with retry", async ({ page }) => 
   await expect(project.getByRole("region", { name: "Local draft text" })).toContainText(
     "NOTE: Summarize scope",
   );
+  await expect(project.getByRole("region", { name: "Local draft text" })).toBeInViewport();
   await expect(project.getByRole("button", { name: "Dismiss" })).toBeVisible();
   await expect(
     project.getByRole("region", { name: "Recent local drafts" }).getByText("Failed"),
