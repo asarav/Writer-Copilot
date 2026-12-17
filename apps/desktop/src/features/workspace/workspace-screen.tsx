@@ -48,8 +48,10 @@ import type { StoryMapSection } from "@/features/workspace/story-map-model";
 import {
   NARRATIVE_SECTIONS,
   PROJECT_TABS,
+  RESEARCH_SECTIONS,
   REVIEW_SECTIONS,
   VISUALS_SECTIONS,
+  type ResearchSection,
   type ReviewSection,
   type VisualsSection,
 } from "@/features/workspace/workspace-navigation";
@@ -153,6 +155,7 @@ export function WorkspaceScreen() {
   const [narrativeSection, setNarrativeSection] = useState<StoryMapSection>("graph");
   const [reviewSection, setReviewSection] = useState<ReviewSection>("queue");
   const [visualsSection, setVisualsSection] = useState<VisualsSection>("library");
+  const [researchSection, setResearchSection] = useState<ResearchSection>("notes");
   const [scenesView, setScenesView] = useState<ScenesView>("scenes");
   const [switching, setSwitching] = useState(false);
   const editorActions = useRef<EditorActions | null>(null);
@@ -970,6 +973,18 @@ export function WorkspaceScreen() {
       keywords: ["narrative", "story", "structure", section.value],
       run: () => openProjectAt("narrative", section.value),
     })),
+    ...RESEARCH_SECTIONS.map((section) => ({
+      id: `research-${section.value}`,
+      group: "Research",
+      label: section.label,
+      hint: "Research section",
+      keywords: ["research", "sources", "notes", section.value],
+      run: () => {
+        setProjectOpen(true);
+        setProjectView("research");
+        setResearchSection(section.value);
+      },
+    })),
     ...VISUALS_SECTIONS.map((section) => ({
       id: `visuals-${section.value}`,
       group: "Visuals",
@@ -1298,6 +1313,8 @@ export function WorkspaceScreen() {
           onReviewSectionChange={setReviewSection}
           visualsSection={visualsSection}
           onVisualsSectionChange={setVisualsSection}
+          researchSection={researchSection}
+          onResearchSectionChange={setResearchSection}
         />
       </Suspense>
     </div>

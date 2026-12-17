@@ -1533,3 +1533,54 @@ test("the Start here card, Terms, split dialog, and record search have no detect
     (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
   ).toEqual([]);
 });
+
+test("the research tab, notes, sources, and dialogs have no detectable accessibility violations at three desktop sizes", async ({
+  page,
+}) => {
+  const project = await openProjectDialog(page);
+  await project.getByRole("tab", { name: "Research" }).click();
+  await expect(project.getByRole("heading", { name: "Research" })).toBeVisible();
+  await expect(project.getByRole("listitem", { name: /Research note:/ })).toBeVisible();
+
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 1280, height: 800 },
+    { width: 760, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await project.getByRole("button", { name: "Notes" }).click();
+    await waitForAnimations(project);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+    await project.getByRole("button", { name: "Sources" }).click();
+    await expect(project.getByRole("heading", { name: "Research" })).toBeVisible();
+    await waitForAnimations(project);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+  }
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await project.getByRole("button", { name: "Notes" }).click();
+  await project.getByRole("button", { name: "Add research note" }).click();
+  const noteDialog = page.getByRole("dialog", { name: "Add research note" });
+  await expect(noteDialog).toBeVisible();
+  await waitForAnimations(noteDialog);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(noteDialog).toBeHidden();
+
+  await project.getByRole("button", { name: "Sources" }).click();
+  await project.getByRole("button", { name: "Add source" }).click();
+  const sourceDialog = page.getByRole("dialog", { name: "Add source" });
+  await expect(sourceDialog).toBeVisible();
+  await waitForAnimations(sourceDialog);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(sourceDialog).toBeHidden();
+});

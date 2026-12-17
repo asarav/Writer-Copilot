@@ -86,6 +86,8 @@ import type {
   ReviewWorldTransitionInput,
   SaveLocationMapPlacementInput,
   SaveMeaningRecordInput,
+  SaveResearchNoteInput,
+  SaveResearchSourceInput,
   SaveSocialResponseInput,
   SaveWorldRuleExceptionInput,
   SaveWorldRuleInput,
@@ -236,6 +238,18 @@ import {
   type MockMeaningRecord,
   unlinkMockMeaningRecordEvidence,
 } from "@/lib/mock/meaning";
+import {
+  archiveMockResearchNote,
+  archiveMockResearchSource,
+  listMockResearchNotes,
+  listMockResearchSources,
+  migrateMockResearch,
+  saveMockResearchNote,
+  saveMockResearchSource,
+  seedMockResearch,
+  type MockResearchNote,
+  type MockResearchSource,
+} from "@/lib/mock/research";
 import { getMockCanonReviewSummary, listMockCanonReviewItems } from "@/lib/mock/canon";
 import { buildMockEditorialBrief } from "@/lib/mock/editorial-brief";
 import { buildMockContextPackage } from "@/lib/mock/context-package";
@@ -560,6 +574,8 @@ interface MockProject {
   worldRules: MockWorldRule[];
   socialResponses: MockSocialResponse[];
   meaningRecords: MockMeaningRecord[];
+  researchSources: MockResearchSource[];
+  researchNotes: MockResearchNote[];
   visualAssets: MockVisualAsset[];
   visualAssetContents: Record<string, MockVisualAssetContent>;
   visualBoards: MockVisualBoard[];
@@ -831,7 +847,7 @@ function seedProject(): MockProject {
     name: "The Cartographer's Daughter",
     path: `${DEFAULT_PARENT}/The Cartographer's Daughter`,
     schemaVersion: 1,
-    databaseSchemaVersion: 26,
+    databaseSchemaVersion: 27,
     createdAt,
     updatedAt: createdAt,
     lastOpenedAt: createdAt,
@@ -880,6 +896,8 @@ function seedProject(): MockProject {
     worldRules: [],
     socialResponses: [],
     meaningRecords: [],
+    researchSources: [],
+    researchNotes: [],
     visualAssets: [],
     visualAssetContents: {},
     visualBoards: [],
@@ -949,6 +967,12 @@ function seedProject(): MockProject {
       sceneIds: [scene.id],
       evidence: [],
     });
+    seedMockResearch(project, {
+      documentId: chapterOneId,
+      entityId: storyGraph.harbourId,
+      sceneId: scene.id,
+      timestamp,
+    });
   }
   seedMockVisualBoards(project);
   seedMockLocationMap(project);
@@ -988,6 +1012,7 @@ function loadState(): MockState {
       project.worldRules ??= [];
       project.socialResponses ??= [];
       project.meaningRecords ??= [];
+      migrateMockResearch(project);
       project.readerReveals ??= [];
       project.styleProfile ??= null;
       project.mentions ??= [];
@@ -1003,7 +1028,7 @@ function loadState(): MockState {
       migrateMockLocationMap(project);
       project.advisoryNotes ??= [];
       migrateMockLocalAssistant(project);
-      project.databaseSchemaVersion = Math.max(project.databaseSchemaVersion ?? 23, 26);
+      project.databaseSchemaVersion = Math.max(project.databaseSchemaVersion ?? 23, 27);
     }
     return parsed;
   } catch {
@@ -2725,7 +2750,7 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
-          databaseSchemaVersion: 26,
+          databaseSchemaVersion: 27,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,
@@ -2752,6 +2777,8 @@ class MockBackend {
           worldRules: [],
           socialResponses: [],
           meaningRecords: [],
+          researchSources: [],
+          researchNotes: [],
           visualAssets: [],
           visualAssetContents: {},
           visualBoards: [],
@@ -3122,7 +3149,7 @@ class MockBackend {
           projectId: existing?.id ?? id(),
           name,
           schemaVersion: 1,
-          databaseSchemaVersion: existing?.databaseSchemaVersion ?? 26,
+          databaseSchemaVersion: existing?.databaseSchemaVersion ?? 27,
           compatible: true,
           documentCount: existing?.documents.length ?? 0,
           entityCount: existing?.entities.length ?? 0,
@@ -3156,7 +3183,7 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
-          databaseSchemaVersion: 26,
+          databaseSchemaVersion: 27,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,
@@ -3183,6 +3210,8 @@ class MockBackend {
           worldRules: [],
           socialResponses: [],
           meaningRecords: [],
+          researchSources: [],
+          researchNotes: [],
           visualAssets: [],
           visualAssetContents: {},
           visualBoards: [],
@@ -5751,6 +5780,42 @@ class MockBackend {
         const { meaningRecordId } = args as { meaningRecordId: string };
         const project = this.currentProject;
         archiveMockMeaningRecord(project, meaningRecordId);
+        this.save();
+        return null;
+      }
+      case "list_research_notes": {
+        const project = this.currentProject;
+        return listMockResearchNotes(project);
+      }
+      case "save_research_note": {
+        const { input } = args as { input: SaveResearchNoteInput };
+        const project = this.currentProject;
+        const result = saveMockResearchNote(project, input);
+        this.save();
+        return result;
+      }
+      case "archive_research_note": {
+        const { noteId } = args as { noteId: string };
+        const project = this.currentProject;
+        archiveMockResearchNote(project, noteId);
+        this.save();
+        return null;
+      }
+      case "list_research_sources": {
+        const project = this.currentProject;
+        return listMockResearchSources(project);
+      }
+      case "save_research_source": {
+        const { input } = args as { input: SaveResearchSourceInput };
+        const project = this.currentProject;
+        const result = saveMockResearchSource(project, input);
+        this.save();
+        return result;
+      }
+      case "archive_research_source": {
+        const { sourceId } = args as { sourceId: string };
+        const project = this.currentProject;
+        archiveMockResearchSource(project, sourceId);
         this.save();
         return null;
       }

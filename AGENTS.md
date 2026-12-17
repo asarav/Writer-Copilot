@@ -8,7 +8,7 @@ repository. Tool-specific files under `.github/`, `.cline/`, `.cursor/`, `.kilo/
 ## Project
 
 Writer Copilot is a local-first, open-source creative environment for fiction writers. The current
-implementation covers milestones M0–M3, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4, 6.1–6.3, 6.5–6.7,
+implementation covers milestones M0–M3, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4, 6.1–6.3, 6.5–6.8,
 and the 2026-12-16 product gap slices: engineering
 foundation, project lifecycle, the writing core (editor, recovery drafts, append-only revisions,
 snapshots, restore, basic diff), document archival and ordering, in-editor find/replace, offline
@@ -78,8 +78,10 @@ repeated-phrase signals (ruleset v2) and the version 3 **Check prose and style**
 cited advisory notes (ADR 0042). Phase 6.7 is delivered in
 [`phase-6.7-plan.md`](docs/planning/phase-6.7-plan.md): schema 26 bounded creative fields and
 version 4 **Explore creative angles** and **Suggest story directions** templates with citations,
-alternatives, and uncertainty in **Review → Advisory notes** (ADR 0043). ADR 0007 fixes the
-provider/consent boundary and enables no external provider;
+alternatives, and uncertainty in **Review → Advisory notes** (ADR 0043). Phase 6.8 is delivered
+in [`phase-6.8-plan.md`](docs/planning/phase-6.8-plan.md): schema 27 offline research sources and
+notes with provenance and active record links in the eleventh **Research** tab (ADR 0044). ADR
+0007 fixes the provider/consent boundary and enables no external provider;
 later external provider slices are planned in
 [`phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md). See
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md)
@@ -297,9 +299,11 @@ Freebuff reads this file and `.agents/skills` directly.
   and external model or generative AI features remain deferred. ADR 0007 fixes the
   provider/consent boundary; Phase 6.1's deterministic editorial brief, Phase 6.2's scoped
   context preview, Phase 6.3's opt-in local assistant, Phase 6.5's cited advisory notes,
-  Phase 6.6's prose/style checks, and Phase 6.7's creative analysis are delivered. Phase 6.3
-  adds only an author-triggered local model runtime over loopback plain HTTP (ADR 0040);
-  external providers and automatic model calls do not exist. No secrets are stored in project data or archives.
+  Phase 6.6's prose/style checks, Phase 6.7's creative analysis, and Phase 6.8's offline
+  research workspace are delivered. Phase 6.3 adds only an author-triggered local model runtime
+  over loopback plain HTTP (ADR 0040); external providers and automatic model calls do not
+  exist. Research URLs are citation text only and are never fetched. No secrets are stored in
+  project data or archives.
 - The project tree supports books, chapters, and one level of nested documents. Archival,
   restore, chapter split, and keyboard-accessible up/down ordering exist; drag-and-drop and
   multi-level nesting are not implemented. Project rename, duplicate, archive/restore, and

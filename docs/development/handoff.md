@@ -171,8 +171,12 @@ repeated-phrase signals (ruleset v2) and the version 3 **Check prose and style**
 cited advisory notes (ADR 0042). Phase 6.7 is delivered in
 [`phase-6.7-plan.md`](../planning/phase-6.7-plan.md): schema 26 bounded creative fields and
 version 4 **Explore creative angles** and **Suggest story directions** templates with citations,
-uncertainty, and alternatives in **Review → Advisory notes** (ADR 0043). ADR 0007 fixes the
-provider/consent boundary and enables no external provider; later external provider slices are planned in
+uncertainty, and alternatives in **Review → Advisory notes** (ADR 0043). Phase 6.8 is delivered
+in [`phase-6.8-plan.md`](../planning/phase-6.8-plan.md): schema 27 offline research sources,
+notes, source links, and active record links in the eleventh **Research** Project tab with
+**Notes** and **Sources** sections, search/filters, Copy note/citation, archive only, and
+citation-text-only URLs (ADR 0044). ADR 0007 fixes the provider/consent boundary and enables no
+external provider; later external provider slices are planned in
 [`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md). PDF, EPUB, freeform board layout,
 external model or generative AI, and native Windows smoke/performance CI remain deferred. See
 [`docs/planning/product-assessment.md`](../planning/product-assessment.md) and
@@ -183,11 +187,11 @@ external model or generative AI, and native Windows smoke/performance CI remain 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
 2. Keep the delivered product gap slices, Phase 6.1 editorial brief, Phase 6.2 context preview,
    Phase 6.3 opt-in local assistant, Phase 6.5 cited advisory notes, Phase 6.6 prose/style
-   checks, and Phase 6.7 creative analysis stable, and follow the remaining triggers in
-   [`docs/planning/deferred-work.md`](../planning/deferred-work.md):
-   continue with Phase 6.8 optional research workspace, keep external provider work (Phase 6.4)
-   behind a recorded human license/privacy review, ADR 0007 consent, and a separate plan, defer
-   PDF/EPUB
+   checks, Phase 6.7 creative analysis, and Phase 6.8 offline research workspace stable, and
+   follow the remaining triggers in [`docs/planning/deferred-work.md`](../planning/deferred-work.md):
+   keep external provider work (Phase 6.4) behind a recorded human license/privacy review, ADR
+   0007 consent, and a separate plan, start Publication Studio with a PDF/EPUB export slice,
+   defer
    to Publication Studio,
    freeform board layout behind a layout ADR, and native Windows smoke/performance CI to a
    dedicated runner. Keep Phase 5.5 retrieved image providers and VZ-004/VZ-005 deferred until
@@ -357,7 +361,7 @@ and clearing restores derivation. Reads include active profiles, hierarchy, seat
 organizations, scenes, events, transitions, and evidence. Writes never change source records,
 fetch map tiles, geocode, or store coordinates. The UI is `location-map-view.tsx` with its
 schematic, inspector, table, region dialog, and model under `features/workspace/`. Keep the
-**Map** section inside **Narrative structure** so the Project desk stays at ten tabs.
+**Map** section inside **Narrative structure**; Phase 6.8 later adds the eleventh **Research** tab.
 
 ### Change character knowledge and reveals
 

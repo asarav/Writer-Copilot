@@ -4,6 +4,28 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-17 — Phase 6.8 offline research workspace
+
+- **Scope:** delivered the optional offline, author-entered research workspace under ADR 0044:
+  schema 27 (`0027_research_workspace.sql`) adds `research_sources`, `research_notes`,
+  `research_note_sources`, and `research_note_links`; `LATEST_SCHEMA_VERSION` becomes 27 with a
+  schema 26→27 upgrade, pre-migration backup, preserved rows/indexes, and foreign-key check.
+- **Core/contracts:** domain validation, DTOs, and `ProjectSession` commands cover notes, sources,
+  source links with locator/excerpt, and active document/scene/event/entity links. Six typed
+  Tauri commands and regenerated contracts add 10 types (329 total). Audit rows store ids only;
+  no manuscript/canon mutation. URLs are citation text only and never fetched or opened.
+- **UI/mock/tests:** eleventh **Research** Project tab after **Themes & tone** with **Notes** and
+  **Sources** sections, search and certainty/type filters, Copy note/citation, linked record
+  jumps, Edit/Archive, focus-managed native dialogs with Ctrl/Cmd+Enter and Escape, empty/error
+  states with Terms link, and glossary entries. Mock parity in `lib/mock/research.ts` with
+  deterministic seed and schema 26→27 normalization. Rust, mock, RTL, Playwright, and axe
+  coverage added at 1440×1000, 1280×800, and 760×900; tab-count tests updated from 10 to 11.
+- **Verification:** all five gates passed: `pnpm check` (260 Vitest tests, 617 Rust tests, 39
+  agent adapters), `pnpm contracts:check` (319 types), `pnpm build`, `pnpm test:e2e` (124 passed,
+  1 skipped), and `pnpm test:a11y` (38 passed). A final browser audit at 1440×1000, 1280×800, and
+  760×900 confirmed 0 px overflow on Research and tab strips, 0 console/page errors, and 0
+  non-loopback requests; Local draft and Advisory notes still render at all three sizes.
+
 ## 2026-12-17 — Author audit, docs cleanup, and Phase 6.7 creative analysis
 
 - **Author audit:** temporary Playwright Chromium automation against the running Vite mock at

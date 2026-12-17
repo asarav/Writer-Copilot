@@ -23,7 +23,8 @@ Screenshots use the seeded demo project in the browser preview.
 The repository currently implements the **M0–M3 foundation, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4,
 the 2026-12-16 product gap slices, Phase 6.1 deterministic editorial brief, Phase 6.2 scoped
 context preview, Phase 6.3 opt-in local assistant, Phase 6.5 cited advisory notes, Phase 6.6
-prose/style checks, and Phase 6.7 context-grounded creative analysis**:
+prose/style checks, Phase 6.7 context-grounded creative analysis, and Phase 6.8 offline
+research workspace**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -118,7 +119,7 @@ prose/style checks, and Phase 6.7 context-grounded creative analysis**:
   **Type**, **Rights**, and **Canon** selects with counts. ADR 0032 and schema 20 cover this slice;
   causal/plotline models and retrieved providers remain later Phase 5 work.
 - **Structured-data location maps:** **Map** is the fourth **Narrative structure** section beside
-  **Story graph**, **Timeline**, and **Frames & timelines**, keeping ten Project tabs. Active
+  **Story graph**, **Timeline**, and **Frames & timelines**, keeping eleven Project tabs. Active
   locations are grouped into regions derived from explicit author overrides, nearest ancestor
   regions, or the root location name; descendants inherit unless they override, and clearing an
   override restores derivation. The schematic uses focusable location buttons with roving
@@ -182,6 +183,11 @@ prose/style checks, and Phase 6.7 context-grounded creative analysis**:
   cited **Review → Advisory notes** with compact creative blocks and no Apply/insert action; see
   [`phase-6.7-plan.md`](docs/planning/phase-6.7-plan.md) and
   [`creative-analysis.md`](docs/components/creative-analysis.md).
+- **Research workspace (Phase 6.8, delivered; ADR 0044):** schema 27 adds offline, author-entered
+  research sources and notes with provenance, source links, and active chapter/entity/scene/
+  event links in the eleventh **Research** tab (**Notes** and **Sources**). Search, certainty and
+  type filters, Copy note/citation, open linked records, archive only, and Terms entries are
+  included. URLs are citation text only; nothing is fetched, opened, or edited automatically.
 - **Visual library filter cleanup:** the Visuals library filters are compact labeled Type, Rights,
   and Canon selects with counts, keeping search, reset, and result summary without pushing the
   gallery below the fold.
@@ -194,8 +200,8 @@ the deterministic editorial brief; Phase 6.2 delivers the scoped deterministic c
 Phase 6.3 delivers the opt-in, author-triggered local model runtime over loopback HTTP only
 (ADR 0040); Phase 6.5 delivers cited advisory notes (ADR 0041); Phase 6.6 delivers deterministic
 prose/style signals and the **Check prose and style** template (ADR 0042); Phase 6.7 delivers
-context-grounded creative analysis with version 4 templates (ADR 0043). External providers and
-later intelligence slices remain planned in
+context-grounded creative analysis with version 4 templates (ADR 0043); Phase 6.8 delivers the
+offline research workspace with schema 27 (ADR 0044). External providers remain planned in
 [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md) under the ADR 0007
 consent boundary, and no external provider is implemented. The current product assessment and recommended
 next order are in [`docs/planning/product-assessment.md`](docs/planning/product-assessment.md).
@@ -268,7 +274,9 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/planning/phase-6.6-plan.md`](docs/planning/phase-6.6-plan.md): delivered contextual prose/style checks plan and verification.
 - [`docs/components/creative-analysis.md`](docs/components/creative-analysis.md): creative templates, bounded fields, guardrails, and schema 26.
 - [`docs/planning/phase-6.7-plan.md`](docs/planning/phase-6.7-plan.md): delivered context-grounded creative analysis plan and verification.
-- [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md): planned Phase 6.4 external provider consent and Phase 6.8 research workspace.
+- [`docs/components/research-workspace.md`](docs/components/research-workspace.md): offline research notes, sources, provenance links, schema 27, and Research tab.
+- [`docs/planning/phase-6.8-plan.md`](docs/planning/phase-6.8-plan.md): delivered offline research workspace plan and verification.
+- [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md): delivered Phases 6.5–6.8 and planned Phase 6.4 external provider consent.
 - [`docs/components/record-search-and-learning.md`](docs/components/record-search-and-learning.md): record search bounds, Start here card, and Terms glossary.
 - [`docs/components/batch-review.md`](docs/components/batch-review.md): batch outcomes, skip reasons, and audit behavior.
 - [`docs/modules/writing-studio.md`](docs/modules/writing-studio.md): manuscript editing, project organization, imports, revisions, and exports.

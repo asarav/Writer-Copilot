@@ -51,7 +51,49 @@ const TERMS: Array<{ term: string; definition: string }> = [
     definition:
       "A cited suggestion extracted from a local draft. Each note points to a committed passage or record. Changed sources are marked stale, and you decide whether to act on the note.",
   },
+  {
+    term: "Research note",
+    definition:
+      "An offline record of your own question, finding, certainty, and linked sources. A research note never edits the manuscript, canon, or other records automatically.",
+  },
+  {
+    term: "Source",
+    definition:
+      "A citation you enter for a research note. URLs are stored as citation text only; the app never fetches or opens them.",
+  },
 ];
+
+export function TermsDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <p className="eyebrow text-vermilion">Glossary</p>
+          <DialogTitle>Terms</DialogTitle>
+          <DialogDescription>
+            Short definitions for words used across the Project desk.
+          </DialogDescription>
+        </DialogHeader>
+        <dl className="mt-4 space-y-3">
+          {TERMS.map((entry) => (
+            <div key={entry.term}>
+              <dt className="text-[0.78rem] font-medium text-ink">{entry.term}</dt>
+              <dd className="mt-0.5 text-[0.72rem] leading-relaxed text-ink-soft">
+                {entry.definition}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export function StartHereCard({
   projectId,
@@ -147,27 +189,7 @@ export function StartHereCard({
           <span className="text-meta text-ink-faint">Start here card dismissed</span>
         ) : null}
       </div>
-      <Dialog open={termsOpen} onOpenChange={setTermsOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <p className="eyebrow text-vermilion">Glossary</p>
-            <DialogTitle>Terms</DialogTitle>
-            <DialogDescription>
-              Short definitions for words used across the Project desk.
-            </DialogDescription>
-          </DialogHeader>
-          <dl className="mt-4 space-y-3">
-            {TERMS.map((entry) => (
-              <div key={entry.term}>
-                <dt className="text-[0.78rem] font-medium text-ink">{entry.term}</dt>
-                <dd className="mt-0.5 text-[0.72rem] leading-relaxed text-ink-soft">
-                  {entry.definition}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </DialogContent>
-      </Dialog>
+      <TermsDialog open={termsOpen} onOpenChange={setTermsOpen} />
     </section>
   );
 }

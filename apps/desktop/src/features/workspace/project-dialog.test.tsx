@@ -108,6 +108,7 @@ describe("ProjectDialog tabs", () => {
       "Narrative structure",
       "World rules",
       "Themes & tone",
+      "Research",
       "Visuals",
       "Reveals",
       "Style profile",
@@ -151,6 +152,16 @@ describe("ProjectDialog tabs", () => {
       "project-panel-meaning",
     );
     expect(await screen.findByRole("heading", { name: "Themes & tone" })).toBeInTheDocument();
+
+    await user.keyboard("{ArrowRight}");
+    const researchTab = screen.getByRole("tab", { name: "Research" });
+    expect(researchTab).toHaveFocus();
+    expect(researchTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel", { name: "Research" })).toHaveAttribute(
+      "id",
+      "project-panel-research",
+    );
+    expect(await screen.findByRole("heading", { name: "Research" })).toBeInTheDocument();
 
     await user.keyboard("{ArrowRight}");
     const visualsTab = screen.getByRole("tab", { name: "Visuals" });

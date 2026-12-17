@@ -24,6 +24,21 @@ versioning once public releases begin.
 
 ### Added
 
+- Phase 6.8 offline research workspace (2026-12-17): schema 27 migration
+  `0027_research_workspace.sql` adds `research_sources`, `research_notes`,
+  `research_note_sources`, and `research_note_links` with bounded text/enum checks, cascade
+  source/note links, unique active target links, and indexes; schema 26 projects upgrade with a
+  pre-migration backup and preserved rows/indexes. Six commands (`list_research_notes`,
+  `save_research_note`, `archive_research_note`, `list_research_sources`,
+  `save_research_source`, `archive_research_source`) validate bounds, enums, cross-project ids,
+  active targets, duplicates, and archived records; audit rows store ids only. The eleventh
+  **Research** Project tab adds **Notes** (default) and **Sources** sections with seeded demo
+  provenance, search and certainty/type filters, Copy note/citation, open linked chapter/entity/
+  scene/event, Edit/Archive, focus-managed native dialogs with Ctrl/Cmd+Enter and Escape, and
+  Terms entries. URLs are citation text only; there is no web retrieval, URL fetch, external
+  provider, telemetry, automatic manuscript/canon edit, or automatic external navigation. Mock
+  parity lives in `lib/mock/research.ts`; Rust, mock, RTL, Playwright, and axe coverage added,
+  plus ADR 0044, `phase-6.8-plan.md`, and `components/research-workspace.md`.
 - Phase 6.7 context-grounded creative analysis (2026-12-17): schema 26 migration
   `0026_creative_analysis.sql` widens template id checks and adds nullable bounded
   `dimension`, `alternatives`, and `uncertainty` columns to `advisory_notes` while preserving

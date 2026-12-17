@@ -104,6 +104,8 @@ import type {
   LocationMapPlacement,
   MeaningRecord,
   MoveVisualBoardItemInput,
+  ResearchNote,
+  ResearchSource,
   NarrativeEvent,
   NarrativeFrame,
   NarrativeStructure,
@@ -139,6 +141,8 @@ import type {
   SaveCharacterStateInput,
   SaveLocationMapPlacementInput,
   SaveMeaningRecordInput,
+  SaveResearchNoteInput,
+  SaveResearchSourceInput,
   SaveReaderRevealInput,
   SaveSocialResponseInput,
   SaveWorldRuleExceptionInput,
@@ -549,6 +553,12 @@ interface CommandMap {
     args: { meaningRecordId: string; evidenceId: string };
     result: MeaningRecord;
   };
+  list_research_notes: { args: undefined; result: ResearchNote[] };
+  save_research_note: { args: { input: SaveResearchNoteInput }; result: ResearchNote };
+  archive_research_note: { args: { noteId: string }; result: null };
+  list_research_sources: { args: undefined; result: ResearchSource[] };
+  save_research_source: { args: { input: SaveResearchSourceInput }; result: ResearchSource };
+  archive_research_source: { args: { sourceId: string }; result: null };
   get_canon_review_summary: { args: undefined; result: CanonReviewSummary };
   list_canon_review_items: {
     args: { input: ListCanonReviewItemsInput };
@@ -709,6 +719,8 @@ export const queryKeys = {
     ["world-transitions", entityId, eventId] as const,
   worldRules: ["world-rules"] as const,
   meaningRecords: ["meaning-records"] as const,
+  researchNotes: ["research-notes"] as const,
+  researchSources: ["research-sources"] as const,
   visualAssets: ["visual-assets"] as const,
   visualBoards: ["visual-boards"] as const,
   visualAssetContent: (assetId: string) => ["visual-asset-content", assetId] as const,

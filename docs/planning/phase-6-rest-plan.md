@@ -1,7 +1,7 @@
 # Phase 6 Rest Plan: Optional Editorial Intelligence Beyond the Deterministic Brief
 
 - **Date:** 2026-12-17
-- **Status:** partially delivered; 6.1–6.3 and 6.5–6.7 delivered; 6.4 and 6.8 planned
+- **Status:** 6.1–6.3 and 6.5–6.8 delivered; 6.4 planned
 - **Boundary:** ADR 0007 (provider and consent boundary), ADR 0035 (signals), ADR 0038 (brief)
 - **Goal:** add optional, citation-backed editorial assistance on top of the deterministic
   workspace without changing the offline core or editing author content silently.
@@ -21,7 +21,7 @@ No provider is enabled today; Phase 6.1's brief is deterministic and read-only.
 | 6.5   | Revision-aware advisory notes with citations (delivered)      | 6.2–6.3                      | 24        | local only      |
 | 6.6   | Contextual prose/style checks and cliché guidance (delivered) | 6.5, style profile           | 25        | local first     |
 | 6.7   | Context-grounded creative analysis (delivered)                | 6.5                          | 26        | local first     |
-| 6.8   | Optional research workspace with provenance                   | 6.1, consent boundary        | 23+       | optional        |
+| 6.8   | Optional research workspace with provenance (delivered)       | 6.1, consent boundary        | 27        | no              |
 
 ## 6.2 Context package read model and preview (no provider) — delivered
 
@@ -135,11 +135,15 @@ citations in **Review → Advisory notes**. No universal creativity score, ranki
 verdict, trope defect label, external originality database or upload, or automatic manuscript or
 canon edit exists. Phase 6.4 remains gated under ADR 0007.
 
-## 6.8 Optional research workspace
+## 6.8 Optional research workspace — delivered
 
-- Notes/links with provenance, source type, and project/record links; offline by default.
-- Web retrieval or external research providers are out of scope until ADR 0007 consent,
-  license review, and a retrieval security design exist. No automatic web access.
+Delivered in [`phase-6.8-plan.md`](phase-6.8-plan.md) with ADR 0044 and schema 27: offline,
+author-entered research notes and sources with provenance, source links, and active project
+record links in the eleventh **Research** Project tab (**Notes** and **Sources** sections). URLs
+are stored as citation text only. No web retrieval, URL fetch, external provider, telemetry,
+automatic manuscript/canon edit, or automatic external navigation exists. External research
+providers remain out of scope until ADR 0007 consent, license review, and a retrieval security
+design exist.
 
 ## Cross-cutting requirements
 
@@ -158,7 +162,7 @@ canon edit exists. Phase 6.4 remains gated under ADR 0007.
 
 ## Immediate next slice recommendation
 
-Phases 6.3, 6.5, 6.6, and 6.7 are delivered. Keep Phase 6.4 gated and continue with the optional
-provenance-backed research workspace (6.8). External provider adapters (Phase 6.4) stay gated on
-a recorded human license/privacy review, provider setup UX, and a separate plan under ADR 0007.
-PDF/EPUB belongs to Publication Studio.
+Phases 6.3 and 6.5–6.8 are delivered. Keep Phase 6.4 gated on a recorded human license/privacy
+review, provider setup UX, and a separate plan under ADR 0007. Next: a Publication Studio
+export slice (PDF/EPUB with explicit layout/font/preflight constraints), paired with workflow and
+navigation polish.

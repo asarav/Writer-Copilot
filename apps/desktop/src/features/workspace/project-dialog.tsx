@@ -37,12 +37,14 @@ import { ContinuityView } from "@/features/workspace/continuity-view";
 import { ReaderRevealsView } from "@/features/workspace/reader-reveals-view";
 import { WorldRulesView } from "@/features/workspace/world-rules-view";
 import { MeaningView } from "@/features/workspace/meaning-view";
+import { ResearchView } from "@/features/workspace/research-view";
 import { VisualsStudioView } from "@/features/workspace/visual-studio-view";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 import type { StoryMapSection } from "@/features/workspace/story-map-model";
 import {
   PROJECT_TABS,
   type ProjectView,
+  type ResearchSection,
   type ReviewSection,
   type VisualsSection,
 } from "@/features/workspace/workspace-navigation";
@@ -77,6 +79,8 @@ interface ProjectDialogProps {
   onReviewSectionChange?: (section: ReviewSection) => void;
   visualsSection?: VisualsSection;
   onVisualsSectionChange?: (section: VisualsSection) => void;
+  researchSection?: ResearchSection;
+  onResearchSectionChange?: (section: ResearchSection) => void;
 }
 
 export type View = ProjectView;
@@ -113,6 +117,8 @@ export function ProjectDialog({
   onReviewSectionChange,
   visualsSection,
   onVisualsSectionChange,
+  researchSection,
+  onResearchSectionChange,
 }: ProjectDialogProps) {
   const [mentionFilters, setMentionFilters] = useState<MentionFilters>({
     status: null,
@@ -137,12 +143,15 @@ export function ProjectDialog({
     useState<StoryMapSection>("graph");
   const [internalReviewSection, setInternalReviewSection] = useState<ReviewSection>("queue");
   const [internalVisualsSection, setInternalVisualsSection] = useState<VisualsSection>("library");
+  const [internalResearchSection, setInternalResearchSection] = useState<ResearchSection>("notes");
   const activeNarrativeSection = narrativeSection ?? internalNarrativeSection;
   const setActiveNarrativeSection = onNarrativeSectionChange ?? setInternalNarrativeSection;
   const activeReviewSection = reviewSection ?? internalReviewSection;
   const setActiveReviewSection = onReviewSectionChange ?? setInternalReviewSection;
   const activeVisualsSection = visualsSection ?? internalVisualsSection;
   const setActiveVisualsSection = onVisualsSectionChange ?? setInternalVisualsSection;
+  const activeResearchSection = researchSection ?? internalResearchSection;
+  const setActiveResearchSection = onResearchSectionChange ?? setInternalResearchSection;
 
   const resetEditors = () => {
     setFrameEditor(null);
@@ -343,6 +352,16 @@ export function ProjectDialog({
               <WorldRulesView documents={documents} onOpenSource={onRulesSource} />
             ) : view === "meaning" ? (
               <MeaningView documents={documents} onOpenSource={onMeaningSource} />
+            ) : view === "research" ? (
+              <ResearchView
+                documents={documents}
+                section={activeResearchSection}
+                onSectionChange={setActiveResearchSection}
+                onOpenChapter={onOpenChapter}
+                onOpenEntity={onOpenStoryEntity}
+                onOpenScene={onOpenStoryScene}
+                onOpenEvent={onOpenStoryEvent}
+              />
             ) : view === "visuals" ? (
               <VisualsStudioView
                 section={activeVisualsSection}

@@ -194,7 +194,7 @@ See [`phase-5-rest-plan.md`](phase-5-rest-plan.md) for slice boundaries, non-goa
 
 ## Phase 6 — AI and editorial intelligence
 
-Status at 2026-12-17: Phases 6.1, 6.2, 6.3, 6.5, 6.6, and 6.7 delivered; 6.4 and 6.8
+Status at 2026-12-17: Phases 6.1–6.3 and 6.5–6.8 delivered; 6.4
 planned; no external provider is implemented.
 
 - 6.1 **Deterministic editorial brief — delivered:** read-only `get_editorial_brief` joins
@@ -233,13 +233,18 @@ planned; no external provider is implemented.
   alternatives, and uncertainty in cited **Review → Advisory notes**; no score, ranking,
   originality verdict, trope defect label, external provider, or automatic edit; ADR 0043 and
   [`phase-6.7-plan.md`](phase-6.7-plan.md).
-- 6.8 **Optional research workspace — planned:** provenance-backed notes and links, offline by
+- 6.8 **Optional research workspace — delivered:** author-entered research notes and sources
+  with provenance in schema 27, the eleventh **Research** tab (**Notes** and **Sources**), local
+  source and active record links, copy note/citation, archive only, and no web retrieval, URL
+  fetch, external provider, or automatic edit. ADR 0044 and
+  [`phase-6.8-plan.md`](phase-6.8-plan.md).
+- Original planned scope: provenance-backed notes and links, offline by
   default.
 
 ADR 0007 fixes the provider capability and consent boundary and enables no provider. The detailed
 remaining slice plan, dependencies, schema expectations, and acceptance criteria are in
 [`phase-6-rest-plan.md`](phase-6-rest-plan.md). The local model runtime and local-first slices
-are delivered; external providers (6.4) and the optional research workspace (6.8) remain
+are delivered; external providers (6.4) remain
 unbuilt until their slices are approved.
 
 ## Phase 7 — Advanced creative and visual workflows

@@ -12,12 +12,13 @@ for (const viewport of [
     const dialog = await openProjectDialog(page);
     const tablist = dialog.getByRole("tablist", { name: "Project views" });
     await expect(tablist).toBeVisible();
-    await expect(dialog.getByRole("tab")).toHaveCount(10);
+    await expect(dialog.getByRole("tab")).toHaveCount(11);
     await expect(dialog.getByRole("tab")).toHaveText([
       "Overview",
       "Narrative structure",
       "World rules",
       "Themes & tone",
+      "Research",
       "Visuals",
       "Reveals",
       "Style profile",

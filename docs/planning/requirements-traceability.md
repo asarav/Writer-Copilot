@@ -105,7 +105,7 @@ Each requirement links to:
 - status (proposed, accepted, in progress, implemented, verified, deferred, rejected)
 - decision record where applicable
 
-## Implementation status (2026-12-17, product gap slices and Phase 6.1–6.7 local-first intelligence)
+## Implementation status (2026-12-17, product gap slices and Phase 6.1–6.3, 6.5–6.8 local-first intelligence and research)
 
 Status reflects the current build. Verification names point to repository tests or the worklog.
 Deferred items are explained in [`deferred-work.md`](deferred-work.md). Phase 2 is complete; the
@@ -148,6 +148,9 @@ and **Review → Advisory notes** decisions (ADR 0041). Phase 6.6 is delivered i
 the version 3 **Check prose and style** template (ADR 0042). Phase 6.7 is delivered in
 [`phase-6.7-plan.md`](phase-6.7-plan.md): schema 26, version 4 creative templates, and bounded
 `dimension`, `alternatives`, and `uncertainty` fields in cited advisory notes (ADR 0043).
+Phase 6.8 is delivered in [`phase-6.8-plan.md`](phase-6.8-plan.md): schema 27 research sources,
+notes, source links, and active project record links in the eleventh **Research** tab, offline
+and author-entered with citation-text-only URLs (ADR 0044).
 
 | Requirement                                       | Status      | Verification or note                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

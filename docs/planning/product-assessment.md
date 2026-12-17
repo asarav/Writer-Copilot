@@ -63,13 +63,13 @@
    for contextual cliché, voice/POV drift, and repetition guidance. Phase 6.7 adds schema 26
    creative fields and the **Explore creative angles** and **Suggest story directions** templates
    for context-grounded creative interpretation with uncertainty and alternatives. There is
-   still no provenance-backed research workspace (6.8) or external provider/per-transfer
-   consent UI. ADR 0007 defines that boundary; Phase 6.4 still needs a human license/privacy
-   review and provider setup UX.
+   Phase 6.8 adds the offline **Research** tab with provenance-backed notes and sources.
+   External provider/per-transfer consent UI still does not exist; ADR 0007 defines that
+   boundary and Phase 6.4 still needs a human license/privacy review and provider setup UX.
 2. **Publication Studio.** PDF and EPUB export, TOC/glossary/summary/synopsis/blurb generation,
    front/back matter, cover composition, and print preflight remain unimplemented. Export is
    Markdown, TXT, DOCX, and `.wcparchive`.
-3. **Navigation and learning curve.** The Project desk still has ten tabs and dense domain terms
+3. **Navigation and learning curve.** The Project desk now has eleven tabs and dense domain terms
    (canon, rights, frame, evidence, continuity). Go to (including New chapter and Split current
    chapter), Start here, Terms, the brief, and the tab view picker help, but there is no guided
    setup, contextual help per surface, or tab grouping. The brief is a dashboard, not a
@@ -86,19 +86,23 @@
 
 ## Recommended next order
 
-1. **Phase 6.5 advisory notes, Phase 6.6 prose/style checks, and Phase 6.7 creative analysis —
-   delivered.** Local drafts produce cited notes in **Review → Advisory notes** with fail-closed
-   staleness and explicit decisions; schema 25 adds deterministic cliché/repetition signals and
-   the version 3 **Check prose and style** template; schema 26 adds version 4 creative templates
-   and bounded dimension, alternatives, and uncertainty fields. Next: 6.8 optional research
-   workspace. Do Phase 6.4 external providers only after a recorded human license/privacy
-   review, provider setup UX, and a separate consent-gated plan under ADR 0007.
+1. **Phases 6.5–6.8 intelligence and research — delivered.** Local drafts produce cited notes
+   in **Review → Advisory notes** with fail-closed staleness and explicit decisions; schema 25
+   adds deterministic cliché/repetition signals and the **Check prose and style** template;
+   schema 26 adds creative templates with dimension, alternatives, and uncertainty; schema 27
+   adds offline research notes and sources with provenance in the **Research** tab. Do Phase 6.4
+   external providers only after a recorded human license/privacy review, provider setup UX, and
+   a separate consent-gated plan under ADR 0007.
+
+   **Recommended next milestone:** a Publication Studio export slice (PDF/EPUB with explicit
+   layout/font/preflight constraints), paired with a small workflow/navigation polish slice.
+
 2. **Publication export slice.** Add PDF/EPUB generation with explicit layout/font/preflight
    constraints after the intelligence boundary is stable, or in parallel if a publication-focused
    milestone is chosen.
 3. **Workflow polish.** Add project-wide replace, batch review for signals/canon, and contextual
-   help or tab grouping only where measured friction justifies it. Keep the ten-tab Project desk
-   with its native view picker unless usability testing shows a reason to restructure.
+   help or tab grouping only where measured friction justifies it. Keep the eleven-tab Project
+   desk with its native view picker unless usability testing shows a reason to restructure.
 4. **Platform verification.** Add native Windows smoke/performance CI on a dedicated runner and
    keep the browser gates green.
 

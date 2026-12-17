@@ -36,7 +36,7 @@ describe("product gap mock parity", () => {
     })) as ProjectArchivePreview;
     expect(preview.format).toBe("writer-copilot-archive");
     expect(preview.compatible).toBe(true);
-    expect(preview.databaseSchemaVersion).toBe(26);
+    expect(preview.databaseSchemaVersion).toBe(27);
     const docx = (await invoke("export_project", {
       input: { format: "docx" },
     })) as { format: string; path: string };
