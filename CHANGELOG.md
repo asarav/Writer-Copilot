@@ -8,10 +8,15 @@ versioning once public releases begin.
 
 ### Fixed
 
-- Author audit friction follow-up (2026-12-16): completed Local draft output scrolls into view so
-  the full draft and cited-note handoff are visible; top-bar icon actions show hover/focus labels
+- Author audit friction follow-up (2026-12-16, commit `a5fcff4`): completed Local draft output
+  scrolls into view so the full draft and cited-note handoff are visible; top-bar icon actions show hover/focus labels
   below 1024px (and History/Project desk below 768px); the redundant new-project toast was removed
   so it cannot cover a dialog at 760px. RTL and Playwright regressions added.
+- Author audit and docs cleanup (2026-12-17): re-ran the author browser pass at 1440×1000,
+  1280×800, and 760×900 with 0 px overflow, 0 console/page errors, and 0 non-loopback requests;
+  no new UI or copy defect was confirmed and the `a5fcff4` friction fixes held. Cleaned stale
+  roadmap/deferred/product-assessment status, recorded `a5fcff4`, and listed all five Review
+  sections.
 - Keyboard shortcuts dialog (2026-12-16): the scrollable shortcut list is now a focusable
   **Shortcut list** region with a visible focus outline, so keyboard users can scroll the hidden
   shortcuts at 1280×800 and 760×900; verified with RTL, Playwright PageDown, and axe at three
@@ -19,6 +24,18 @@ versioning once public releases begin.
 
 ### Added
 
+- Phase 6.7 context-grounded creative analysis (2026-12-17): schema 26 migration
+  `0026_creative_analysis.sql` widens template id checks and adds nullable bounded
+  `dimension`, `alternatives`, and `uncertainty` columns to `advisory_notes` while preserving
+  rows and indexes; version 4 templates add **Explore creative angles** and **Suggest story
+  directions**, which compare only the selected project scope and carry explicit citations,
+  alternatives, uncertainty, and guardrails against scores, rankings, originality verdicts, and
+  trope defect labels. Missing creative fields become "Not stated by the model"; old notes keep
+  null fields. **Review → Advisory notes** shows compact creative blocks, keeps decisions in
+  the header, and keeps cited excerpts visible; **Local draft** lists seven templates with
+  exploratory-interpretation copy. Generated contracts, mock parity, Rust/mock/RTL/Playwright/
+  axe coverage, ADR 0043, `phase-6.7-plan.md`, and `components/creative-analysis.md`. No
+  external provider, upload, automatic edit, or Apply/insert action.
 - Phase 6.6 contextual prose and style checks (2026-12-17): schema 25 migration
   `0025_prose_style_checks.sql` widens signal rules and template ids while preserving rows and
   indexes; ruleset v2 adds deterministic `cliche_phrase` and `repeated_phrase` signals in

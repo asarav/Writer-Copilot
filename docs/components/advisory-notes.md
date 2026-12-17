@@ -1,9 +1,9 @@
 # Advisory Notes Component Specification
 
-- **Date:** 2026-12-16
+- **Date:** 2026-12-17
 - **Status:** delivered
-- **Decisions:** ADR 0041, ADR 0040
-- **Schema:** 24 (`advisory_notes`, `advisory_note_anchors`)
+- **Decisions:** ADR 0043, ADR 0042, ADR 0041, ADR 0040
+- **Schema:** 26 (`advisory_notes`, `advisory_note_anchors`)
 
 ## Purpose
 
@@ -22,6 +22,8 @@ Each card shows:
 
 - title, template label and version, status, and a `Source changed` badge when any anchor is stale;
 - separate plain-text **Observation** and **Suggestion** blocks (empty suggestion omitted);
+- compact **Dimension**, **Alternatives**, and **Uncertainty** blocks when present (creative
+  templates always store these, using "Not stated by the model" when a field is missing);
 - source cards: chapter title, block, revision number, excerpt, or record kind/label/excerpt;
 - fresh manuscript anchor action **Open passage** through the normal editor source-jump flow,
   with **Back to review**; **Open record** for fresh entity, scene, and event records;
@@ -38,13 +40,15 @@ draft available.
 
 ## Extraction and provenance
 
-Templates are version 3 (Phase 6.6 adds `check_prose_style`) and request
-`NOTE / OBSERVATION / SUGGESTION / SOURCES` output with `[C#]` labels assigned deterministically
-by the app. Schema 25 widens the stored template id check while preserving existing notes and
-anchors. On completion, the pure parser strips citation
-tokens from display text, bounds text (title 120, body 1200, excerpt 600 characters), caps six notes
-and eight anchors per note, and ignores unknown labels. A note is stored only with at least one
-valid anchor. Manuscript anchors store revision/block/range, excerpt, and SHA-256 of full block
+Templates are version 4 (Phase 6.7 adds `explore_creative_angles` and `suggest_story_directions`).
+Existing templates request `NOTE / OBSERVATION / SUGGESTION / SOURCES`; creative templates also
+request `DIMENSION`, `ALTERNATIVES`, and `UNCERTAINTY`. `[C#]` labels are assigned deterministically
+by the app. Schema 26 widens stored template id checks and adds nullable bounded creative columns
+while preserving existing notes and anchors. On completion, the pure parser strips citation tokens
+from display text, bounds text (title 120, dimension 80, body/alternatives 1200, uncertainty 600,
+excerpt 600 characters), caps six notes and eight anchors per note, and ignores unknown labels. A
+note is stored only with at least one valid anchor. Missing creative fields on creative templates
+store "Not stated by the model"; old notes keep null fields. Manuscript anchors store revision/block/range, excerpt, and SHA-256 of full block
 text. Record anchors store record id/kind/label and excerpt for supported stored record kinds;
 derived style-profile and editorial-brief entries are not anchorable.
 

@@ -194,8 +194,8 @@ See [`phase-5-rest-plan.md`](phase-5-rest-plan.md) for slice boundaries, non-goa
 
 ## Phase 6 — AI and editorial intelligence
 
-Status at 2026-12-16: Phases 6.1, 6.2, and 6.3 delivered; 6.4–6.8 planned; no external
-provider is implemented.
+Status at 2026-12-17: Phases 6.1, 6.2, 6.3, 6.5, 6.6, and 6.7 delivered; 6.4 and 6.8
+planned; no external provider is implemented.
 
 - 6.1 **Deterministic editorial brief — delivered:** read-only `get_editorial_brief` joins
   committed chapter metrics (words, paragraphs, sentences, average sentence length, dialogue
@@ -222,21 +222,25 @@ provider is implemented.
   and `advisory_note_anchors`, template v2 cited output, **Review → Advisory notes**, fail-closed
   manuscript/record freshness, Copy/Intentional/Dismiss/Reopen decisions, dismissal cascade, no
   automatic edits; ADR 0041 and [`phase-6.5-plan.md`](phase-6.5-plan.md).
-- 6.5 legacy note: **Revision-aware advisory notes with citations — delivered.**
 - 6.6 **Contextual prose/style checks and cliché guidance — delivered:** schema 25 deterministic
-  `cliche_phrase` and `repeated_phrase` signals (ruleset v2), template v3 `check_prose_style`
-  with style-profile and scope-aware observations, cited **Review → Advisory notes**, no automatic
+  `cliche_phrase` and `repeated_phrase` signals (ruleset v2), the `check_prose_style` template
+  (version 3 at Phase 6.6; version 4 now) with style-profile and scope-aware observations, cited
+  **Review → Advisory notes**, no automatic
   trope defect or objective quality score; ADR 0042 and [`phase-6.6-plan.md`](phase-6.6-plan.md).
-- 6.7 **Context-grounded creative analysis — planned:** multi-dimensional exploratory analysis
-  with citations and uncertainty.
+- 6.7 **Context-grounded creative analysis — delivered:** schema 26 adds bounded creative fields
+  and version 4 templates `explore_creative_angles` and `suggest_story_directions` for
+  multi-dimensional exploration and materially different story directions with citations,
+  alternatives, and uncertainty in cited **Review → Advisory notes**; no score, ranking,
+  originality verdict, trope defect label, external provider, or automatic edit; ADR 0043 and
+  [`phase-6.7-plan.md`](phase-6.7-plan.md).
 - 6.8 **Optional research workspace — planned:** provenance-backed notes and links, offline by
   default.
 
 ADR 0007 fixes the provider capability and consent boundary and enables no provider. The detailed
 remaining slice plan, dependencies, schema expectations, and acceptance criteria are in
-[`phase-6-rest-plan.md`](phase-6-rest-plan.md). The local model runtime is delivered; external
-providers, the shared agent framework, and later slices remain unbuilt until their slices are
-approved.
+[`phase-6-rest-plan.md`](phase-6-rest-plan.md). The local model runtime and local-first slices
+are delivered; external providers (6.4) and the optional research workspace (6.8) remain
+unbuilt until their slices are approved.
 
 ## Phase 7 — Advanced creative and visual workflows
 

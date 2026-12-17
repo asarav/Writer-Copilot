@@ -245,6 +245,30 @@ Observations from this pass:
   analysis (6.7), optional research workspace (6.8), external providers (6.4, gated), publication
   export, workflow throughput, and native Windows smoke/performance CI.
 
+## Author audit and Phase 6.7 pass (2026-12-17)
+
+A temporary Playwright Chromium audit against `http://localhost:1420` ran at 1440×1000,
+1280×800, and 760×900 with fresh mock state. It covered Home, the editor write and commit loop
+(typed a paragraph and committed revision 2), Project desk Review signals (scanned and saw the
+possible cliché signal), Local assistant settings and project permission, a cited Summarize
+scope draft, Advisory notes source excerpts and header decisions, all ten Project desk views
+through the view picker, and the toolbar position at 760px.
+
+- **Overflow:** 0 px page horizontal overflow at all three widths; 0 px dialog and panel
+  horizontal overflow across all three prototype checks and all ten Project desk views
+  (panel widths 838 px at 1440×1000 and 1280×800, 670 px at 760×900).
+- **Visibility:** Advisory note decision buttons stayed in the card header and both cited
+  excerpts stayed inside the panel without scrolling at 1440×1000 and 1280×800 (decision bottom
+  475 px against panel bottom 876 px and 676 px). The 760×900 layout wrapped without clipped
+  controls.
+- **Errors and privacy:** 0 console errors, 0 page errors, and 0 non-loopback requests at all
+  three widths. The toolbar stayed at 58 px and the 760px tooltip did not overlap it.
+- **Findings:** no new UI, copy, focus, readability, or learning-curve defect was confirmed. The
+  three `a5fcff4` friction fixes held: wrapped Project desk tabs, visible Advisory note controls
+  and excerpts, and a tooltip clear of the formatting toolbar. Remaining learning-curve and
+  workflow observations are recorded under product assessment (guided setup, batch signals/canon
+  review, project-wide replace, and asset replacement remain absent).
+
 ## Verification
 
 - Five persona scenarios ran through the browser preview in Chromium at 1440×1000.

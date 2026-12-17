@@ -22,8 +22,8 @@ Screenshots use the seeded demo project in the browser preview.
 
 The repository currently implements the **M0–M3 foundation, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4,
 the 2026-12-16 product gap slices, Phase 6.1 deterministic editorial brief, Phase 6.2 scoped
-context preview, Phase 6.3 opt-in local assistant, Phase 6.5 cited advisory notes, and Phase 6.6
-prose/style checks**:
+context preview, Phase 6.3 opt-in local assistant, Phase 6.5 cited advisory notes, Phase 6.6
+prose/style checks, and Phase 6.7 context-grounded creative analysis**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -153,13 +153,13 @@ prose/style checks**:
   manuscript writes; ADR 0039 and [`phase-6.2-plan.md`](docs/planning/phase-6.2-plan.md).
 - **Local assistant (Phase 6.3, delivered; ADR 0040):** opt-in app settings and per-project
   permission, loopback plain HTTP only, bounded cancellable runs over the reviewed context
-  package, five versioned inspectable templates, schema 23 provenance, a **Local assistant**
+  package, seven versioned inspectable templates, schema 23 provenance, a **Local assistant**
   settings dialog in Project desk Overview and **Context preview**, and an untrusted **Local
   draft** panel in **Review** → **Context preview** with Copy and Dismiss only. No external
   provider, automatic call, secret in project data, or automatic edit; see
   [`phase-6.3-plan.md`](docs/planning/phase-6.3-plan.md) and
   [`local-assistant.md`](docs/components/local-assistant.md).
-- **Advisory notes (Phase 6.5, delivered; ADR 0041):** version 3 local drafts extract cited
+- **Advisory notes (Phase 6.5, delivered; ADR 0041):** version 4 local drafts extract cited
   notes linked to committed manuscript blocks or active records with fail-closed staleness.
   **Review** → **Advisory notes** is a fifth Review section with Open/Intentional/Dismissed
   filters, source cards, Copy, Open passage, Mark intentional, Dismiss, and Reopen. Schema 24;
@@ -168,11 +168,20 @@ prose/style checks**:
   [`advisory-notes.md`](docs/components/advisory-notes.md).
 - **Prose and style checks (Phase 6.6, delivered; ADR 0042):** schema 25 adds deterministic
   `cliche_phrase` and `repeated_phrase` signals (ruleset v2) to **Review → Editorial signals**,
-  and the version 3 **Check prose and style** template asks the opt-in local assistant for
-  possible clichés, voice/POV drift, and repeated phrasing using the selected scope and style
+  and the **Check prose and style** template (version 3 at Phase 6.6; version 4 now) asks the
+  opt-in local assistant for possible clichés, voice/POV drift, and repeated phrasing using the
+  selected scope and style
   profile. Results are cited advisory notes, never defects or scores; see
   [`phase-6.6-plan.md`](docs/planning/phase-6.6-plan.md) and
   [`prose-style-checks.md`](docs/components/prose-style-checks.md).
+- **Creative analysis (Phase 6.7, delivered; ADR 0043):** schema 26 adds bounded `dimension`,
+  `alternatives`, and `uncertainty` fields and version 4 templates **Explore creative angles**
+  and **Suggest story directions**. They explore creative choices and materially different story
+  directions using only the selected project scope, with citations, uncertainty, and guardrails
+  against creativity scores, rankings, originality verdicts, or trope defect labels. Results are
+  cited **Review → Advisory notes** with compact creative blocks and no Apply/insert action; see
+  [`phase-6.7-plan.md`](docs/planning/phase-6.7-plan.md) and
+  [`creative-analysis.md`](docs/components/creative-analysis.md).
 - **Visual library filter cleanup:** the Visuals library filters are compact labeled Type, Rights,
   and Canon selects with counts, keeping search, reset, and result summary without pushing the
   gallery below the fold.
@@ -184,7 +193,8 @@ delivered, completing VZ-003. Phase 5.5 retrieved image providers remain deferre
 the deterministic editorial brief; Phase 6.2 delivers the scoped deterministic context preview;
 Phase 6.3 delivers the opt-in, author-triggered local model runtime over loopback HTTP only
 (ADR 0040); Phase 6.5 delivers cited advisory notes (ADR 0041); Phase 6.6 delivers deterministic
-prose/style signals and the **Check prose and style** template (ADR 0042). External providers and
+prose/style signals and the **Check prose and style** template (ADR 0042); Phase 6.7 delivers
+context-grounded creative analysis with version 4 templates (ADR 0043). External providers and
 later intelligence slices remain planned in
 [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md) under the ADR 0007
 consent boundary, and no external provider is implemented. The current product assessment and recommended
@@ -252,11 +262,13 @@ pnpm test:a11y    # axe accessibility checks
 - [`docs/planning/phase-6.2-plan.md`](docs/planning/phase-6.2-plan.md): delivered scoped context preview plan and verification.
 - [`docs/components/local-assistant.md`](docs/components/local-assistant.md): local assistant settings, permissions, loopback runtime, schema 23 provenance, templates, and Local draft panel.
 - [`docs/planning/phase-6.3-plan.md`](docs/planning/phase-6.3-plan.md): delivered opt-in local model runtime plan and verification.
-- [`docs/components/advisory-notes.md`](docs/components/advisory-notes.md): cited advisory notes, schema 24 anchors, staleness, and Review surface.
+- [`docs/components/advisory-notes.md`](docs/components/advisory-notes.md): cited advisory notes, schema 26 anchors and creative fields, staleness, and Review surface.
 - [`docs/planning/phase-6.5-plan.md`](docs/planning/phase-6.5-plan.md): delivered revision-aware advisory notes plan and verification.
 - [`docs/components/prose-style-checks.md`](docs/components/prose-style-checks.md): deterministic cliché/repetition rules, the **Check prose and style** template, schema 25, and trust boundary.
 - [`docs/planning/phase-6.6-plan.md`](docs/planning/phase-6.6-plan.md): delivered contextual prose/style checks plan and verification.
-- [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md): planned Phase 6.4 and 6.7–6.8 external provider consent and advisory intelligence slices.
+- [`docs/components/creative-analysis.md`](docs/components/creative-analysis.md): creative templates, bounded fields, guardrails, and schema 26.
+- [`docs/planning/phase-6.7-plan.md`](docs/planning/phase-6.7-plan.md): delivered context-grounded creative analysis plan and verification.
+- [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md): planned Phase 6.4 external provider consent and Phase 6.8 research workspace.
 - [`docs/components/record-search-and-learning.md`](docs/components/record-search-and-learning.md): record search bounds, Start here card, and Terms glossary.
 - [`docs/components/batch-review.md`](docs/components/batch-review.md): batch outcomes, skip reasons, and audit behavior.
 - [`docs/modules/writing-studio.md`](docs/modules/writing-studio.md): manuscript editing, project organization, imports, revisions, and exports.

@@ -49,6 +49,8 @@ requirements affected, and migration implications.
 | [0039](0039-scoped-context-preview.md)                    | Scoped deterministic context preview; no provider enabled             | accepted |
 | [0040](0040-local-assistant-runtime.md)                   | Opt-in local model runtime; loopback only; external providers off     | accepted |
 | [0041](0041-revision-aware-advisory-notes.md)             | Cited advisory notes with schema 24 anchors and fail-closed staleness | accepted |
+| [0042](0042-contextual-prose-style-checks.md)             | Contextual prose/style checks and cliché guidance                     | accepted |
+| [0043](0043-context-grounded-creative-analysis.md)        | Context-grounded creative analysis with schema 26 creative fields     | accepted |
 
 ## Still open
 

@@ -1,9 +1,9 @@
 # Product Assessment
 
-- **Date:** 2026-12-16
+- **Date:** 2026-12-17
 - **Scope:** State after the product-gap slices, author browser audits, Phase 6.1 deterministic
   editorial brief, Phase 6.2 scoped context preview, Phase 6.3 opt-in local assistant, Phase 6.5
-  cited advisory notes, and Phase 6.6 prose/style checks
+  cited advisory notes, Phase 6.6 prose/style checks, and Phase 6.7 creative analysis
 - **Status:** Advisory; not a commitment to a sequence without a plan and ADR
 
 ## Strengths
@@ -20,23 +20,33 @@
 - **Review discipline:** derived records, continuity findings, and editorial signals keep author
   decisions, terminal states are explicit, batch review reports per-item outcomes, and nothing is
   accepted or rewritten automatically.
-- **Author-facing clarity:** the Review tab is split into **Review queue**, **Editorial signals**,
-  **Canon overview**, and **Context preview**; the Overview **Editorial brief** summarizes
+- **Author-facing clarity:** the Review tab is split into five sections: **Review queue**,
+  **Editorial signals**, **Canon overview**, **Context preview**, and **Advisory notes**; the
+  Overview **Editorial brief** summarizes
   committed chapter metrics and open work with next-step actions and **Open chapter**; the
   context preview shows the exact scope, provenance, exclusions, budget, and digest before any
   model runs; Start here and Terms explain core vocabulary; desktop pickers and validation
   reduce dead ends; the Project desk keeps all ten tabs reachable with a native view picker,
-  and Go to includes New chapter and Split current chapter.
+  and Go to includes New chapter and Split current chapter. The 2026-12-17 browser audit at
+  1440×1000, 1280×800, and 760×900 measured 0 px page and panel overflow, 0 console/page
+  errors, and 0 non-loopback requests; advisory controls stayed in the card header and cited
+  excerpts visible without scrolling at 1440×1000 and 1280×800.
 - **Opt-in local drafts:** Phase 6.3 adds a loopback-only local assistant that stays off until
   enabled in app settings and allowed per project, recomputes the reviewed scope and digest,
   caps timeout/output/context, streams into an untrusted **Local draft** panel with Cancel, Copy,
   and Dismiss only, records schema 23 provenance even for cancelled or failed runs, and never
-  edits manuscript or canon or makes an external request.
+  edits manuscript or canon or makes an external request. Seven version 4 templates are
+  inspectable, including creative exploration and story directions.
 - **Cited notes and prose guidance:** Phase 6.5 adds **Review → Advisory notes** with schema 24
   anchors, fail-closed freshness, source jumps, and explicit decisions. Phase 6.6 adds schema 25
   deterministic cliché and repeated-phrase signals (ruleset v2) and the version 3 **Check prose
   and style** template for possible clichés, voice/POV drift, and repetition using the style
-  profile; results are advisory, cited, and never scored or applied automatically.
+  profile; results are advisory, cited, and never scored or applied automatically. Phase 6.7 adds
+  schema 26 bounded `dimension`, `alternatives`, and `uncertainty` fields and version 4 templates
+  **Explore creative angles** and **Suggest story directions**. Creative notes compare only the
+  selected scope, show compact creative blocks in **Review → Advisory notes**, and carry no
+  universal creativity score, ranking, originality verdict, trope defect label, upload, or
+  automatic edit.
 - **Accessible editorial UI:** keyboard-first navigation, visible focus, accessible table
   fallbacks, reduced-motion support, dialog sizing, and axe coverage at three desktop sizes are
   consistent across the app.
@@ -45,15 +55,17 @@
 
 ## Remaining gaps
 
-1. **Intelligence depth.** Phase 6.3 delivers an opt-in loopback-only local draft panel with five
+1. **Intelligence depth.** Phase 6.3 delivers an opt-in loopback-only local draft panel with seven
    versioned templates, bounded/cancellable runs, provenance, and Copy/Dismiss. Phase 6.5 adds
    **Review → Advisory notes** with schema 24 cited notes, fail-closed manuscript/record
    freshness, source passage jumps, and intentional/dismissed/reopen decisions. Phase 6.6 adds
    deterministic cliché and repeated-phrase signals plus the **Check prose and style** template
-   for contextual cliché, voice/POV drift, and repetition guidance. There is still no
-   context-grounded creative exploration, research workspace, or external provider or
-   per-transfer consent UI. ADR 0007 defines that boundary; Phase 6.4 still needs a human
-   license/privacy review and provider setup UX.
+   for contextual cliché, voice/POV drift, and repetition guidance. Phase 6.7 adds schema 26
+   creative fields and the **Explore creative angles** and **Suggest story directions** templates
+   for context-grounded creative interpretation with uncertainty and alternatives. There is
+   still no provenance-backed research workspace (6.8) or external provider/per-transfer
+   consent UI. ADR 0007 defines that boundary; Phase 6.4 still needs a human license/privacy
+   review and provider setup UX.
 2. **Publication Studio.** PDF and EPUB export, TOC/glossary/summary/synopsis/blurb generation,
    front/back matter, cover composition, and print preflight remain unimplemented. Export is
    Markdown, TXT, DOCX, and `.wcparchive`.
@@ -74,12 +86,13 @@
 
 ## Recommended next order
 
-1. **Phase 6.5 cited advisory notes and Phase 6.6 prose/style checks — delivered.** Local drafts
-   produce schema 24 cited notes in **Review → Advisory notes** with fail-closed staleness and
-   explicit decisions; schema 25 adds deterministic cliché/repetition signals and the version 3
-   **Check prose and style** template. Next: 6.7 context-grounded creative analysis and 6.8
-   optional research workspace. Do Phase 6.4 external providers only after a recorded human
-   license/privacy review, provider setup UX, and a separate consent-gated plan under ADR 0007.
+1. **Phase 6.5 advisory notes, Phase 6.6 prose/style checks, and Phase 6.7 creative analysis —
+   delivered.** Local drafts produce cited notes in **Review → Advisory notes** with fail-closed
+   staleness and explicit decisions; schema 25 adds deterministic cliché/repetition signals and
+   the version 3 **Check prose and style** template; schema 26 adds version 4 creative templates
+   and bounded dimension, alternatives, and uncertainty fields. Next: 6.8 optional research
+   workspace. Do Phase 6.4 external providers only after a recorded human license/privacy
+   review, provider setup UX, and a separate consent-gated plan under ADR 0007.
 2. **Publication export slice.** Add PDF/EPUB generation with explicit layout/font/preflight
    constraints after the intelligence boundary is stable, or in parallel if a publication-focused
    milestone is chosen.

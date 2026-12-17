@@ -1,7 +1,7 @@
 # Phase 6 Rest Plan: Optional Editorial Intelligence Beyond the Deterministic Brief
 
-- **Date:** 2026-12-16
-- **Status:** planned; 6.1–6.3, 6.5, and 6.6 delivered
+- **Date:** 2026-12-17
+- **Status:** partially delivered; 6.1–6.3 and 6.5–6.7 delivered; 6.4 and 6.8 planned
 - **Boundary:** ADR 0007 (provider and consent boundary), ADR 0035 (signals), ADR 0038 (brief)
 - **Goal:** add optional, citation-backed editorial assistance on top of the deterministic
   workspace without changing the offline core or editing author content silently.
@@ -20,7 +20,7 @@ No provider is enabled today; Phase 6.1's brief is deterministic and read-only.
 | 6.4   | External provider adapters with per-transfer consent          | 6.3, license review          | maybe 23  | optional        |
 | 6.5   | Revision-aware advisory notes with citations (delivered)      | 6.2–6.3                      | 24        | local only      |
 | 6.6   | Contextual prose/style checks and cliché guidance (delivered) | 6.5, style profile           | 25        | local first     |
-| 6.7   | Context-grounded creative analysis                            | 6.5                          | maybe     | local first     |
+| 6.7   | Context-grounded creative analysis (delivered)                | 6.5                          | 26        | local first     |
 | 6.8   | Optional research workspace with provenance                   | 6.1, consent boundary        | 23+       | optional        |
 
 ## 6.2 Context package read model and preview (no provider) — delivered
@@ -125,14 +125,15 @@ possible clichés, voice/POV/tense/distance drift, and repeated phrasing using t
 and style profile; cited output becomes **Review → Advisory notes**. No trope is labelled a
 defect automatically, no score is produced, and no automatic edit or external provider exists.
 
-## 6.7 Context-grounded creative analysis
+## 6.7 Context-grounded creative analysis — delivered
 
-- Multi-dimensional originality/creativity exploration (CI-001) and story-context suggestions
-  (CI-003) run only on author-selected scope with visible citations, uncertainty, and
-  alternatives. No external originality database or upload is implied; any such provider needs
-  ADR 0007 consent and license review.
-- Surface in a dedicated Project desk section or existing Themes & tone/Review area only after
-  the context package and provenance storage exist.
+Delivered in [`phase-6.7-plan.md`](phase-6.7-plan.md) with ADR 0043 and schema 26. Two local
+templates join version 4: `explore_creative_angles` ("Explore creative angles") and
+`suggest_story_directions` ("Suggest story directions"). They run only on author-selected scope,
+compare only within that scope, and report `DIMENSION`, `ALTERNATIVES`, and `UNCERTAINTY` with
+citations in **Review → Advisory notes**. No universal creativity score, ranking, originality
+verdict, trope defect label, external originality database or upload, or automatic manuscript or
+canon edit exists. Phase 6.4 remains gated under ADR 0007.
 
 ## 6.8 Optional research workspace
 
@@ -157,8 +158,7 @@ defect automatically, no score is produced, and no automatic edit or external pr
 
 ## Immediate next slice recommendation
 
-Phase 6.3, Phase 6.5, and Phase 6.6 are delivered. Keep Phase 6.4 gated and continue with
-local-first 6.7–6.8: context-grounded creative analysis with visible citations, uncertainty, and
-alternatives, then the optional provenance-backed research workspace. External provider adapters
-(Phase 6.4) stay gated on a recorded human license/privacy review, provider setup UX, and a
-separate plan under ADR 0007. PDF/EPUB belongs to Publication Studio.
+Phases 6.3, 6.5, 6.6, and 6.7 are delivered. Keep Phase 6.4 gated and continue with the optional
+provenance-backed research workspace (6.8). External provider adapters (Phase 6.4) stay gated on
+a recorded human license/privacy review, provider setup UX, and a separate plan under ADR 0007.
+PDF/EPUB belongs to Publication Studio.

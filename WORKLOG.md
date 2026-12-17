@@ -4,6 +4,44 @@ This is the chronological record of work on Writer Copilot. It is written so a d
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-17 — Author audit, docs cleanup, and Phase 6.7 creative analysis
+
+- **Author audit:** temporary Playwright Chromium automation against the running Vite mock at
+  `http://localhost:1420` across 1440×1000, 1280×800, and 760×900 covered Home, the editor write
+  and commit loop, all ten Project desk views, Review signals, Context preview, Local assistant
+  settings and a cited draft, Advisory notes decisions and source excerpts, and the 760px
+  toolbar. All three widths had 0 px page and panel horizontal overflow, 0 console/page errors,
+  and 0 non-loopback requests; advisory decision controls stayed in the card header and cited
+  excerpts visible without scrolling at 1440×1000 and 1280×800. No new UI or copy defect was
+  confirmed; the three `a5fcff4` friction fixes held. Evidence is recorded in
+  `docs/planning/persona-walkthrough.md`.
+- **Docs cleanup:** recorded `a5fcff4` in WORKLOG and CHANGELOG, removed the duplicate roadmap
+  6.5 line, updated stale Phase 6.6/6.7 status text in roadmap, deferred-work, product
+  assessment, README, AGENTS, handoff, and traceability, and listed all five Review sections.
+- **Schema 26:** migration `0026_creative_analysis.sql` widens template id checks in
+  `intelligence_runs`, `intelligence_suggestions`, and `advisory_notes` and adds nullable bounded
+  `dimension` (80), `alternatives` (1200), and `uncertainty` (600) columns to `advisory_notes`,
+  preserving rows and indexes. Manifest stays 1; pre-migration backup; foreign keys disabled
+  only during migrations and checked before use.
+- **Templates and parser:** all seven templates are version 4. New `explore_creative_angles`
+  ("Explore creative angles") and `suggest_story_directions` ("Suggest story directions") ask
+  for `NOTE / DIMENSION / OBSERVATION / SUGGESTION / ALTERNATIVES / UNCERTAINTY / SOURCES` with
+  citations, uncertainty, alternatives, and explicit no-score/no-originality-verdict/no-defect
+  guardrails. Missing creative fields become "Not stated by the model"; old notes keep null
+  fields. The parser stays tolerant, strips citations, bounds all fields, and stores only
+  anchored notes.
+- **UI, contracts, mock, tests:** generated contracts add the three optional fields and two new
+  template ids; mock parity includes deterministic cited creative drafts and schema 25→26
+  normalization; Local draft lists seven templates with exploratory-interpretation copy;
+  Advisory notes shows compact Dimension, Alternatives, and Uncertainty blocks while keeping
+  decisions in the header and excerpts visible. Rust, mock, RTL, Playwright, and axe coverage
+  added; ADR 0043, `phase-6.7-plan.md`, and `components/creative-analysis.md` added with
+  advisory-notes docs updated.
+- **Verification:** all five gates passed after the change: `pnpm check` (257 Vitest tests, 603
+  Rust tests, 39 agent adapters), `pnpm contracts:check` (309 types), `pnpm build`,
+  `pnpm test:e2e` (122 passed, 1 skipped), and `pnpm test:a11y` (37 passed). The mock backend
+  stayed at 6,410 lines without new IPC commands.
+
 ## 2026-12-16 — Author browser audit
 
 - **Method:** temporary Playwright Chromium automation against the running Vite mock at
@@ -48,8 +86,9 @@ see [`docs/development/handoff.md`](docs/development/handoff.md).
   signals at three sizes; ADR 0042, `phase-6.6-plan.md`, `components/prose-style-checks.md`, and
   roadmap/traceability/deferred/product/handoff/README updates.
 
-## 2026-12-16 — Friction follow-up from the author audit
+## 2026-12-16 — Friction follow-up from the author audit (`a5fcff4`)
 
+- **Commit:** `a5fcff4 fix(desktop): resolve author audit layout frictions`.
 - **Local draft visibility:** completing a local run now scrolls the untrusted draft section into
   view with `scrollIntoView({ block: "nearest", behavior: "auto" })`, so the draft text and
   cited-note handoff are visible without manual scrolling. RTL checks the call and Playwright
