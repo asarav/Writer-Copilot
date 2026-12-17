@@ -109,7 +109,7 @@ research workspace**:
   evidence source jumps. Only saved relationships are drawn; chronology is not treated as cause.
   ADR 0031 covers this slice with schema unchanged at 19.
 - **Visual canon and mood boards:** author-curated boards in the **Visuals** studio, which now
-  switches between **Library** (default) and **Boards** without adding an eleventh Project tab.
+  switches between **Library** (default) and **Boards** without adding another Project tab.
   Boards arrange local visual assets and entity, scene, event, or meaning-record cards into
   optional named groups with ordered slots, Standard/Wide/Tall sizes, and item notes. Visual canon
   boards accept only canon-approved assets; mood boards accept exploratory assets and mark every

@@ -17,7 +17,8 @@ sends telemetry, or changes the manuscript or canon.
 **Project desk → Research** is the eleventh tab, after **Themes & tone**. It has two sections:
 
 - **Notes** (default): search, certainty filter, note cards with title, certainty, source count,
-  linked record chips, updated date, **Edit**, **Archive**, **Copy note**, and **Open chapter**,
+  linked record chips, updated date, **Edit**, **Archive**, **Copy note**, **Open source** for each
+  active linked source (switches to **Sources** and focuses that source card), and **Open chapter**,
   **Open entity**, **Open scene**, or **Open event** for active links. Archived targets show an
   archived label and no jump.
 - **Sources**: search, source-type filter, source cards with title, type, author/publisher,

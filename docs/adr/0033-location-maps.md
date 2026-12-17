@@ -53,7 +53,7 @@ fetch map tiles, geocode, or edit the records it reads.
    `location_map.placement_cleared`.
 
 4. **The map is the fourth Narrative structure section.**
-   The Project desk keeps ten tabs. **Narrative structure** adds **Map** beside **Story graph**
+   The Project desk keeps the existing tabs unchanged. **Narrative structure** adds **Map** beside **Story graph**
    (default), **Timeline**, and **Frames & timelines**. The view states: “Schematic from parent
    locations and regions; not real-world geography.”
    - Regions are grouped sections. Locations are focusable buttons with roving arrow/Home/End

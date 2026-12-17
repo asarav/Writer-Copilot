@@ -25,7 +25,7 @@ manuscript edits.
   (`open`, `intentional`, `dismissed`), and timestamps. Migration has a pre-migration backup,
   v21→v22 upgrade tests, constraints, and indexes. Manifest schema stays 1.
 - **Surface.** Put **Editorial signals** inside the existing **Review** tab so the Project desk
-  keeps ten tabs. Sources open through the existing source-jump path and return to the section.
+  keeps the existing tabs unchanged. Sources open through the existing source-jump path and return to the section.
 - **Provider boundary.** No model provider, API key, network call, or generative rewrite exists
   in this phase. ADR 0007 remains open. Copy states that Coauthor is a local deterministic
   writing workspace and no AI runs by default. Future model features require ADR 0007, explicit

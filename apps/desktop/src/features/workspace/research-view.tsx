@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, Copy, Loader2, Pencil, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
@@ -67,6 +67,7 @@ export function ResearchView({
   } | null>(null);
   const [notice, setNotice] = useState("");
   const [termsOpen, setTermsOpen] = useState(false);
+  const sourceJumpIdRef = useRef<string | null>(null);
 
   const notesQuery = useQuery({
     queryKey: queryKeys.researchNotes,
@@ -80,6 +81,20 @@ export function ResearchView({
   });
   const notes = useMemo(() => notesQuery.data ?? [], [notesQuery.data]);
   const sources = useMemo(() => sourcesQuery.data ?? [], [sourcesQuery.data]);
+
+  useEffect(() => {
+    if (section !== "sources") return;
+    const sourceId = sourceJumpIdRef.current;
+    if (!sourceId) return;
+    if (!sources.some((source) => source.id === sourceId)) return;
+    const target = document.getElementById(`research-source-${sourceId}`);
+    if (!target) return;
+    if (typeof target.scrollIntoView === "function") {
+      target.scrollIntoView({ block: "nearest" });
+    }
+    target.focus();
+    sourceJumpIdRef.current = null;
+  }, [section, sources]);
 
   const refresh = async () => {
     await Promise.all([
@@ -147,6 +162,14 @@ export function ResearchView({
     setSearch("");
     setCertaintyFilter("all");
     setTypeFilter("all");
+  };
+  const openLinkedSource = (sourceId: string) => {
+    setSection("sources");
+    setSearch("");
+    setCertaintyFilter("all");
+    setTypeFilter("all");
+    setNotice("");
+    sourceJumpIdRef.current = sourceId;
   };
 
   const copy = async (text: string, success: string) => {
@@ -362,10 +385,26 @@ export function ResearchView({
               {note.sources.length > 0 ? (
                 <ul className="mt-3 space-y-1" aria-label="Linked sources">
                   {note.sources.map((source) => (
-                    <li key={source.sourceId} className="text-meta text-ink-soft">
-                      <span className="font-medium text-ink">{source.title}</span>
-                      {source.archived ? " (archived)" : ""} · locator {source.linkLocator || "—"}
-                      {source.excerpt ? ` · “${source.excerpt}”` : ""}
+                    <li
+                      key={source.sourceId}
+                      className="flex flex-wrap items-center gap-1 text-meta text-ink-soft"
+                    >
+                      {source.archived ? (
+                        <span className="font-medium text-ink">{source.title} (archived)</span>
+                      ) : (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="quiet"
+                          onClick={() => openLinkedSource(source.sourceId)}
+                        >
+                          Open source: {source.title}
+                        </Button>
+                      )}
+                      <span>
+                        · locator {source.linkLocator || "—"}
+                        {source.excerpt ? ` · “${source.excerpt}”` : ""}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -436,8 +475,10 @@ export function ResearchView({
           {filteredSources.map((source) => (
             <li
               key={source.id}
+              id={`research-source-${source.id}`}
+              tabIndex={-1}
               aria-label={`Research source: ${source.title}`}
-              className="border border-rule bg-paper-raised/40 p-4"
+              className="border border-rule bg-paper-raised/40 p-4 focus:outline-2 focus:outline-offset-2 focus:outline-vermilion"
             >
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="border border-rule-strong px-2 py-0.5 font-sans text-meta text-ink">

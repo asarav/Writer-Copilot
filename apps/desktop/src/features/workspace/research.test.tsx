@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { DocumentSummary } from "@coauthor/contracts";
+import type { DocumentSummary, ResearchNote, ResearchSource } from "@coauthor/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { ResearchView } from "@/features/workspace/research-view";
 
@@ -148,5 +148,49 @@ describe("ResearchView", () => {
         screen.queryByRole("listitem", { name: "Research source: Revised survey" }),
       ).not.toBeInTheDocument(),
     );
+  });
+
+  it("jumps from a note to its linked source", async () => {
+    const user = userEvent.setup();
+    const workspace = (await mockInvoke("get_workspace")) as { documents: DocumentSummary[] };
+    const source = (await mockInvoke("save_research_source", {
+      input: {
+        sourceId: null,
+        title: "Jump target source",
+        sourceType: "article",
+        author: "A. Writer",
+        publisher: "",
+        url: "",
+        publishedLabel: "",
+        accessedLabel: "",
+        locator: "p. 4",
+        summary: "",
+        certainty: "likely",
+        qualityNote: "",
+      },
+    })) as ResearchSource;
+    const note = (await mockInvoke("save_research_note", {
+      input: {
+        noteId: null,
+        title: "Jump target note",
+        question: "",
+        finding: "Finding for the jump target.",
+        intendedUse: "",
+        certainty: "possible",
+        uncertainty: "",
+        sources: [{ sourceId: source.id, locator: "p. 5", excerpt: "Quoted line." }],
+        links: [],
+      },
+    })) as ResearchNote;
+    renderResearch(workspace.documents);
+    const noteCard = await screen.findByRole("listitem", { name: `Research note: ${note.title}` });
+    await user.click(
+      within(noteCard).getByRole("button", { name: `Open source: ${source.title}` }),
+    );
+    expect(screen.getByRole("button", { name: "Sources" })).toHaveAttribute("aria-pressed", "true");
+    const sourceCard = await screen.findByRole("listitem", {
+      name: `Research source: ${source.title}`,
+    });
+    await waitFor(() => expect(sourceCard).toHaveFocus());
   });
 });

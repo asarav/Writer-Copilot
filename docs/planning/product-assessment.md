@@ -3,7 +3,8 @@
 - **Date:** 2026-12-17
 - **Scope:** State after the product-gap slices, author browser audits, Phase 6.1 deterministic
   editorial brief, Phase 6.2 scoped context preview, Phase 6.3 opt-in local assistant, Phase 6.5
-  cited advisory notes, Phase 6.6 prose/style checks, and Phase 6.7 creative analysis
+  cited advisory notes, Phase 6.6 prose/style checks, Phase 6.7 creative analysis, and Phase 6.8
+  offline research workspace
 - **Status:** Advisory; not a commitment to a sequence without a plan and ADR
 
 ## Strengths
@@ -15,8 +16,9 @@
   revisions, imports, and assets with SHA-256 checks, staged migration backup, no overwrite, and
   missing-file reconciliation. DOCX export is deterministic from committed reading order.
 - **Provenance and evidence:** entities, relationships, profiles, scenes, events, knowledge,
-  reveals, transitions, meaning records, visual assets, map placements, signals, and review
-  items share stable IDs, audit history, and revision-anchored evidence with explicit staleness.
+  reveals, transitions, meaning records, research notes and sources, visual assets, map
+  placements, signals, and review items share stable IDs, audit history, and revision-anchored
+  evidence with explicit staleness.
 - **Review discipline:** derived records, continuity findings, and editorial signals keep author
   decisions, terminal states are explicit, batch review reports per-item outcomes, and nothing is
   accepted or rewritten automatically.
@@ -26,7 +28,7 @@
   committed chapter metrics and open work with next-step actions and **Open chapter**; the
   context preview shows the exact scope, provenance, exclusions, budget, and digest before any
   model runs; Start here and Terms explain core vocabulary; desktop pickers and validation
-  reduce dead ends; the Project desk keeps all ten tabs reachable with a native view picker,
+  reduce dead ends; the Project desk keeps all eleven tabs reachable with a native view picker,
   and Go to includes New chapter and Split current chapter. The 2026-12-17 browser audit at
   1440×1000, 1280×800, and 760×900 measured 0 px page and panel overflow, 0 console/page
   errors, and 0 non-loopback requests; advisory controls stayed in the card header and cited
@@ -62,8 +64,8 @@
    deterministic cliché and repeated-phrase signals plus the **Check prose and style** template
    for contextual cliché, voice/POV drift, and repetition guidance. Phase 6.7 adds schema 26
    creative fields and the **Explore creative angles** and **Suggest story directions** templates
-   for context-grounded creative interpretation with uncertainty and alternatives. There is
-   Phase 6.8 adds the offline **Research** tab with provenance-backed notes and sources.
+   for context-grounded creative interpretation with uncertainty and alternatives. Phase 6.8
+   adds the offline **Research** tab with provenance-backed notes and sources.
    External provider/per-transfer consent UI still does not exist; ADR 0007 defines that
    boundary and Phase 6.4 still needs a human license/privacy review and provider setup UX.
 2. **Publication Studio.** PDF and EPUB export, TOC/glossary/summary/synopsis/blurb generation,

@@ -28,7 +28,7 @@ metadata. Changing a threshold requires a version change.
 ## Commands and surface
 
 `scan_editorial_signals`, `list_editorial_signals`, and `resolve_editorial_signal` (intentional or
-dismissed). The **Editorial signals** section lives in the Review tab, keeps ten Project tabs,
+dismissed). The **Editorial signals** section lives in the Review tab; the Project desk keeps eleven tabs,
 filters by rule/status, opens the exact source, and marks terminal decisions. No provider calls
 or network requests exist. ADR 0007 fixes the provider boundary; no provider is implemented.
 The deterministic editorial brief ([ADR 0038](../adr/0038-deterministic-editorial-brief.md))

@@ -4,6 +4,19 @@ This is the chronological record of work on Coauthor. It is written so a differe
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2026-12-17 — Phase 6.8 source jump and docs cleanup
+
+- **Research note source jump:** note cards now show **Open source** for each active linked source.
+  It switches to **Sources**, clears search and filters, scrolls the source card into view, and
+  moves focus to it. Archived sources stay labeled and do not jump. RTL and Playwright regressions
+  added; the accessibility spec uses exact section-button names so the new control cannot collide.
+- **Docs:** removed stale ten-tab and planned-6.8 text from product assessment, deferred work,
+  README, component specs, ADRs/plans, changelog, worklog, and persona walkthrough; the Phase 6.8
+  plan and component spec now document the note-to-source jump.
+- **Verification:** all five gates passed: `pnpm check` (626 Rust tests passed, 1 ignored; 263
+  Vitest tests; 39 agent adapters), `pnpm contracts:check` (319 types current), `pnpm build`,
+  `pnpm test:e2e` (124 passed, 1 skipped), and `pnpm test:a11y` (38 passed). No temp files remain.
+
 ## 2026-12-17 — Local assistant default budgets
 
 - **Defaults:** raised the Local assistant default timeout from 30 to 60 seconds and the default
@@ -77,8 +90,8 @@ see [`docs/development/handoff.md`](docs/development/handoff.md).
   Tauri commands and regenerated contracts add 10 types (329 total). Audit rows store ids only;
   no manuscript/canon mutation. URLs are citation text only and never fetched or opened.
 - **UI/mock/tests:** eleventh **Research** Project tab after **Themes & tone** with **Notes** and
-  **Sources** sections, search and certainty/type filters, Copy note/citation, linked record
-  jumps, Edit/Archive, focus-managed native dialogs with Ctrl/Cmd+Enter and Escape, empty/error
+  **Sources** sections, search and certainty/type filters, Copy note/citation, note-to-source and
+  linked record jumps, Edit/Archive, focus-managed native dialogs with Ctrl/Cmd+Enter and Escape, empty/error
   states with Terms link, and glossary entries. Mock parity in `lib/mock/research.ts` with
   deterministic seed and schema 26→27 normalization. Rust, mock, RTL, Playwright, and axe
   coverage added at 1440×1000, 1280×800, and 760×900; tab-count tests updated from 10 to 11.
@@ -92,7 +105,7 @@ see [`docs/development/handoff.md`](docs/development/handoff.md).
 
 - **Author audit:** temporary Playwright Chromium automation against the running Vite mock at
   `http://localhost:1420` across 1440×1000, 1280×800, and 760×900 covered Home, the editor write
-  and commit loop, all ten Project desk views, Review signals, Context preview, Local assistant
+  and commit loop, all Project desk views, Review signals, Context preview, Local assistant
   settings and a cited draft, Advisory notes decisions and source excerpts, and the 760px
   toolbar. All three widths had 0 px page and panel horizontal overflow, 0 console/page errors,
   and 0 non-loopback requests; advisory decision controls stayed in the card header and cited
@@ -538,7 +551,7 @@ persona audit` and pushed to `origin/main`.
   demo seed for Saltmere, The Harbour Office (seated at Saltmere; now an organization), and the
   added child location **The Inland Road**; router wiring stays thin in `mock-backend.ts`.
 - **UI:** **Map** is the fourth **Narrative structure** section beside **Story graph** (default),
-  **Timeline**, and **Frames & timelines**, keeping ten Project tabs. The view states “Schematic
+  **Timeline**, and **Frames & timelines**, keeping the Project tabs. The view states “Schematic
   from parent locations and regions; not real-world geography.” and includes region groups,
   roving keyboard location buttons, within-region SVG connectors, search (`/`), Region and
   profile/review filters, counts/reset/no-match, inspector with region source, hierarchy,
@@ -612,7 +625,7 @@ active throughout.
   board and its items, and all 3 library assets remained; corrupt state showed `Could not load
 boards.` with Retry and recovery after restoring state; a new project showed `No boards yet.`
   with Create your first board.
-- **Project tab strip (all three sizes):** clicked all ten tabs, plus Review, Continuity, and
+- **Project tab strip (all three sizes):** clicked all tabs, plus Review, Continuity, and
   Project again; the active tab stayed selected, inside the tablist bounds, and inside the
   viewport. Keyboard ArrowLeft walked Continuity to Project, End selected Continuity, and Home
   selected Project, each time with the active tab focused and in view.
@@ -746,7 +759,7 @@ boards.` with Retry and recovery after restoring state; a new project showed `No
 - `pnpm test:a11y`: **26 passed**.
 - Browser capture/audit at 1440×1000, 1280×800, and 760×900 with fresh demo storage: no console
   or page errors, no failed or external requests, no horizontal overflow, no clipped controls,
-  no text below 10 px, and all ten Project tabs reachable.
+  no text below 10 px, and all Project tabs reachable.
 
 ### Decisions and deferrals
 
@@ -776,7 +789,7 @@ boards.` with Retry and recovery after restoring state; a new project showed `No
   Salt Boat, Saltmere, The Harbour Office; four saved relationships; Saltmere on the existing
   scene and event) with mock parity tests.
 - **Narrative structure** now has a segmented switcher with **Story graph** default, **Timeline**,
-  and **Frames & timelines** (existing management kept; still ten Project tabs). New UI modules
+  and **Frames & timelines** (existing management kept; still the Project tabs). New UI modules
   `story-map-model.ts`, `story-map-view.tsx`, `story-map-graph.tsx`, `story-map-timeline.tsx`,
   `story-map-tables.tsx`, and `story-map-inspector.tsx` provide deterministic keyboard graph nodes,
   connection buttons, relationship table fallback, kind/frame/timeline filters, search with `/`,

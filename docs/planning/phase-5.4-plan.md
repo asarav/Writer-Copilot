@@ -45,7 +45,7 @@ and fall back to a complete table view.
   Saltmere), and the added child location **The Inland Road**. Router wiring stays thin inside
   `mock-backend.ts`.
 - **UI:** **Map** is the fourth **Narrative structure** section beside **Story graph** (default),
-  **Timeline**, and **Frames & timelines**, keeping ten Project tabs. The view includes:
+  **Timeline**, and **Frames & timelines**, keeping the existing Project tabs. The view includes:
   - the note “Schematic from parent locations and regions; not real-world geography.”;
   - region-grouped sections with focusable location buttons, roving arrow/Home/End focus, Enter
     selection, and SVG connectors only within a region; cross-region parent links appear in the

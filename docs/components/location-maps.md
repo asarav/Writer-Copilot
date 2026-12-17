@@ -53,7 +53,7 @@ the added child location **The Inland Road**.
 ## UI
 
 **Map** is the fourth section of the **Narrative structure** Project tab, beside **Story graph**
-(default), **Timeline**, and **Frames & timelines**. The Project desk keeps ten tabs. The view
+(default), **Timeline**, and **Frames & timelines**. The Project desk keeps eleven tabs. The view
 states: “Schematic from parent locations and regions; not real-world geography.”
 
 - **Schematic:** regions are grouped sections. Each location is a focusable button with region

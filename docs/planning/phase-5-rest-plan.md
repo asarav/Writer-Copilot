@@ -83,7 +83,7 @@ Delivered on 2026-12-16. Detailed scope, rules, commands, UI, tests, and verific
   assets and mark non-approved assets **Exploratory · Not canon approved**. Existing canon-board
   assets that lose approval keep an explicit warning. Archived/missing targets resolve with
   labels; duplicates, archived/superseded targets, and more than 100 items are rejected.
-- **Visuals** uses segmented **Library** (default) and **Boards** views, keeping ten Project tabs.
+- **Visuals** uses segmented **Library** (default) and **Boards** views, keeping the existing Project tabs.
   Board cards expose Move earlier, Move later, Edit item, Remove, and View asset actions. Board
   deletion is confirmed and audited and cascades board items only. No automatic selection,
   composition, approval, retrieval, or generation exists.

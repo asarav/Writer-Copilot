@@ -57,8 +57,8 @@ versioning once public releases begin.
   `save_research_source`, `archive_research_source`) validate bounds, enums, cross-project ids,
   active targets, duplicates, and archived records; audit rows store ids only. The eleventh
   **Research** Project tab adds **Notes** (default) and **Sources** sections with seeded demo
-  provenance, search and certainty/type filters, Copy note/citation, open linked chapter/entity/
-  scene/event, Edit/Archive, focus-managed native dialogs with Ctrl/Cmd+Enter and Escape, and
+  provenance, search and certainty/type filters, Copy note/citation, note-to-source jump, open
+  linked chapter/entity/scene/event, Edit/Archive, focus-managed native dialogs with Ctrl/Cmd+Enter and Escape, and
   Terms entries. URLs are citation text only; there is no web retrieval, URL fetch, external
   provider, telemetry, automatic manuscript/canon edit, or automatic external navigation. Mock
   parity lives in `lib/mock/research.ts`; Rust, mock, RTL, Playwright, and axe coverage added,
@@ -206,7 +206,7 @@ versioning once public releases begin.
   `update_visual_board_item`, `move_visual_board_item`, `remove_visual_board_item`) are wired
   through Tauri, regenerated contracts (241 types), the typed API, and browser-mock parity with
   schema 19→20 migration and seeded canon/mood demo boards. **Visuals** becomes a Library/Boards
-  studio (ten Project tabs): boards support named group sections, Standard/Wide/Tall cards, asset
+  studio: boards support named group sections, Standard/Wide/Tall cards, asset
   previews with separate canon/rights badges, explicit **Exploratory · Not canon approved** markers
   on mood boards, approval warnings on canon boards, archived/unavailable labels, item notes,
   visible keyboard actions (Move earlier/later, Edit item, Remove, View asset), confirmed audited
@@ -223,8 +223,8 @@ versioning once public releases begin.
   deterministic, excludes archived records, and stores no layout or causal edge. The command is
   wired through Tauri, regenerated contracts (229 types), typed API bindings, query keys, and a
   browser mock with seeded demo records and parity tests. **Narrative structure** adds a segmented
-  switcher with **Story graph** default, **Timeline**, and **Frames & timelines** (ten Project
-  tabs): graph nodes are keyboard-focusable with roving arrows/Home/End and Enter selection,
+  switcher with **Story graph** default, **Timeline**, and **Frames & timelines**: graph nodes are
+  keyboard-focusable with roving arrows/Home/End and Enter selection,
   connections are buttons with a relationship table fallback, and filters cover entity kind,
   relationship kind, frame, timeline, and label search; inspector details navigate to entities,
   scenes, and events; timeline supports story/reveal/manuscript axes, scope/frame/timeline/search

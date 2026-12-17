@@ -190,7 +190,7 @@ format and stores content per asset.
   text at 1280×800 and 760×900.
 - Accessibility: `e2e/accessibility.spec.ts` extends Visuals gallery and import/detail dialogs to
   1440×1000, 1280×800, and 760×900.
-- Affected tab specs updated from nine to ten tabs and assert **Visuals** order/roving navigation.
+- Affected tab specs updated for the added **Visuals** tab and assert its order/roving navigation.
 
 ## Docs and delivery
 

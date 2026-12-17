@@ -37,6 +37,22 @@ test("keeps offline research notes and sources with provenance, links, filters, 
     "Harbour light and the inland road",
   );
 
+  await seededNote
+    .getByRole("button", { name: "Open source: Saltmere harbour survey notes" })
+    .click();
+  await expect(projectDialog.getByRole("button", { name: "Sources", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const seededSource = projectDialog.getByRole("listitem", {
+    name: "Research source: Saltmere harbour survey notes",
+  });
+  await expect(seededSource).toBeVisible();
+  await expect(seededSource).toBeFocused();
+  await expect(seededSource).toBeInViewport();
+  await projectDialog.getByRole("button", { name: "Notes", exact: true }).click();
+  await expect(seededNote).toBeVisible();
+
   await projectDialog.getByLabel("Search research notes").fill("no-such-research-zzz");
   await expect(projectDialog.getByText("No research notes match these filters.")).toBeVisible();
   await projectDialog.getByRole("button", { name: "Clear filters" }).click();
@@ -79,7 +95,7 @@ test("keeps offline research notes and sources with provenance, links, filters, 
   await confirmNote.getByRole("button", { name: "Archive" }).click();
   await expect(revised).toHaveCount(0);
 
-  await projectDialog.getByRole("button", { name: "Sources" }).click();
+  await projectDialog.getByRole("button", { name: "Sources", exact: true }).click();
   const sourceCard = projectDialog.getByRole("listitem", {
     name: "Research source: Saltmere harbour survey notes",
   });
@@ -140,7 +156,7 @@ test("keeps offline research notes and sources with provenance, links, filters, 
     projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
     await projectDialog.getByRole("tab", { name: "Research" }).click();
     await expect(projectDialog.getByRole("heading", { name: "Research" })).toBeVisible();
-    await projectDialog.getByRole("button", { name: "Notes" }).click();
+    await projectDialog.getByRole("button", { name: "Notes", exact: true }).click();
     const metrics = await projectDialog.evaluate((node) => {
       const bounds = node.getBoundingClientRect();
       return {
@@ -157,7 +173,7 @@ test("keeps offline research notes and sources with provenance, links, filters, 
       .evaluate((node) => node.scrollWidth - node.clientWidth);
     expect(tabOverflow).toBeLessThanOrEqual(1);
     await expect(projectDialog.getByRole("button", { name: "Add research note" })).toBeVisible();
-    await projectDialog.getByRole("button", { name: "Sources" }).click();
+    await projectDialog.getByRole("button", { name: "Sources", exact: true }).click();
     await expect(
       projectDialog.getByRole("listitem", {
         name: "Research source: Saltmere harbour survey notes",

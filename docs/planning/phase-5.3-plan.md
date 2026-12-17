@@ -43,7 +43,7 @@ records they reference.
   event) and **Saltmere mood board** (exploratory assets, entity), and parity tests. Router wiring
   stays thin inside `mock-backend.ts`.
 - **UI:** the **Visuals** Project tab hosts segmented **Library** (default) and **Boards** views,
-  keeping ten Project tabs. Library filters are compact labeled **Type**, **Canon**, and **Rights**
+  keeping the existing Project tabs. Library filters are compact labeled **Type**, **Canon**, and **Rights**
   selects with counts, replacing the tall chip rows. Boards include:
   - board list, **New board**, selected board header with kind badge, **Edit board**, **Delete
     board** with confirmation, and empty/loading/error/no-match states;

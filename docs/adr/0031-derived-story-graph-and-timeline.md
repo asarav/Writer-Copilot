@@ -53,7 +53,7 @@ timelines, defaultFrameId, entities, relationships, scenes, events }` using the 
      scenes and events have read-only tables too. No information exists only on the canvas.
 
 4. **Extend Narrative structure with a segmented switcher, not another Project tab.**
-   - The **Narrative structure** tab keeps ten Project tabs and gains three sections: **Story
+   - The **Narrative structure** tab keeps the existing Project tabs and gains three sections: **Story
      graph** (new default), **Timeline**, and **Frames & timelines** (existing frame and timeline
      management unchanged).
    - **Story graph** has search by label, entity-kind, relationship-kind, frame, and timeline

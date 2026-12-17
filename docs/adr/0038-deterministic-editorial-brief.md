@@ -84,7 +84,8 @@ changing schema, calling a model, transmitting content, or editing the manuscrip
 - **Compose the brief in the frontend from existing queries.** Rejected because it would need
   several round trips, duplicate ordering and rounding rules, and risk disagreement with Review
   counts. One backend read model keeps parity and testability.
-- **Add an eleventh Project desk tab.** Rejected because the desk already has ten tabs and
+- **Add another Project desk tab.** Rejected because the desk already has its full Project tab
+  set and
   Overview is the natural dashboard; the brief also reuses the existing Review sections.
 - **Show a composite quality score.** Rejected by PR-009: length, dialogue share, and open-item
   counts are descriptive metrics, not judgments of literary quality.

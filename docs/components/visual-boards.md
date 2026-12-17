@@ -63,7 +63,7 @@ migrates internal schema 19→20, and seeds demo canon and mood boards.
 ## UI
 
 The **Visuals** Project tab is a studio wrapper with a heading, description, and segmented
-**Library** (default) and **Boards** controls. The Project desk keeps ten tabs.
+**Library** (default) and **Boards** controls. The Project desk keeps eleven tabs.
 
 **Boards** view:
 

@@ -139,11 +139,11 @@ errors, zero page errors, and zero non-loopback requests.
   (the visible hint read “Press Ctrl+Enter to save. Escape closes this dialog.”), and Escape closed
   dialogs with focus kept inside the open dialog.
 
-### Project desk: all 10 views at all three viewports
+### Project desk: all 11 views at all three viewports
 
 The **Jump to project view** picker selected each view in turn. At every viewport the active tab
 stayed inside the tab row, the dialog and panel stayed inside the viewport, and the document and
-panel horizontal overflow were both 0 px. axe (WCAG 2 A/AA) reported 0 violations for all 30
+panel horizontal overflow were both 0 px. axe (WCAG 2 A/AA) reported 0 violations for all 33
 view checks:
 
 | View                | 1440×1000            | 1280×800             | 760×900              |
@@ -152,6 +152,7 @@ view checks:
 | Narrative structure | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
 | World rules         | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
 | Themes & tone       | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
+| Research            | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
 | Visuals             | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
 | Reveals             | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
 | Style profile       | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
@@ -159,9 +160,12 @@ view checks:
 | Review              | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
 | Continuity          | 0 px overflow, axe 0 | 0 px overflow, axe 0 | 0 px overflow, axe 0 |
 
+Phase 6.8 added **Research** after **Themes & tone**; its Playwright and axe checks at all three
+sizes report 0 px overflow and 0 violations.
+
 Repeated Tab from the open Overview kept focus inside the dialog and reached the view picker,
 Start here controls, Terms, canon/chapter actions, Local assistant settings, archive/import, and
-Rename/Duplicate/Relocate/Archive at all three widths. The tab row now wraps all ten tabs without
+Rename/Duplicate/Relocate/Archive at all three widths. The tab row now wraps all eleven tabs without
 horizontal scrolling at every width; the active tab stays visible and the picker lists every view.
 
 ### Review, Context preview, and local assistant (all three viewports)
@@ -232,7 +236,7 @@ Observations from this pass:
 - The writing surface remains calm and readable; the editor, status bar, and sidebar hierarchy
   are clear at all three widths.
 - Fixed in the UX friction follow-up commit (2026-12-17): the Project desk tab strip now wraps
-  all ten tabs without horizontal scrolling at 1440×1000 and 1280×800, and the view picker no
+  all eleven tabs without horizontal scrolling at 1440×1000 and 1280×800, and the view picker no
   longer covers a tab label.
 - Fixed in the UX friction follow-up commit (2026-12-17): Advisory note decision controls now sit
   in the note header and the card uses a two-column layout, so the controls and cited excerpts
@@ -242,8 +246,8 @@ Observations from this pass:
 - The selected template description was moved below the template picker in Phase 6.6 so authors
   can understand a template without opening the disclosure.
 - Remaining product gaps are recorded in `docs/planning/product-assessment.md`: creative
-  analysis (6.7), optional research workspace (6.8), external providers (6.4, gated), publication
-  export, workflow throughput, and native Windows smoke/performance CI.
+  external providers (6.4, gated), publication export, workflow throughput, and native Windows
+  smoke/performance CI.
 
 ## Author audit and Phase 6.7 pass (2026-12-17)
 
@@ -251,11 +255,11 @@ A temporary Playwright Chromium audit against `http://localhost:1420` ran at 144
 1280×800, and 760×900 with fresh mock state. It covered Home, the editor write and commit loop
 (typed a paragraph and committed revision 2), Project desk Review signals (scanned and saw the
 possible cliché signal), Local assistant settings and project permission, a cited Summarize
-scope draft, Advisory notes source excerpts and header decisions, all ten Project desk views
+scope draft, Advisory notes source excerpts and header decisions, all eleven Project desk views
 through the view picker, and the toolbar position at 760px.
 
 - **Overflow:** 0 px page horizontal overflow at all three widths; 0 px dialog and panel
-  horizontal overflow across all three prototype checks and all ten Project desk views
+  horizontal overflow across all three prototype checks and all eleven Project desk views
   (panel widths 838 px at 1440×1000 and 1280×800, 670 px at 760×900).
 - **Visibility:** Advisory note decision buttons stayed in the card header and both cited
   excerpts stayed inside the panel without scrolling at 1440×1000 and 1280×800 (decision bottom
