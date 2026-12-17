@@ -16,7 +16,15 @@ const MAX_NOTES = 6;
 const MAX_ANCHORS = 8;
 const MAX_TITLE = 120;
 const MAX_BODY = 1200;
+const MAX_DIMENSION = 80;
+const MAX_ALTERNATIVES = 1200;
+const MAX_UNCERTAINTY = 600;
 const MAX_EXCERPT = 600;
+const NOT_STATED = "Not stated by the model";
+
+export function isCreativeTemplate(templateId: LocalAssistantTemplateId): boolean {
+  return templateId === "explore_creative_angles" || templateId === "suggest_story_directions";
+}
 
 const MANUSCRIPT_CHANGED = "The chapter changed since this note was made.";
 const MANUSCRIPT_MISSING = "This passage is no longer in the committed chapter.";
@@ -86,19 +94,44 @@ interface DraftNote {
   title: string;
   observation: string;
   suggestion: string;
+  dimension: string;
+  alternatives: string;
+  uncertainty: string;
   sources: string[];
 }
 
-function finishDraft(draft: DraftNote, fallbackTitle: string): DraftNote & { labels: string[] } {
+interface ParsedMockNote extends Omit<DraftNote, "dimension" | "alternatives" | "uncertainty"> {
+  dimension: string | null;
+  alternatives: string | null;
+  uncertainty: string | null;
+  labels: string[];
+}
+
+function appendLine(target: string, value: string): string {
+  return target ? `${target}\n${value}` : value;
+}
+
+function finishDraft(draft: DraftNote, fallbackTitle: string, creative: boolean): ParsedMockNote {
   const labels: string[] = [];
   const title = extractCitations(draft.title, labels);
   const observation = extractCitations(draft.observation, labels);
   const suggestion = extractCitations(draft.suggestion, labels);
+  const dimension = extractCitations(draft.dimension, labels);
+  const alternatives = extractCitations(draft.alternatives, labels);
+  const uncertainty = extractCitations(draft.uncertainty, labels);
   for (const source of draft.sources) collectSourceLabels(source, labels);
+  const fieldOrDefault = (value: string, max: number) => {
+    const cleaned = cleanText(value, max);
+    if (cleaned) return cleaned;
+    return creative ? NOT_STATED : null;
+  };
   return {
     title: cleanText(title, MAX_TITLE) || cleanText(fallbackTitle, MAX_TITLE),
     observation: cleanText(observation, MAX_BODY),
     suggestion: cleanText(suggestion, MAX_BODY),
+    dimension: fieldOrDefault(dimension, MAX_DIMENSION),
+    alternatives: fieldOrDefault(alternatives, MAX_ALTERNATIVES),
+    uncertainty: fieldOrDefault(uncertainty, MAX_UNCERTAINTY),
     sources: [],
     labels,
   };
@@ -107,27 +140,52 @@ function finishDraft(draft: DraftNote, fallbackTitle: string): DraftNote & { lab
 export function parseMockAdvisoryNotes(
   content: string,
   fallbackTitle: string,
-): Array<{ title: string; observation: string; suggestion: string; labels: string[] }> {
-  const finished: Array<{
-    title: string;
-    observation: string;
-    suggestion: string;
-    labels: string[];
-  }> = [];
+  templateId?: LocalAssistantTemplateId,
+): Array<{
+  title: string;
+  observation: string;
+  suggestion: string;
+  dimension: string | null;
+  alternatives: string | null;
+  uncertainty: string | null;
+  labels: string[];
+}> {
+  const creative = templateId ? isCreativeTemplate(templateId) : false;
+  const finished: ParsedMockNote[] = [];
   let current: DraftNote | null = null;
-  let active: "title" | "observation" | "suggestion" | "sources" | null = null;
+  let active:
+    | "title"
+    | "dimension"
+    | "observation"
+    | "suggestion"
+    | "alternatives"
+    | "uncertainty"
+    | "sources"
+    | null = null;
   let structured = false;
+  const emptyDraft = (): DraftNote => ({
+    title: "",
+    observation: "",
+    suggestion: "",
+    dimension: "",
+    alternatives: "",
+    uncertainty: "",
+    sources: [],
+  });
 
   const flush = () => {
     if (!current) return;
-    const note = finishDraft(current, fallbackTitle);
+    const note = finishDraft(current, fallbackTitle, creative);
     if (note.observation) finished.push(note);
     current = null;
   };
 
   for (const rawLine of content.split("\n")) {
     const line = stripLeadingMarkup(rawLine);
-    const field = /^(NOTE|OBSERVATION|SUGGESTION|SOURCES):\s*(.*)$/i.exec(line);
+    const field =
+      /^(NOTE|DIMENSION|OBSERVATION|SUGGESTION|ALTERNATIVES|UNCERTAINTY|SOURCES):\s*(.*)$/i.exec(
+        line,
+      );
     if (field) {
       const key = field[1]!.toUpperCase();
       const value = field[2]!.replace(/^[*_\s]+/, "").trim();
@@ -135,16 +193,28 @@ export function parseMockAdvisoryNotes(
       if (key === "NOTE") {
         flush();
         if (finished.length >= MAX_NOTES) break;
-        current = { title: value, observation: "", suggestion: "", sources: [] };
+        current = { ...emptyDraft(), title: value };
         active = "title";
       } else if (key === "OBSERVATION") {
-        current ??= { title: "", observation: "", suggestion: "", sources: [] };
-        current.observation = current.observation ? `${current.observation}\n${value}` : value;
+        current ??= emptyDraft();
+        current.observation = appendLine(current.observation, value);
         active = "observation";
       } else if (key === "SUGGESTION") {
-        current ??= { title: "", observation: "", suggestion: "", sources: [] };
-        current.suggestion = current.suggestion ? `${current.suggestion}\n${value}` : value;
+        current ??= emptyDraft();
+        current.suggestion = appendLine(current.suggestion, value);
         active = "suggestion";
+      } else if (key === "DIMENSION") {
+        current ??= emptyDraft();
+        current.dimension = appendLine(current.dimension, value);
+        active = "dimension";
+      } else if (key === "ALTERNATIVES") {
+        current ??= emptyDraft();
+        current.alternatives = appendLine(current.alternatives, value);
+        active = "alternatives";
+      } else if (key === "UNCERTAINTY") {
+        current ??= emptyDraft();
+        current.uncertainty = appendLine(current.uncertainty, value);
+        active = "uncertainty";
       } else {
         current?.sources.push(value);
         active = "sources";
@@ -155,19 +225,26 @@ export function parseMockAdvisoryNotes(
     const trimmed = rawLine.trim();
     if (!trimmed) continue;
     if (active === "suggestion") {
-      current.suggestion = current.suggestion ? `${current.suggestion}\n${trimmed}` : trimmed;
+      current.suggestion = appendLine(current.suggestion, trimmed);
+    } else if (active === "dimension") {
+      current.dimension = appendLine(current.dimension, trimmed);
+    } else if (active === "alternatives") {
+      current.alternatives = appendLine(current.alternatives, trimmed);
+    } else if (active === "uncertainty") {
+      current.uncertainty = appendLine(current.uncertainty, trimmed);
     } else if (active === "sources") {
       current.sources.push(trimmed);
     } else {
-      current.observation = current.observation ? `${current.observation}\n${trimmed}` : trimmed;
+      current.observation = appendLine(current.observation, trimmed);
     }
   }
   flush();
 
   if (!structured || finished.length === 0) {
     const fallback = finishDraft(
-      { title: fallbackTitle, observation: content, suggestion: "", sources: [] },
+      { ...emptyDraft(), title: fallbackTitle, observation: content },
       fallbackTitle,
+      creative,
     );
     return fallback.observation ? [fallback] : [];
   }
@@ -229,7 +306,7 @@ export function createMockAdvisoryNotes({
   fallbackTitle: string;
 }): AdvisoryNote[] {
   const entries = labelEntries(contextPackage);
-  const parsed = parseMockAdvisoryNotes(content, fallbackTitle);
+  const parsed = parseMockAdvisoryNotes(content, fallbackTitle, templateId);
   const notes: AdvisoryNote[] = [];
   for (const note of parsed) {
     const anchors: AdvisoryNoteAnchor[] = [];
@@ -310,6 +387,9 @@ export function createMockAdvisoryNotes({
       title: note.title,
       observation: note.observation,
       suggestion: note.suggestion,
+      dimension: note.dimension,
+      alternatives: note.alternatives,
+      uncertainty: note.uncertainty,
       status: "open",
       createdAt: now,
       updatedAt: now,

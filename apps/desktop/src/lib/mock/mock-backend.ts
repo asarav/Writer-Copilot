@@ -831,7 +831,7 @@ function seedProject(): MockProject {
     name: "The Cartographer's Daughter",
     path: `${DEFAULT_PARENT}/The Cartographer's Daughter`,
     schemaVersion: 1,
-    databaseSchemaVersion: 25,
+    databaseSchemaVersion: 26,
     createdAt,
     updatedAt: createdAt,
     lastOpenedAt: createdAt,
@@ -1003,7 +1003,7 @@ function loadState(): MockState {
       migrateMockLocationMap(project);
       project.advisoryNotes ??= [];
       migrateMockLocalAssistant(project);
-      project.databaseSchemaVersion = Math.max(project.databaseSchemaVersion ?? 23, 25);
+      project.databaseSchemaVersion = Math.max(project.databaseSchemaVersion ?? 23, 26);
     }
     return parsed;
   } catch {
@@ -2725,7 +2725,7 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
-          databaseSchemaVersion: 25,
+          databaseSchemaVersion: 26,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,
@@ -3122,7 +3122,7 @@ class MockBackend {
           projectId: existing?.id ?? id(),
           name,
           schemaVersion: 1,
-          databaseSchemaVersion: existing?.databaseSchemaVersion ?? 25,
+          databaseSchemaVersion: existing?.databaseSchemaVersion ?? 26,
           compatible: true,
           documentCount: existing?.documents.length ?? 0,
           entityCount: existing?.entities.length ?? 0,
@@ -3156,7 +3156,7 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
-          databaseSchemaVersion: 25,
+          databaseSchemaVersion: 26,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,

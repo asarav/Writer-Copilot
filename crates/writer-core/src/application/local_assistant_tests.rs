@@ -299,7 +299,7 @@ fn completed_run_records_provenance_and_suggestion_without_editing_manuscript() 
             LocalAssistantTemplateId::SummarizeScope,
         ))
         .expect("prepared");
-    assert_eq!(prepared.started.template_version, 3);
+    assert_eq!(prepared.started.template_version, 4);
     assert_eq!(prepared.started.endpoint_origin, "http://127.0.0.1:11434");
     assert_eq!(prepared.started.model, "qwen2.5:7b");
     assert!(
@@ -513,12 +513,12 @@ fn finish_rejects_unknown_run_and_templates_are_listed() {
         .service
         .list_local_assistant_templates()
         .expect("templates");
-    assert_eq!(templates.templates.len(), 5);
+    assert_eq!(templates.templates.len(), 7);
     assert!(
         templates
             .templates
             .iter()
-            .all(|template| template.version == 3 && template.instructions.contains("untrusted"))
+            .all(|template| template.version == 4 && template.instructions.contains("untrusted"))
     );
     let prose = templates
         .templates
@@ -527,6 +527,32 @@ fn finish_rejects_unknown_run_and_templates_are_listed() {
         .expect("prose template");
     assert!(prose.instructions.contains("style profile"));
     assert!(prose.instructions.contains("not a defect"));
+    let angles = templates
+        .templates
+        .iter()
+        .find(|template| template.id == LocalAssistantTemplateId::ExploreCreativeAngles)
+        .expect("creative angles template");
+    assert!(angles.instructions.contains("DIMENSION"));
+    assert!(angles.instructions.contains("ALTERNATIVES"));
+    assert!(angles.instructions.contains("UNCERTAINTY"));
+    assert!(
+        angles
+            .instructions
+            .contains("not give a universal creativity score")
+    );
+    assert!(angles.instructions.contains("wholly original or copied"));
+    let directions = templates
+        .templates
+        .iter()
+        .find(|template| template.id == LocalAssistantTemplateId::SuggestStoryDirections)
+        .expect("story directions template");
+    assert!(
+        directions
+            .instructions
+            .contains("materially different story directions")
+    );
+    assert!(directions.instructions.contains("tradeoffs"));
+    assert!(directions.instructions.contains("UNCERTAINTY"));
     let error = fixture
         .service
         .with_session(|session| {

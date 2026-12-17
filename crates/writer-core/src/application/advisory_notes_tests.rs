@@ -359,3 +359,87 @@ fn uncited_or_non_anchorable_notes_are_not_stored() {
         .expect("notes");
     assert!(notes.notes.is_empty());
 }
+
+#[test]
+fn creative_templates_store_bounded_fields_defaults_and_never_edit_manuscript() {
+    let fixture = make_fixture("Creative", &["The harbour was quiet."]);
+    enable(&fixture);
+    let before = revision_snapshot(&fixture);
+    let long = "b".repeat(1500);
+    for (template_id, content) in [
+        (
+            LocalAssistantTemplateId::ExploreCreativeAngles,
+            "NOTE: Lantern quay\nDIMENSION: Creative combinations [C1]\nOBSERVATION: The quay joins familiar lanterns with a tidal map. [C1]\nSUGGESTION: Ask which detail could be made stranger. [C1]\nALTERNATIVES: Keep the warm quay; or make the lanterns a warning. [C1]\nUNCERTAINTY: Limited to the selected chapter. [C1]\nSOURCES: [C1]",
+        ),
+        (
+            LocalAssistantTemplateId::SuggestStoryDirections,
+            &format!(
+                "NOTE: Directions\nOBSERVATION: The harbour scene currently sets a quiet mood. [C1]\nSUGGESTION: Compare these directions.\nALTERNATIVES: {long} [C1]\nSOURCES: [C1]"
+            ),
+        ),
+    ] {
+        let package = package(&fixture, false);
+        let prepared = fixture
+            .service
+            .start_local_assistant_run(StartLocalAssistantRunInput {
+                context_package: ContextPackageInput {
+                    document_ids: vec![fixture.chapter_id.clone()],
+                    ..Default::default()
+                },
+                template_id,
+                expected_digest: package.digest,
+            })
+            .expect("prepared");
+        fixture
+            .service
+            .with_session(|session| {
+                session.finish_local_assistant_run_with_catalog(
+                    &prepared.started.run_id,
+                    LocalRunFinish::Completed(content.to_string()),
+                    Some(&prepared.citation_catalog),
+                )
+            })
+            .expect("finish");
+    }
+    let notes = fixture
+        .service
+        .with_session(|session| session.list_advisory_notes())
+        .expect("notes");
+    assert_eq!(notes.notes.len(), 2);
+    let angles = notes
+        .notes
+        .iter()
+        .find(|note| note.template_id == LocalAssistantTemplateId::ExploreCreativeAngles)
+        .expect("angles note");
+    assert_eq!(angles.dimension.as_deref(), Some("Creative combinations"));
+    assert!(
+        angles
+            .alternatives
+            .as_deref()
+            .is_some_and(|value| value.contains("Keep the warm quay"))
+    );
+    assert_eq!(
+        angles.uncertainty.as_deref(),
+        Some("Limited to the selected chapter.")
+    );
+    let directions = notes
+        .notes
+        .iter()
+        .find(|note| note.template_id == LocalAssistantTemplateId::SuggestStoryDirections)
+        .expect("directions note");
+    assert_eq!(
+        directions.dimension.as_deref(),
+        Some(crate::domain::advisory_notes::ADVISORY_NOT_STATED)
+    );
+    assert_eq!(
+        directions.uncertainty.as_deref(),
+        Some(crate::domain::advisory_notes::ADVISORY_NOT_STATED)
+    );
+    assert!(
+        directions
+            .alternatives
+            .as_ref()
+            .is_some_and(|value| value.chars().count() <= 1200)
+    );
+    assert_eq!(revision_snapshot(&fixture), before);
+}

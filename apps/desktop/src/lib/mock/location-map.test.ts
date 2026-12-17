@@ -233,7 +233,7 @@ describe("location map mock parity", () => {
       "Saltmere",
       "The Inland Road",
     ]);
-    expect(storedDemo().databaseSchemaVersion).toBe(25);
+    expect(storedDemo().databaseSchemaVersion).toBe(26);
 
     await invoke("save_location_map_placement", {
       input: { entityId: STORY_GRAPH_IDS.inlandRoad, regionLabel: "The coast" },
@@ -251,7 +251,7 @@ describe("location map mock parity", () => {
     });
     const emptyState = storedState();
     const emptyProject = emptyState.projects.find((entry) => entry.name === "Empty old book")!;
-    expect(emptyProject.databaseSchemaVersion).toBe(25);
+    expect(emptyProject.databaseSchemaVersion).toBe(26);
     expect(emptyProject.locationMapPlacements).toEqual([]);
     expect((await getMap()).locations).toEqual([]);
   });

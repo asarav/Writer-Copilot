@@ -3,4 +3,4 @@ import type { AdvisoryNoteAnchor } from "./AdvisoryNoteAnchor";
 import type { AdvisoryNoteStatus } from "./AdvisoryNoteStatus";
 import type { LocalAssistantTemplateId } from "./LocalAssistantTemplateId";
 
-export type AdvisoryNote = { id: string, projectId: string, runId: string, suggestionId: string, templateId: LocalAssistantTemplateId, templateVersion: number, title: string, observation: string, suggestion: string, status: AdvisoryNoteStatus, createdAt: string, updatedAt: string, decidedAt: string | null, anchors: Array<AdvisoryNoteAnchor>, };
+export type AdvisoryNote = { id: string, projectId: string, runId: string, suggestionId: string, templateId: LocalAssistantTemplateId, templateVersion: number, title: string, observation: string, suggestion: string, dimension: string | null, alternatives: string | null, uncertainty: string | null, status: AdvisoryNoteStatus, createdAt: string, updatedAt: string, decidedAt: string | null, anchors: Array<AdvisoryNoteAnchor>, };

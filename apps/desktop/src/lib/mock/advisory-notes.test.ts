@@ -20,6 +20,27 @@ describe("mock advisory note parity", () => {
     expect(notes[1]!.title).toBe("Second");
   });
 
+  it("parses creative fields, defaults missing fields, and strips citations", () => {
+    const notes = parseMockAdvisoryNotes(
+      "**note:** Lantern quay [C1]\n**dimension:** Creative combinations [C1]\n**observation:** A local combination [C1].\n**suggestion:** Ask what is deliberate.\n**alternatives:** Keep it warm, or make it a warning [C2].\n**uncertainty:** Limited to this chapter.\n**sources:** [C1], [C2]\n\nNOTE: Missing fields\nOBSERVATION: One point [C1].\nSOURCES: [C1]",
+      "Fallback",
+      "explore_creative_angles",
+    );
+    expect(notes).toHaveLength(2);
+    expect(notes[0]!.dimension).toBe("Creative combinations");
+    expect(notes[0]!.alternatives).toContain("Keep it warm");
+    expect(notes[0]!.alternatives).not.toContain("[C2]");
+    expect(notes[0]!.uncertainty).toBe("Limited to this chapter.");
+    expect(notes[0]!.labels).toEqual(["C1", "C2"]);
+    expect(notes[1]!.dimension).toBe("Not stated by the model");
+    expect(notes[1]!.alternatives).toBe("Not stated by the model");
+    expect(notes[1]!.uncertainty).toBe("Not stated by the model");
+    const old = parseMockAdvisoryNotes("NOTE: Old\nOBSERVATION: Point [C1].\nSOURCES: [C1]", "Old");
+    expect(old[0]!.dimension).toBeNull();
+    expect(old[0]!.alternatives).toBeNull();
+    expect(old[0]!.uncertainty).toBeNull();
+  });
+
   it("falls back to one plain note and handles empty citations", () => {
     const notes = parseMockAdvisoryNotes("Plain summary without labels.", "Summary");
     expect(notes).toHaveLength(1);

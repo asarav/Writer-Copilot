@@ -203,8 +203,8 @@ describe("local assistant mock parity", () => {
     const templates = (await invoke(
       "list_local_assistant_templates",
     )) as LocalAssistantTemplateList;
-    expect(templates.templates).toHaveLength(5);
-    expect(templates.templates.every((template) => template.version === 3)).toBe(true);
+    expect(templates.templates).toHaveLength(7);
+    expect(templates.templates.every((template) => template.version === 4)).toBe(true);
     expect(templates.templates[0]!.instructions).toContain("untrusted reference data");
     const proseTemplate = templates.templates.find(
       (template) => template.id === "check_prose_style",
@@ -212,6 +212,18 @@ describe("local assistant mock parity", () => {
     expect(proseTemplate?.title).toBe("Check prose and style");
     expect(proseTemplate?.instructions).toContain("style profile");
     expect(proseTemplate?.instructions).toContain("not a defect");
+    const anglesTemplate = templates.templates.find(
+      (template) => template.id === "explore_creative_angles",
+    );
+    expect(anglesTemplate?.title).toBe("Explore creative angles");
+    expect(anglesTemplate?.instructions).toContain("DIMENSION");
+    expect(anglesTemplate?.instructions).toContain("wholly original or copied");
+    expect(anglesTemplate?.instructions).toContain("universal creativity score");
+    const directionsTemplate = templates.templates.find(
+      (template) => template.id === "suggest_story_directions",
+    );
+    expect(directionsTemplate?.title).toBe("Suggest story directions");
+    expect(directionsTemplate?.instructions).toContain("materially different story directions");
 
     const started = (await invoke("start_local_assistant_run", { input })) as {
       runId: string;
@@ -233,7 +245,7 @@ describe("local assistant mock parity", () => {
       id: started.runId,
       status: "completed",
       templateId: "summarize_scope",
-      templateVersion: 3,
+      templateVersion: 4,
       endpointOrigin: "http://127.0.0.1:11434",
     });
     const suggestions = (await invoke(
@@ -303,6 +315,33 @@ describe("local assistant mock parity", () => {
     expect(notes.notes.every((note) => note.anchors.length > 0)).toBe(true);
   });
 
+  it("produces cited creative notes for both creative templates", async () => {
+    localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+    await readySettings();
+    const input = await readyInput();
+    for (const templateId of ["explore_creative_angles", "suggest_story_directions"] as const) {
+      const started = (await invoke("start_local_assistant_run", {
+        input: { ...input, templateId },
+      })) as { runId: string };
+      const { complete } = waitForComplete(started.runId);
+      const event = await complete;
+      expect(event.status).toBe("completed");
+      expect(event.suggestion?.content).toContain("DIMENSION:");
+      expect(event.suggestion?.content).toContain("ALTERNATIVES:");
+      expect(event.suggestion?.content).toContain("UNCERTAINTY:");
+      const notes = (await invoke("list_advisory_notes")) as AdvisoryNoteList;
+      const note = notes.notes.find((entry) => entry.templateId === templateId);
+      expect(note).toBeDefined();
+      expect(note?.templateVersion).toBe(4);
+      expect(note?.dimension).toBeTruthy();
+      expect(note?.alternatives).toBeTruthy();
+      expect(note?.uncertainty).toBeTruthy();
+      expect(note?.dimension).not.toContain("[C");
+      expect(note?.uncertainty).toContain("not");
+      expect(note?.anchors.length).toBeGreaterThan(0);
+    }
+  });
+
   it("migrates schema 22 to 23, defaults settings, and recovers running rows", async () => {
     const workspace = (await invoke("get_workspace")) as WorkspaceSnapshot;
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)!) as {
@@ -314,6 +353,24 @@ describe("local assistant mock parity", () => {
     delete project.localAssistantPermission;
     delete project.intelligenceRuns;
     delete project.intelligenceSuggestions;
+    project.advisoryNotes = [
+      {
+        id: "old-note",
+        projectId: project.id,
+        runId: "old-run",
+        suggestionId: "old-suggestion",
+        templateId: "summarize_scope",
+        templateVersion: 1,
+        title: "Old note",
+        observation: "Old observation",
+        suggestion: "Old suggestion",
+        status: "open",
+        createdAt: "2026-12-16T00:00:00.000Z",
+        updatedAt: "2026-12-16T00:00:00.000Z",
+        decidedAt: null,
+        anchors: [],
+      },
+    ];
     project.intelligenceRuns = [
       {
         id: "old-run",
@@ -351,11 +408,25 @@ describe("local assistant mock parity", () => {
         databaseSchemaVersion: number;
         intelligenceRuns: Array<{ id: string; status: string; errorCode: string | null }>;
         intelligenceSuggestions: unknown[];
+        advisoryNotes: Array<{
+          id: string;
+          title: string;
+          dimension: string | null;
+          alternatives: string | null;
+          uncertainty: string | null;
+        }>;
       }>;
     };
     const migrated = reloaded.projects.find((entry) => entry.id === workspace.project.id)!;
-    expect(migrated.databaseSchemaVersion).toBe(25);
+    expect(migrated.databaseSchemaVersion).toBe(26);
     expect(Array.isArray(migrated.intelligenceSuggestions)).toBe(true);
+    expect(migrated.advisoryNotes[0]).toMatchObject({
+      id: "old-note",
+      title: "Old note",
+      dimension: null,
+      alternatives: null,
+      uncertainty: null,
+    });
     expect(migrated.intelligenceRuns[0]).toMatchObject({
       id: "old-run",
       status: "failed",

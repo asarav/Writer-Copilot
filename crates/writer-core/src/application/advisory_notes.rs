@@ -168,6 +168,9 @@ pub struct PreparedNote {
     pub title: String,
     pub observation: String,
     pub suggestion: String,
+    pub dimension: Option<String>,
+    pub alternatives: Option<String>,
+    pub uncertainty: Option<String>,
     pub anchors: Vec<PreparedAnchor>,
 }
 
@@ -275,6 +278,9 @@ pub fn extract_notes(
             title: note.title,
             observation: note.observation,
             suggestion: note.suggestion,
+            dimension: note.dimension,
+            alternatives: note.alternatives,
+            uncertainty: note.uncertainty,
             anchors,
         });
     }
@@ -298,8 +304,9 @@ pub(crate) fn insert_advisory_notes(
         connection.execute(
             "INSERT INTO advisory_notes
                 (id, project_id, run_id, suggestion_id, template_id, template_version,
-                 title, observation, suggestion, status, created_at, updated_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'open', ?10, ?10);",
+                 title, observation, suggestion, dimension, alternatives, uncertainty,
+                 status, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, 'open', ?13, ?13);",
             params![
                 note_id,
                 project_id,
@@ -310,6 +317,9 @@ pub(crate) fn insert_advisory_notes(
                 note.title,
                 note.observation,
                 note.suggestion,
+                note.dimension,
+                note.alternatives,
+                note.uncertainty,
                 now,
             ],
         )?;
@@ -354,11 +364,12 @@ fn template_id_from_db(value: &str) -> LocalAssistantTemplateId {
 }
 
 const NOTE_COLUMNS: &str = "id, project_id, run_id, suggestion_id, template_id, template_version,
-    title, observation, suggestion, status, created_at, updated_at, decided_at";
+    title, observation, suggestion, dimension, alternatives, uncertainty, status, created_at,
+    updated_at, decided_at";
 
 fn note_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<AdvisoryNote> {
     let template_id: String = row.get(4)?;
-    let status: String = row.get(9)?;
+    let status: String = row.get(12)?;
     Ok(AdvisoryNote {
         id: row.get(0)?,
         project_id: row.get(1)?,
@@ -369,10 +380,13 @@ fn note_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<AdvisoryNote> {
         title: row.get(6)?,
         observation: row.get(7)?,
         suggestion: row.get(8)?,
+        dimension: row.get(9)?,
+        alternatives: row.get(10)?,
+        uncertainty: row.get(11)?,
         status: AdvisoryNoteStatus::parse(&status).unwrap_or(AdvisoryNoteStatus::Open),
-        created_at: row.get(10)?,
-        updated_at: row.get(11)?,
-        decided_at: row.get(12)?,
+        created_at: row.get(13)?,
+        updated_at: row.get(14)?,
+        decided_at: row.get(15)?,
         anchors: Vec::new(),
     })
 }

@@ -10,14 +10,29 @@ pub const ADVISORY_MAX_NOTES_PER_RUN: usize = 6;
 pub const ADVISORY_MAX_ANCHORS_PER_NOTE: usize = 8;
 pub const ADVISORY_MAX_TITLE_CHARS: usize = 120;
 pub const ADVISORY_MAX_BODY_CHARS: usize = 1200;
+pub const ADVISORY_MAX_DIMENSION_CHARS: usize = 80;
+pub const ADVISORY_MAX_ALTERNATIVES_CHARS: usize = 1200;
+pub const ADVISORY_MAX_UNCERTAINTY_CHARS: usize = 600;
 pub const ADVISORY_MAX_EXCERPT_CHARS: usize = 600;
+pub const ADVISORY_NOT_STATED: &str = "Not stated by the model";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParsedAdvisoryNote {
     pub title: String,
     pub observation: String,
     pub suggestion: String,
+    pub dimension: Option<String>,
+    pub alternatives: Option<String>,
+    pub uncertainty: Option<String>,
     pub labels: Vec<String>,
+}
+
+pub fn is_creative_template(template_id: LocalAssistantTemplateId) -> bool {
+    matches!(
+        template_id,
+        LocalAssistantTemplateId::ExploreCreativeAngles
+            | LocalAssistantTemplateId::SuggestStoryDirections
+    )
 }
 
 fn clean_text(value: &str, max_chars: usize) -> String {
@@ -114,27 +129,38 @@ struct DraftNote {
     title: String,
     observation: String,
     suggestion: String,
+    dimension: String,
+    alternatives: String,
+    uncertainty: String,
     sources: Vec<String>,
 }
 
 impl DraftNote {
     fn push(&mut self, value: &str) {
-        if !self.observation.is_empty() {
-            self.observation.push('\n');
-        }
-        self.observation.push_str(value);
+        append_line(&mut self.observation, value);
     }
+}
+
+fn append_line(target: &mut String, value: &str) {
+    if !target.is_empty() {
+        target.push('\n');
+    }
+    target.push_str(value);
 }
 
 fn finish_note(
     draft: DraftNote,
     fallback_title: &str,
+    creative: bool,
     labels: &mut Vec<String>,
 ) -> Option<ParsedAdvisoryNote> {
     let mut local_labels = Vec::new();
     let title = extract_citations(&draft.title, &mut local_labels);
     let observation = extract_citations(&draft.observation, &mut local_labels);
     let suggestion = extract_citations(&draft.suggestion, &mut local_labels);
+    let dimension = extract_citations(&draft.dimension, &mut local_labels);
+    let alternatives = extract_citations(&draft.alternatives, &mut local_labels);
+    let uncertainty = extract_citations(&draft.uncertainty, &mut local_labels);
     for source in &draft.sources {
         let _ = extract_citations(source, &mut local_labels);
     }
@@ -164,6 +190,23 @@ fn finish_note(
         title
     };
     let suggestion = clean_text(&suggestion, ADVISORY_MAX_BODY_CHARS);
+    let dimension = clean_text(&dimension, ADVISORY_MAX_DIMENSION_CHARS);
+    let alternatives = clean_text(&alternatives, ADVISORY_MAX_ALTERNATIVES_CHARS);
+    let uncertainty = clean_text(&uncertainty, ADVISORY_MAX_UNCERTAINTY_CHARS);
+    let field_or_default = |value: String| {
+        if value.is_empty() {
+            if creative {
+                Some(ADVISORY_NOT_STATED.to_string())
+            } else {
+                None
+            }
+        } else {
+            Some(value)
+        }
+    };
+    let dimension = field_or_default(dimension);
+    let alternatives = field_or_default(alternatives);
+    let uncertainty = field_or_default(uncertainty);
     for label in local_labels {
         if !labels.contains(&label) && labels.len() < ADVISORY_MAX_ANCHORS_PER_NOTE {
             labels.push(label);
@@ -173,6 +216,9 @@ fn finish_note(
         title,
         observation,
         suggestion,
+        dimension,
+        alternatives,
+        uncertainty,
         labels: labels.clone(),
     })
 }
@@ -182,6 +228,7 @@ pub fn parse_advisory_notes(
     template_id: LocalAssistantTemplateId,
     fallback_title: &str,
 ) -> Vec<ParsedAdvisoryNote> {
+    let creative = is_creative_template(template_id);
     let mut notes = Vec::new();
     let mut current: Option<DraftNote> = None;
     let mut active_field: Option<&'static str> = None;
@@ -192,7 +239,7 @@ pub fn parse_advisory_notes(
                  notes: &mut Vec<ParsedAdvisoryNote>| {
         if let Some(draft) = draft {
             let mut note_labels = Vec::new();
-            let finished = finish_note(draft, fallback_title, &mut note_labels);
+            let finished = finish_note(draft, fallback_title, creative, &mut note_labels);
             if let Some(mut note) = finished {
                 for label in note_labels {
                     if !labels.contains(&label) && labels.len() < ADVISORY_MAX_ANCHORS_PER_NOTE {
@@ -235,18 +282,48 @@ pub fn parse_advisory_notes(
             active_field = Some("observation");
             continue;
         }
+        if let Some(dimension) = field_value(raw_line, "DIMENSION:") {
+            saw_structured = true;
+            if current.is_none() {
+                current = Some(DraftNote::default());
+            }
+            if let Some(draft) = current.as_mut() {
+                append_line(&mut draft.dimension, &dimension);
+            }
+            active_field = Some("dimension");
+            continue;
+        }
         if let Some(suggestion) = field_value(raw_line, "SUGGESTION:") {
             saw_structured = true;
             if current.is_none() {
                 current = Some(DraftNote::default());
             }
             if let Some(draft) = current.as_mut() {
-                if !draft.suggestion.is_empty() {
-                    draft.suggestion.push('\n');
-                }
-                draft.suggestion.push_str(&suggestion);
+                append_line(&mut draft.suggestion, &suggestion);
             }
             active_field = Some("suggestion");
+            continue;
+        }
+        if let Some(alternatives) = field_value(raw_line, "ALTERNATIVES:") {
+            saw_structured = true;
+            if current.is_none() {
+                current = Some(DraftNote::default());
+            }
+            if let Some(draft) = current.as_mut() {
+                append_line(&mut draft.alternatives, &alternatives);
+            }
+            active_field = Some("alternatives");
+            continue;
+        }
+        if let Some(uncertainty) = field_value(raw_line, "UNCERTAINTY:") {
+            saw_structured = true;
+            if current.is_none() {
+                current = Some(DraftNote::default());
+            }
+            if let Some(draft) = current.as_mut() {
+                append_line(&mut draft.uncertainty, &uncertainty);
+            }
+            active_field = Some("uncertainty");
             continue;
         }
         if let Some(sources) = field_value(raw_line, "SOURCES:") {
@@ -263,12 +340,10 @@ pub fn parse_advisory_notes(
                 continue;
             }
             match active_field {
-                Some("suggestion") => {
-                    if !draft.suggestion.is_empty() {
-                        draft.suggestion.push('\n');
-                    }
-                    draft.suggestion.push_str(trimmed.trim());
-                }
+                Some("dimension") => append_line(&mut draft.dimension, trimmed.trim()),
+                Some("suggestion") => append_line(&mut draft.suggestion, trimmed.trim()),
+                Some("alternatives") => append_line(&mut draft.alternatives, trimmed.trim()),
+                Some("uncertainty") => append_line(&mut draft.uncertainty, trimmed.trim()),
                 Some("sources") => draft.sources.push(trimmed.trim().to_string()),
                 _ => draft.push(trimmed.trim()),
             }
@@ -280,13 +355,12 @@ pub fn parse_advisory_notes(
         let mut fallback = DraftNote::default();
         fallback.push(content);
         let mut fallback_labels = Vec::new();
-        if let Some(note) = finish_note(fallback, fallback_title, &mut fallback_labels) {
+        if let Some(note) = finish_note(fallback, fallback_title, creative, &mut fallback_labels) {
             return vec![note];
         }
         return Vec::new();
     }
     notes.truncate(ADVISORY_MAX_NOTES_PER_RUN);
-    let _ = template_id;
     notes
 }
 
@@ -306,6 +380,9 @@ mod tests {
         assert_eq!(notes[0].title, "Opening pace");
         assert_eq!(notes[0].observation, "The first block names the harbour.");
         assert_eq!(notes[0].labels, vec!["C1", "C2"]);
+        assert_eq!(notes[0].dimension, None);
+        assert_eq!(notes[0].alternatives, None);
+        assert_eq!(notes[0].uncertainty, None);
         assert_eq!(notes[1].title, "Second note");
         assert_eq!(notes[1].labels, vec!["C3"]);
     }
@@ -323,5 +400,42 @@ mod tests {
         assert!(notes[0].observation.chars().count() <= ADVISORY_MAX_BODY_CHARS);
         assert!(!notes[0].observation.contains("[C2]"));
         assert_eq!(notes[0].labels, vec!["C2", "C99"]);
+    }
+
+    #[test]
+    fn parses_creative_fields_with_tolerance_bounds_and_defaults() {
+        let content = "**note:** Lantern quay [C1]\n**dimension:** Creative combinations [C1]\n**observation:** The quay combines familiar lanterns with a tidal map. [C1]\n**suggestion:** Ask which detail could be made stranger. [C1]\n**alternatives:** Keep the warm quay; or make the lanterns a warning. [C2]\n**uncertainty:** Limited to the selected chapter. [C1]\n**sources:** [C1], [C2]\n\nNOTE: Missing fields\nOBSERVATION: A cited point only. [C1]\nSOURCES: [C1]";
+        let notes = parse_advisory_notes(
+            content,
+            LocalAssistantTemplateId::ExploreCreativeAngles,
+            "Creative angles",
+        );
+        assert_eq!(notes.len(), 2);
+        assert_eq!(notes[0].title, "Lantern quay");
+        assert_eq!(notes[0].dimension.as_deref(), Some("Creative combinations"));
+        assert_eq!(notes[0].labels, vec!["C1", "C2"]);
+        assert!(!notes[0].observation.contains("[C1]"));
+        assert_eq!(notes[1].dimension.as_deref(), Some(ADVISORY_NOT_STATED));
+        assert_eq!(notes[1].alternatives.as_deref(), Some(ADVISORY_NOT_STATED));
+        assert_eq!(notes[1].uncertainty.as_deref(), Some(ADVISORY_NOT_STATED));
+
+        let long = "a".repeat(2000);
+        let bounded = parse_advisory_notes(
+            &format!(
+                "NOTE: Long\nDIMENSION: {long}\nOBSERVATION: Point [C1]\nALTERNATIVES: {long}\nUNCERTAINTY: {long}\nSOURCES: [C1]"
+            ),
+            LocalAssistantTemplateId::SuggestStoryDirections,
+            "Directions",
+        );
+        assert_eq!(bounded.len(), 1);
+        assert!(bounded[0].dimension.as_ref().unwrap().chars().count() <= 80);
+        assert!(
+            bounded[0].alternatives.as_ref().unwrap().chars().count()
+                <= ADVISORY_MAX_ALTERNATIVES_CHARS
+        );
+        assert!(
+            bounded[0].uncertainty.as_ref().unwrap().chars().count()
+                <= ADVISORY_MAX_UNCERTAINTY_CHARS
+        );
     }
 }
