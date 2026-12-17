@@ -1,4 +1,4 @@
-import type { ContextPackageInput, DocumentSummary } from "@writer-copilot/contracts";
+import type { ContextPackageInput, DocumentSummary } from "@coauthor/contracts";
 
 export interface ContextRecordFlag {
   key:

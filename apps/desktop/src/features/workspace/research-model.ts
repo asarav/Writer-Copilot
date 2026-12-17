@@ -4,7 +4,7 @@ import type {
   ResearchSource,
   ResearchSourceType,
   ResearchTargetKind,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 
 export const RESEARCH_SOURCE_TYPES: ResearchSourceType[] = [
   "book",

@@ -4,11 +4,11 @@ import type {
   ContextPackageInput,
   DocumentContent,
   WorkspaceSnapshot,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 
 type Invoke = (command: string, args?: unknown) => Promise<unknown>;
 let invoke: Invoke;
-const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
+const DEMO_PATH = "~/Documents/Coauthor/The Cartographer's Daughter";
 
 async function freshBackend() {
   vi.resetModules();

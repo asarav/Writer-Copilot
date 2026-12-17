@@ -4,7 +4,7 @@ import type {
   UpdateVisualAssetInput,
   VisualAsset,
   VisualAssetContent,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { SAMPLE_IDS } from "@/lib/mock/assets";
 import { VISUAL_SAMPLE_IMAGES } from "@/lib/visual-sample-images";
 
@@ -17,8 +17,8 @@ type StoredProject = {
 };
 type StoredState = { projects: StoredProject[] };
 
-const STORAGE_KEY = "writer-copilot.mock.v1";
-const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
+const STORAGE_KEY = "coauthor.mock.v1";
+const DEMO_PATH = "~/Documents/Coauthor/The Cartographer's Daughter";
 
 let invoke: Invoke;
 

@@ -16,7 +16,7 @@ import type {
   LocalAssistantTemplateList,
   ProjectLocalAssistantPermission,
   StartLocalAssistantRunInput,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { IpcError } from "@/lib/errors";
 import {
   createMockAdvisoryNotes,
@@ -32,8 +32,8 @@ const OUTPUT_MIN = 64;
 const OUTPUT_MAX = 2000;
 const MAX_MODEL_CHARS = 120;
 const MAX_PROMPT_CHARS = 60000;
-const STREAM_DELAY_KEY = "writer-copilot.mock-stream-delay-ms";
-const FAIL_NEXT_KEY = "writer-copilot.mock-local-assistant-fail";
+const STREAM_DELAY_KEY = "coauthor.mock-stream-delay-ms";
+const FAIL_NEXT_KEY = "coauthor.mock-local-assistant-fail";
 const TEMPLATE_VERSION = 4;
 
 export interface MockIntelligenceRun {
@@ -138,8 +138,8 @@ export function defaultLocalAssistantSettings(): LocalAssistantSettings {
     endpoint: "",
     model: "",
     contextLimitTokens: 8000,
-    timeoutSeconds: 30,
-    maxOutputTokens: 600,
+    timeoutSeconds: 60,
+    maxOutputTokens: 1200,
   };
 }
 
@@ -277,7 +277,7 @@ const TEMPLATES: Array<{
     description:
       "Summarize what the selected chapters and records contain without judging quality.",
     instructions:
-      "Summarize the selected scope neutrally in short paragraphs. Name the main people, places, events, and open questions that appear in the data. Say clearly when the scope is incomplete. Do not invent facts that are not in the data.",
+      "Summarize the selected scope neutrally in the required note format. Name the main people, places, events, and open questions that appear in the data, citing the labels that support each note. Say clearly when the scope is incomplete. Do not invent facts that are not in the data.",
   },
   {
     id: "find_contradictions",
@@ -529,8 +529,8 @@ export class MockLocalAssistant {
     }
     const template = TEMPLATES.find((entry) => entry.id === input.templateId);
     if (!template) validation("Choose a valid local draft template.");
-    if (localStorage.getItem("writer-copilot.mock-local-assistant-digest-change") === "1") {
-      localStorage.removeItem("writer-copilot.mock-local-assistant-digest-change");
+    if (localStorage.getItem("coauthor.mock-local-assistant-digest-change") === "1") {
+      localStorage.removeItem("coauthor.mock-local-assistant-digest-change");
       validation(
         "This context scope changed after the preview was prepared. Refresh the preview and try again.",
       );

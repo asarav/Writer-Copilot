@@ -46,7 +46,7 @@ to ADR 0007 as open without recording the boundary future provider work must res
    objective literary quality score.
 
 6. **Secrets and project data stay separate.** Provider credentials belong in OS-protected
-   storage or environment configuration, never in project folders, manifests, `.wcparchive`
+   storage or environment configuration, never in project folders, manifests, `.coauthorarchive`
    files, exports, audit payloads, or logs. Project portability must not depend on a provider.
    No telemetry or automatic upload is added.
 

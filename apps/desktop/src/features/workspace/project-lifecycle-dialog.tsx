@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Archive, Copy, FolderInput, FolderOpen, Pencil } from "lucide-react";
-import type { ProjectSummary } from "@writer-copilot/contracts";
+import type { ProjectSummary } from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { submitOnModEnter } from "@/lib/keyboard";

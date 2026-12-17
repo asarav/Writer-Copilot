@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Download, Loader2 } from "lucide-react";
-import type { ExportResult } from "@writer-copilot/contracts";
+import type { ExportResult } from "@coauthor/contracts";
 import { command } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";

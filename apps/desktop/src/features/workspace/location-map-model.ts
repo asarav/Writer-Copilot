@@ -1,4 +1,4 @@
-import type { FactReviewStatus, LocationMap, LocationMapLocation } from "@writer-copilot/contracts";
+import type { FactReviewStatus, LocationMap, LocationMapLocation } from "@coauthor/contracts";
 import { REVIEW_LABELS } from "@/features/workspace/entity-model";
 
 export type LocationMapViewMode = "schematic" | "table";

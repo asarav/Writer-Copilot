@@ -171,8 +171,8 @@ Update:
 
 ## Gates
 
-- `cargo test -p writer-core`
-- `cargo clippy -p writer-core --all-targets -- -D warnings`
+- `cargo test -p coauthor-core`
+- `cargo clippy -p coauthor-core --all-targets -- -D warnings`
 - `pnpm contracts:generate`
 - `pnpm contracts:check`
 - desktop tests and typecheck

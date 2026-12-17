@@ -98,6 +98,6 @@ README, AGENTS, spec index, CHANGELOG, and WORKLOG. Run `pnpm agents:sync`.
 
 ## Gates
 
-`cargo test -p writer-core`, workspace clippy with `-D warnings`, `pnpm check`,
+`cargo test -p coauthor-core`, workspace clippy with `-D warnings`, `pnpm check`,
 `pnpm contracts:check`, `pnpm build`, `pnpm test:e2e`, `pnpm test:a11y`, `git diff --check`, and a
 browser review at three window sizes. No pull request or merge.

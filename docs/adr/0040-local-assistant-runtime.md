@@ -79,7 +79,7 @@ narrow and testable without a real model.
 ## Consequences
 
 - Schema advances 22→23 with a pre-migration backup, fresh-schema, upgrade, and constraint
-  tests; manifest and `.wcparchive` format stay version 1.
+  tests; manifest and `.coauthorarchive` format stay version 1.
 - New commands cover settings, project permission, template listing, start/cancel with stream
   events, run/suggestion listing, and suggestion dismissal. Browser mock parity lives in a
   dedicated module and mirrors schema 22→23 migration.

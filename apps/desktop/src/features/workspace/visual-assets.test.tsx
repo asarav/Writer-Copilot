@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { EntitySummary } from "@writer-copilot/contracts";
+import type { EntitySummary } from "@coauthor/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { VISUAL_SAMPLE_IMAGES } from "@/lib/visual-sample-images";
 import { VisualsStudioView } from "@/features/workspace/visual-studio-view";
@@ -37,7 +37,7 @@ async function expectDialogText(dialog: HTMLElement, text: string) {
 beforeEach(async () => {
   localStorage.clear();
   await mockInvoke("open_project", {
-    path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+    path: "~/Documents/Coauthor/The Cartographer's Daughter",
   });
 });
 
@@ -487,7 +487,7 @@ describe("VisualsStudioView library", () => {
 
   it("shows a missing-file warning in the card and detail without breaking metadata", async () => {
     const user = userEvent.setup();
-    const raw = localStorage.getItem("writer-copilot.mock.v1");
+    const raw = localStorage.getItem("coauthor.mock.v1");
     expect(raw).not.toBeNull();
     const state = JSON.parse(raw!) as {
       currentId: string;
@@ -498,7 +498,7 @@ describe("VisualsStudioView library", () => {
     };
     const project = state.projects.find((entry) => entry.id === state.currentId)!;
     delete project.visualAssetContents["10000000-0000-7000-8000-000000000103"];
-    localStorage.setItem("writer-copilot.mock.v1", JSON.stringify(state));
+    localStorage.setItem("coauthor.mock.v1", JSON.stringify(state));
     vi.resetModules();
 
     renderVisuals();

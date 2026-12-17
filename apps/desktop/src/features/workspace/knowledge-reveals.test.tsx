@@ -7,14 +7,14 @@ import type {
   DocumentSummary,
   EntitySummary,
   WorkspaceSnapshot,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { modShortcut } from "@/lib/shortcuts";
 import { EntitiesDrawer } from "@/features/workspace/entities-drawer";
 import { ReaderRevealsView } from "@/features/workspace/reader-reveals-view";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
-const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
+const DEMO_PATH = "~/Documents/Coauthor/The Cartographer's Daughter";
 const CLAIM = "The harbour gate is watched at night.";
 
 function makeClient() {

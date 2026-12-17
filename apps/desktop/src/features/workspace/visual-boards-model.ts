@@ -6,7 +6,7 @@ import type {
   VisualBoardItemSize,
   VisualBoardItemType,
   VisualBoardKind,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { isApprovedLifecycle } from "@/features/workspace/visual-asset-model";
 
 export const BOARD_KINDS: VisualBoardKind[] = ["canon", "mood"];

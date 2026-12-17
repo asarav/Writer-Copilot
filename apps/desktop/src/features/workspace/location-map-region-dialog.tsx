@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import type { LocationMapLocation } from "@writer-copilot/contracts";
+import type { LocationMapLocation } from "@coauthor/contracts";
 import { command } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";

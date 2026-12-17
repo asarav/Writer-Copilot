@@ -1,6 +1,6 @@
 import { expect, openDemo, test, type Page } from "./support/fixtures";
 
-const STORAGE_KEY = "writer-copilot.mock.v1";
+const STORAGE_KEY = "coauthor.mock.v1";
 
 function monitorErrors(page: Page) {
   const externalRequests: string[] = [];

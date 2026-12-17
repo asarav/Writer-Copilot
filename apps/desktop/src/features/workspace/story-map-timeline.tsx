@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import type { StoryMap } from "@writer-copilot/contracts";
+import type { StoryMap } from "@coauthor/contracts";
 import { CalendarClock, RotateCcw, Table2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {

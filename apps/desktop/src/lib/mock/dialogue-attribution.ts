@@ -13,7 +13,7 @@ import type {
   ResolveDialogueAttributionInput,
   RevisionSummary,
   ScanDialogueAttributionsResult,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { IpcError } from "@/lib/errors";
 
 const MAX_QUOTE = 500;

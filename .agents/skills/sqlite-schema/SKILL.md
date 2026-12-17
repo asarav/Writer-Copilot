@@ -11,7 +11,7 @@ Use for migrations, tables, indexes, foreign keys, query changes, and database h
 
 - SQLite is the structured metadata store, not the authoritative manuscript text store.
   Revisions remain immutable JSON files.
-- Migrations are append-only. Add `crates/writer-core/migrations/000N_*.sql`; never edit a shipped
+- Migrations are append-only. Add `crates/coauthor-core/migrations/000N_*.sql`; never edit a shipped
   migration or change `CURRENT_SCHEMA_VERSION` without a migration and compatibility plan.
 - Enable WAL and foreign keys on every connection. Use a single write connection pattern via the
   pool configured in `infrastructure/database.rs`.
@@ -39,8 +39,8 @@ Use for migrations, tables, indexes, foreign keys, query changes, and database h
 ## Verify
 
 ```sh
-cargo test -p writer-core
-cargo clippy -p writer-core --all-targets -- -D warnings
+cargo test -p coauthor-core
+cargo clippy -p coauthor-core --all-targets -- -D warnings
 ```
 
 Add an `insta` snapshot for schema-facing structured output when the shape changes.

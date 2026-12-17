@@ -2,12 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type {
-  DocumentSummary,
-  MeaningRecord,
-  NarrativeEvent,
-  Scene,
-} from "@writer-copilot/contracts";
+import type { DocumentSummary, MeaningRecord, NarrativeEvent, Scene } from "@coauthor/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { MeaningDialog } from "@/features/workspace/meaning-dialog";
 import { MeaningView } from "@/features/workspace/meaning-view";
@@ -27,7 +22,7 @@ function renderMeaning(documents: DocumentSummary[], onOpenSource = vi.fn()) {
 beforeEach(async () => {
   localStorage.clear();
   await mockInvoke("open_project", {
-    path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+    path: "~/Documents/Coauthor/The Cartographer's Daughter",
   });
 });
 

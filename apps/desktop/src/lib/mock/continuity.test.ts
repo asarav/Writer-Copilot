@@ -1,9 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type {
-  ContinuityFindingList,
-  ContinuityRule,
-  ContinuityStatus,
-} from "@writer-copilot/contracts";
+import type { ContinuityFindingList, ContinuityRule, ContinuityStatus } from "@coauthor/contracts";
 import {
   listMockContinuity,
   resolveMockContinuity,
@@ -548,7 +544,7 @@ describe("mock continuity command routing", () => {
 
   it("routes scan, list, and resolve through the mock backend", async () => {
     await invoke("open_project", {
-      path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+      path: "~/Documents/Coauthor/The Cartographer's Daughter",
     });
     const entity = (await invoke("create_entity", {
       input: { name: "Mara", kind: "character", description: null },

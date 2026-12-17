@@ -21,7 +21,7 @@ import type {
   SearchGroup,
   SearchResultItem,
   WorkspaceSnapshot,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";
@@ -204,9 +204,7 @@ export function WorkspaceScreen() {
   const workspaceData = workspace.data;
   const documents = workspaceData?.documents ?? EMPTY_DOCUMENTS;
   const archivedDocuments = workspaceData?.archivedDocuments ?? EMPTY_ARCHIVED;
-  const storageKey = workspaceData
-    ? `writer-copilot:last-document:${workspaceData.project.id}`
-    : null;
+  const storageKey = workspaceData ? `coauthor:last-document:${workspaceData.project.id}` : null;
   const storedId = storageKey ? localStorage.getItem(storageKey) : null;
   const rememberedId =
     storedId && documents.some((document) => document.id === storedId)
@@ -642,7 +640,7 @@ export function WorkspaceScreen() {
     });
   };
 
-  const handleRecordSelect = (record: import("@writer-copilot/contracts").RecordSearchResult) => {
+  const handleRecordSelect = (record: import("@coauthor/contracts").RecordSearchResult) => {
     if (record.surface === "entities") {
       setProjectOpen(false);
       setSceneFocusId(null);

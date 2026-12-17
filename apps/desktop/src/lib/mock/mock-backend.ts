@@ -166,7 +166,7 @@ import type {
   WorkspaceSnapshot,
   WorldProfile,
   WorldProfileKind,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { rebuildMockSearchIndex, searchMockProject } from "@/lib/mock/search";
 import { listMockReviewQueue } from "@/lib/mock/review-queue";
 import {
@@ -311,6 +311,7 @@ import {
   parseEditorDocument,
 } from "@/lib/editor-content";
 import { IpcError } from "@/lib/errors";
+import { migrateLegacyStorage } from "@/lib/storage-migration";
 import { STORY_GRAPH_IDS } from "@/lib/mock/story-graph";
 import {
   clearMockLocationMapPlacement,
@@ -321,8 +322,8 @@ import {
   type MockLocationMapPlacement,
 } from "@/lib/mock/location-map";
 
-const STORAGE_KEY = "writer-copilot.mock.v1";
-const DEFAULT_PARENT = "~/Documents/Writer Copilot";
+const STORAGE_KEY = "coauthor.mock.v1";
+const DEFAULT_PARENT = "~/Documents/Coauthor";
 
 interface MockDraft {
   contentJson: string;
@@ -990,6 +991,7 @@ function initialState(): MockState {
 
 function loadState(): MockState {
   try {
+    migrateLegacyStorage();
     const stored = localStorage.getItem(STORAGE_KEY);
     if (!stored) return initialState();
     const parsed = JSON.parse(stored) as MockState;
@@ -2618,7 +2620,7 @@ class MockBackend {
     switch (command) {
       case "app_info":
         return {
-          name: "Writer Copilot",
+          name: "Coauthor",
           version: "0.1.0-preview",
           schemaVersion: 1,
           platform: "web-preview",
@@ -3129,7 +3131,7 @@ class MockBackend {
       case "export_project_archive": {
         const project = this.currentProject;
         return {
-          path: `exports/${project.name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now()}.wcparchive`,
+          path: `exports/${project.name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now()}.coauthorarchive`,
           entryCount: 3 + project.documents.length + project.visualAssets.length,
           totalBytes: 8192 + project.documents.length * 2048,
         } satisfies ProjectArchiveExportResult;
@@ -3144,7 +3146,7 @@ class MockBackend {
           (project) => project.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
         );
         return {
-          format: "writer-copilot-archive",
+          format: "coauthor-archive",
           archiveVersion: 1,
           projectId: existing?.id ?? id(),
           name,
@@ -6463,7 +6465,7 @@ export function mockInvoke(command: string, args?: unknown): Promise<unknown> {
     // keystrokes while an autosave promise is in flight. Production never sets
     // this key.
     if (command === "save_draft") {
-      const delay = Number(localStorage.getItem("writer-copilot.mock-save-delay-ms") ?? 0);
+      const delay = Number(localStorage.getItem("coauthor.mock-save-delay-ms") ?? 0);
       if (Number.isFinite(delay) && delay > 0) {
         return new Promise((resolve) => window.setTimeout(() => resolve(result), delay));
       }

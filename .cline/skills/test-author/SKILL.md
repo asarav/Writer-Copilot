@@ -47,8 +47,8 @@ can catch the failure.
 ## Verify
 
 ```sh
-cargo test -p writer-core
-pnpm --filter @writer-copilot/desktop test
-pnpm --filter @writer-copilot/desktop test:e2e
-pnpm --filter @writer-copilot/desktop test:a11y
+cargo test -p coauthor-core
+pnpm --filter @coauthor/desktop test
+pnpm --filter @coauthor/desktop test:e2e
+pnpm --filter @coauthor/desktop test:a11y
 ```

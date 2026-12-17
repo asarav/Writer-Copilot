@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { LocationMap } from "@writer-copilot/contracts";
+import type { LocationMap } from "@coauthor/contracts";
 import { Loader2, Map, RotateCcw, Table2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/errors";

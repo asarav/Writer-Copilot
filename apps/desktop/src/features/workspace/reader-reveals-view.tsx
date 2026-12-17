@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Archive, ExternalLink, Loader2, Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
-import type { DocumentSummary, ReaderReveal } from "@writer-copilot/contracts";
+import type { DocumentSummary, ReaderReveal } from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";

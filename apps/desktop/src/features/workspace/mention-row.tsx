@@ -1,5 +1,5 @@
 import { ArrowUpRight, Check, CircleHelp, Flag, ScanSearch } from "lucide-react";
-import type { EntityMention, MentionStatus } from "@writer-copilot/contracts";
+import type { EntityMention, MentionStatus } from "@coauthor/contracts";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 

@@ -8,7 +8,7 @@ import { expect, test, type Page } from "@playwright/test";
  * end-to-end runs stay fast:
  *
  *   pnpm fixtures:manuscript
- *   PERF_BASELINE=1 pnpm --filter @writer-copilot/desktop exec playwright test e2e/perf.spec.ts
+ *   PERF_BASELINE=1 pnpm --filter @coauthor/desktop exec playwright test e2e/perf.spec.ts
  *
  * Results are written to fixtures/generated/perf-results.json and summarized
  * in WORKLOG.md. The mock state is used so the measurement is repeatable.
@@ -130,7 +130,7 @@ test.describe("130k-word baseline", () => {
         {
           id: projectId,
           name: "130k Manuscript",
-          path: "~/Documents/Writer Copilot/130k Manuscript",
+          path: "~/Documents/Coauthor/130k Manuscript",
           schemaVersion: 1,
           createdAt,
           updatedAt: createdAt,
@@ -156,8 +156,8 @@ test.describe("130k-word baseline", () => {
     };
 
     await page.addInitScript((mockState) => {
-      window.localStorage.setItem("writer-copilot.mock.v1", JSON.stringify(mockState));
-      window.localStorage.removeItem("writer-copilot.e2e");
+      window.localStorage.setItem("coauthor.mock.v1", JSON.stringify(mockState));
+      window.localStorage.removeItem("coauthor.e2e");
     }, state);
 
     const loadStarted = Date.now();
@@ -193,9 +193,7 @@ test.describe("130k-word baseline", () => {
 
     // Hold the save promise open at the mock bridge, then type while it is in
     // flight. The 1,500 ms hold is a test control, not production latency.
-    await page.evaluate(() =>
-      window.localStorage.setItem("writer-copilot.mock-save-delay-ms", "1500"),
-    );
+    await page.evaluate(() => window.localStorage.setItem("coauthor.mock-save-delay-ms", "1500"));
     await page.keyboard.type("Held autosave trigger. ", { delay: 0 });
     await expect(page.getByRole("status")).toContainText(/Saving draft/, { timeout: 5_000 });
     // Drop samples from the trigger keystrokes; keep only typing that overlaps
@@ -204,7 +202,7 @@ test.describe("130k-word baseline", () => {
     await page.keyboard.type("Typing while the save is in flight. ", { delay: 0 });
     const typingDuringAutosave = await collectTyping(page, "typing-during-autosave");
     await expect(page.getByRole("status")).toContainText(/Draft saved/, { timeout: 20_000 });
-    await page.evaluate(() => window.localStorage.removeItem("writer-copilot.mock-save-delay-ms"));
+    await page.evaluate(() => window.localStorage.removeItem("coauthor.mock-save-delay-ms"));
 
     const switchStarted = Date.now();
     await page

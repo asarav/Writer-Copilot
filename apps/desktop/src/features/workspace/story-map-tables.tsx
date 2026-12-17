@@ -1,4 +1,4 @@
-import type { EntityRelationship, StoryMap } from "@writer-copilot/contracts";
+import type { EntityRelationship, StoryMap } from "@coauthor/contracts";
 import {
   axisLabel,
   frameKindLabel,

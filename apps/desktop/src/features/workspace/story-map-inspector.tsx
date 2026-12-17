@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { EntityEvidence, NarrativeEvent, Scene, StoryMap } from "@writer-copilot/contracts";
+import type { EntityEvidence, NarrativeEvent, Scene, StoryMap } from "@coauthor/contracts";
 import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";

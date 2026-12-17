@@ -29,7 +29,7 @@ import type {
   VisualAssetLifecycleStatus,
   VisualAssetPublicationStatus,
   VisualAssetType,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { command, isDesktop, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { modShortcut } from "@/lib/shortcuts";

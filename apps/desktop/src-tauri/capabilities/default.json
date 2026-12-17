@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Capabilities for the main Writer Copilot window",
+  "description": "Capabilities for the main Coauthor window",
   "windows": ["main"],
   "permissions": ["core:default", "dialog:default"]
 }

@@ -49,7 +49,7 @@ test("runs both creative templates into cited advisory notes with no scores or e
 }) => {
   const { external, errors } = monitor(page);
   await page.addInitScript(() => {
-    window.localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+    window.localStorage.setItem("coauthor.mock-stream-delay-ms", "0");
   });
   const { project, dialog } = await openSettingsFromOverview(page);
   await dialog.getByRole("checkbox", { name: "Turn on the local assistant" }).check();

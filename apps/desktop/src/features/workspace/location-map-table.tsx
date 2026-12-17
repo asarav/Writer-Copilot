@@ -1,4 +1,4 @@
-import type { LocationMapLocation } from "@writer-copilot/contracts";
+import type { LocationMapLocation } from "@coauthor/contracts";
 import {
   locationRegionLabel,
   locationRegionSource,

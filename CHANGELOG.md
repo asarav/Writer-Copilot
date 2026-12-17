@@ -1,13 +1,37 @@
 # Changelog
 
-All notable changes to Writer Copilot are recorded here. The format follows
+All notable changes to Coauthor are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses semantic
 versioning once public releases begin.
 
 ## [Unreleased]
 
+### Changed
+
+- Local assistant default budgets (2026-12-17): raised the default timeout from 30 to 60 seconds
+  and the default maximum output from 600 to 1,200 tokens. Thinking-capable local models such as
+  `qwen3.5:9b` need the extra room to finish cited notes instead of stopping mid-citation. Both
+  values remain configurable in Local assistant settings.
+- Full rename from Writer Copilot to Coauthor (2026-12-17): product name, window title, docs,
+  npm packages (`@coauthor/desktop`, `@coauthor/contracts`), Rust crates (`coauthor-core`,
+  `coauthor-desktop`), app identifier `com.coauthor.desktop`, default project folder
+  `Documents/Coauthor`, project/revision/draft/archive formats, `.coauthorarchive` extension,
+  lock file `.coauthor.lock`, and browser storage keys (`coauthor.*`). Existing data stays
+  accessible: startup copies legacy `com.writercopilot.desktop` app data when new state is
+  absent; legacy project manifests, revisions, recovery drafts, `.wcparchive` archives, and
+  `writer-copilot*` browser keys are accepted or migrated. The GitHub repository URL is
+  unchanged.
+
 ### Fixed
 
+- Local assistant Ollama/Qwen probe (2026-12-17): real `qwen3.5:9b` tests showed thinking models
+  spent the output budget on hidden reasoning and returned an empty draft with a misleading
+  model-name error. Requests now send `reasoning_effort: "none"`, a closing prompt reminder
+  requires a `SOURCES:` citation line on every note (fixing uncited output from
+  `qwen2.5-coder:7b`), and reasoning-only or output-limit-only replies return clear errors.
+  Component spec and mock template descriptions updated for all seven version 4 templates; Rust
+  and mock tests cover every template prompt, loopback-only `reasoning_effort`, non-loopback
+  rejection, and the distinct empty-reply errors.
 - Author audit friction follow-up (2026-12-16, commit `a5fcff4`): completed Local draft output
   scrolls into view so the full draft and cited-note handoff are visible; top-bar icon actions show hover/focus labels
   below 1024px (and History/Project desk below 768px); the redundant new-project toast was removed
@@ -128,7 +152,7 @@ versioning once public releases begin.
   from the source chapter with an empty-title hint, and human-readable Review/Continuity batch
   result labels instead of raw IDs. Playwright/RTL coverage added.
 
-- Product gap slices (2026-12-16): portable `.wcparchive` export/inspect/import with SHA-256 and
+- Product gap slices (2026-12-16): portable `.coauthorarchive` export/inspect/import with SHA-256 and
   size checks, safe path rules, staged migration with a pre-migration backup, no overwrite, and
   missing-file reconciliation; deterministic local DOCX export from committed reading order with
   unsupported-construct reporting; offline deterministic editorial signals in schema 22

@@ -7,11 +7,11 @@ import type {
   LocalAssistantSettings,
   ProjectLocalAssistantPermission,
   WorkspaceSnapshot,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { LocalAssistantSettingsDialog } from "@/features/workspace/local-assistant-settings-dialog";
 
-const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
+const DEMO_PATH = "~/Documents/Coauthor/The Cartographer's Daughter";
 
 function renderDialog(projectId: string, projectName: string) {
   const queryClient = new QueryClient({
@@ -57,8 +57,8 @@ describe("LocalAssistantSettingsDialog", () => {
     expect(enabled).not.toBeChecked();
     expect(screen.getByRole("checkbox", { name: /Allow in this project/ })).not.toBeChecked();
     expect(screen.getByLabelText("Context limit (tokens)")).toHaveValue(8000);
-    expect(screen.getByLabelText("Timeout (seconds)")).toHaveValue(30);
-    expect(screen.getByLabelText("Maximum output (tokens)")).toHaveValue(600);
+    expect(screen.getByLabelText("Timeout (seconds)")).toHaveValue(60);
+    expect(screen.getByLabelText("Maximum output (tokens)")).toHaveValue(1200);
 
     await user.click(enabled);
     await user.type(

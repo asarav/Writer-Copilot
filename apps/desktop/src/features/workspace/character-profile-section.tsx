@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, Link2, Loader2, Pencil, Plus, Users } from "lucide-react";
 import { toast } from "sonner";
-import type { CharacterState, DocumentSummary, EntitySummary } from "@writer-copilot/contracts";
+import type { CharacterState, DocumentSummary, EntitySummary } from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";

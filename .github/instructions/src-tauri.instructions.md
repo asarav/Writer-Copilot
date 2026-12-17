@@ -6,7 +6,7 @@ applyTo: "apps/desktop/src-tauri/**/*.rs"
 # Tauri shell — agent guidance
 
 Read the root [`AGENTS.md`](../../../AGENTS.md) and
-[`crates/writer-core/AGENTS.md`](../../../crates/writer-core/AGENTS.md) first.
+[`crates/coauthor-core/AGENTS.md`](../../../crates/coauthor-core/AGENTS.md) first.
 
 This crate is a thin adapter. It owns window creation, plugin registration, state wiring, and
 command translation. It must not contain manuscript rules, SQL, or revision file logic.
@@ -20,11 +20,11 @@ command translation. It must not contain manuscript rules, SQL, or revision file
 - Register every command in both the `#[tauri::command]` definition and the
   `generate_handler!` list.
 - Validate user-supplied paths and IDs in the core, not only here.
-- Keep DTOs in `writer-core`; import them, do not redefine them.
+- Keep DTOs in `coauthor-core`; import them, do not redefine them.
 
 ## Configuration
 
-- `tauri.conf.json`: product name, identifier `com.writercopilot.desktop`, CSP, window defaults.
+- `tauri.conf.json`: product name, identifier `com.coauthor.desktop`, CSP, window defaults.
 - `capabilities/default.json`: add permissions only for plugins actually used. The dialog plugin
   is used for folder picking.
 - Icons live in `icons/`; regenerate them with the Tauri CLI if the brand mark changes.
@@ -32,8 +32,8 @@ command translation. It must not contain manuscript rules, SQL, or revision file
 ## Verification
 
 ```sh
-cargo check -p writer-copilot-desktop
-cargo clippy -p writer-copilot-desktop --all-targets -- -D warnings
+cargo check -p coauthor-desktop
+cargo clippy -p coauthor-desktop --all-targets -- -D warnings
 pnpm tauri dev
 ```
 

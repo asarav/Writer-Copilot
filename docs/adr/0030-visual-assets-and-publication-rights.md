@@ -8,7 +8,7 @@
 
 ## Pressure
 
-Writer Copilot needs a visual library before it can support visual canon boards, mood boards,
+Coauthor needs a visual library before it can support visual canon boards, mood boards,
 maps, or publication illustrations. The foundation must let an author bring local images into a
 project, record where each image came from, link it to story entities, and decide whether it is
 approved as visual canon. At the same time, the app must not conflate creative approval with the

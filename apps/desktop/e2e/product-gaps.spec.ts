@@ -126,10 +126,10 @@ test("exports DOCX and a project archive, then restores an archive from Overview
   const project = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
   await project.getByRole("tab", { name: "Overview" }).click();
   await project.getByRole("button", { name: "Export project archive" }).click();
-  await expect(project.getByText(/Archive ready: exports\/.*\.wcparchive/)).toBeVisible();
+  await expect(project.getByText(/Archive ready: exports\/.*\.coauthorarchive/)).toBeVisible();
   await project.getByRole("button", { name: "Import project archive" }).click();
   const importDialog = page.getByRole("dialog", { name: "Import a project archive" });
-  await importDialog.getByLabel("Archive file").fill("exports/restored-book.wcparchive");
+  await importDialog.getByLabel("Archive file").fill("exports/restored-book.coauthorarchive");
   await importDialog.getByRole("button", { name: "Check archive" }).click();
   await expect(importDialog.getByText("restored book")).toBeVisible();
   await importDialog.getByRole("button", { name: "Import archive" }).click();

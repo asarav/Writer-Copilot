@@ -2,7 +2,7 @@
 
 Date: 2026-12-16
 
-Goal: run five first-time-user personas through standard Writer Copilot workflows in the browser
+Goal: run five first-time-user personas through standard Coauthor workflows in the browser
 preview at 1440×1000, record usability problems, and fix the real ones. No persona was assumed to
 know shortcuts, internal terms, or the Project desk layout before starting.
 
@@ -12,7 +12,7 @@ know shortcuts, internal terms, or the Project desk layout before starting.
 
 Maya has a story idea and has never used a writing app with revisions.
 
-Scenario: open Writer Copilot, choose **New project**, accept the default location, name the
+Scenario: open Coauthor, choose **New project**, accept the default location, name the
 project, begin Chapter One, change the chapter title, write a paragraph, add Chapter Two, close
 the project from Project desk, and reopen it from the home screen.
 

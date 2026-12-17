@@ -20,7 +20,7 @@ never hides information behind an inaccessible canvas.
 
 ## Scope
 
-- Read-only `get_story_map` command in `crates/writer-core/src/application/story_map.rs`
+- Read-only `get_story_map` command in `crates/coauthor-core/src/application/story_map.rs`
   returning `StoryMap { frames, timelines, defaultFrameId, entities, relationships, scenes,
 events }` with existing DTOs and active records only.
 - Project isolation; stable deterministic order; active relationships only when both endpoints

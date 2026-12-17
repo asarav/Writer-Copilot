@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { DocumentSummary } from "@writer-copilot/contracts";
+import type { DocumentSummary } from "@coauthor/contracts";
 import { command } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { nodeText, parseEditorDocument } from "@/lib/editor-content";

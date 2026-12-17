@@ -9,12 +9,7 @@ interface BrandMarkProps {
 export function BrandMark({ compact = false, tone = "ink", className }: BrandMarkProps) {
   return (
     <div className={cn("flex items-center gap-3", className)}>
-      <svg
-        viewBox="0 0 36 36"
-        className="h-9 w-9 shrink-0"
-        role="img"
-        aria-label="Writer Copilot mark"
-      >
+      <svg viewBox="0 0 36 36" className="h-9 w-9 shrink-0" role="img" aria-label="Coauthor mark">
         <rect width="36" height="36" fill="var(--color-vermilion)" />
         <path
           d="M9 10.5 13.2 25l4.8-9.6L22.8 25 27 10.5"
@@ -33,7 +28,7 @@ export function BrandMark({ compact = false, tone = "ink", className }: BrandMar
             tone === "cream" ? "text-cream" : "text-ink",
           )}
         >
-          Writer Copilot
+          Coauthor
         </span>
         {compact ? null : (
           <span

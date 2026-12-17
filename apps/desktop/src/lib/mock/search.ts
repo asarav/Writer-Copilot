@@ -7,7 +7,7 @@ import type {
   SearchResponse,
   SearchResultItem,
   SearchRevisionScope,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import {
   EMPTY_DOCUMENT_JSON,
   nodeText,

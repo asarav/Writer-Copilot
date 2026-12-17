@@ -3,7 +3,7 @@ import type {
   WorldRuleCertainty,
   WorldRuleKind,
   WorldRuleScope,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 
 export const WORLD_RULE_KINDS: WorldRuleKind[] = [
   "physical",

@@ -12,7 +12,7 @@ import type {
   SaveLocationMapPlacementInput,
   WorldProfile,
   WorldProfileKind,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { IpcError } from "@/lib/errors";
 import { hashContent, newId, now, type MockRecordEvidence } from "@/lib/mock/records";
 import { STORY_GRAPH_IDS } from "@/lib/mock/story-graph";

@@ -10,11 +10,11 @@ import type {
   LocalAssistantTemplateList,
   ProjectLocalAssistantPermission,
   WorkspaceSnapshot,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import type { MockLocalAssistantEvent } from "@/lib/mock/local-assistant";
 
-const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
-const STORAGE_KEY = "writer-copilot.mock.v1";
+const DEMO_PATH = "~/Documents/Coauthor/The Cartographer's Daughter";
+const STORAGE_KEY = "coauthor.mock.v1";
 
 let invoke: (command: string, args?: unknown) => Promise<unknown>;
 let subscribe: (listener: (event: MockLocalAssistantEvent) => void) => () => void;
@@ -116,8 +116,8 @@ describe("local assistant mock parity", () => {
       endpoint: "",
       model: "",
       contextLimitTokens: 8000,
-      timeoutSeconds: 30,
-      maxOutputTokens: 600,
+      timeoutSeconds: 60,
+      maxOutputTokens: 1200,
     });
     const permission = (await invoke(
       "get_project_local_assistant_permission",
@@ -197,7 +197,7 @@ describe("local assistant mock parity", () => {
   });
 
   it("streams fake output, records provenance, and dismisses drafts", async () => {
-    localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+    localStorage.setItem("coauthor.mock-stream-delay-ms", "0");
     await readySettings();
     const input = await readyInput();
     const templates = (await invoke(
@@ -206,6 +206,13 @@ describe("local assistant mock parity", () => {
     expect(templates.templates).toHaveLength(7);
     expect(templates.templates.every((template) => template.version === 4)).toBe(true);
     expect(templates.templates[0]!.instructions).toContain("untrusted reference data");
+    const summarizeTemplate = templates.templates.find(
+      (template) => template.id === "summarize_scope",
+    );
+    expect(summarizeTemplate?.title).toBe("Summarize scope");
+    expect(summarizeTemplate?.instructions).toContain("in the required note format");
+    expect(summarizeTemplate?.instructions).toContain("citing the labels that support each note");
+    expect(summarizeTemplate?.instructions).not.toContain("short paragraphs");
     const proseTemplate = templates.templates.find(
       (template) => template.id === "check_prose_style",
     );
@@ -264,7 +271,7 @@ describe("local assistant mock parity", () => {
   });
 
   it("cancels runs, carries failed provenance, and rejects unknown cancel", async () => {
-    localStorage.setItem("writer-copilot.mock-stream-delay-ms", "1000");
+    localStorage.setItem("coauthor.mock-stream-delay-ms", "1000");
     await readySettings();
     const input = await readyInput();
     const started = (await invoke("start_local_assistant_run", { input })) as { runId: string };
@@ -277,8 +284,8 @@ describe("local assistant mock parity", () => {
       "no longer running",
     );
 
-    localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
-    localStorage.setItem("writer-copilot.mock-local-assistant-fail", "1");
+    localStorage.setItem("coauthor.mock-stream-delay-ms", "0");
+    localStorage.setItem("coauthor.mock-local-assistant-fail", "1");
     const failedStart = (await invoke("start_local_assistant_run", {
       input: { ...input, templateId: "revision_questions" },
     })) as { runId: string };
@@ -298,7 +305,7 @@ describe("local assistant mock parity", () => {
   });
 
   it("produces cited prose and style notes for the new template", async () => {
-    localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+    localStorage.setItem("coauthor.mock-stream-delay-ms", "0");
     await readySettings();
     const input = await readyInput();
     const started = (await invoke("start_local_assistant_run", {
@@ -316,7 +323,7 @@ describe("local assistant mock parity", () => {
   });
 
   it("produces cited creative notes for both creative templates", async () => {
-    localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+    localStorage.setItem("coauthor.mock-stream-delay-ms", "0");
     await readySettings();
     const input = await readyInput();
     for (const templateId of ["explore_creative_angles", "suggest_story_directions"] as const) {

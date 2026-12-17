@@ -1,4 +1,4 @@
-# AGENTS.md — Writer Copilot
+# AGENTS.md — Coauthor
 
 This is the canonical guide for every AI agent and human contributor working in this
 repository. Tool-specific files under `.github/`, `.cline/`, `.cursor/`, `.kilo/`, and
@@ -7,7 +7,7 @@ repository. Tool-specific files under `.github/`, `.cline/`, `.cursor/`, `.kilo/
 
 ## Project
 
-Writer Copilot is a local-first, open-source creative environment for fiction writers. The current
+Coauthor is a local-first, open-source creative environment for fiction writers. The current
 implementation covers milestones M0–M3, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4, 6.1–6.3, 6.5–6.8,
 and the 2026-12-16 product gap slices: engineering
 foundation, project lifecycle, the writing core (editor, recovery drafts, append-only revisions,
@@ -91,7 +91,7 @@ The long-term product vision lives in
 [`docs/components/`](docs/components/).
 
 The stack is Tauri 2, Rust (edition 2024), React 19, TypeScript strict, Vite, Tailwind CSS v4,
-and Tiptap/ProseMirror. The app identifier is `com.writercopilot.desktop`. The license is dual
+and Tiptap/ProseMirror. The app identifier is `com.coauthor.desktop`. The license is dual
 MIT OR Apache-2.0.
 
 ## Read before changing code
@@ -133,7 +133,7 @@ MIT OR Apache-2.0.
 
 | Path                      | Responsibility                                                         |
 | ------------------------- | ---------------------------------------------------------------------- |
-| `crates/writer-core/`     | Domain, application services, SQLite, manuscript files, DTOs.          |
+| `crates/coauthor-core/`   | Domain, application services, SQLite, manuscript files, DTOs.          |
 | `packages/contracts/`     | Generated TypeScript DTOs plus the public contract barrel.             |
 | `apps/desktop/src/`       | React UI, TanStack Query, Tiptap editor, browser mock backend.         |
 | `apps/desktop/src-tauri/` | Tauri shell and command adapters. Thin translation only.               |
@@ -197,7 +197,10 @@ when the build or tests pass. Read the actual output.
 
 ## Rust rules
 
-- Keep `writer-core` independent of Tauri. Tauri types belong in `apps/desktop/src-tauri`.
+- Keep `coauthor-core` independent of Tauri. Tauri types belong in `apps/desktop/src-tauri`.
+- Preserve legacy compatibility for the Coauthor rename: accept `writer-copilot-project`,
+  `writer-copilot-revision`, `writer-copilot-recovery-draft`, and `writer-copilot-archive`
+  formats plus `.wcparchive` imports; migrate legacy app data and browser storage keys.
 - Application services expose use cases; they do not reach into the UI.
 - Validate all renderer input at the command boundary and again in the domain where it matters.
 - Use parameterized SQL. Never build SQL from user strings.
@@ -225,7 +228,7 @@ when the build or tests pass. Read the actual output.
 
 The contract flow is one-way:
 
-Rust DTOs (`crates/writer-core/src/dto`) → `cargo test export_bindings` → generated files in
+Rust DTOs (`crates/coauthor-core/src/dto`) → `cargo test export_bindings` → generated files in
 `packages/contracts/src/generated` → `packages/contracts/src/index.ts` → typed command map in
 `apps/desktop/src/lib/api.ts` → browser mock in `apps/desktop/src/lib/mock/mock-backend.ts`.
 
@@ -312,7 +315,7 @@ Freebuff reads this file and `.agents/skills` directly.
   whole-word, and match-case rules, revision scopes, and linked-record filters; it is not
   semantic. Global record search is a separate read-only lookup over active structured records.
 - Import supports TXT, Markdown, and DOCX locally; one file becomes one chapter. Export supports
-  Markdown, TXT, and deterministic DOCX; `.wcparchive` export/import covers local portability.
+  Markdown, TXT, and deterministic DOCX; `.coauthorarchive` export/import covers local portability.
   PDF, EPUB, and multi-document import are not implemented.
 - Revision diff is paragraph-level and bounded; it is a comprehension aid, not a merge tool.
 - The browser preview mock is not a persistence guarantee. It exists for design work and tests.

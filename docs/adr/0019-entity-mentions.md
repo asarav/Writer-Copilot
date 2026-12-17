@@ -119,7 +119,7 @@ Schema version 9 adds:
   note, and timestamps;
 - `mention_candidates`: project, mention, entity, match kind (`name` or `alias`), and created time.
 
-Transport DTOs live in `crates/writer-core/src/dto/entity_mentions.rs` and are re-exported from
+Transport DTOs live in `crates/coauthor-core/src/dto/entity_mentions.rs` and are re-exported from
 `dto/mod.rs`. The mention table has a unique key on
 `(revision_id, block_index, char_start, char_end)`. This allows the same surface at different
 positions. The surface text is stored as found. Checks require

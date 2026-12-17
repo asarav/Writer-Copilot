@@ -10,7 +10,7 @@ import type {
   NarrativeFrame,
   NarrativeTimeline,
   Scene,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { command } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";

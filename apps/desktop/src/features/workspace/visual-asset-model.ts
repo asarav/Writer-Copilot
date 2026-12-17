@@ -4,7 +4,7 @@ import type {
   VisualAssetOrigin,
   VisualAssetPublicationStatus,
   VisualAssetType,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { formatClock, formatDate } from "@/lib/format";
 
 export const VISUAL_ASSET_TYPES: VisualAssetType[] = [

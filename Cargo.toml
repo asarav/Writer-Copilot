@@ -1,5 +1,5 @@
 [workspace]
-members = ["apps/desktop/src-tauri", "crates/writer-core"]
+members = ["apps/desktop/src-tauri", "crates/coauthor-core"]
 resolver = "2"
 
 [workspace.package]
@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.92"
-authors = ["Writer Copilot contributors"]
+authors = ["Coauthor contributors"]
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }

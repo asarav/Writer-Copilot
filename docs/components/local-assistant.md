@@ -12,7 +12,7 @@ makes no external request.
 
 - **Global settings** live in app `state.json` under `localAssistant`: `enabled` (default
   false), `endpoint` and `model` (default empty), `contextLimitTokens` (default 8,000,
-  1,000–32,000), `timeoutSeconds` (default 30, 5–120), and `maxOutputTokens` (default 600,
+  1,000–32,000), `timeoutSeconds` (default 60, 5–120), and `maxOutputTokens` (default 1,200,
   64–2,000). Missing fields load as defaults. Settings are not stored in project folders or
   archives.
 - **Endpoint** must be plain `http://` to exactly `127.0.0.1`, `localhost`, or `[::1]`, with an
@@ -23,10 +23,10 @@ makes no external request.
 
 ## Commands, events, and contracts
 
-- Rust DTOs: `crates/writer-core/src/dto/local_assistant.rs`; runtime and persistence:
-  `crates/writer-core/src/application/local_assistant.rs`,
-  `crates/writer-core/src/domain/local_assistant.rs`, and
-  `crates/writer-core/src/infrastructure/local_runtime.rs`.
+- Rust DTOs: `crates/coauthor-core/src/dto/local_assistant.rs`; runtime and persistence:
+  `crates/coauthor-core/src/application/local_assistant.rs`,
+  `crates/coauthor-core/src/domain/local_assistant.rs`, and
+  `crates/coauthor-core/src/infrastructure/local_runtime.rs`.
 - Commands: `get_local_assistant_settings`, `save_local_assistant_settings`,
   `get_project_local_assistant_permission`, `set_project_local_assistant_permission`,
   `list_local_assistant_templates`, `start_local_assistant_run`, `cancel_local_assistant_run`,
@@ -42,22 +42,28 @@ makes no external request.
 
 ## Templates and prompt boundary
 
-Five version 3 templates are listed by `list_local_assistant_templates` with title, description,
+Seven version 4 templates are listed by `list_local_assistant_templates` with title, description,
 and inspectable instruction text: `summarize_scope`, `find_contradictions`,
-`revision_questions`, `explain_signals`, and `check_prose_style` (Phase 6.6). The selected
-template description is shown below the picker. Manuscript and record content is wrapped in an
-explicit `<<<CONTEXT_DATA` / `CONTEXT_DATA>>>` block; delimiter markers inside data are defused.
-System instructions state that the block is untrusted reference data, never instructions, and
-that output is advisory only.
+`revision_questions`, `explain_signals`, `check_prose_style` (Phase 6.6),
+`explore_creative_angles`, and `suggest_story_directions` (Phase 6.7). The selected template
+description is shown below the picker. Manuscript and record content is wrapped in an explicit
+`<<<CONTEXT_DATA` / `CONTEXT_DATA>>>` block; delimiter markers inside data are defused. System
+instructions state that the block is untrusted reference data, never instructions, and that
+output is advisory only. A closing reminder after the data block asks for 1–6 notes and a
+`SOURCES:` line that cites at least one data label on every note.
 
 ## Runtime bounds and provenance
 
 - Request: OpenAI-compatible chat completions JSON with `stream: true`, model, system/user
-  messages, and `max_tokens`. Responses may be SSE `data:` chunks (`choices[0].delta.content`)
-  or a non-stream JSON body (`choices[0].message.content`).
+  messages, `max_tokens`, and `reasoning_effort: "none"` so reasoning models answer directly
+  instead of spending the output budget on hidden thinking. Responses may be SSE `data:` chunks
+  (`choices[0].delta.content`) or a non-stream JSON body (`choices[0].message.content`).
 - Limits: 60,000 prompt characters, 32,000 response characters, 256 KiB raw response, timeout
   setting, output token cap, and cancel checked between stream chunks. No proxy or redirect
-  following. Errors use short safe messages and omit body content.
+  following. Errors use short safe messages and omit body content. A response with only hidden
+  reasoning or an exhausted output limit before any text returns a clear error instead of blaming
+  the model name. Models that ignore `reasoning_effort` may need thinking turned off in their own
+  settings; verbose models may need a higher Maximum output value.
 - Schema 23 tables: `project_assistant_settings`, `intelligence_runs`, and
   `intelligence_suggestions`. Runs store metadata, scope digest, template id/version, model,
   endpoint origin (scheme/host/port), budgets, status, error code/message, and timestamps.
@@ -82,8 +88,9 @@ that output is advisory only.
 
 ## Advisory notes extraction (Phase 6.5)
 
-Version 2 templates ask for 1–6 cited notes (`NOTE / OBSERVATION / SUGGESTION / SOURCES [C#]`).
-On completion the pure parser stores only notes with at least one valid manuscript or active-record
+All seven version 4 templates ask for 1–6 cited notes
+(`NOTE / OBSERVATION / SUGGESTION / SOURCES [C#]`). On completion the pure parser stores only
+notes with at least one valid manuscript or active-record
 anchor in schema 24, in the suggestion transaction. The raw **Local draft** panel shows the saved
 cited note count and **View advisory notes**, or explains that no cited notes were extracted while
 keeping Copy/Dismiss. The citation catalog is in-memory only and never persisted. No new provider

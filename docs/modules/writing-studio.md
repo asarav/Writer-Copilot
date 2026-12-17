@@ -149,7 +149,7 @@ Do not load all chapter content into one giant editor document.
   results always open that read-only dialog. The toast back action and the dialog back action
   restore the query and filters; the manuscript is never changed by search.
 - Measured on a 130,000-word, 26-document, 1,300-block corpus: rebuild 120.3 ms, query median
-  66.3 ms, worst 72.0 ms. Repeat with `cargo test -p writer-core
+  66.3 ms, worst 72.0 ms. Repeat with `cargo test -p coauthor-core
 searches_130k_words_within_budget -- --ignored --nocapture`.
 
 ### Review queue
@@ -195,7 +195,7 @@ searches_130k_words_within_budget -- --ignored --nocapture`.
   (ADR 0034).
 - The file is written to a staging path and moved atomically into `exports/`. An audit event
   records the path, format, hash, counts, and revision IDs.
-- `.wcparchive` export/inspect/import is delivered by ADR 0034 with SHA-256 checksum validation,
+- `.coauthorarchive` export/inspect/import is delivered by ADR 0034 with SHA-256 checksum validation,
   staged migration with a pre-migration backup, no overwrite, and missing-file reconciliation.
 - PDF and EPUB remain deferred and tracked in the deferred register.
 

@@ -8,12 +8,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Clock3, Plus, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import type {
-  DocumentSummary,
-  FactReviewStatus,
-  NarrativeEvent,
-  Scene,
-} from "@writer-copilot/contracts";
+import type { DocumentSummary, FactReviewStatus, NarrativeEvent, Scene } from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { useSlashShortcut } from "@/lib/keyboard";

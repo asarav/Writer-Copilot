@@ -1,6 +1,6 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { CheckCircle2, CircleAlert, XCircle } from "lucide-react";
-import type { HealthStatus, ProjectHealth, ProjectSummary } from "@writer-copilot/contracts";
+import type { HealthStatus, ProjectHealth, ProjectSummary } from "@coauthor/contracts";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber, formatRelative, truncateMiddle } from "@/lib/format";
 import { EditorialBriefSection } from "@/features/workspace/editorial-brief-section";

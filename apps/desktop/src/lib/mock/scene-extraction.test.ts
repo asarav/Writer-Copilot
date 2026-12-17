@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ListSceneEventProposalsInput } from "@writer-copilot/contracts";
+import type { ListSceneEventProposalsInput } from "@coauthor/contracts";
 import {
   listMockProposals,
   resolveMockProposal,

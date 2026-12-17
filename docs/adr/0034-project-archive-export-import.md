@@ -14,9 +14,10 @@ project. Restoring older schemas must still use the normal backup and migration 
 
 ## Decision
 
-- **Format:** `.wcparchive` is a ZIP container. Root entries are `archive.json`, `project.json`,
-  `database.sqlite`, and referenced `documents/`, `imports/`, and `assets/` files.
-- **Integrity:** `archive.json` records format `writer-copilot-archive`, archive version 1,
+- **Format:** `.coauthorarchive` is a ZIP container. Root entries are `archive.json`, `project.json`,
+  `database.sqlite`, and referenced `documents/`, `imports/`, and `assets/` files. Legacy
+  `.wcparchive` files remain accepted on inspect/import.
+- **Integrity:** `archive.json` records format `coauthor-archive`, archive version 1,
   export time, app version, project identity, database schema version, and one entry per file
   with SHA-256 hash and byte size.
 - **Contents:** the archive copies the manifest, a SQLite `VACUUM INTO` backup, and every file
@@ -33,7 +34,8 @@ project. Restoring older schemas must still use the normal backup and migration 
   validation. Missing revision or import files block import. Missing visual asset files are
   reported as warnings and remain detectable by project health.
 - **Identity:** import restores a copy with the same project identity. Duplicate is a separate
-  lifecycle operation (ADR 0037).
+  lifecycle operation (ADR 0037). Legacy `writer-copilot-archive` manifests and
+  `writer-copilot-project` project manifests are accepted for compatibility.
 - **DOCX export:** reuse the existing ZIP and quick-xml stack to write a minimal deterministic
   Word document from committed revisions in reading order. Preserve headings, paragraphs,
   emphasis, lists, block quotes, and code blocks; report unsupported nodes as warnings. PDF and

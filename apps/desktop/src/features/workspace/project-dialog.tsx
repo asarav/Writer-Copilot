@@ -10,7 +10,7 @@ import type {
   NarrativeTimeline,
   ProjectSummary,
   TimelineKind,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";

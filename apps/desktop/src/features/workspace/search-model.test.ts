@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SearchGroup, SearchResultItem } from "@writer-copilot/contracts";
+import type { SearchGroup, SearchResultItem } from "@coauthor/contracts";
 import {
   buildSearchInput,
   defaultSearchState,

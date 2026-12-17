@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { DocumentContent, WorkspaceSnapshot } from "@writer-copilot/contracts";
+import type { DocumentContent, WorkspaceSnapshot } from "@coauthor/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { EditorialBriefSection } from "@/features/workspace/editorial-brief-section";
 import type { ReviewSection } from "@/features/workspace/workspace-navigation";
 
-const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
+const DEMO_PATH = "~/Documents/Coauthor/The Cartographer's Daughter";
 
 async function seedSignal() {
   const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;
@@ -89,7 +89,7 @@ describe("EditorialBriefSection", () => {
   it("shows empty guidance for a new project", async () => {
     await mockInvoke("close_project");
     await mockInvoke("create_project", {
-      input: { parentDirectory: "~/Documents/Writer Copilot", name: "Empty Brief" },
+      input: { parentDirectory: "~/Documents/Coauthor", name: "Empty Brief" },
     });
     const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;
     renderSection(workspace);

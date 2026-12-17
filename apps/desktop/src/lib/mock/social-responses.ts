@@ -6,7 +6,7 @@ import type {
   SocialResponse,
   SocialResponseStance,
   WorldRuleCertainty,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { IpcError } from "@/lib/errors";
 import {
   evidenceFromInput,

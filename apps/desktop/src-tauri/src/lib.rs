@@ -3,15 +3,15 @@ mod local_runs;
 
 use std::sync::Arc;
 
+use coauthor_core::application::ProjectService;
 use local_runs::LocalRunManager;
 use tauri::Manager;
 use tracing_subscriber::EnvFilter;
-use writer_core::application::ProjectService;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new("writer_copilot=info,writer_core=info"));
+        .unwrap_or_else(|_| EnvFilter::new("coauthor=info,coauthor_core=info"));
     let _ = tracing_subscriber::fmt()
         .with_env_filter(filter)
         .with_target(false)
@@ -21,6 +21,15 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let app_data_directory = app.path().app_data_dir()?;
+            if let Some(parent) = app_data_directory.parent() {
+                let legacy_app_data = parent.join("com.writercopilot.desktop");
+                if let Err(error) = coauthor_core::application::migrate_legacy_app_data_directory(
+                    &app_data_directory,
+                    &legacy_app_data,
+                ) {
+                    tracing::warn!(?error, "could not migrate legacy app data");
+                }
+            }
             let service = Arc::new(ProjectService::new(
                 app_data_directory,
                 env!("CARGO_PKG_VERSION"),
@@ -234,5 +243,5 @@ pub fn run() {
             commands::set_advisory_note_status,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Writer Copilot");
+        .expect("error while running Coauthor");
 }

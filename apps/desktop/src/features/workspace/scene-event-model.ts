@@ -1,4 +1,4 @@
-import type { FactReviewStatus, NarrativeOrder } from "@writer-copilot/contracts";
+import type { FactReviewStatus, NarrativeOrder } from "@coauthor/contracts";
 
 export const REVIEW_LABELS: Record<FactReviewStatus, string> = {
   unreviewed: "Unreviewed",

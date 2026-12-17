@@ -423,7 +423,7 @@ words), `repeated_opening` (three consecutive same-opening sentences), and `fill
 in the same read model, not stored as quality scores. Rescans replace open rows and keep
 terminal author decisions, marking signals whose revision or anchor changed as stale. No model
 provider or network call exists; ADR 0035 defines the provider boundary. Project archive
-(`.wcparchive`, DOCX export), record search, batch review, lifecycle operations, and chapter
+(`.coauthorarchive`, DOCX export), record search, batch review, lifecycle operations, and chapter
 split add no schema change beyond 22 and are documented in ADR 0034, ADR 0036, and ADR 0037.
 
 **Phase 6.3 local assistant (schema 23):** `project_assistant_settings` stores per-project

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider, type UseQueryResult } from "@tanstack/react-query";
-import type { StoryMap, WorkspaceSnapshot } from "@writer-copilot/contracts";
+import type { StoryMap, WorkspaceSnapshot } from "@coauthor/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { STORY_GRAPH_IDS } from "@/lib/mock/story-graph";
 import { ProjectDialog, type View } from "@/features/workspace/project-dialog";
@@ -71,7 +71,7 @@ async function openStoryTab(user: ReturnType<typeof userEvent.setup>) {
 beforeEach(async () => {
   localStorage.clear();
   await mockInvoke("open_project", {
-    path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+    path: "~/Documents/Coauthor/The Cartographer's Daughter",
   });
 });
 

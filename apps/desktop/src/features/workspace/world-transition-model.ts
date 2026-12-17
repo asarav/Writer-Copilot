@@ -4,7 +4,7 @@ import type {
   WorldTransitionCertainty,
   WorldTransitionDirectness,
   WorldTransitionTiming,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 
 export const WORLD_TRANSITION_TIMINGS: WorldTransitionTiming[] = ["immediate", "delayed"];
 

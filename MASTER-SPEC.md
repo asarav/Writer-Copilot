@@ -1,6 +1,6 @@
 # Master Product Specification
 
-**Product:** Fiction Writer's Creative Environment: Writer Copilot
+**Product:** Fiction Writer's Creative Environment: Coauthor
 **Status:** Baseline specification  
 **Audience:** Product owner, engineers, designers, AI coding agents, contributors  
 **Product posture:** Open-source, local-first, privacy-conscious, modular desktop application

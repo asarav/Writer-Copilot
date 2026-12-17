@@ -10,7 +10,7 @@ import type {
   EntityEvidence,
   FactReviewStatus,
   ListCanonReviewItemsInput,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 
 export interface CanonEvidenceEntry {
   id: string;

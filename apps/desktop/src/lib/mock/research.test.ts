@@ -8,7 +8,7 @@ import type {
   SaveResearchNoteInput,
   SaveResearchSourceInput,
   Scene,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 
 async function context() {
@@ -72,7 +72,7 @@ function noteInput(
 beforeEach(async () => {
   localStorage.clear();
   await mockInvoke("open_project", {
-    path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+    path: "~/Documents/Coauthor/The Cartographer's Daughter",
   });
 });
 

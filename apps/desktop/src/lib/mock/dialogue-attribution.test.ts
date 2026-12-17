@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ListDialogueAttributionsInput } from "@writer-copilot/contracts";
+import type { ListDialogueAttributionsInput } from "@coauthor/contracts";
 import {
   listMockDialogue,
   resolveMockDialogueAttribution,

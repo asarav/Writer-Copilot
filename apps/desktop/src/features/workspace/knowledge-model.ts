@@ -2,7 +2,7 @@ import type {
   CharacterKnowledgeAccuracy,
   CharacterKnowledgeStance,
   ReaderReveal,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 
 export const KNOWLEDGE_STANCES: CharacterKnowledgeStance[] = [
   "knows",

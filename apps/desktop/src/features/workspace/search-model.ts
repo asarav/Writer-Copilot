@@ -5,7 +5,7 @@ import type {
   SearchLinkedRecord,
   SearchResultItem,
   SearchRevisionScope,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 
 export const SEARCH_PAGE_LIMIT = 50;
 

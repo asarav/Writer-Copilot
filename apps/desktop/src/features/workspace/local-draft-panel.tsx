@@ -7,7 +7,7 @@ import type {
   LocalAssistantRunEvent,
   LocalAssistantSuggestion,
   LocalAssistantTemplateId,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import {
   command,
   queryKeys,

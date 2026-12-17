@@ -102,7 +102,7 @@ export function StartHereCard({
   projectId: string;
   documentCount: number;
 }) {
-  const storageKey = `writer-copilot:start-here-dismissed:${projectId}`;
+  const storageKey = `coauthor:start-here-dismissed:${projectId}`;
   const [dismissed, setDismissed] = useState(() => {
     try {
       return localStorage.getItem(storageKey) === "1";
@@ -133,8 +133,8 @@ export function StartHereCard({
             A local writing workspace
           </h3>
           <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-soft">
-            No AI runs by default. Writer Copilot keeps your manuscript and story records in local
-            files. Checks use fixed local rules, and nothing edits your manuscript automatically.
+            No AI runs by default. Coauthor keeps your manuscript and story records in local files.
+            Checks use fixed local rules, and nothing edits your manuscript automatically.
           </p>
         </div>
         {!dismissed ? (

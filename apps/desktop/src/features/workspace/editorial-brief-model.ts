@@ -1,4 +1,4 @@
-import type { EditorialBrief } from "@writer-copilot/contracts";
+import type { EditorialBrief } from "@coauthor/contracts";
 import type { ReviewSection } from "@/features/workspace/workspace-navigation";
 
 export interface EditorialBriefAction {

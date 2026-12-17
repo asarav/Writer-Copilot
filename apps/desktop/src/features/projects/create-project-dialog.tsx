@@ -103,8 +103,7 @@ export function CreateProjectDialog({
           <p className="eyebrow text-vermilion">New project</p>
           <DialogTitle>Give the work a name.</DialogTitle>
           <DialogDescription id="create-project-description">
-            Writer Copilot creates a folder for this project. Everything stays inside it, on your
-            machine.
+            Coauthor creates a folder for this project. Everything stays inside it, on your machine.
           </DialogDescription>
         </DialogHeader>
 

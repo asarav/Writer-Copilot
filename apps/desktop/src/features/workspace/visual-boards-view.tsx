@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Eye, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import type { VisualAsset, VisualBoard, VisualBoardItem } from "@writer-copilot/contracts";
+import type { VisualAsset, VisualBoard, VisualBoardItem } from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,7 @@ type BoardDialog =
 const itemButtonClass =
   "border border-transparent px-2 py-1 text-meta text-ink-soft hover:border-rule-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion disabled:cursor-not-allowed disabled:opacity-40";
 
-const SELECTED_BOARD_KEY = "writer-copilot.visuals-selected-board";
+const SELECTED_BOARD_KEY = "coauthor.visuals-selected-board";
 
 function readSelectedBoardId(): string | null {
   try {

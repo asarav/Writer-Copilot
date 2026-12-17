@@ -7,7 +7,7 @@ import type {
   RevisionSummary,
   SaveCharacterKnowledgeInput,
   SaveReaderRevealInput,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import {
   archiveMockCharacterKnowledge,
   archiveMockReaderReveal,
@@ -585,7 +585,7 @@ describe("mock backend knowledge commands", () => {
     localStorage.clear();
     const { mockInvoke } = await import("@/lib/mock/mock-backend");
     await mockInvoke("open_project", {
-      path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+      path: "~/Documents/Coauthor/The Cartographer's Daughter",
     });
     const entity = (await mockInvoke("create_entity", {
       input: { name: "Mara", kind: "character", description: null },

@@ -12,7 +12,7 @@ export const canonicalPaths = {
 };
 
 export const nestedAgents = [
-  "crates/writer-core/AGENTS.md",
+  "crates/coauthor-core/AGENTS.md",
   "apps/desktop/AGENTS.md",
   "apps/desktop/src-tauri/AGENTS.md",
   "packages/contracts/AGENTS.md",
@@ -156,7 +156,7 @@ export function buildGeneratedFiles() {
   }
 
   const instructions = [
-    ["crates/writer-core/AGENTS.md", "crates/**/*.rs"],
+    ["crates/coauthor-core/AGENTS.md", "crates/**/*.rs"],
     ["apps/desktop/src-tauri/AGENTS.md", "apps/desktop/src-tauri/**/*.rs"],
     ["apps/desktop/AGENTS.md", "apps/desktop/src/**/*.{ts,tsx}"],
     ["packages/contracts/AGENTS.md", "packages/contracts/**/*.ts"],

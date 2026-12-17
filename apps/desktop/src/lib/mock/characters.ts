@@ -10,7 +10,7 @@ import type {
   RevisionSummary,
   SaveCharacterProfileInput,
   SaveCharacterStateInput,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { IpcError } from "@/lib/errors";
 import {
   evidenceFromInput as characterEvidenceFromInput,

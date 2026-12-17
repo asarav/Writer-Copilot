@@ -11,7 +11,7 @@ import type {
   VisualAssetOrigin,
   VisualAssetPublicationStatus,
   VisualAssetType,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { IpcError } from "@/lib/errors";
 import { newId, now } from "@/lib/mock/records";
 import { VISUAL_SAMPLE_IMAGES } from "@/lib/visual-sample-images";

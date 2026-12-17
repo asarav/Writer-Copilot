@@ -29,10 +29,10 @@ Read the root [`AGENTS.md`](../../AGENTS.md) first.
 ## Verification
 
 ```sh
-pnpm --filter @writer-copilot/desktop typecheck
-pnpm --filter @writer-copilot/desktop test
-pnpm --filter @writer-copilot/desktop build
-pnpm --filter @writer-copilot/desktop test:e2e
+pnpm --filter @coauthor/desktop typecheck
+pnpm --filter @coauthor/desktop test
+pnpm --filter @coauthor/desktop build
+pnpm --filter @coauthor/desktop test:e2e
 pnpm exec eslint apps/desktop
 ```
 

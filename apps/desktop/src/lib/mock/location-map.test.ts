@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { LocationMap, LocationMapPlacement } from "@writer-copilot/contracts";
+import type { LocationMap, LocationMapPlacement } from "@coauthor/contracts";
 import { LOCATION_MAP_IDS } from "@/lib/mock/location-map";
 import { STORY_GRAPH_IDS } from "@/lib/mock/story-graph";
 
@@ -13,8 +13,8 @@ type StoredProject = {
 };
 type StoredState = { currentId: string | null; projects: StoredProject[] };
 
-const STORAGE_KEY = "writer-copilot.mock.v1";
-const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
+const STORAGE_KEY = "coauthor.mock.v1";
+const DEMO_PATH = "~/Documents/Coauthor/The Cartographer's Daughter";
 let invoke: Invoke;
 
 async function freshBackend(storage?: string) {

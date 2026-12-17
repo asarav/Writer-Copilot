@@ -28,7 +28,7 @@ import {
   Undo2,
 } from "lucide-react";
 import { toast } from "sonner";
-import type { DocumentContent } from "@writer-copilot/contracts";
+import type { DocumentContent } from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import {
   countWordsInDocument,

@@ -1,5 +1,5 @@
 import { Archive } from "lucide-react";
-import type { DocumentSummary } from "@writer-copilot/contracts";
+import type { DocumentSummary } from "@coauthor/contracts";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { AlertTriangle, Loader2 } from "lucide-react";
-import type { ContinuityFinding } from "@writer-copilot/contracts";
+import type { ContinuityFinding } from "@coauthor/contracts";
 import { command } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";

@@ -5,7 +5,7 @@ import type {
   EditorialBrief,
   EditorialChapterBrief,
   RevisionSummary,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { nodeText, parseEditorDocument } from "@/lib/editor-content";
 
 const READING_WORDS_PER_MINUTE = 200;

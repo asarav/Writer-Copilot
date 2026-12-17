@@ -13,7 +13,7 @@ import type {
   RevisionSummary,
   SaveCharacterKnowledgeInput,
   SaveReaderRevealInput,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { EMPTY_DOCUMENT_JSON } from "@/lib/editor-content";
 import { IpcError } from "@/lib/errors";
 import {

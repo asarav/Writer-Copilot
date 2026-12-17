@@ -8,11 +8,11 @@ import type {
   ProjectArchivePreview,
   SearchRecordsResult,
   SplitChapterResult,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 
 type Invoke = (command: string, args?: unknown) => Promise<unknown>;
 let invoke: Invoke;
-const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
+const DEMO_PATH = "~/Documents/Coauthor/The Cartographer's Daughter";
 
 async function freshBackend() {
   vi.resetModules();
@@ -29,12 +29,12 @@ describe("product gap mock parity", () => {
 
   it("exports and inspects project archives and accepts DOCX export", async () => {
     const exported = (await invoke("export_project_archive")) as ProjectArchiveExportResult;
-    expect(exported.path).toMatch(/\.wcparchive$/);
+    expect(exported.path).toMatch(/\.coauthorarchive$/);
     expect(exported.entryCount).toBeGreaterThan(3);
     const preview = (await invoke("inspect_project_archive", {
       path: exported.path,
     })) as ProjectArchivePreview;
-    expect(preview.format).toBe("writer-copilot-archive");
+    expect(preview.format).toBe("coauthor-archive");
     expect(preview.compatible).toBe(true);
     expect(preview.databaseSchemaVersion).toBe(27);
     const docx = (await invoke("export_project", {
@@ -47,18 +47,18 @@ describe("product gap mock parity", () => {
     await invoke("close_project");
     const imported = (await invoke("import_project_archive", {
       input: {
-        archivePath: "exports/imported-story.wcparchive",
-        destinationParent: "~/Documents/Writer Copilot/Restored",
+        archivePath: "exports/imported-story.coauthorarchive",
+        destinationParent: "~/Documents/Coauthor/Restored",
       },
     })) as { project: { name: string; path: string } };
     expect(imported.project.name).toBe("imported story");
-    expect(imported.project.path).toBe("~/Documents/Writer Copilot/Restored/imported story");
+    expect(imported.project.path).toBe("~/Documents/Coauthor/Restored/imported story");
     await invoke("close_project");
     await expect(
       invoke("import_project_archive", {
         input: {
-          archivePath: "exports/imported-story.wcparchive",
-          destinationParent: "~/Documents/Writer Copilot/Restored",
+          archivePath: "exports/imported-story.coauthorarchive",
+          destinationParent: "~/Documents/Coauthor/Restored",
         },
       }),
     ).rejects.toThrow(/already exists/);
@@ -68,8 +68,8 @@ describe("product gap mock parity", () => {
     await expect(
       invoke("import_project_archive", {
         input: {
-          archivePath: "exports/imported-story.wcparchive",
-          destinationParent: "~/Documents/Writer Copilot/Restored",
+          archivePath: "exports/imported-story.coauthorarchive",
+          destinationParent: "~/Documents/Coauthor/Restored",
         },
       }),
     ).rejects.toThrow(/Close the open project/);
@@ -278,12 +278,12 @@ describe("product gap mock parity", () => {
     expect(renamed.name).toBe("Renamed Mock");
     expect(renamed.path).toBe(workspace.project.path);
     const copy = (await invoke("duplicate_project", {
-      input: { name: "Mock Copy", parentDirectory: "~/Documents/Writer Copilot" },
+      input: { name: "Mock Copy", parentDirectory: "~/Documents/Coauthor" },
     })) as { id: string; path: string };
     expect(copy.id).not.toBe(workspace.project.id);
     await expect(
       invoke("duplicate_project", {
-        input: { name: "Mock Copy", parentDirectory: "~/Documents/Writer Copilot" },
+        input: { name: "Mock Copy", parentDirectory: "~/Documents/Coauthor" },
       }),
     ).rejects.toThrow();
 

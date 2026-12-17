@@ -17,7 +17,7 @@ entities, or build a graph visualization.
 
 ## Platform scope
 
-Writer Copilot is desktop-only for power-user writers. The relationship UI targets a desktop
+Coauthor is desktop-only for power-user writers. The relationship UI targets a desktop
 window. Mobile and phone-width layouts, touch-first or phone-specific UI, and mobile runtime
 support are out of scope and are not defects. A 760×900 check is a small desktop window check,
 not a mobile target.

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { StoryMap, WorkspaceSnapshot } from "@writer-copilot/contracts";
+import type { StoryMap, WorkspaceSnapshot } from "@coauthor/contracts";
 import { STORY_GRAPH_IDS } from "@/lib/mock/story-graph";
 
 type Invoke = (command: string, args?: unknown) => Promise<unknown>;
@@ -14,7 +14,7 @@ async function freshBackend() {
 
 async function openDemoProject(): Promise<WorkspaceSnapshot> {
   await invoke("open_project", {
-    path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+    path: "~/Documents/Coauthor/The Cartographer's Daughter",
   });
   return (await invoke("get_workspace")) as WorkspaceSnapshot;
 }

@@ -7,8 +7,8 @@ canon.
 
 ## Command and contracts
 
-- Rust command: `get_context_package` (`crates/writer-core/src/application/context_package.rs`).
-- DTOs in `crates/writer-core/src/dto/context_package.rs`: `ContextPackageInput`,
+- Rust command: `get_context_package` (`crates/coauthor-core/src/application/context_package.rs`).
+- DTOs in `crates/coauthor-core/src/dto/context_package.rs`: `ContextPackageInput`,
   `ContextSelectionInput`, `ContextSectionKind`, `ContextPackageSource`,
   `ContextPackageEntry`, `ContextPackageSection`, `ContextPackageExclusion`,
   `ContextScopeDocument`, `ContextPackageScope`, `ContextBudgetStatus`, and `ContextPackage`.

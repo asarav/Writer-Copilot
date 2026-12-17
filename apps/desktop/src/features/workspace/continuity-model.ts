@@ -5,7 +5,7 @@ import type {
   ContinuityStatus,
   ContinuityStatusFilter,
   ScanContinuityResult,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import type { SourceTarget } from "@/features/workspace/source-target";
 
 export type RuleFilter = "all" | ContinuityRule;

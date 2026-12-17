@@ -9,7 +9,7 @@ import type {
   ReviewQueueResponse,
   ReviewQueueStatus,
   SceneEventProposal,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 
 interface ReviewProject {
   documents: DocumentSummary[];

@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
-import type { EntitySummary, StoryMap } from "@writer-copilot/contracts";
+import type { EntitySummary, StoryMap } from "@coauthor/contracts";
 import { RotateCcw, Table2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {

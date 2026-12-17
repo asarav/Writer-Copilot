@@ -7,7 +7,7 @@
 
 ## Context
 
-Writer Copilot is deterministic and offline today. The product name and roadmap imply model
+Coauthor is deterministic and offline today. The product name and roadmap imply model
 assistance, but ADR 0007 (model/provider capability abstraction) is still open. The product
 needs useful editorial feedback now without hidden network calls, quality scores, or automatic
 manuscript edits.
@@ -27,7 +27,7 @@ manuscript edits.
 - **Surface.** Put **Editorial signals** inside the existing **Review** tab so the Project desk
   keeps ten tabs. Sources open through the existing source-jump path and return to the section.
 - **Provider boundary.** No model provider, API key, network call, or generative rewrite exists
-  in this phase. ADR 0007 remains open. Copy states that Writer Copilot is a local deterministic
+  in this phase. ADR 0007 remains open. Copy states that Coauthor is a local deterministic
   writing workspace and no AI runs by default. Future model features require ADR 0007, explicit
   consent, provenance, and citation-backed advisory output.
 

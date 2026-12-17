@@ -48,8 +48,8 @@ function compare(before, after) {
 
 const before = readGeneratedFiles();
 
-console.log("Exporting ts-rs bindings from writer-core…");
-const result = spawnSync("cargo", ["test", "-p", "writer-core", "export_bindings", "--quiet"], {
+console.log("Exporting ts-rs bindings from coauthor-core…");
+const result = spawnSync("cargo", ["test", "-p", "coauthor-core", "export_bindings", "--quiet"], {
   cwd: repositoryRoot,
   stdio: "inherit",
 });

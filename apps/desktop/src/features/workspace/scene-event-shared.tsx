@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Check, Clock3, Loader2, Sparkles, Users, XCircle } from "lucide-react";
-import type { FactReviewStatus } from "@writer-copilot/contracts";
+import type { FactReviewStatus } from "@coauthor/contracts";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {

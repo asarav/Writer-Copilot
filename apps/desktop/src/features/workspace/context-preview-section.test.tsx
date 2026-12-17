@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { DocumentContent, WorkspaceSnapshot } from "@writer-copilot/contracts";
+import type { DocumentContent, WorkspaceSnapshot } from "@coauthor/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { ContextPreviewSection } from "@/features/workspace/context-preview-section";
 
-const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
+const DEMO_PATH = "~/Documents/Coauthor/The Cartographer's Daughter";
 
 function renderSection(workspace: WorkspaceSnapshot) {
   const queryClient = new QueryClient({

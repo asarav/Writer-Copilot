@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import type { DialogueAttribution } from "@writer-copilot/contracts";
+import type { DialogueAttribution } from "@coauthor/contracts";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { DIALOGUE_STATUS_LABELS } from "@/features/workspace/dialogue-model";

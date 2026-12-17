@@ -4,7 +4,7 @@ import type {
   EntityEvidence,
   RevisionSummary,
   SaveWorldTransitionInput,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import type { KnowledgeEvidenceBuilder, MockKnowledgeEvidence } from "@/lib/mock/knowledge";
 import {
   archiveMockWorldTransition,

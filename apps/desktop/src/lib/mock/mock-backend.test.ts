@@ -18,7 +18,7 @@ async function freshBackend() {
 
 async function openDemoProject() {
   await invoke("open_project", {
-    path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+    path: "~/Documents/Coauthor/The Cartographer's Daughter",
   });
   const workspace = (await invoke("get_workspace")) as {
     documents: Array<{ id: string; title: string }>;
@@ -31,6 +31,20 @@ async function openDemoProject() {
 describe("mock backend", () => {
   beforeEach(async () => {
     await freshBackend();
+  });
+
+  it("migrates legacy browser preview state", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    localStorage.setItem(
+      "writer-copilot.mock.v1",
+      JSON.stringify({ version: 1, currentId: null, projects: [] }),
+    );
+    const module = await import("@/lib/mock/mock-backend");
+    const recents = (await module.mockInvoke("list_recent_projects")) as unknown[];
+    expect(recents).toEqual([]);
+    expect(localStorage.getItem("coauthor.mock.v1")).not.toBeNull();
+    expect(localStorage.getItem("writer-copilot.mock.v1")).toBeNull();
   });
 
   it("seeds a demo project and lists it as recent", async () => {
@@ -63,7 +77,7 @@ describe("mock backend", () => {
       invoke("create_project", {
         input: {
           name: "The Cartographer's Daughter",
-          parentDirectory: "~/Documents/Writer Copilot",
+          parentDirectory: "~/Documents/Coauthor",
         },
       }),
     ).rejects.toMatchObject({ code: "validation_error" });

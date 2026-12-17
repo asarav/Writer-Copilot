@@ -2,11 +2,10 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
 use crate::local_runs::LocalRunManager;
-use tauri::{Emitter, Manager, State};
-use writer_core::application::LocalRunFinish;
-use writer_core::application::ProjectService;
-use writer_core::domain::error::CoreResult;
-use writer_core::dto::{
+use coauthor_core::application::LocalRunFinish;
+use coauthor_core::application::ProjectService;
+use coauthor_core::domain::error::CoreResult;
+use coauthor_core::dto::{
     AddEntityAliasInput, AddVisualBoardItemInput, AdvisoryNote, AdvisoryNoteList, AppInfo,
     BatchResolveContinuityFindingsInput, BatchResolveReviewItemsInput, BatchReviewResult,
     BookSummary, CanonReviewItemList, CanonReviewSummary, CharacterKnowledge, CharacterProfile,
@@ -57,7 +56,8 @@ use writer_core::dto::{
     UpdateVisualBoardItemInput, UpdateWorldProfileInput, VisualAsset, VisualAssetContent,
     VisualBoard, WorkspaceSnapshot, WorldProfile, WorldRule, WorldRuleSuggestion, WorldTransition,
 };
-use writer_core::infrastructure::local_runtime::{LocalStreamOutcome, stream_local_draft};
+use coauthor_core::infrastructure::local_runtime::{LocalStreamOutcome, stream_local_draft};
+use tauri::{Emitter, Manager, State};
 
 async fn run<T, F>(service: State<'_, Arc<ProjectService>>, operation: F) -> CommandResult<T>
 where
@@ -86,7 +86,7 @@ pub fn default_project_parent(app: tauri::AppHandle) -> CommandResult<String> {
         .path()
         .document_dir()
         .map_err(|error| CommandError::new("path_error", error.to_string()))?;
-    Ok(documents.join("Writer Copilot").display().to_string())
+    Ok(documents.join("Coauthor").display().to_string())
 }
 
 #[tauri::command]
@@ -459,7 +459,7 @@ pub async fn archive_entity(
 pub async fn add_entity_alias(
     service: State<'_, Arc<ProjectService>>,
     input: AddEntityAliasInput,
-) -> CommandResult<writer_core::dto::EntityAlias> {
+) -> CommandResult<coauthor_core::dto::EntityAlias> {
     run(service, move |service| {
         service.with_session(|session| session.add_entity_alias(input))
     })

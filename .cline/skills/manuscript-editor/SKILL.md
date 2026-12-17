@@ -46,9 +46,9 @@ document switching.
 ## Verify
 
 ```sh
-cargo test -p writer-core manuscript
-pnpm --filter @writer-copilot/desktop test
-pnpm --filter @writer-copilot/desktop test:e2e
+cargo test -p coauthor-core manuscript
+pnpm --filter @coauthor/desktop test
+pnpm --filter @coauthor/desktop test:e2e
 ```
 
 Manually verify: type and wait for draft saved; reload and recover; commit; compare two

@@ -14,11 +14,7 @@ import {
   Plus,
   Search,
 } from "lucide-react";
-import type {
-  ArchivedDocumentSummary,
-  BookSummary,
-  DocumentSummary,
-} from "@writer-copilot/contracts";
+import type { ArchivedDocumentSummary, BookSummary, DocumentSummary } from "@coauthor/contracts";
 import { formatNumber } from "@/lib/format";
 import { modShortcut } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";

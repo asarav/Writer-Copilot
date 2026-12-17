@@ -8,7 +8,7 @@ import type {
   ContextPackage,
   ContextPackageEntry,
   LocalAssistantTemplateId,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 
 export const MOCK_ADVISORY_STATUSES: AdvisoryNoteStatus[] = ["open", "intentional", "dismissed"];
 

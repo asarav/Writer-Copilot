@@ -5,7 +5,7 @@ import type {
   ContinuityPassage,
   ContinuitySide,
   ContinuityStatus,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";

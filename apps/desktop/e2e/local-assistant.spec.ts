@@ -1,6 +1,6 @@
 import { expect, openDemo, test, type Locator, type Page } from "./support/fixtures";
 
-const STORAGE_KEY = "writer-copilot.mock.v1";
+const STORAGE_KEY = "coauthor.mock.v1";
 const ENDPOINT = "http://127.0.0.1:11434/v1/chat/completions";
 const MODEL = "qwen2.5:7b";
 
@@ -154,7 +154,7 @@ test("runs a streamed local draft, copies and dismisses it, and never inserts it
   const { externalRequests, pageErrors } = monitorErrors(page);
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.addInitScript(() => {
-    window.localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+    window.localStorage.setItem("coauthor.mock-stream-delay-ms", "0");
   });
   const { project, dialog } = await openSettingsFromOverview(page);
   await fillAssistantSettings(dialog, { allow: true });
@@ -191,7 +191,7 @@ test("turns a cited local draft into an advisory note and opens its source passa
   const { externalRequests, pageErrors } = monitorErrors(page);
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.addInitScript(() => {
-    window.localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+    window.localStorage.setItem("coauthor.mock-stream-delay-ms", "0");
   });
   const { project, dialog } = await openSettingsFromOverview(page);
   await fillAssistantSettings(dialog, { allow: true });
@@ -236,7 +236,7 @@ test("keeps advisory note decisions and cited excerpts visible without scrolling
 }) => {
   const { externalRequests, pageErrors } = monitorErrors(page);
   await page.addInitScript(() => {
-    window.localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+    window.localStorage.setItem("coauthor.mock-stream-delay-ms", "0");
   });
   const { project, dialog } = await openSettingsFromOverview(page);
   await fillAssistantSettings(dialog, { allow: true });
@@ -304,7 +304,7 @@ test("cancels a running local draft and records cancelled provenance", async ({ 
   await showContextPreview(project);
 
   await page.evaluate(() => {
-    window.localStorage.setItem("writer-copilot.mock-stream-delay-ms", "3000");
+    window.localStorage.setItem("coauthor.mock-stream-delay-ms", "3000");
   });
   await project.getByRole("button", { name: "Run local draft" }).click();
   await project.getByRole("button", { name: "Cancel" }).click();
@@ -320,7 +320,7 @@ test("cancels a running local draft and records cancelled provenance", async ({ 
 test("shows endpoint errors and digest changes with retry", async ({ page }) => {
   const { externalRequests, pageErrors } = monitorErrors(page);
   await page.addInitScript(() => {
-    window.localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+    window.localStorage.setItem("coauthor.mock-stream-delay-ms", "0");
   });
   const { project, dialog } = await openSettingsFromOverview(page);
   await fillAssistantSettings(dialog, { allow: true });
@@ -329,7 +329,7 @@ test("shows endpoint errors and digest changes with retry", async ({ page }) => 
   await showContextPreview(project);
 
   await page.evaluate(() => {
-    window.localStorage.setItem("writer-copilot.mock-local-assistant-fail", "1");
+    window.localStorage.setItem("coauthor.mock-local-assistant-fail", "1");
   });
   await project.getByRole("button", { name: "Run local draft" }).click();
   const endpointAlert = project.getByRole("alert");
@@ -345,7 +345,7 @@ test("shows endpoint errors and digest changes with retry", async ({ page }) => 
   ).toBeVisible();
 
   await page.evaluate(() => {
-    window.localStorage.setItem("writer-copilot.mock-local-assistant-digest-change", "1");
+    window.localStorage.setItem("coauthor.mock-local-assistant-digest-change", "1");
   });
   await project.getByRole("button", { name: "Run local draft" }).click();
   const digestAlert = project.getByRole("alert");

@@ -1,10 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type {
-  NarrativeEvent,
-  NarrativeStructure,
-  Scene,
-  VisualBoard,
-} from "@writer-copilot/contracts";
+import type { NarrativeEvent, NarrativeStructure, Scene, VisualBoard } from "@coauthor/contracts";
 import { BOARD_IDS, excerptFrom } from "@/lib/mock/boards";
 import { SAMPLE_IDS } from "@/lib/mock/assets";
 import { STORY_GRAPH_IDS } from "@/lib/mock/story-graph";
@@ -21,8 +16,8 @@ type StoredProject = {
 };
 type StoredState = { currentId: string | null; projects: StoredProject[] };
 
-const STORAGE_KEY = "writer-copilot.mock.v1";
-const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
+const STORAGE_KEY = "coauthor.mock.v1";
+const DEMO_PATH = "~/Documents/Coauthor/The Cartographer's Daughter";
 let invoke: Invoke;
 
 async function freshBackend(storage?: string) {

@@ -1,8 +1,70 @@
 # Worklog
 
-This is the chronological record of work on Writer Copilot. It is written so a different person,
+This is the chronological record of work on Coauthor. It is written so a different person,
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
+
+## 2026-12-17 — Local assistant default budgets
+
+- **Defaults:** raised the Local assistant default timeout from 30 to 60 seconds and the default
+  maximum output from 600 to 1,200 tokens in the Rust domain constants, mock defaults, and
+  tests; updated `docs/components/local-assistant.md` and `CHANGELOG.md`. Both remain
+  configurable (timeout 5–120 seconds, output 64–2,000 tokens).
+- **Commit scope:** this commit also includes the full Coauthor rename and the Ollama/Qwen
+  local assistant fixes that were in the working tree.
+- **Verification:** all five gates passed after the default change: `pnpm check` (626 Rust tests
+  passed, 1 ignored; 262 Vitest tests; 39 agent adapters), `pnpm contracts:check` (319 types
+  current), `pnpm build`, `pnpm test:e2e` (124 passed, 1 skipped), and `pnpm test:a11y` (38
+  passed). No temp files remain.
+
+## 2026-12-17 — Full rename to Coauthor
+
+- **Scope:** renamed the product, window title, docs, npm packages (`@coauthor/desktop`,
+  `@coauthor/contracts`), Rust crates (`coauthor-core`, `coauthor-desktop`), app identifier
+  (`com.coauthor.desktop`), default project folder (`Documents/Coauthor`), project/revision/
+  draft/archive formats, `.coauthorarchive` extension, lock file (`.coauthor.lock`), and browser
+  storage keys (`coauthor.*`). The GitHub remote and repository URL stay `asarav/Writer-Copilot`.
+- **Compatibility:** startup copies legacy `com.writercopilot.desktop` app data when the new
+  directory has no `state.json`; legacy `writer-copilot-project`, `writer-copilot-revision`,
+  `writer-copilot-recovery-draft`, and `writer-copilot-archive` formats plus `.wcparchive`
+  archives remain accepted; browser storage migrates `writer-copilot*` keys to `coauthor*`.
+- **Verification:** all five gates passed before the final commit: `pnpm check` (626 Rust tests
+  passed, 1 ignored; 262 Vitest tests; 39 agent adapters), `pnpm contracts:check` (319 types),
+  `pnpm build`, `pnpm test:e2e` (124 passed, 1 skipped), and `pnpm test:a11y` (38 passed). No temp
+  files remain.
+
+## 2026-12-17 — Local assistant Ollama/Qwen probe
+
+- **Probe:** ran a temporary Rust probe against the real loopback Ollama endpoint
+  `http://127.0.0.1:11434/v1/chat/completions` with a five-block chapter and the
+  `check_prose_style` version 4 template.
+- **Defects found:** `qwen3.5:9b` (thinking-capable) returned no visible draft after ~22s because
+  hidden reasoning consumed the 600-token output budget; `qwen2.5-coder:7b` returned five notes
+  with no `SOURCES:` lines, so advisory-note extraction saved zero notes.
+- **Fixes:** loopback requests now send `reasoning_effort: "none"`; the prompt adds a shared
+  closing reminder after the context block requiring `SOURCES:` on every note; the runtime
+  detects reasoning-only and output-limit-only responses and returns clear errors. Added Rust
+  regression tests, corrected the mock `summarize_scope` instructions, and updated the component
+  spec to list all seven version 4 templates.
+- **Real re-probe:** with fixes and the fixed prompt, `qwen3.5:9b` completed in ~21.2s (first
+  visible text ~7.0s) and extracted 3 cited notes at the default 600-token cap; its raw draft was
+  cut mid-citation. With 1,200 tokens and a 60s timeout it completed in ~28.2s and extracted 5
+  cited notes (caught the grammar error and repeated imagery; missed one cliché and gave some
+  generic suggestions). `qwen2.5-coder:7b` completed in ~9.5s and extracted 1 cited note, but
+  gave weaker coverage. Recommend 1,200 output tokens and 60s timeout for `qwen3.5:9b`.
+- **Current-tree creative probe:** a temporary Rust probe using the current prompt code and
+  `explore_creative_angles` with `qwen3.5:9b` at 1,200 output tokens / 60s timeout completed in
+  ~31.8s and extracted 6 cited notes (4,158 characters); the request ended with the shared
+  closing reminder and carried `reasoning_effort: "none"`. Temporary probe removed.
+- **Tests added/updated:** Rust `every_template_prompt_ends_with_citation_reminder` covers all
+  seven templates; `non_loopback_request_is_never_sent` binds a listener on `127.0.0.2` and
+  proves no request arrives; reasoning-only, output-limit-only, and empty invalid-model tests
+  assert distinct error messages; mock `summarize_scope` instructions now match Rust and the
+  mock template test checks the wording.
+- **Final verification:** all five gates passed with the changes uncommitted in the working
+  tree: `pnpm check` (622 Rust tests, 260 Vitest tests, 39 agent adapters), `pnpm contracts:check`
+  (319 types current), `pnpm build`, `pnpm test:e2e` (124 passed, 1 skipped), and
+  `pnpm test:a11y` (38 passed). No temp files remain; nothing was committed or pushed.
 
 ## 2026-12-17 — Phase 6.8 offline research workspace
 
@@ -662,7 +724,7 @@ boards.` with Retry and recovery after restoring state; a new project showed `No
   compact layouts (title and Library/Boards toggle on one row, description below; board action
   bar compacted; card badges after the title so previews appear sooner; selects in three
   columns at small widths). Selected board persists across Library/Boards switching and reload
-  via `sessionStorage` key `writer-copilot.visuals-selected-board`. Moving an item tries the
+  via `sessionStorage` key `coauthor.visuals-selected-board`. Moving an item tries the
   requested direction action, then the opposite enabled move action, then the card.
 - Tests: Rust visual boards service tests (17) and migration/database tests; 18 mock tests; 6
   `visual-boards.test.tsx` tests; 9 `visual-assets.test.tsx` tests; new Playwright
@@ -866,7 +928,7 @@ and focus returned after cancel.
 
 ### Verification
 
-- `pnpm --filter @writer-copilot/desktop exec vitest run src/features/workspace/project-dialog.test.tsx`:
+- `pnpm --filter @coauthor/desktop exec vitest run src/features/workspace/project-dialog.test.tsx`:
   passed.
 - `project-dialog-tabs.spec.ts` and `continuity.spec.ts` with one worker: **4 passed**.
 
@@ -913,7 +975,7 @@ and focus returned after cancel.
 
 - `pnpm format` and `pnpm agents:sync`: clean; 39 generated agent files current.
 - `pnpm check`: passed (format check, ESLint, cargo fmt/clippy, typecheck, Rust workspace tests,
-  web tests, agent validation). Rust `writer-core`: **432 passed, 0 failed, 1 ignored**; web:
+  web tests, agent validation). Rust `coauthor-core`: **432 passed, 0 failed, 1 ignored**; web:
   **31 files / 131 tests passed**.
 - `pnpm contracts:check`: current, **217 types**; `pnpm build`: passed.
 - `pnpm test:e2e`: **72 passed, 1 skipped** (130k perf baseline) across 73 tests.
@@ -1684,7 +1746,7 @@ Scenes & events drawer, the Proposals review queue, and the full documentation a
 
 - `pnpm check` passed: Prettier, ESLint, workspace clippy, TypeScript, 53 Vitest tests, and agent
   configuration validation.
-- `cargo test -p writer-core` passed 238 tests with 1 ignored. `cargo clippy -p writer-core
+- `cargo test -p coauthor-core` passed 238 tests with 1 ignored. `cargo clippy -p coauthor-core
 --all-targets -- -D warnings` passed. The Tauri crate checked.
 - Full Playwright run passed 35 tests with 1 skipped; the axe run passed 14 tests.
 - Browser matrix at 1440×1000, 1280×800, and 760×900: no horizontal overflow, drawer inside the
@@ -1757,7 +1819,7 @@ browser coverage, and documentation. Schema version 9.
 
 ### Verification
 
-- `cargo test -p writer-core`, clippy, desktop typecheck, desktop Vitest, `pnpm contracts:check`,
+- `cargo test -p coauthor-core`, clippy, desktop typecheck, desktop Vitest, `pnpm contracts:check`,
   and `git diff --check` passed before the slice commits.
 - `pnpm check` passed. Desktop build passed; main chunk 498.11 kB (gzip 144.61 kB).
 - `pnpm test:e2e`, `pnpm test:a11y`, and `pnpm contracts:check` passed.
@@ -1787,7 +1849,7 @@ browser coverage, and documentation. Schema version 9.
 
 ### Verification
 
-- `pnpm --filter @writer-copilot/desktop typecheck`: passed.
+- `pnpm --filter @coauthor/desktop typecheck`: passed.
 - Targeted Entities and Style profile Playwright tests: 3 passed.
 - Full browser and accessibility gates run before the checkpoint commit.
 
@@ -1979,8 +2041,8 @@ merge.
 tracked file changed.
 
 - Tree: `6fe5a41`, equal to `origin/main`; clean working tree.
-- `cargo test -p writer-core`: **181 passed, 0 failed, 1 ignored**.
-- `cargo clippy -p writer-core --all-targets -- -D warnings`: passed.
+- `cargo test -p coauthor-core`: **181 passed, 0 failed, 1 ignored**.
+- `cargo clippy -p coauthor-core --all-targets -- -D warnings`: passed.
 - `pnpm contracts:check`: current, 97 types.
 - Desktop Vitest: **46 passed** (7 files).
 - Desktop typecheck: passed.
@@ -2041,8 +2103,8 @@ character-level layers, and mobile layouts are not included.
 
 ### Verification at this checkpoint
 
-- `cargo test -p writer-core`: **181 passed, 0 failed, 1 ignored** (the opt-in 130k search baseline).
-- `cargo clippy -p writer-core --all-targets -- -D warnings`: passed.
+- `cargo test -p coauthor-core`: **181 passed, 0 failed, 1 ignored** (the opt-in 130k search baseline).
+- `cargo clippy -p coauthor-core --all-targets -- -D warnings`: passed.
 - `pnpm contracts:check`: current, 97 types.
 - Desktop Vitest: **46 passed** (7 files).
 - Typecheck: passed.
@@ -2051,7 +2113,7 @@ character-level layers, and mobile layouts are not included.
 - Visual checks at 1440×1000 and 760×900: inspected. The Style profile tab shows the heading, help
   text, audience, genres, fixed-value selects, voice notes, and the dialog footer at both sizes. The
   form scrolls inside the dialog.
-- `pnpm --filter @writer-copilot/desktop build`: passed. The main chunk is 576.69 kB, so Vite emits
+- `pnpm --filter @coauthor/desktop build`: passed. The main chunk is 576.69 kB, so Vite emits
   the existing 500 kB warning.
 - `pnpm check`: passed.
 - Tauri check: passed.
@@ -2068,8 +2130,8 @@ character-level layers, and mobile layouts are not included.
 file changed.
 
 - Tree: `16e0fa3`, equal to `origin/main`; clean working tree.
-- `cargo test -p writer-core`: **171 passed, 0 failed, 1 ignored**.
-- `cargo clippy -p writer-core --all-targets -- -D warnings`: passed.
+- `cargo test -p coauthor-core`: **171 passed, 0 failed, 1 ignored**.
+- `cargo clippy -p coauthor-core --all-targets -- -D warnings`: passed.
 - `pnpm contracts:check`: current, 92 types.
 - Desktop Vitest: **44 passed** (7 files).
 - Desktop typecheck: passed.
@@ -2117,8 +2179,8 @@ mobile layouts are not included.
 
 ### Verification at this checkpoint
 
-- `cargo test -p writer-core`: **171 passed, 0 failed, 1 ignored** (the opt-in 130k search baseline).
-- `cargo clippy -p writer-core --all-targets -- -D warnings`: passed.
+- `cargo test -p coauthor-core`: **171 passed, 0 failed, 1 ignored** (the opt-in 130k search baseline).
+- `cargo clippy -p coauthor-core --all-targets -- -D warnings`: passed.
 - `pnpm contracts:generate`: 92 types exported; `pnpm contracts:check`: current, 92 types.
 - Desktop Vitest: **44 passed**.
 - Typecheck: passed.
@@ -2126,7 +2188,7 @@ mobile layouts are not included.
 - `pnpm test:a11y`: **11 passed**.
 - Visual checks at 1440×1000 and 760×900: inspected. The profile metadata, summary, actions, and
   evidence fit; the 760 view stacks the entity list above the profile.
-- `pnpm --filter @writer-copilot/desktop build`: passed. The main chunk is 565.80 kB, so Vite emits
+- `pnpm --filter @coauthor/desktop build`: passed. The main chunk is 565.80 kB, so Vite emits
   the existing 500 kB warning.
 - `pnpm check`: passed (formatting, ESLint, clippy, typecheck, all tests, agent validation).
 - `git diff --check`: clean.
@@ -2188,8 +2250,8 @@ not included.
 
 ### Verification at this checkpoint
 
-- `cargo test -p writer-core`: **160 passed, 0 failed, 1 ignored** (the opt-in 130k search baseline).
-- `cargo clippy -p writer-core --all-targets -- -D warnings`: passed.
+- `cargo test -p coauthor-core`: **160 passed, 0 failed, 1 ignored** (the opt-in 130k search baseline).
+- `cargo clippy -p coauthor-core --all-targets -- -D warnings`: passed.
 - `pnpm contracts:generate`: 86 types exported; `pnpm contracts:check`: current, 86 types.
 - Desktop Vitest: **41 passed**.
 - Typecheck: passed.
@@ -2197,7 +2259,7 @@ not included.
 - `pnpm test:a11y`: **10 passed**.
 - Visual checks at 1440×1000 and 760×900: inspected. The drawer, lists, detail, and metadata fit;
   the 760 view stacks the list above the detail.
-- `pnpm --filter @writer-copilot/desktop build`: passed. The scenes and events drawer is lazy-loaded
+- `pnpm --filter @coauthor/desktop build`: passed. The scenes and events drawer is lazy-loaded
   at 46.39 kB. The main chunk is 547.03 kB, so Vite emits the existing 500 kB warning.
 - `pnpm check`: passed (formatting, ESLint, clippy, typecheck, all tests, agent validation).
 - `git diff --check`: clean.
@@ -2258,7 +2320,7 @@ Phase 2.2. No pull request or merge was made. The nightly gate was not polled.
 
 ### Verification at this checkpoint
 
-- `cargo test -p writer-core`: **139 passed, 0 failed, 1 ignored** (the opt-in 130k search baseline).
+- `cargo test -p coauthor-core`: **139 passed, 0 failed, 1 ignored** (the opt-in 130k search baseline).
 - `pnpm contracts:generate`: 72 types exported; `pnpm contracts:check`: current, 72 types.
 - Desktop Vitest: **38 passed**.
 - Typecheck: passed.
@@ -2266,7 +2328,7 @@ Phase 2.2. No pull request or merge was made. The nightly gate was not polled.
 - `pnpm test:a11y`: **9 passed**.
 - Visual checks at 1440×1000 and 760×900: inspected. The dialog, tabs, frame tree, timeline
   tree, and footer fit without clipping or horizontal overflow.
-- `pnpm --filter @writer-copilot/desktop build`: passed. The main chunk is 530.74 kB; Vite emits
+- `pnpm --filter @coauthor/desktop build`: passed. The main chunk is 530.74 kB; Vite emits
   the existing 500 kB warning.
 - `pnpm check`: passed (formatting, ESLint, clippy, typecheck, all tests, agent validation).
 - `git diff --check`: clean.
@@ -2349,16 +2411,16 @@ files are still uncommitted, along with the Phase 2.2 changes.
 
 ### Verification at this checkpoint
 
-- `cargo test -p writer-core`: **123 passed, 0 failed, 1 ignored** (the opt-in 130k search baseline).
-- `cargo clippy -p writer-core --all-targets -- -D warnings`: passed.
+- `cargo test -p coauthor-core`: **123 passed, 0 failed, 1 ignored** (the opt-in 130k search baseline).
+- `cargo clippy -p coauthor-core --all-targets -- -D warnings`: passed.
 - `pnpm contracts:generate`: 63 types exported; `pnpm contracts:check`: current, 63 types.
-- `pnpm --filter @writer-copilot/desktop test`: **34 passed**.
-- `pnpm --filter @writer-copilot/desktop typecheck`: passed.
+- `pnpm --filter @coauthor/desktop test`: **34 passed**.
+- `pnpm --filter @coauthor/desktop typecheck`: passed.
 - `pnpm test:e2e`: **19 passed, 1 skipped** (the opt-in 130k perf baseline). The new flows link two
   same-name entities, attach evidence, confirm, supersede, and show a stale relationship anchor
   after a new revision.
 - `pnpm test:a11y`: **8 passed**, including the relationship dialog and its Supersede confirmation.
-- `pnpm --filter @writer-copilot/desktop build`: passed. The main chunk is 505.88 kB and Vite now
+- `pnpm --filter @coauthor/desktop build`: passed. The main chunk is 505.88 kB and Vite now
   emits its >500 kB warning; the editor chunk stays 423.80 kB.
 - `pnpm check`: passed (format, lint, typecheck, Rust and web tests, and agent validation).
 - `git diff --check`: clean.
@@ -2438,15 +2500,15 @@ passed all four jobs. `Nightly UI` still has no runs and remains unverified.
 
 ### Verification at this checkpoint
 
-- `cargo test -p writer-core`: **107 passed, 0 failed, 1 ignored** (the 130k search baseline).
-- `pnpm --filter @writer-copilot/desktop test`: **32 passed** across editor content, find/replace,
+- `cargo test -p coauthor-core`: **107 passed, 0 failed, 1 ignored** (the 130k search baseline).
+- `pnpm --filter @coauthor/desktop test`: **32 passed** across editor content, find/replace,
   mock backend, home screen, and the entity drawer.
-- `pnpm --filter @writer-copilot/desktop test:e2e`: **16 passed, 1 skipped** (the opt-in 130k perf
+- `pnpm --filter @coauthor/desktop test:e2e`: **16 passed, 1 skipped** (the opt-in 130k perf
   baseline). The flows create two entities with the same name, share an alias, add and confirm a
   fact, attach evidence, open the source, and show a stale anchor after a new revision.
-- `pnpm --filter @writer-copilot/desktop test:a11y`: **7 passed**. This includes the entity drawer,
+- `pnpm --filter @coauthor/desktop test:a11y`: **7 passed**. This includes the entity drawer,
   its create dialog, and the Supersede confirmation.
-- `pnpm --filter @writer-copilot/desktop build`: passed; editor chunk 423.80 kB, no size warning.
+- `pnpm --filter @coauthor/desktop build`: passed; editor chunk 423.80 kB, no size warning.
 - `pnpm contracts:check`: current, 54 types.
 - `pnpm check`: passed (format, lint, typecheck, 107 Rust tests, 32 web tests, and agent
   validation).
@@ -2474,7 +2536,7 @@ passed all four jobs. `Nightly UI` still has no runs and remains unverified.
 - Editing a reviewed fact resets it to `unreviewed`; the audit event records the prior state.
 - The UI uses the minimum authoring path. Without extraction, a read-only panel would have no way
   to create data.
-- Writer Copilot is desktop-only. Mobile layouts, touch/phone UI, and mobile runtime support are
+- Coauthor is desktop-only. Mobile layouts, touch/phone UI, and mobile runtime support are
   out of scope. Small desktop-window checks remain required.
 
 ### Known limitations
@@ -2648,19 +2710,19 @@ switch on the dev build, not typing.
 
 ### Verification at this checkpoint
 
-- `cargo test -p writer-core`: **73 passed, 0 failed, 1 ignored** (the 130k search baseline).
+- `cargo test -p coauthor-core`: **73 passed, 0 failed, 1 ignored** (the 130k search baseline).
 - `cargo clippy --workspace --all-targets -- -D warnings`: clean.
-- `pnpm --filter @writer-copilot/desktop test`: **25 passed** across `editor-content`,
+- `pnpm --filter @coauthor/desktop test`: **25 passed** across `editor-content`,
   `find-replace`, `mock-backend`, and `HomeScreen`.
 - `pnpm test:e2e`: **12 passed** (existing flows plus find/replace, search jump, archive/restore,
   and import/export; five axe checks included).
 - `pnpm test:a11y`: **5 passed**; no automatically detectable WCAG 2 A/AA violations in the home
   screen, workspace, search dialog, import dialog, or history drawer.
-- `pnpm --filter @writer-copilot/desktop build`: passes; editor chunk 423 kB, no size warning.
+- `pnpm --filter @coauthor/desktop build`: passes; editor chunk 423 kB, no size warning.
 - `pnpm contracts:check`: current, 32 exported types.
 - `pnpm agents:check`: valid; 39 generated adapter files after `pnpm agents:sync`.
 - `pnpm check`: passes end to end after the final formatting and lint fixes.
-- Native search latency: `cargo test -p writer-core searches_130k_words_within_budget -- --ignored --nocapture` passes; 8.3 ms median.
+- Native search latency: `cargo test -p coauthor-core searches_130k_words_within_budget -- --ignored --nocapture` passes; 8.3 ms median.
 - CI run `49184243188`: **success** for `a3b2123`; all four jobs passed. Nightly has no run.
 - Performance: final five-run baseline above, including in-flight autosave typing (1.2 ms median,
   2.5 ms worst); results in `fixtures/generated/perf-summary.json`.
@@ -2734,7 +2796,7 @@ writing desk`). No release tag yet. `CHANGELOG.md` tracks unreleased changes.
 
 - Root scaffold: workspace `package.json`, `pnpm-workspace.yaml`, `Cargo.toml`, Rust toolchain
   pin (1.100.0), Node 22 pin, editor config, git attributes, dual licences.
-- Tauri 2 shell with identifier `com.writercopilot.desktop`, CSP, dialog capability, app icons.
+- Tauri 2 shell with identifier `com.coauthor.desktop`, CSP, dialog capability, app icons.
 - React 19 + TypeScript strict + Vite + Tailwind CSS v4 + Tiptap/ProseMirror frontend.
 - Local shadcn-style primitives (button, dialog, input, label), editorial theme, brand mark.
 - TanStack Query, Sonner toasts, typed IPC bridge, browser mock backend.
@@ -2753,7 +2815,7 @@ writing desk`). No release tag yet. `CHANGELOG.md` tracks unreleased changes.
 - Project manifest (`project.json`) with format, schema version, UUIDv7 project ID, paths,
   timestamps, required features.
 - Directory layout: database, documents, assets, exports, backups, imports.
-- Project lock (`.writer-copilot.lock`) with stale-owner diagnostics.
+- Project lock (`.coauthor.lock`) with stale-owner diagnostics.
 - Global recent-project store with duplicate-path checks and missing-project detection.
 - SQLite bootstrap using bundled `rusqlite`, WAL, foreign keys, `rusqlite_migration` v1 schema.
 - Pre-migration backup and stale staging cleanup.
@@ -2787,12 +2849,12 @@ writing desk`). No release tag yet. `CHANGELOG.md` tracks unreleased changes.
 
 ### Verification at this checkpoint
 
-- `cargo test -p writer-core`: **42 passed, 0 failed** (includes 22 ts-rs export tests).
+- `cargo test -p coauthor-core`: **42 passed, 0 failed** (includes 22 ts-rs export tests).
 - `cargo clippy --workspace --all-targets -- -D warnings`: clean.
-- `pnpm --filter @writer-copilot/desktop test`: **18 passed** across `editor-content`,
+- `pnpm --filter @coauthor/desktop test`: **18 passed** across `editor-content`,
   `mock-backend`, and `HomeScreen`.
-- `pnpm --filter @writer-copilot/desktop typecheck`: passes.
-- `pnpm --filter @writer-copilot/desktop build`: passes (Vite bundle warning about chunk size).
+- `pnpm --filter @coauthor/desktop typecheck`: passes.
+- `pnpm --filter @coauthor/desktop build`: passes (Vite bundle warning about chunk size).
 - `pnpm contracts:check`: passes for 22 exported types.
 - `pnpm agents:check`: passes; 39 generated adapter files are current.
 - `pnpm test:e2e`: **6 passed** (open/autosave/commit/history, snapshot restore, recovery across
@@ -2805,7 +2867,7 @@ writing desk`). No release tag yet. `CHANGELOG.md` tracks unreleased changes.
 
 ### Fixes found while running the full gates
 
-- Clippy let-chain and closure simplifications in `writer-core`.
+- Clippy let-chain and closure simplifications in `coauthor-core`.
 - Removed a duplicate Tiptap `Underline` extension; `StarterKit` already provides it.
 - Raised contrast for `ink-faint` text and cream labels on the ink sidebar so every checked
   surface meets WCAG AA.
@@ -2928,6 +2990,6 @@ writing desk`). No release tag yet. `CHANGELOG.md` tracks unreleased changes.
 
 - Verified the five persona walkthroughs in Chromium at 1440×1000 through the browser preview.
 - `pnpm check` passes.
-- `pnpm --filter @writer-copilot/desktop test:e2e e2e/app.spec.ts e2e/product-gaps.spec.ts --reporter=line` passes.
+- `pnpm --filter @coauthor/desktop test:e2e e2e/app.spec.ts e2e/product-gaps.spec.ts --reporter=line` passes.
 - Browser preview archive restore remains a labelled sample restore; real archive file I/O and
   migration are covered by Rust tests, not the browser preview.

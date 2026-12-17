@@ -8,7 +8,7 @@ import type {
   SaveResearchNoteInput,
   SaveResearchSourceInput,
   WorldRuleCertainty,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { IpcError } from "@/lib/errors";
 import { newId, now } from "@/lib/mock/records";
 

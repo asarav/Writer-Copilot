@@ -163,6 +163,6 @@ deferred work, handoff, README, AGENTS, spec index, CHANGELOG, and WORKLOG.
 
 ## Gates
 
-`cargo test -p writer-core`, clippy, `pnpm check`, `pnpm contracts:check`, desktop build,
+`cargo test -p coauthor-core`, clippy, `pnpm check`, `pnpm contracts:check`, desktop build,
 `pnpm test:e2e`, `pnpm test:a11y`, `git diff --check`, then push and confirm all five CI jobs.
 No pull request or merge.

@@ -18,7 +18,7 @@ project-managed files.
 
 - `rusqlite` 0.43 with the bundled SQLite build, WAL journaling, foreign keys enabled.
 - `rusqlite_migration` 2.9 with append-only SQL migrations under
-  `crates/writer-core/migrations/`.
+  `crates/coauthor-core/migrations/`.
 - A single write connection pattern through `r2d2`/`r2d2_sqlite`; reads may use the pool.
 - SQLite stores project metadata, books, documents, revision indexes, snapshots, and recoverable
   status. Revision JSON files are authoritative for manuscript content.

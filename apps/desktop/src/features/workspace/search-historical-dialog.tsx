@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, TriangleAlert } from "lucide-react";
-import type { SearchResultItem } from "@writer-copilot/contracts";
+import type { SearchResultItem } from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { nodeText, parseEditorDocument } from "@/lib/editor-content";
 import { errorMessage } from "@/lib/errors";

@@ -1,4 +1,4 @@
-import type { MeaningRecordKind, MeaningTargetKind } from "@writer-copilot/contracts";
+import type { MeaningRecordKind, MeaningTargetKind } from "@coauthor/contracts";
 
 export const MEANING_KINDS: MeaningRecordKind[] = [
   "theme",

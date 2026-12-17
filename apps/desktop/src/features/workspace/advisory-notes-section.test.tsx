@@ -7,9 +7,9 @@ import type {
   ContextPackage,
   ContextPackageInput,
   WorkspaceSnapshot,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 
-const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
+const DEMO_PATH = "~/Documents/Coauthor/The Cartographer's Daughter";
 
 type MockInvoke = (command: string, args?: unknown) => Promise<unknown>;
 type Subscribe = (listener: (event: { type: string }) => void) => () => void;
@@ -44,7 +44,7 @@ function baseInput(documentIds: string[]): ContextPackageInput {
 async function freshBackend() {
   vi.resetModules();
   localStorage.clear();
-  localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+  localStorage.setItem("coauthor.mock-stream-delay-ms", "0");
   const [backend, localAssistant, section] = await Promise.all([
     import("@/lib/mock/mock-backend"),
     import("@/lib/mock/local-assistant"),

@@ -11,7 +11,7 @@ import type {
   VisualBoardItemSize,
   VisualBoardItemType,
   VisualBoardKind,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { IpcError } from "@/lib/errors";
 import { SAMPLE_IDS, type MockVisualAsset, type MockVisualAssetContent } from "@/lib/mock/assets";
 import type { MockMeaningRecord } from "@/lib/mock/meaning";

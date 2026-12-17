@@ -1,5 +1,5 @@
 {
-  "name": "@writer-copilot/contracts",
+  "name": "@coauthor/contracts",
   "private": true,
   "version": "0.1.0",
   "type": "module",

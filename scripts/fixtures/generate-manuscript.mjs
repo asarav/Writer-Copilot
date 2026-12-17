@@ -145,7 +145,7 @@ for (let chapterIndex = 0; chapterIndex < chapterCount; chapterIndex += 1) {
 }
 
 const corpus = {
-  format: "writer-copilot-perf-corpus",
+  format: "coauthor-perf-corpus",
   version: 1,
   seed,
   targetWords,

@@ -8,7 +8,7 @@ import type {
   ResearchSource,
   ResearchSourceType,
   WorldRuleCertainty,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDate, formatNumber } from "@/lib/format";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LocationMap, LocationMapLocation, WorldProfile } from "@writer-copilot/contracts";
+import type { LocationMap, LocationMapLocation, WorldProfile } from "@coauthor/contracts";
 import {
   EMPTY_LOCATION_MAP_FILTERS,
   NO_REGION_VALUE,

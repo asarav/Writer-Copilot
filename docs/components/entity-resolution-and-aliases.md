@@ -6,7 +6,7 @@ Identify mentions that may refer to the same fictional entity while preserving a
 
 ## Platform scope
 
-Writer Copilot is a desktop application for power-user writers. This component is designed for a
+Coauthor is a desktop application for power-user writers. This component is designed for a
 desktop window. Mobile and phone-width layouts, touch-first or phone-specific UI, and mobile
 runtime support are out of scope and are not defects. A 760×900 check is a small desktop window
 check, not a mobile target. Dialogs and drawers must remain usable in a small desktop window.

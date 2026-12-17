@@ -9,11 +9,11 @@ import type {
   LocalAssistantSettings,
   LocalAssistantSuggestionList,
   WorkspaceSnapshot,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { LocalDraftPanel } from "@/features/workspace/local-draft-panel";
 
-const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
+const DEMO_PATH = "~/Documents/Coauthor/The Cartographer's Daughter";
 
 function baseInput(documentIds: string[]): ContextPackageInput {
   return {
@@ -80,7 +80,7 @@ async function enable(projectId: string) {
 
 beforeEach(async () => {
   localStorage.clear();
-  localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+  localStorage.setItem("coauthor.mock-stream-delay-ms", "0");
   await mockInvoke("open_project", { path: DEMO_PATH });
 });
 
@@ -189,7 +189,7 @@ describe("LocalDraftPanel", () => {
   });
 
   it("cancels a running draft and keeps cancelled provenance", async () => {
-    localStorage.setItem("writer-copilot.mock-stream-delay-ms", "1000");
+    localStorage.setItem("coauthor.mock-stream-delay-ms", "1000");
     const { workspace } = await setup();
     await enable(workspace.project.id);
     const user = userEvent.setup();
@@ -210,7 +210,7 @@ describe("LocalDraftPanel", () => {
   it("shows endpoint errors with retry and recovers on retry", async () => {
     const { workspace } = await setup();
     await enable(workspace.project.id);
-    localStorage.setItem("writer-copilot.mock-local-assistant-fail", "1");
+    localStorage.setItem("coauthor.mock-local-assistant-fail", "1");
     const user = userEvent.setup();
     await renderPanel();
     await user.click(await screen.findByRole("button", { name: "Run local draft" }));
@@ -231,7 +231,7 @@ describe("LocalDraftPanel", () => {
   it("rejects a changed scope digest and allows retry after refresh", async () => {
     const { workspace } = await setup();
     await enable(workspace.project.id);
-    localStorage.setItem("writer-copilot.mock-local-assistant-digest-change", "1");
+    localStorage.setItem("coauthor.mock-local-assistant-digest-change", "1");
     const user = userEvent.setup();
     await renderPanel();
     await user.click(await screen.findByRole("button", { name: "Run local draft" }));

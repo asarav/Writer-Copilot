@@ -19,7 +19,7 @@
     "noUncheckedSideEffectImports": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@writer-copilot/contracts": ["../../packages/contracts/src/index.ts"]
+      "@coauthor/contracts": ["../../packages/contracts/src/index.ts"]
     },
     "types": ["vitest/globals"]
   },

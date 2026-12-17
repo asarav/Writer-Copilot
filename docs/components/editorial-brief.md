@@ -6,9 +6,9 @@ edit the manuscript or canon.
 
 ## Command and contracts
 
-- Rust command: `get_editorial_brief` (`crates/writer-core/src/application/editorial_brief.rs`).
+- Rust command: `get_editorial_brief` (`crates/coauthor-core/src/application/editorial_brief.rs`).
 - DTOs: `EditorialBrief` and `EditorialChapterBrief` in
-  `crates/writer-core/src/dto/editorial_brief.rs`; generated bindings add two contract types.
+  `crates/coauthor-core/src/dto/editorial_brief.rs`; generated bindings add two contract types.
 - No new database table or migration. Schema stays 22; manifest schema stays 1.
 - The command is a pure read: it records no audit event and changes no files.
 

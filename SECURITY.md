@@ -20,7 +20,7 @@ before public disclosure.
 
 ## Threat model
 
-Writer Copilot is a local desktop application. The most important assets are:
+Coauthor is a local desktop application. The most important assets are:
 
 - manuscript text and revision history;
 - project metadata and file layout;

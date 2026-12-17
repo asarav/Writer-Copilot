@@ -1,5 +1,5 @@
 import { AlertTriangle, ExternalLink, X } from "lucide-react";
-import type { EntityEvidence } from "@writer-copilot/contracts";
+import type { EntityEvidence } from "@coauthor/contracts";
 import { Button } from "@/components/ui/button";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 

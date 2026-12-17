@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import type { LocationMapLocation } from "@writer-copilot/contracts";
+import type { LocationMapLocation } from "@coauthor/contracts";
 import { MapPin } from "lucide-react";
 import {
   layoutRegionLocations,

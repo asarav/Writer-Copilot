@@ -354,7 +354,7 @@ export function HomeScreen() {
 
         <footer className="mt-10 flex flex-col gap-3 border-t border-rule pt-5 text-meta text-ink-faint sm:flex-row sm:items-center sm:justify-between">
           <p className="font-mono tracking-wide">
-            WRITER COPILOT {appInfo.data?.version ?? "0.1.0"} · {appInfo.data?.platform ?? "local"}
+            COAUTHOR {appInfo.data?.version ?? "0.1.0"} · {appInfo.data?.platform ?? "local"}
           </p>
           <p className="eyebrow text-micro">Made for the long work</p>
         </footer>

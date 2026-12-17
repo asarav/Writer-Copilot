@@ -113,7 +113,7 @@ UI disables confirmation and the service rejects it.
 
 ## Domain matcher
 
-Add `crates/writer-core/src/domain/entity_mentions.rs`.
+Add `crates/coauthor-core/src/domain/entity_mentions.rs`.
 
 ### Values
 
@@ -173,7 +173,7 @@ The excerpt is stored with the mention. List queries do not read revision files.
 
 ## Scan service
 
-Add `crates/writer-core/src/application/entity_mentions.rs`.
+Add `crates/coauthor-core/src/application/entity_mentions.rs`.
 
 ### `scan_entity_mentions`
 
@@ -486,8 +486,8 @@ Keep each slice green before the next. Do not combine schema, service, and UI in
 
 ## Gates
 
-- `cargo test -p writer-core`
-- `cargo clippy -p writer-core --all-targets -- -D warnings`
+- `cargo test -p coauthor-core`
+- `cargo clippy -p coauthor-core --all-targets -- -D warnings`
 - `pnpm contracts:generate`
 - `pnpm contracts:check`
 - desktop Vitest and typecheck

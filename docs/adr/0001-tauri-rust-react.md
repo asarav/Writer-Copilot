@@ -6,7 +6,7 @@
 
 ## Context
 
-Writer Copilot is a desktop writing environment that must open quickly, work offline, keep the
+Coauthor is a desktop writing environment that must open quickly, work offline, keep the
 manuscript in user-owned folders, and remain distributable as an open-source application. The
 long-term product includes heavy text analysis, local indexing, and optional model integrations,
 so the boundary between UI and core matters more than short-term scaffolding speed.
@@ -15,11 +15,12 @@ so the boundary between UI and core matters more than short-term scaffolding spe
 
 Use Tauri 2 with a Rust core and a React 19 renderer.
 
-- `crates/writer-core` owns domain rules, persistence, and use cases. It does not depend on Tauri.
+- `crates/coauthor-core` owns domain rules, persistence, and use cases. It does not depend on Tauri.
 - `apps/desktop/src-tauri` is a thin desktop adapter: window, plugins, state, command translation.
 - `apps/desktop/src` is a React + TypeScript strict + Vite renderer. It never writes project files
   or SQLite directly.
-- The app identifier is `com.writercopilot.desktop`.
+- The app identifier is `com.coauthor.desktop`. It was renamed from `com.writercopilot.desktop`;
+  startup copies legacy app data when the new directory has no state yet.
 - Windows is the first runtime-supported target. Ubuntu CI and macOS build-only support are kept
   green; broader runtime support is a later milestone.
 

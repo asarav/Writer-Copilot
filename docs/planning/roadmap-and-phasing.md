@@ -280,4 +280,4 @@ unbuilt until their slices are approved.
 
 Do not postpone foundational data decisions merely because their user-facing feature is deferred. In particular, provenance, temporal frames, stable entity IDs, visual asset metadata, revision identity, and project portability must be designed early.
 
-Writer Copilot is desktop-only for power-user writers. Mobile layouts, mobile runtime support, and touch-first or phone-specific UI are out of scope across every phase.
+Coauthor is desktop-only for power-user writers. Mobile layouts, mobile runtime support, and touch-first or phone-specific UI are out of scope across every phase.

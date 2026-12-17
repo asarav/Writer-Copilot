@@ -8,7 +8,7 @@ export async function chooseProjectFolder(): Promise<string | null> {
   const selected = await open({
     directory: true,
     multiple: false,
-    title: "Open a Writer Copilot project",
+    title: "Open a Coauthor project",
   });
   return typeof selected === "string" ? selected : null;
 }
@@ -55,7 +55,7 @@ export async function chooseArchiveFile(): Promise<string | null> {
     multiple: false,
     directory: false,
     title: "Choose a project archive",
-    filters: [{ name: "Writer Copilot archive", extensions: ["wcparchive"] }],
+    filters: [{ name: "Coauthor archive", extensions: ["coauthorarchive", "wcparchive"] }],
   });
   return typeof selected === "string" ? selected : null;
 }

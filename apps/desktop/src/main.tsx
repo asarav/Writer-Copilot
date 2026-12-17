@@ -6,6 +6,9 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { App } from "./App";
+import { migrateLegacyStorage } from "@/lib/storage-migration";
+
+migrateLegacyStorage();
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -19,7 +22,7 @@ const queryClient = new QueryClient({
 
 const root = document.getElementById("root");
 if (!root) {
-  throw new Error("Writer Copilot could not find its root element.");
+  throw new Error("Coauthor could not find its root element.");
 }
 
 createRoot(root).render(

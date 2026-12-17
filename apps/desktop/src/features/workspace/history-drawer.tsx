@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
-import type { DocumentContent, RevisionSummary, SnapshotSummary } from "@writer-copilot/contracts";
+import type { DocumentContent, RevisionSummary, SnapshotSummary } from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { diffParagraphs, parseEditorDocument, textBlocks } from "@/lib/editor-content";
 import { errorMessage } from "@/lib/errors";

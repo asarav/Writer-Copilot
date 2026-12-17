@@ -28,7 +28,7 @@ test("scans cliché and repetition signals and runs the prose/style template int
 }) => {
   const { external, errors } = monitor(page);
   await page.addInitScript(() => {
-    window.localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+    window.localStorage.setItem("coauthor.mock-stream-delay-ms", "0");
   });
   await openDemo(page);
   const editor = page.locator(".tiptap");

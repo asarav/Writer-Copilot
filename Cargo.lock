@@ -391,6 +391,50 @@ dependencies = [
 ]
 
 [[package]]
+name = "coauthor-core"
+version = "0.1.0"
+dependencies = [
+ "assert_fs",
+ "base64 0.22.1",
+ "dunce",
+ "hex",
+ "insta",
+ "pretty_assertions",
+ "proptest",
+ "quick-xml 0.37.5",
+ "r2d2",
+ "r2d2_sqlite",
+ "rstest",
+ "rusqlite",
+ "rusqlite_migration",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.21",
+ "time",
+ "tracing",
+ "ts-rs",
+ "ureq",
+ "uuid",
+ "zip",
+]
+
+[[package]]
+name = "coauthor-desktop"
+version = "0.1.0"
+dependencies = [
+ "coauthor-core",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "combine"
 version = "4.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4709,50 +4753,6 @@ name = "writeable"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
-
-[[package]]
-name = "writer-copilot-desktop"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tracing",
- "tracing-subscriber",
- "writer-core",
-]
-
-[[package]]
-name = "writer-core"
-version = "0.1.0"
-dependencies = [
- "assert_fs",
- "base64 0.22.1",
- "dunce",
- "hex",
- "insta",
- "pretty_assertions",
- "proptest",
- "quick-xml 0.37.5",
- "r2d2",
- "r2d2_sqlite",
- "rstest",
- "rusqlite",
- "rusqlite_migration",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "thiserror 2.0.21",
- "time",
- "tracing",
- "ts-rs",
- "ureq",
- "uuid",
- "zip",
-]
 
 [[package]]
 name = "wry"

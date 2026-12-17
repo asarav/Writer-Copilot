@@ -1,4 +1,4 @@
-import type { FactReviewStatus, MeaningRecord } from "@writer-copilot/contracts";
+import type { FactReviewStatus, MeaningRecord } from "@coauthor/contracts";
 import { Archive, Check, Clock3, Link2, Pencil, Sparkles, XCircle } from "lucide-react";
 import { formatNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";

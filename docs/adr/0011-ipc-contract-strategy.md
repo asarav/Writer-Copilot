@@ -16,7 +16,7 @@ which can generate bindings and command wrappers, but the relevant releases were
 Use `ts-rs` 12 to export Rust DTOs to TypeScript, plus a hand-written typed command map in the
 renderer.
 
-- DTOs live in `crates/writer-core/src/dto/`, derive `TS`, use camelCase serde, and export to
+- DTOs live in `crates/coauthor-core/src/dto/`, derive `TS`, use camelCase serde, and export to
   `packages/contracts/src/generated/`.
 - `scripts/contracts/generate.mjs` runs the export tests, rewrites the contract barrel, and
   supports `--check` for CI.

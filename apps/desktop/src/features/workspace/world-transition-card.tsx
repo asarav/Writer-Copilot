@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Archive, Ban, Check, Clock3, Link2, Pencil, XCircle } from "lucide-react";
-import type { FactReviewStatus, WorldTransition } from "@writer-copilot/contracts";
+import type { FactReviewStatus, WorldTransition } from "@coauthor/contracts";
 import { formatDate, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

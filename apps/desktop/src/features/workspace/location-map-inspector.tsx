@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { EntityEvidence, LocationMap, LocationMapLocation } from "@writer-copilot/contracts";
+import type { EntityEvidence, LocationMap, LocationMapLocation } from "@coauthor/contracts";
 import { ExternalLink, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";

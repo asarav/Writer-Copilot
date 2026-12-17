@@ -2,11 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, Loader2, ScanSearch } from "lucide-react";
 import { toast } from "sonner";
-import type {
-  DialogueAttribution,
-  DialogueStatus,
-  DocumentSummary,
-} from "@writer-copilot/contracts";
+import type { DialogueAttribution, DialogueStatus, DocumentSummary } from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";

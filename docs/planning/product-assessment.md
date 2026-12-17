@@ -11,7 +11,7 @@
 - **Offline writing core:** projects are local folders, the manuscript uses append-only revision
   files, recovery drafts survive interruption, and editing, search, import/export, archive
   portability, deterministic checks, and the editorial brief work without AI or a network.
-- **Portability and data safety:** `.wcparchive` export/inspect/import covers SQLite state,
+- **Portability and data safety:** `.coauthorarchive` export/inspect/import covers SQLite state,
   revisions, imports, and assets with SHA-256 checks, staged migration backup, no overwrite, and
   missing-file reconciliation. DOCX export is deterministic from committed reading order.
 - **Provenance and evidence:** entities, relationships, profiles, scenes, events, knowledge,
@@ -68,7 +68,7 @@
    boundary and Phase 6.4 still needs a human license/privacy review and provider setup UX.
 2. **Publication Studio.** PDF and EPUB export, TOC/glossary/summary/synopsis/blurb generation,
    front/back matter, cover composition, and print preflight remain unimplemented. Export is
-   Markdown, TXT, DOCX, and `.wcparchive`.
+   Markdown, TXT, DOCX, and `.coauthorarchive`.
 3. **Navigation and learning curve.** The Project desk now has eleven tabs and dense domain terms
    (canon, rights, frame, evidence, continuity). Go to (including New chapter and Split current
    chapter), Start here, Terms, the brief, and the tab view picker help, but there is no guided

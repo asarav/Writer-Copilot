@@ -6,7 +6,7 @@ import type {
   RelationshipDirection,
   RelationshipReviewStatus,
   WorldProfileKind,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 
 export const KIND_LABELS: Record<EntityKind, string> = {
   character: "Character",

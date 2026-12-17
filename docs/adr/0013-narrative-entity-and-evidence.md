@@ -22,7 +22,7 @@ them as confirmed canon.
 
 ### Platform scope
 
-Phase 2.1 is a desktop feature. Writer Copilot targets desktop power-user writers. Mobile and
+Phase 2.1 is a desktop feature. Coauthor targets desktop power-user writers. Mobile and
 phone-width layouts, touch-first or phone-specific UI, and mobile runtime support are out of
 scope and are not defects. A 760×900 check is a small desktop window check, not a mobile target.
 

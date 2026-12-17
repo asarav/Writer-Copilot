@@ -7,9 +7,9 @@ import { expect, test as base, type Locator, type Page } from "@playwright/test"
 export const test = base.extend({
   page: async ({ page }, use) => {
     await page.addInitScript(() => {
-      if (!window.sessionStorage.getItem("writer-copilot.e2e")) {
+      if (!window.sessionStorage.getItem("coauthor.e2e")) {
         window.localStorage.clear();
-        window.sessionStorage.setItem("writer-copilot.e2e", "1");
+        window.sessionStorage.setItem("coauthor.e2e", "1");
       }
     });
     await use(page);

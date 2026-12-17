@@ -186,7 +186,7 @@ import type {
   WorldRule,
   WorldRuleSuggestion,
   WorldTransition,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { toIpcError } from "@/lib/errors";
 
 export const isDesktop = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;

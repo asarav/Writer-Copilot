@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { DocumentSummary } from "@writer-copilot/contracts";
+import type { DocumentSummary } from "@coauthor/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { ResearchView } from "@/features/workspace/research-view";
 
@@ -31,7 +31,7 @@ function renderResearch(documents: DocumentSummary[]) {
 beforeEach(async () => {
   localStorage.clear();
   await mockInvoke("open_project", {
-    path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+    path: "~/Documents/Coauthor/The Cartographer's Daughter",
   });
 });
 

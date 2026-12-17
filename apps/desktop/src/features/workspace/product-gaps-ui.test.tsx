@@ -8,7 +8,7 @@ import type {
   ProjectSummary,
   RecordSearchResult,
   SearchRecordsResult,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { GoToPalette } from "@/features/workspace/go-to-palette";
 import { StartHereCard } from "@/features/workspace/start-here-card";
 import { EditorialSignalsSection } from "@/features/workspace/editorial-signals-section";
@@ -91,7 +91,7 @@ describe("product gap UI", () => {
   it("scans, opens source, marks intentional, and dismisses editorial signals", async () => {
     localStorage.clear();
     await mockInvoke("open_project", {
-      path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+      path: "~/Documents/Coauthor/The Cartographer's Daughter",
     });
     const workspace = (await mockInvoke("get_workspace")) as {
       documents: Array<{ id: string }>;
@@ -146,7 +146,7 @@ describe("product gap UI", () => {
 
   it("exports and restores a project archive after closing the open project", async () => {
     await mockInvoke("open_project", {
-      path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+      path: "~/Documents/Coauthor/The Cartographer's Daughter",
     });
     const user = userEvent.setup();
     render(
@@ -160,7 +160,7 @@ describe("product gap UI", () => {
     const dialog = screen.getByRole("dialog", { name: "Import a project archive" });
     await user.type(
       within(dialog).getByLabelText("Archive file"),
-      "exports/restored-book.wcparchive",
+      "exports/restored-book.coauthorarchive",
     );
     await user.click(within(dialog).getByRole("button", { name: "Check archive" }));
     expect(await within(dialog).findByText("restored book")).toBeInTheDocument();
@@ -175,7 +175,7 @@ describe("product gap UI", () => {
 
   it("uses a sample archive in the browser preview without typing a path", async () => {
     await mockInvoke("open_project", {
-      path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+      path: "~/Documents/Coauthor/The Cartographer's Daughter",
     });
     const user = userEvent.setup();
     render(
@@ -188,13 +188,13 @@ describe("product gap UI", () => {
     await user.click(within(dialog).getByRole("button", { name: "Use sample archive" }));
     expect(await within(dialog).findByText("sample project")).toBeInTheDocument();
     expect(within(dialog).getByLabelText("Archive file")).toHaveValue(
-      "exports/sample-project.wcparchive",
+      "exports/sample-project.coauthorarchive",
     );
   });
 
   it("disables duplicate actions until the name and destination folder are present", async () => {
     await mockInvoke("open_project", {
-      path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+      path: "~/Documents/Coauthor/The Cartographer's Daughter",
     });
     const project = (await mockInvoke("current_project")) as ProjectSummary;
     const user = userEvent.setup();
@@ -219,7 +219,7 @@ describe("product gap UI", () => {
 
   it("renames a project from lifecycle actions without changing its folder", async () => {
     await mockInvoke("open_project", {
-      path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+      path: "~/Documents/Coauthor/The Cartographer's Daughter",
     });
     const project = (await mockInvoke("current_project")) as ProjectSummary;
     const user = userEvent.setup();
@@ -242,7 +242,7 @@ describe("product gap UI", () => {
 
   it("prefills a split title and explains why an empty title cannot be submitted", async () => {
     await mockInvoke("open_project", {
-      path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+      path: "~/Documents/Coauthor/The Cartographer's Daughter",
     });
     const workspace = (await mockInvoke("get_workspace")) as {
       documents: DocumentSummary[];

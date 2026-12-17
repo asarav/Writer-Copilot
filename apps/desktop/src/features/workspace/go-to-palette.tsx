@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { CornerDownLeft, Loader2, Search } from "lucide-react";
-import type { RecordSearchResult, SearchRecordsResult } from "@writer-copilot/contracts";
+import type { RecordSearchResult, SearchRecordsResult } from "@coauthor/contracts";
 import {
   Dialog,
   DialogContent,

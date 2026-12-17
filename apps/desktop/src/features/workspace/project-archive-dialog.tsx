@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, Download, FolderOpen, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
-import type { ProjectArchiveImportResult, ProjectArchivePreview } from "@writer-copilot/contracts";
+import type { ProjectArchiveImportResult, ProjectArchivePreview } from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { chooseArchiveFile, chooseParentFolder, isDesktop } from "@/lib/platform";
@@ -112,7 +112,7 @@ export function ProjectArchiveImportDialog({
       }
       return;
     }
-    const sample = "exports/sample-project.wcparchive";
+    const sample = "exports/sample-project.coauthorarchive";
     setArchivePath(sample);
     setPreview(null);
     inspect.mutate(sample);
@@ -144,7 +144,7 @@ export function ProjectArchiveImportDialog({
           <p className="eyebrow text-vermilion">Restore from a file</p>
           <DialogTitle>Import a project archive</DialogTitle>
           <DialogDescription id="archive-import-description">
-            A .wcparchive contains the project database, revision files, preserved imports, and
+            A .coauthorarchive contains the project database, revision files, preserved imports, and
             visual assets. Import validates every checksum, upgrades older schemas with a backup,
             and never overwrites an existing folder. If another project is open, it closes first.
           </DialogDescription>
@@ -164,7 +164,7 @@ export function ProjectArchiveImportDialog({
                   setPreview(null);
                   setError(null);
                 }}
-                placeholder="exports/my-novel.wcparchive"
+                placeholder="exports/my-novel.coauthorarchive"
                 className="min-w-0 flex-1 font-mono text-sm"
               />
               <Button
@@ -250,7 +250,7 @@ export function ProjectArchiveImportDialog({
             </p>
             {!preview.compatible ? (
               <p className="mt-3 border-l-2 border-vermilion bg-vermilion/[0.05] px-3 py-2 text-sm text-vermilion-deep">
-                This archive needs a newer version of Writer Copilot.
+                This archive needs a newer version of Coauthor.
               </p>
             ) : null}
             {preview.missingRequiredFiles.length > 0 ? (
@@ -333,7 +333,7 @@ export function ProjectArchiveActions() {
         Project archive
       </h3>
       <p className="mt-1.5 max-w-xl text-[0.8rem] leading-relaxed text-ink-soft">
-        Export a portable .wcparchive with the database, revisions, imports, and visual assets.
+        Export a portable .coauthorarchive with the database, revisions, imports, and visual assets.
         Import it into an empty folder later. Checksums and missing-file checks run locally.
       </p>
       <div className="mt-4 flex flex-wrap gap-2">

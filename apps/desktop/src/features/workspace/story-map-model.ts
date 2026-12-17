@@ -7,7 +7,7 @@ import type {
   NarrativeOrder,
   Scene,
   StoryMap,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { FRAME_LABELS, KIND_LABELS, REVIEW_LABELS } from "@/features/workspace/entity-model";
 
 export type StoryMapSection = "graph" | "timeline" | "structure" | "map";

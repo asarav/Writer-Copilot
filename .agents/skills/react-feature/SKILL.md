@@ -1,6 +1,6 @@
 ---
 name: react-feature
-description: Build or refine a React interface in the Writer Copilot visual language, with accessible dialogs, editor shell behavior, and typed IPC state.
+description: Build or refine a React interface in the Coauthor visual language, with accessible dialogs, editor shell behavior, and typed IPC state.
 ---
 
 # React feature
@@ -44,10 +44,10 @@ Use for screens, dialogs, drawers, navigation, empty states, and interaction pol
 ## Verify
 
 ```sh
-pnpm --filter @writer-copilot/desktop typecheck
-pnpm --filter @writer-copilot/desktop test
-pnpm --filter @writer-copilot/desktop build
-pnpm --filter @writer-copilot/desktop test:a11y
+pnpm --filter @coauthor/desktop typecheck
+pnpm --filter @coauthor/desktop test
+pnpm --filter @coauthor/desktop build
+pnpm --filter @coauthor/desktop test:a11y
 ```
 
 Take a screenshot of the affected screen before declaring visual work done.

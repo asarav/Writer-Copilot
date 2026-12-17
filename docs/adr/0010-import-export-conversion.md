@@ -14,7 +14,7 @@ in this milestone.
 
 ## Decision
 
-- **Local conversion only.** TXT and Markdown are read and written in `writer-core`. DOCX is
+- **Local conversion only.** TXT and Markdown are read and written in `coauthor-core`. DOCX is
   read locally from the ZIP container's `word/document.xml`; no external process, network call,
   or cloud service is used.
 - **Formats in M3.** Import: TXT, Markdown, DOCX. Export: Markdown and plain text. DOCX export

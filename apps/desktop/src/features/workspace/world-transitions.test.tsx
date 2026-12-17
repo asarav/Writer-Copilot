@@ -7,7 +7,7 @@ import type {
   EntitySummary,
   NarrativeEvent,
   WorkspaceSnapshot,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 import { modShortcut } from "@/lib/shortcuts";
 import { EntitiesDrawer } from "@/features/workspace/entities-drawer";
@@ -18,7 +18,7 @@ import {
 import { ScenesAndEventsDrawer } from "@/features/workspace/scenes-and-events-drawer";
 import type { SourceOpenHandler } from "@/features/workspace/source-target";
 
-const DEMO_PATH = "~/Documents/Writer Copilot/The Cartographer's Daughter";
+const DEMO_PATH = "~/Documents/Coauthor/The Cartographer's Daughter";
 
 function makeClient() {
   return new QueryClient({

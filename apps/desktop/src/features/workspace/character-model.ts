@@ -1,4 +1,4 @@
-import type { CharacterProfile, CharacterStateKind } from "@writer-copilot/contracts";
+import type { CharacterProfile, CharacterStateKind } from "@coauthor/contracts";
 
 export const CHARACTER_STATE_KINDS: CharacterStateKind[] = [
   "emotional",

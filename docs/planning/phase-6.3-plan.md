@@ -33,7 +33,7 @@ cancellation, provenance, and untrusted draft display. External providers stay o
 
 ## Schema 23
 
-Migration `crates/writer-core/migrations/0023_local_assistant.sql`, manifest schema 1:
+Migration `crates/coauthor-core/migrations/0023_local_assistant.sql`, manifest schema 1:
 
 - `project_assistant_settings(project_id PRIMARY KEY, allow_local_assistant INTEGER NOT NULL
 DEFAULT 0 CHECK IN (0,1), updated_at TEXT NOT NULL)`.
@@ -52,7 +52,7 @@ CHECK IN ('ready','dismissed') DEFAULT 'ready', created_at, dismissed_at, FOREIG
 
 ## Core runtime and templates
 
-- New DTOs live in `crates/writer-core/src/dto/local_assistant.rs`.
+- New DTOs live in `crates/coauthor-core/src/dto/local_assistant.rs`.
 - Settings and permission commands:
   - `get_local_assistant_settings` → `LocalAssistantSettings`
   - `save_local_assistant_settings` (`settings`) → validated `LocalAssistantSettings`

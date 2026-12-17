@@ -5,7 +5,7 @@ import type {
   SaveWorldRuleInput,
   WorldRule,
   WorldRuleSuggestion,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { mockInvoke } from "@/lib/mock/mock-backend";
 
 async function context() {
@@ -42,7 +42,7 @@ function ruleInput(
 beforeEach(async () => {
   localStorage.clear();
   await mockInvoke("open_project", {
-    path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+    path: "~/Documents/Coauthor/The Cartographer's Daughter",
   });
 });
 

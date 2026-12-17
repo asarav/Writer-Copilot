@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { StoryMap } from "@writer-copilot/contracts";
+import type { StoryMap } from "@coauthor/contracts";
 import { CalendarClock, Loader2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/errors";

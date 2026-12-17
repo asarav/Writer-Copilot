@@ -1,4 +1,4 @@
-import type { DialogueStatus } from "@writer-copilot/contracts";
+import type { DialogueStatus } from "@coauthor/contracts";
 
 export const DIALOGUE_STATUS_LABELS: Record<DialogueStatus, string> = {
   unattributed: "Unattributed",

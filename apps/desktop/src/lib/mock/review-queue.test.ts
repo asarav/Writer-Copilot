@@ -4,7 +4,7 @@ import type {
   EntityMention,
   ReviewQueueResponse,
   SceneEventProposal,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 
 type Invoke = (command: string, args?: unknown) => Promise<unknown>;
 
@@ -30,7 +30,7 @@ async function freshBackend() {
 
 async function seed() {
   await invoke("open_project", {
-    path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+    path: "~/Documents/Coauthor/The Cartographer's Daughter",
   });
   const workspace = (await invoke("get_workspace")) as {
     documents: Array<{ id: string }>;
@@ -153,7 +153,7 @@ describe("mock review queue", () => {
   it("maps ambiguous records and keeps them in needs review", async () => {
     await freshBackend();
     await invoke("open_project", {
-      path: "~/Documents/Writer Copilot/The Cartographer's Daughter",
+      path: "~/Documents/Coauthor/The Cartographer's Daughter",
     });
     const workspace = (await invoke("get_workspace")) as {
       documents: Array<{ id: string }>;

@@ -1,6 +1,6 @@
-# Contributing to Writer Copilot
+# Contributing to Coauthor
 
-Writer Copilot is a local-first writing environment. Contributions are welcome from people and
+Coauthor is a local-first writing environment. Contributions are welcome from people and
 from AI-assisted workflows, provided the result is understandable, tested, and respectful of the
 writer's data.
 
@@ -49,7 +49,7 @@ Rust and Vitest tests, and agent configuration validation.
 
 ## Code expectations
 
-- Rust: edition 2024, `rustfmt`, clippy clean. No Tauri types in `writer-core`. Parameterized SQL
+- Rust: edition 2024, `rustfmt`, clippy clean. No Tauri types in `coauthor-core`. Parameterized SQL
   only. Atomic writes. Migrations are append-only.
 - TypeScript: strict mode, no `any` unless justified, `@/` imports, TanStack Query for server
   state. Components do not call `invoke` directly.

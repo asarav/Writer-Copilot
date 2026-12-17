@@ -2,7 +2,7 @@
 
 ## Commands
 
-- `export_project_archive` writes a `.wcparchive` into `exports/` and returns path, entry count,
+- `export_project_archive` writes a `.coauthorarchive` into `exports/` and returns path, entry count,
   byte total, and missing-file errors.
 - `inspect_project_archive` validates checksums without changing the archive and returns project
   name/identity, schema version, counts, compatibility, and missing asset/required-file reports.
@@ -16,7 +16,10 @@
 `database.sqlite`, and referenced revision, import, and visual asset files. Locks, recovery
 drafts, backups, exports, and caches are excluded. Import rejects absolute paths, traversal,
 symlinks, duplicate entries, oversized archives, bad checksums, and missing revision/import
-files. Missing visual asset files are warnings and project health reports them by path.
+files. Missing visual asset files are warnings and project health reports them by path. Legacy
+`.wcparchive` archives with `writer-copilot-archive` and legacy `writer-copilot-project`
+manifests remain inspectable and importable; new exports use `.coauthorarchive` and
+`coauthor-archive`.
 
 ## DOCX export
 

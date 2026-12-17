@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { ArrowUpRight, Loader2 } from "lucide-react";
-import type { SearchGroup, SearchResultItem } from "@writer-copilot/contracts";
+import type { SearchGroup, SearchResultItem } from "@coauthor/contracts";
 import { cn } from "@/lib/utils";
 import {
   LINKED_RECORD_LABELS,

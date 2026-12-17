@@ -20,7 +20,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error("Writer Copilot render error", error, info.componentStack);
+    console.error("Coauthor render error", error, info.componentStack);
   }
 
   render() {

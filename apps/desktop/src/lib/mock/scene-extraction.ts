@@ -12,7 +12,7 @@ import type {
   SceneEventProposalKind,
   SceneEventProposalList,
   ScanSceneEventProposalsResult,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { IpcError } from "@/lib/errors";
 
 const MAX_EXCERPT = 500;

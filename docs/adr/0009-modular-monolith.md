@@ -20,7 +20,7 @@ React renderer
     │ typed commands
 Tauri adapter (thin)
     │ DTOs + application services
-writer-core
+coauthor-core
     ├── application (use cases)
     ├── domain (rules, IDs, errors, manuscript schema)
     └── infrastructure (SQLite, files, migrations)

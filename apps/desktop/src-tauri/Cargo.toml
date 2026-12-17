@@ -1,14 +1,14 @@
 [package]
-name = "writer-copilot-desktop"
+name = "coauthor-desktop"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 authors.workspace = true
-description = "Writer Copilot desktop shell"
+description = "Coauthor desktop shell"
 
 [lib]
-name = "writer_copilot_desktop_lib"
+name = "coauthor_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -21,4 +21,4 @@ serde.workspace = true
 serde_json.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
-writer-core = { path = "../../../crates/writer-core" }
+coauthor-core = { path = "../../../crates/coauthor-core" }

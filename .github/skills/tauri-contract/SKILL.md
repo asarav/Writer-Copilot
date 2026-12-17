@@ -17,8 +17,8 @@ Every link must change together. A green `tsc` does not prove the command is reg
 
 ## Steps
 
-1. Design the use case in `crates/writer-core/src/application/`. Return a DTO, not a database row.
-2. Add or edit the DTO in `crates/writer-core/src/dto/mod.rs`:
+1. Design the use case in `crates/coauthor-core/src/application/`. Return a DTO, not a database row.
+2. Add or edit the DTO in `crates/coauthor-core/src/dto/mod.rs`:
    - `#[derive(Debug, Clone, Serialize, Deserialize, TS)]`
    - `#[serde(rename_all = "camelCase")]`
    - `#[ts(export, export_to = "../../../packages/contracts/src/generated/")]`
@@ -51,10 +51,10 @@ such as `revision_conflict`, `project_locked`, `unsupported_schema`, `validation
 ## Verify
 
 ```sh
-cargo test -p writer-core
+cargo test -p coauthor-core
 pnpm contracts:check
-pnpm --filter @writer-copilot/desktop typecheck
-pnpm --filter @writer-copilot/desktop test
+pnpm --filter @coauthor/desktop typecheck
+pnpm --filter @coauthor/desktop test
 ```
 
 If the command is part of a flow, run the relevant Playwright spec in browser mode.

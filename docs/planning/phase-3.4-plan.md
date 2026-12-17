@@ -237,7 +237,7 @@ README, AGENTS, spec index, CHANGELOG, and WORKLOG. Run `pnpm agents:sync`.
 
 ## Gates
 
-`cargo test -p writer-core`, workspace clippy with `-D warnings`, `pnpm check`,
+`cargo test -p coauthor-core`, workspace clippy with `-D warnings`, `pnpm check`,
 `pnpm contracts:check`, `pnpm build`, `pnpm test:e2e`, `pnpm test:a11y`, `git diff --check`,
 130k-word perf baseline, browser review at three window sizes, then push and confirm all five
 CI jobs. No pull request or merge.

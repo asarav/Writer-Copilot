@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { BatchReviewResult } from "@writer-copilot/contracts";
+import type { BatchReviewResult } from "@coauthor/contracts";
 import { errorMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import {

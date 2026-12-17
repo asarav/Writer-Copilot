@@ -5,7 +5,7 @@ import type {
   RevisionSummary,
   SaveCharacterProfileInput,
   SaveCharacterStateInput,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import {
   archiveMockCharacterState,
   buildMockCharacterProfile,

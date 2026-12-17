@@ -9,7 +9,7 @@ import type {
   LocationMap,
   StoryMap,
   TimelineKind,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { command } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";

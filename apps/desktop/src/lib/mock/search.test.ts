@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SearchInput } from "@writer-copilot/contracts";
+import type { SearchInput } from "@coauthor/contracts";
 import { rebuildMockSearchIndex, searchMockProject, type SearchProject } from "@/lib/mock/search";
 
 function doc(paragraphs: string[]): string {

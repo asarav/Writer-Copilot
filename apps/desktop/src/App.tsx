@@ -40,7 +40,7 @@ function AppContent() {
       <div className="flex h-screen items-center justify-center desk-texture px-6">
         <div className="max-w-md border border-rule bg-paper-raised p-8 shadow-sheet">
           <BrandMark compact />
-          <h1 className="mt-6 font-serif text-2xl">Writer Copilot could not start cleanly.</h1>
+          <h1 className="mt-6 font-serif text-2xl">Coauthor could not start cleanly.</h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
             {errorMessage(currentProject.error)}
           </p>

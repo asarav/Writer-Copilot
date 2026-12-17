@@ -8,7 +8,7 @@ import type {
   FactReviewStatus,
   NarrativeEvent,
   WorldTransition,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber } from "@/lib/format";

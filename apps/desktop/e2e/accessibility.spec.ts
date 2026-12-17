@@ -1304,7 +1304,7 @@ test("the archive import dialog has no detectable accessibility violations", asy
   await page.getByRole("button", { name: "Import archive" }).click();
   const dialog = page.getByRole("dialog", { name: "Import a project archive" });
   await expect(dialog).toBeVisible();
-  await dialog.getByLabel("Archive file").fill("exports/my-novel.wcparchive");
+  await dialog.getByLabel("Archive file").fill("exports/my-novel.coauthorarchive");
   await dialog.getByRole("button", { name: "Check archive" }).click();
   await expect(dialog.getByText("Archive preview")).toBeVisible();
   await waitForAnimations(dialog);
@@ -1399,7 +1399,7 @@ test("Advisory notes has no detectable accessibility violations at three desktop
   page,
 }) => {
   await page.addInitScript(() => {
-    window.localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+    window.localStorage.setItem("coauthor.mock-stream-delay-ms", "0");
   });
   const project = await openProjectDialog(page);
   await project.getByRole("tab", { name: "Overview" }).click();

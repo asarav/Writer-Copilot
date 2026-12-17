@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { VisualAsset, VisualBoard, VisualBoardItem } from "@writer-copilot/contracts";
+import type { VisualAsset, VisualBoard, VisualBoardItem } from "@coauthor/contracts";
 import {
   assetLifecycleIsApproved,
   boardAssetExploratory,

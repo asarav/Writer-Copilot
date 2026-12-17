@@ -5,7 +5,7 @@ import {
   mockTextHash,
   parseMockAdvisoryNotes,
 } from "@/lib/mock/advisory-notes";
-import type { ContextPackage } from "@writer-copilot/contracts";
+import type { ContextPackage } from "@coauthor/contracts";
 
 describe("mock advisory note parity", () => {
   it("parses tolerant structured notes and strips citation tokens", () => {

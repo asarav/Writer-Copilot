@@ -10,7 +10,7 @@ Use when adding guidance, a skill, a role, or changing the cross-tool adapters.
 ## Canonical sources
 
 - [`AGENTS.md`](../../../AGENTS.md) — root guidance.
-- Nested `AGENTS.md` files in `crates/writer-core`, `apps/desktop`, `apps/desktop/src-tauri`,
+- Nested `AGENTS.md` files in `crates/coauthor-core`, `apps/desktop`, `apps/desktop/src-tauri`,
   `packages/contracts`, `docs`, and `scripts`.
 - `.agents/skills/<name>/SKILL.md` — task instructions with YAML frontmatter (`name`,
   `description`).

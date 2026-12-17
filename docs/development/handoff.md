@@ -108,7 +108,7 @@ gap slices (ADR 0034–0037, schema 22; ADR 0040, schema 23) are implemented:
   transitions, and evidence, table fallback, region dialog, source return to Map, and list-first
   760×900 layout; ADR 0033, VZ-003 completes);
 
-Writer Copilot is desktop-only for power-user writers. Phone-width layouts, touch-first or
+Coauthor is desktop-only for power-user writers. Phone-width layouts, touch-first or
 phone-specific UI, and mobile runtime support are out of scope and are not defects. A 760×900
 check is a small desktop-window check, not a mobile target. Small desktop windows must still keep
 dialogs and drawers usable.
@@ -150,7 +150,7 @@ deletion. Phase 5.4 is delivered with ADR 0033 and schema version 21: structured
 maps in the **Narrative structure** **Map** section, three commands, mock parity and demo seed,
 region inheritance and overrides, accessible schematic/table/inspector/dialog, and source return;
 VZ-003 completes and Phase 5.5 retrieved image providers remain deferred. The product gap slices
-are delivered in [`product-gap-plan.md`](../planning/product-gap-plan.md): `.wcparchive`
+are delivered in [`product-gap-plan.md`](../planning/product-gap-plan.md): `.coauthorarchive`
 export/inspect/import with checksums, migration backup, no overwrite, and missing-file handling;
 deterministic DOCX export from committed reading order (ADR 0034); deterministic offline
 editorial signals in schema 22 with the Review-tab surface and honest no-AI copy (ADR 0035);
@@ -235,7 +235,7 @@ The performance baseline is opt-in:
 
 ```sh
 pnpm fixtures:manuscript
-PERF_BASELINE=1 pnpm --filter @writer-copilot/desktop exec playwright test e2e/perf.spec.ts
+PERF_BASELINE=1 pnpm --filter @coauthor/desktop exec playwright test e2e/perf.spec.ts
 pnpm perf:aggregate
 ```
 
@@ -257,13 +257,13 @@ even when tests pass. Read the final test summary.
 If Playwright is missing a browser:
 
 ```sh
-pnpm --filter @writer-copilot/desktop exec playwright install chromium
+pnpm --filter @coauthor/desktop exec playwright install chromium
 ```
 
 ## Where things live
 
 ```text
-crates/writer-core/
+crates/coauthor-core/
   src/domain/            IDs, errors, manifest, manuscript validation, hashing,
                          TXT/Markdown parsing and rendering
   src/application/       project, manuscript, tree, search, and import/export use cases
@@ -294,7 +294,7 @@ docs/                    architecture, components, ADRs, planning
 React component
   → typed command() in src/lib/api.ts
   → Tauri command (async, spawn_blocking)
-  → ProjectService / ManuscriptService in writer-core
+  → ProjectService / ManuscriptService in coauthor-core
   → SQLite metadata + atomic revision/draft files
   → DTO back to React and TanStack Query cache
 ```
@@ -420,6 +420,30 @@ Canonical sources: `AGENTS.md`, nested `AGENTS.md`, `.agents/skills/*/SKILL.md`,
 Generated files are committed. `pnpm agents:check` fails if they are stale or canonical links are
 broken.
 
+## Coauthor rename compatibility
+
+The product was renamed from Writer Copilot to Coauthor. Existing local data stays accessible:
+
+- **App data:** the identifier is `com.coauthor.desktop`. On startup, if the new app-data
+  directory has no `state.json` and the legacy `com.writercopilot.desktop` directory exists,
+  `state.json` (recent projects and local assistant settings) is copied into the new directory.
+  The legacy directory is left in place.
+- **Project folders:** new projects default to `Documents/Coauthor`. Existing projects stay at
+  their original paths and remain available through the migrated recent list or the folder picker.
+- **Project files:** new manifests use `coauthor-project`, revisions use `coauthor-revision`, and
+  recovery drafts use `coauthor-recovery-draft`. Legacy `writer-copilot-*` formats are accepted;
+  manifests normalize to the new format on load. The lock file is `.coauthor.lock`; legacy
+  `.writer-copilot.lock` files are ignored.
+- **Archives:** new exports use `.coauthorarchive` and `coauthor-archive`. Legacy `.wcparchive`
+  archives with `writer-copilot-archive` and legacy project manifests remain inspectable and
+  importable; the archive picker lists both extensions.
+- **Browser preview and UI storage:** keys moved from `writer-copilot*` to `coauthor*`
+  (`coauthor.mock.v1`, `coauthor:last-document:*`, `coauthor:start-here-dismissed:*`,
+  `coauthor.visuals-selected-board`, `coauthor.e2e`). `migrateLegacyStorage()` runs at startup
+  and on mock load, copies a legacy value when the new key is absent, and removes the legacy key.
+- **GitHub repository:** the remote URL remains `asarav/Writer-Copilot` until the repository is
+  renamed separately.
+
 ## Troubleshooting
 
 - **`ERR_PNPM_NO_MATCHING_VERSION`** — the requested package version may not exist. Check the
@@ -427,9 +451,11 @@ broken.
 - **Vite port in use** — the dev server is strict on port 1420. Stop the other process.
 - **Tauri command not found** — check the function is registered in `generate_handler!` and in
   `CommandMap`; regenerate contracts if the DTO changed.
-- **Browser preview shows old data** — clear `localStorage` key `writer-copilot.mock.v1`.
-- **Project locked** — another process owns `.writer-copilot.lock`. Confirm no Writer Copilot
-  window is open before removing a stale lock manually; prefer the health diagnostics.
+- **Browser preview shows old data** — clear `localStorage` key `coauthor.mock.v1`; legacy
+  `writer-copilot.mock.v1` data is migrated automatically on load.
+- **Project locked** — another process owns `.coauthor.lock`. Confirm no Coauthor
+  window is open before removing a stale lock manually; prefer the health diagnostics. Legacy
+  `.writer-copilot.lock` files are ignored.
 - **Unsupported schema** — the project is newer than this build. Do not downgrade or edit the
   manifest; use a compatible build or a backup.
 - **Playwright cannot start** — ensure Chromium is installed and port 1420 is free; the config

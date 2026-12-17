@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { EditorialBrief } from "@writer-copilot/contracts";
+import type { EditorialBrief } from "@coauthor/contracts";
 import {
   canonIssueDetail,
   editorialBriefActions,

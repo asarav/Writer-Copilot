@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { EntitySummary } from "@writer-copilot/contracts";
+import type { EntitySummary } from "@coauthor/contracts";
 import { graphGridDimensions, layoutGraphNodes } from "@/features/workspace/story-map-model";
 
 function entities(count: number): EntitySummary[] {

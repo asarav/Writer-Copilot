@@ -1,4 +1,4 @@
-# Writer Copilot: The Fiction Writer's Creative Environment
+# Coauthor: The Fiction Writer's Creative Environment
 
 A local-first, open-source creative environment for fiction writers. The product supports the complete creative lifecycle: developing an idea, writing and revising a manuscript, understanding and visualizing a fictional world, evaluating creative and literary execution, preparing a book for publication, and eventually supporting marketing and series development.
 
@@ -41,7 +41,7 @@ research workspace**:
   read-only historical viewer, and a rebuildable derived index.
 - **Import/export and archives:** TXT, Markdown, and DOCX import with original-source
   preservation and explicit conversion warnings; deterministic Markdown, TXT, and DOCX export
-  from committed reading order; portable `.wcparchive` export/inspection/import with SHA-256
+  from committed reading order; portable `.coauthorarchive` export/inspection/import with SHA-256
   checks, staged migration with a pre-migration backup, no overwrite, and missing-file
   reconciliation. PDF and EPUB stay deferred.
 - **Narrative knowledge:** author-entered entities, aliases that preserve ambiguity, facts,

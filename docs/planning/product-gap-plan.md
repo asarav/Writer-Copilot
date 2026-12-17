@@ -6,7 +6,7 @@
 
 ## Stages
 
-1. **Project archive and DOCX export (ADR 0034):** `.wcparchive` ZIP with manifest, SQLite backup,
+1. **Project archive and DOCX export (ADR 0034):** `.coauthorarchive` ZIP with manifest, SQLite backup,
    referenced revisions, imports, and visual assets with SHA-256 checks; preview and staged
    import with no overwrite; missing asset health; deterministic DOCX export.
 2. **Offline editorial signals (ADR 0035):** schema 22 signals for long paragraphs, long

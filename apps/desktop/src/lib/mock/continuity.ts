@@ -14,7 +14,7 @@ import type {
   ListContinuityFindingsInput,
   ResolveContinuityFindingInput,
   ScanContinuityResult,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { nodeText, parseEditorDocument } from "@/lib/editor-content";
 import { IpcError } from "@/lib/errors";
 

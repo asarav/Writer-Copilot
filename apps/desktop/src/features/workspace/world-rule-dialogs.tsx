@@ -9,7 +9,7 @@ import type {
   WorldRuleCertainty,
   WorldRuleKind,
   WorldRuleScope,
-} from "@writer-copilot/contracts";
+} from "@coauthor/contracts";
 import { command } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { modShortcut } from "@/lib/shortcuts";
