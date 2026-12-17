@@ -17,6 +17,8 @@ const RULE_LABELS: Record<EditorialSignalRule, string> = {
   long_sentence: "Long sentence",
   repeated_opening: "Repeated opening",
   filler_phrase: "Possible filler phrase",
+  cliche_phrase: "Possible cliché phrase",
+  repeated_phrase: "Repeated phrase",
   chapter_metrics: "Chapter metrics",
 };
 
@@ -91,7 +93,8 @@ export function EditorialSignalsSection({ onOpenSource }: { onOpenSource: Source
           </h3>
           <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-soft">
             Local checks from saved revisions. Signals are suggestions, not scores, and no AI runs.
-            Scanning never edits the manuscript.
+            Cliché and repetition checks are observations, not defects. Scanning never edits the
+            manuscript.
           </p>
         </div>
         <Button type="button" size="sm" onClick={() => void scan()} disabled={scanning}>

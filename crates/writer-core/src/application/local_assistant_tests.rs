@@ -299,7 +299,7 @@ fn completed_run_records_provenance_and_suggestion_without_editing_manuscript() 
             LocalAssistantTemplateId::SummarizeScope,
         ))
         .expect("prepared");
-    assert_eq!(prepared.started.template_version, 2);
+    assert_eq!(prepared.started.template_version, 3);
     assert_eq!(prepared.started.endpoint_origin, "http://127.0.0.1:11434");
     assert_eq!(prepared.started.model, "qwen2.5:7b");
     assert!(
@@ -513,13 +513,20 @@ fn finish_rejects_unknown_run_and_templates_are_listed() {
         .service
         .list_local_assistant_templates()
         .expect("templates");
-    assert_eq!(templates.templates.len(), 4);
+    assert_eq!(templates.templates.len(), 5);
     assert!(
         templates
             .templates
             .iter()
-            .all(|template| template.version == 2 && template.instructions.contains("untrusted"))
+            .all(|template| template.version == 3 && template.instructions.contains("untrusted"))
     );
+    let prose = templates
+        .templates
+        .iter()
+        .find(|template| template.id == LocalAssistantTemplateId::CheckProseStyle)
+        .expect("prose template");
+    assert!(prose.instructions.contains("style profile"));
+    assert!(prose.instructions.contains("not a defect"));
     let error = fixture
         .service
         .with_session(|session| {

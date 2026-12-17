@@ -19,6 +19,14 @@ versioning once public releases begin.
 
 ### Added
 
+- Phase 6.6 contextual prose and style checks (2026-12-17): schema 25 migration
+  `0025_prose_style_checks.sql` widens signal rules and template ids while preserving rows and
+  indexes; ruleset v2 adds deterministic `cliche_phrase` and `repeated_phrase` signals in
+  **Review → Editorial signals**; version 3 templates add **Check prose and style** for possible
+  clichés, voice/POV drift, and repeated phrasing using the selected scope and style profile,
+  with cited results in **Review → Advisory notes**. The selected template description now shows
+  below the picker. No trope is labelled a defect, no score is produced, and no automatic edit or
+  external provider is added.
 - Phase 6.5 revision-aware advisory notes (2026-12-16): schema 24 `advisory_notes` and
   `advisory_note_anchors` with cascading provenance and fail-closed manuscript revision/block
   hash or active-record freshness; version 2 local drafts with deterministic `[C#]` citation

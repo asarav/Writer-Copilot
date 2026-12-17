@@ -9,6 +9,8 @@ pub enum EditorialSignalRule {
     LongSentence,
     RepeatedOpening,
     FillerPhrase,
+    ClichePhrase,
+    RepeatedPhrase,
     ChapterMetrics,
 }
 
@@ -19,6 +21,8 @@ impl EditorialSignalRule {
             Self::LongSentence => "long_sentence",
             Self::RepeatedOpening => "repeated_opening",
             Self::FillerPhrase => "filler_phrase",
+            Self::ClichePhrase => "cliche_phrase",
+            Self::RepeatedPhrase => "repeated_phrase",
             Self::ChapterMetrics => "chapter_metrics",
         }
     }
@@ -29,6 +33,8 @@ impl EditorialSignalRule {
             "long_sentence" => Self::LongSentence,
             "repeated_opening" => Self::RepeatedOpening,
             "filler_phrase" => Self::FillerPhrase,
+            "cliche_phrase" => Self::ClichePhrase,
+            "repeated_phrase" => Self::RepeatedPhrase,
             "chapter_metrics" => Self::ChapterMetrics,
             _ => return None,
         })

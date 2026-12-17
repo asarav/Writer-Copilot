@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
+  AdvisoryNoteList,
   ContextPackage,
   ContextPackageInput,
   LocalAssistantRunEvent,
@@ -202,9 +203,15 @@ describe("local assistant mock parity", () => {
     const templates = (await invoke(
       "list_local_assistant_templates",
     )) as LocalAssistantTemplateList;
-    expect(templates.templates).toHaveLength(4);
-    expect(templates.templates.every((template) => template.version === 2)).toBe(true);
+    expect(templates.templates).toHaveLength(5);
+    expect(templates.templates.every((template) => template.version === 3)).toBe(true);
     expect(templates.templates[0]!.instructions).toContain("untrusted reference data");
+    const proseTemplate = templates.templates.find(
+      (template) => template.id === "check_prose_style",
+    );
+    expect(proseTemplate?.title).toBe("Check prose and style");
+    expect(proseTemplate?.instructions).toContain("style profile");
+    expect(proseTemplate?.instructions).toContain("not a defect");
 
     const started = (await invoke("start_local_assistant_run", { input })) as {
       runId: string;
@@ -226,7 +233,7 @@ describe("local assistant mock parity", () => {
       id: started.runId,
       status: "completed",
       templateId: "summarize_scope",
-      templateVersion: 2,
+      templateVersion: 3,
       endpointOrigin: "http://127.0.0.1:11434",
     });
     const suggestions = (await invoke(
@@ -276,6 +283,24 @@ describe("local assistant mock parity", () => {
       "list_local_assistant_suggestions",
     )) as LocalAssistantSuggestionList;
     expect(suggestions.suggestions).toHaveLength(0);
+  });
+
+  it("produces cited prose and style notes for the new template", async () => {
+    localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+    await readySettings();
+    const input = await readyInput();
+    const started = (await invoke("start_local_assistant_run", {
+      input: { ...input, templateId: "check_prose_style" },
+    })) as { runId: string };
+    const { complete } = waitForComplete(started.runId);
+    const event = await complete;
+    expect(event.status).toBe("completed");
+    expect(event.suggestion?.content).toContain("NOTE: Check prose and style");
+    expect(event.suggestion?.content).toContain("not a defect");
+    expect(event.suggestion?.advisoryNoteCount).toBeGreaterThan(0);
+    const notes = (await invoke("list_advisory_notes")) as AdvisoryNoteList;
+    expect(notes.notes.some((note) => note.templateId === "check_prose_style")).toBe(true);
+    expect(notes.notes.every((note) => note.anchors.length > 0)).toBe(true);
   });
 
   it("migrates schema 22 to 23, defaults settings, and recovers running rows", async () => {
@@ -329,7 +354,7 @@ describe("local assistant mock parity", () => {
       }>;
     };
     const migrated = reloaded.projects.find((entry) => entry.id === workspace.project.id)!;
-    expect(migrated.databaseSchemaVersion).toBe(24);
+    expect(migrated.databaseSchemaVersion).toBe(25);
     expect(Array.isArray(migrated.intelligenceSuggestions)).toBe(true);
     expect(migrated.intelligenceRuns[0]).toMatchObject({
       id: "old-run",

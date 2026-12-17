@@ -218,6 +218,32 @@ this pass.
   section buttons wrapped cleanly. axe color-contrast warnings seen while dialog entrance
   animations were mid-flight disappeared once the animations settled, so they were not defects.
 
+## Follow-up author pass (2026-12-17)
+
+A second real-browser pass ran at 1440×1000, 1280×800, and 760×900 through Home, the editor,
+Project desk Overview, Terms, Review queue, Editorial signals, Context preview, Local draft,
+Advisory notes, source passage return, Keyboard shortcuts, Go to, the 760px toolbar tooltip, and
+Terms at 760px. Results: 0 px horizontal overflow at all three widths, 0 console/page errors,
+0 non-loopback requests, and the new friction fixes held (draft auto-scroll, toolbar hover label,
+no project-created toast).
+
+Observations from this pass:
+
+- The writing surface remains calm and readable; the editor, status bar, and sidebar hierarchy
+  are clear at all three widths.
+- The Project desk tab strip scrolls horizontally at 1440px and the view picker covers the last
+  tab label. All ten views stay reachable through the picker and the active tab stays visible;
+  this is a known density trade-off, not a blocker.
+- Advisory note cards are tall enough that their decision buttons sit below the fold at
+  1440×1000. The dialog scrolls and the card hierarchy is clear; no control is clipped.
+- The 760px toolbar tooltip appears below the icon and briefly overlaps the formatting toolbar.
+  It is transient, readable, and does not block pointer input.
+- The selected template description was moved below the template picker in Phase 6.6 so authors
+  can understand a template without opening the disclosure.
+- Remaining product gaps are recorded in `docs/planning/product-assessment.md`: creative
+  analysis (6.7), optional research workspace (6.8), external providers (6.4, gated), publication
+  export, workflow throughput, and native Windows smoke/performance CI.
+
 ## Verification
 
 - Five persona scenarios ran through the browser preview in Chromium at 1440×1000.

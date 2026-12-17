@@ -36,7 +36,7 @@ describe("product gap mock parity", () => {
     })) as ProjectArchivePreview;
     expect(preview.format).toBe("writer-copilot-archive");
     expect(preview.compatible).toBe(true);
-    expect(preview.databaseSchemaVersion).toBe(24);
+    expect(preview.databaseSchemaVersion).toBe(25);
     const docx = (await invoke("export_project", {
       input: { format: "docx" },
     })) as { format: string; path: string };
@@ -87,9 +87,28 @@ describe("product gap mock parity", () => {
       content: [
         {
           type: "paragraph",
-          content: [{ type: "text", text: `He walked. He walked. He walked ${longSentence}.` }],
+          content: [
+            {
+              type: "text",
+              text: `He walked. He walked. He walked ${longSentence}. The lanterns glowed along the old quay.`,
+            },
+          ],
         },
-        { type: "paragraph", content: [{ type: "text", text: "It was very cold." }] },
+        {
+          type: "paragraph",
+          content: [
+            { type: "text", text: "It was very cold. The lanterns glowed along the old quay." },
+          ],
+        },
+        {
+          type: "paragraph",
+          content: [
+            {
+              type: "text",
+              text: "At the end of the day, the lanterns glowed along the old quay.",
+            },
+          ],
+        },
       ],
     });
     await invoke("commit_revision", {
@@ -107,6 +126,8 @@ describe("product gap mock parity", () => {
     })) as EditorialSignalList;
     expect(list.items.some((item) => item.rule === "long_sentence")).toBe(true);
     expect(list.items.some((item) => item.rule === "repeated_opening")).toBe(true);
+    expect(list.items.some((item) => item.rule === "cliche_phrase")).toBe(true);
+    expect(list.items.some((item) => item.rule === "repeated_phrase")).toBe(true);
     const filler = list.items.find((item) => item.rule === "filler_phrase");
     expect(filler).toBeDefined();
     const resolved = (await invoke("resolve_editorial_signal", {

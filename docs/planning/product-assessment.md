@@ -1,8 +1,9 @@
 # Product Assessment
 
 - **Date:** 2026-12-16
-- **Scope:** State after the product-gap slices, author browser audit, Phase 6.1 deterministic
-  editorial brief, Phase 6.2 scoped context preview, and Phase 6.3 opt-in local assistant
+- **Scope:** State after the product-gap slices, author browser audits, Phase 6.1 deterministic
+  editorial brief, Phase 6.2 scoped context preview, Phase 6.3 opt-in local assistant, Phase 6.5
+  cited advisory notes, and Phase 6.6 prose/style checks
 - **Status:** Advisory; not a commitment to a sequence without a plan and ADR
 
 ## Strengths
@@ -31,6 +32,11 @@
   caps timeout/output/context, streams into an untrusted **Local draft** panel with Cancel, Copy,
   and Dismiss only, records schema 23 provenance even for cancelled or failed runs, and never
   edits manuscript or canon or makes an external request.
+- **Cited notes and prose guidance:** Phase 6.5 adds **Review → Advisory notes** with schema 24
+  anchors, fail-closed freshness, source jumps, and explicit decisions. Phase 6.6 adds schema 25
+  deterministic cliché and repeated-phrase signals (ruleset v2) and the version 3 **Check prose
+  and style** template for possible clichés, voice/POV drift, and repetition using the style
+  profile; results are advisory, cited, and never scored or applied automatically.
 - **Accessible editorial UI:** keyboard-first navigation, visible focus, accessible table
   fallbacks, reduced-motion support, dialog sizing, and axe coverage at three desktop sizes are
   consistent across the app.
@@ -39,12 +45,15 @@
 
 ## Remaining gaps
 
-1. **Intelligence depth.** Phase 6.3 delivers an opt-in loopbac loopback-only local draft panel with four versioned templates, bounded/cancellable runs,
-   provenance, and Copy/Dismiss. Phase 6.5 adds **Review → Advisory notes** with schema 24 cited
-   notes, fail-closed manuscript/record freshness, source passage jumps, and
-   intentional/dismissed/reopen decisions. There is still no contextual cliché/trope guidance,
-   creative exploration, or external provider or per-transfer consent UI. ADR 0007 defines that
-   boundary; Phase 6.4 still needs a human license/privacy review and provider setup UX.
+1. **Intelligence depth.** Phase 6.3 delivers an opt-in loopback-only local draft panel with five
+   versioned templates, bounded/cancellable runs, provenance, and Copy/Dismiss. Phase 6.5 adds
+   **Review → Advisory notes** with schema 24 cited notes, fail-closed manuscript/record
+   freshness, source passage jumps, and intentional/dismissed/reopen decisions. Phase 6.6 adds
+   deterministic cliché and repeated-phrase signals plus the **Check prose and style** template
+   for contextual cliché, voice/POV drift, and repetition guidance. There is still no
+   context-grounded creative exploration, research workspace, or external provider or
+   per-transfer consent UI. ADR 0007 defines that boundary; Phase 6.4 still needs a human
+   license/privacy review and provider setup UX.
 2. **Publication Studio.** PDF and EPUB export, TOC/glossary/summary/synopsis/blurb generation,
    front/back matter, cover composition, and print preflight remain unimplemented. Export is
    Markdown, TXT, DOCX, and `.wcparchive`.
@@ -65,12 +74,12 @@
 
 ## Recommended next order
 
-1. **Phase 6.5 revision-aware advisory notes with citations — delivered.** Local drafts now
+1. **Phase 6.5 cited advisory notes and Phase 6.6 prose/style checks — delivered.** Local drafts
    produce schema 24 cited notes in **Review → Advisory notes** with fail-closed staleness and
-   explicit decisions. Next: 6.6 contextual prose/style checks and cliché guidance on the local
-   runtime, then 6.7 creative analysis and 6.8 optional research workspace. Do Phase 6.4 external
-   providers only after a recorded human license/privacy review, provider setup UX, and a
-   separate consent-gated plan under ADR 0007.
+   explicit decisions; schema 25 adds deterministic cliché/repetition signals and the version 3
+   **Check prose and style** template. Next: 6.7 context-grounded creative analysis and 6.8
+   optional research workspace. Do Phase 6.4 external providers only after a recorded human
+   license/privacy review, provider setup UX, and a separate consent-gated plan under ADR 0007.
 2. **Publication export slice.** Add PDF/EPUB generation with explicit layout/font/preflight
    constraints after the intelligence boundary is stable, or in parallel if a publication-focused
    milestone is chosen.

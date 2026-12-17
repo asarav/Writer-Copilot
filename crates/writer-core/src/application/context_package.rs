@@ -461,6 +461,8 @@ fn signal_rule_label(rule: EditorialSignalRule) -> &'static str {
         EditorialSignalRule::LongSentence => "Long sentence",
         EditorialSignalRule::RepeatedOpening => "Repeated opening",
         EditorialSignalRule::FillerPhrase => "Possible filler phrase",
+        EditorialSignalRule::ClichePhrase => "Possible cliché phrase",
+        EditorialSignalRule::RepeatedPhrase => "Repeated phrase",
         EditorialSignalRule::ChapterMetrics => "Chapter metrics",
     }
 }

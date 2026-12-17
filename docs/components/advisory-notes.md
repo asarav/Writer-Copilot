@@ -38,8 +38,10 @@ draft available.
 
 ## Extraction and provenance
 
-Templates are version 2 and request `NOTE / OBSERVATION / SUGGESTION / SOURCES` output with
-`[C#]` labels assigned deterministically by the app. On completion, the pure parser strips citation
+Templates are version 3 (Phase 6.6 adds `check_prose_style`) and request
+`NOTE / OBSERVATION / SUGGESTION / SOURCES` output with `[C#]` labels assigned deterministically
+by the app. Schema 25 widens the stored template id check while preserving existing notes and
+anchors. On completion, the pure parser strips citation
 tokens from display text, bounds text (title 120, body 1200, excerpt 600 characters), caps six notes
 and eight anchors per note, and ignores unknown labels. A note is stored only with at least one
 valid anchor. Manuscript anchors store revision/block/range, excerpt, and SHA-256 of full block

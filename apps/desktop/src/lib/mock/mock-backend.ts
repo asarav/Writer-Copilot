@@ -831,7 +831,7 @@ function seedProject(): MockProject {
     name: "The Cartographer's Daughter",
     path: `${DEFAULT_PARENT}/The Cartographer's Daughter`,
     schemaVersion: 1,
-    databaseSchemaVersion: 24,
+    databaseSchemaVersion: 25,
     createdAt,
     updatedAt: createdAt,
     lastOpenedAt: createdAt,
@@ -1003,7 +1003,7 @@ function loadState(): MockState {
       migrateMockLocationMap(project);
       project.advisoryNotes ??= [];
       migrateMockLocalAssistant(project);
-      project.databaseSchemaVersion = Math.max(project.databaseSchemaVersion ?? 23, 24);
+      project.databaseSchemaVersion = Math.max(project.databaseSchemaVersion ?? 23, 25);
     }
     return parsed;
   } catch {
@@ -1445,6 +1445,107 @@ function blockTextAt(contentJson: string, index: number): string | null {
   if (!block) return null;
   const text = nodeText(block).trim();
   return text || null;
+}
+
+const MOCK_CLICHE_PHRASES = [
+  "at the end of the day",
+  "in the nick of time",
+  "a chill ran down",
+  "heart skipped a beat",
+  "time stood still",
+  "as luck would have it",
+  "calm before the storm",
+  "light as a feather",
+  "like a ton of bricks",
+  "every fiber of",
+  "little did they know",
+  "only time will tell",
+  "a testament to",
+  "in the blink of an eye",
+  "without a shadow of a doubt",
+  "at a loss for words",
+  "cold as ice",
+  "as old as time",
+  "a sigh of relief",
+  "sent shivers down",
+  "blood ran cold",
+  "heart pounded in",
+  "the air was thick with tension",
+  "a single tear rolled down",
+];
+
+function findMockPhraseMatch(text: string, phrase: string): { start: number; end: number } | null {
+  const lower = text.toLocaleLowerCase();
+  let from = 0;
+  while (from <= lower.length) {
+    const at = lower.indexOf(phrase, from);
+    if (at < 0) return null;
+    const before = at > 0 ? text[at - 1] : "";
+    const after = text[at + phrase.length] ?? "";
+    if (!/[\p{L}\p{N}]/u.test(before) && !/[\p{L}\p{N}]/u.test(after)) {
+      return { start: at, end: at + phrase.length };
+    }
+    from = at + 1;
+  }
+  return null;
+}
+
+function mockRepeatedPhrases(blocks: Array<{ index: number; text: string }>) {
+  const phrases = new Map<
+    string,
+    {
+      paragraphs: Set<number>;
+      firstBlockIndex: number;
+      firstStart: number;
+      firstEnd: number;
+      firstExcerpt: string;
+    }
+  >();
+  for (const block of blocks) {
+    const tokens: Array<{ word: string; start: number; end: number }> = [];
+    const pattern = /[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu;
+    for (const match of block.text.matchAll(pattern)) {
+      tokens.push({
+        word: match[0].toLocaleLowerCase(),
+        start: match.index ?? 0,
+        end: (match.index ?? 0) + match[0].length,
+      });
+    }
+    const seen = new Set<string>();
+    for (let index = 0; index + 4 <= tokens.length; index += 1) {
+      const window = tokens.slice(index, index + 4);
+      if (!window.some((token) => [...token.word].length >= 4)) continue;
+      const phrase = window.map((token) => token.word).join(" ");
+      if (seen.has(phrase)) continue;
+      seen.add(phrase);
+      const start = window[0]!.start;
+      const end = window[3]!.end;
+      let entry = phrases.get(phrase);
+      if (!entry) {
+        const excerpt = block.text.slice(start, Math.min(end, start + 240));
+        entry = {
+          paragraphs: new Set(),
+          firstBlockIndex: block.index,
+          firstStart: start,
+          firstEnd: end,
+          firstExcerpt: end - start > 240 ? `${excerpt}…` : excerpt,
+        };
+        phrases.set(phrase, entry);
+      }
+      entry.paragraphs.add(block.index);
+    }
+  }
+  return [...phrases.entries()]
+    .filter(([, entry]) => entry.paragraphs.size >= 3)
+    .sort(
+      ([leftPhrase, left], [rightPhrase, right]) =>
+        right.paragraphs.size - left.paragraphs.size ||
+        left.firstBlockIndex - right.firstBlockIndex ||
+        left.firstStart - right.firstStart ||
+        leftPhrase.localeCompare(rightPhrase),
+    )
+    .slice(0, 8)
+    .map(([phrase, entry]) => ({ phrase, ...entry }));
 }
 
 function rawBlockTextAt(contentJson: string, index: number): string | null {
@@ -2624,7 +2725,7 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
-          databaseSchemaVersion: 24,
+          databaseSchemaVersion: 25,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,
@@ -3021,7 +3122,7 @@ class MockBackend {
           projectId: existing?.id ?? id(),
           name,
           schemaVersion: 1,
-          databaseSchemaVersion: existing?.databaseSchemaVersion ?? 24,
+          databaseSchemaVersion: existing?.databaseSchemaVersion ?? 25,
           compatible: true,
           documentCount: existing?.documents.length ?? 0,
           entityCount: existing?.entities.length ?? 0,
@@ -3055,7 +3156,7 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
-          databaseSchemaVersion: 24,
+          databaseSchemaVersion: 25,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,
@@ -3271,6 +3372,35 @@ class MockBackend {
                 );
               }
             }
+            for (const phrase of MOCK_CLICHE_PHRASES) {
+              const match = findMockPhraseMatch(block.text, phrase);
+              if (match) {
+                add(
+                  document.id,
+                  current.id,
+                  `block-${block.index}`,
+                  block.index,
+                  match.start,
+                  match.end,
+                  "cliche_phrase",
+                  `Possible cliché phrase “${phrase}”. Keep it if it serves the voice; this is an observation, not a defect.`,
+                  block.text.slice(match.start, match.end),
+                );
+              }
+            }
+          }
+          for (const repeated of mockRepeatedPhrases(blocks)) {
+            add(
+              document.id,
+              current.id,
+              `block-${repeated.firstBlockIndex}`,
+              repeated.firstBlockIndex,
+              repeated.firstStart,
+              repeated.firstEnd,
+              "repeated_phrase",
+              `The phrase “${repeated.phrase}” appears in ${repeated.paragraphs.size} paragraphs. Check whether the repetition is intentional.`,
+              repeated.firstExcerpt,
+            );
           }
           if (totalSentences > 0) {
             add(

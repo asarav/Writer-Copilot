@@ -1330,6 +1330,26 @@ test("the Local assistant settings dialog has no detectable accessibility violat
   }
 });
 
+test("Editorial signals has no detectable accessibility violations at three desktop sizes", async ({
+  page,
+}) => {
+  const project = await openProjectDialog(page);
+  await project.getByRole("tab", { name: "Review" }).click();
+  await project.getByRole("button", { name: "Editorial signals" }).click();
+  await expect(project.getByRole("heading", { name: "Editorial signals" })).toBeVisible();
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 1280, height: 800 },
+    { width: 760, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await waitForAnimations(project);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+  }
+});
+
 test("the Local draft panel has no detectable accessibility violations at three desktop sizes", async ({
   page,
 }) => {

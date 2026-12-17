@@ -18,6 +18,7 @@ const TEMPLATE_LABELS: Record<LocalAssistantTemplateId, string> = {
   find_contradictions: "Find possible contradictions",
   revision_questions: "Suggest revision questions",
   explain_signals: "Explain editorial signals",
+  check_prose_style: "Check prose and style",
 };
 
 const STATUS_LABELS: Record<AdvisoryNoteStatus, string> = {

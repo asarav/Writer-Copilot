@@ -299,6 +299,10 @@ function signalRuleLabel(rule: EditorialSignal["rule"]): string {
       return "Repeated opening";
     case "filler_phrase":
       return "Possible filler phrase";
+    case "cliche_phrase":
+      return "Possible cliché phrase";
+    case "repeated_phrase":
+      return "Repeated phrase";
     case "chapter_metrics":
       return "Chapter metrics";
   }

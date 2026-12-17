@@ -96,7 +96,7 @@ gap slices (ADR 0034–0037, schema 22; ADR 0040, schema 23) are implemented:
   filter selects and updated shortcut guide wording; ADR 0032, schema version 20);
 - Phase 6.3 opt-in local assistant (schema 23 `project_assistant_settings`, `intelligence_runs`,
   and `intelligence_suggestions`; app-level settings and per-project permission; loopback plain
-  HTTP only; bounded streaming runs with cancel/timeout/budget limits; four versioned templates;
+  HTTP only; bounded streaming runs with cancel/timeout/budget limits; five versioned templates;
   **Local assistant** settings dialog from Project desk Overview and Context preview; untrusted
   **Local draft** panel with Copy and Dismiss only; mock parity and Rust/mock/RTL/Playwright/axe
   coverage; ADR 0040);
@@ -164,9 +164,12 @@ delivered in [`phase-6.3-plan.md`](../planning/phase-6.3-plan.md): opt-in loopba
 assistant with schema 23 provenance, versioned templates, a **Local assistant** settings
 dialog, and an untrusted **Local draft** panel with Copy and Dismiss only (ADR 0040). Phase 6.5 is
 delivered in [`phase-6.5-plan.md`](../planning/phase-6.5-plan.md): schema 24 cited advisory notes
-with fail-closed manuscript/record anchors, template v2 structured output, **Review → Advisory
-notes** decisions, and no automatic edits (ADR 0041). ADR 0007 fixes the provider/consent boundary
-and enables no external provider; later external provider slices are planned in
+with fail-closed manuscript/record anchors, structured output, **Review → Advisory
+notes** decisions, and no automatic edits (ADR 0041). Phase 6.6 is delivered in
+[`phase-6.6-plan.md`](../planning/phase-6.6-plan.md): schema 25 deterministic cliché and
+repeated-phrase signals (ruleset v2) and the version 3 **Check prose and style** template with
+cited advisory notes (ADR 0042). ADR 0007 fixes the provider/consent boundary and enables no
+external provider; later external provider slices are planned in
 [`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md). PDF, EPUB, freeform board layout,
 external model or generative AI, and native Windows smoke/performance CI remain deferred. See
 [`docs/planning/product-assessment.md`](../planning/product-assessment.md) and
@@ -176,9 +179,10 @@ external model or generative AI, and native Windows smoke/performance CI remain 
 
 1. Keep the CI browser job and the `Nightly UI` workflow green. Nightly runs start at 04:17 UTC.
 2. Keep the delivered product gap slices, Phase 6.1 editorial brief, Phase 6.2 context preview,
-   Phase 6.3 opt-in local assistant, and Phase 6.5 cited advisory notes stable, and follow the
-   remaining triggers in [`docs/planning/deferred-work.md`](../planning/deferred-work.md):
-   continue with Phase 6.6–6.8 local-first intelligence, keep external provider work (Phase 6.4)
+   Phase 6.3 opt-in local assistant, Phase 6.5 cited advisory notes, and Phase 6.6 prose/style
+   checks stable, and follow the remaining triggers in
+   [`docs/planning/deferred-work.md`](../planning/deferred-work.md):
+   continue with Phase 6.7–6.8 local-first intelligence, keep external provider work (Phase 6.4)
    behind a recorded human license/privacy review, ADR 0007 consent, and a separate plan, defer
    PDF/EPUB
    to Publication Studio,

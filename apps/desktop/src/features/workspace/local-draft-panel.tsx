@@ -299,15 +299,17 @@ export function LocalDraftPanel({
             </dl>
 
             <div className="grid gap-3 sm:grid-cols-[minmax(0,260px)_minmax(0,1fr)] sm:items-end">
-              <label
-                htmlFor="local-draft-template"
-                className="block min-w-0 text-[0.72rem] text-ink-soft"
-              >
-                <span className="font-medium text-ink">Draft template</span>
+              <div className="block min-w-0 text-[0.72rem] text-ink-soft">
+                <label htmlFor="local-draft-template" className="block">
+                  <span className="font-medium text-ink">Draft template</span>
+                </label>
                 <select
                   id="local-draft-template"
                   value={templateId}
                   disabled={running}
+                  aria-describedby={
+                    selectedTemplate ? "local-draft-template-description" : undefined
+                  }
                   onChange={(event) =>
                     setTemplateId(event.target.value as LocalAssistantTemplateId)
                   }
@@ -319,7 +321,15 @@ export function LocalDraftPanel({
                     </option>
                   ))}
                 </select>
-              </label>
+                {selectedTemplate ? (
+                  <span
+                    id="local-draft-template-description"
+                    className="mt-1 block text-[0.7rem] leading-relaxed text-ink-soft"
+                  >
+                    {selectedTemplate.description}
+                  </span>
+                ) : null}
+              </div>
               <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"

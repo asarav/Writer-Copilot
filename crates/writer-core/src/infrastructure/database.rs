@@ -11,7 +11,7 @@ use crate::domain::error::{CoreError, CoreResult};
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 const READ_POOL_SIZE: u32 = 4;
-pub const LATEST_SCHEMA_VERSION: u32 = 24;
+pub const LATEST_SCHEMA_VERSION: u32 = 25;
 
 pub fn read_schema_version(path: &Path) -> CoreResult<u32> {
     let connection = Connection::open(path)?;
@@ -78,6 +78,7 @@ fn migrations() -> Migrations<'static> {
         M::up(include_str!("../../migrations/0022_editorial_signals.sql")),
         M::up(include_str!("../../migrations/0023_local_assistant.sql")),
         M::up(include_str!("../../migrations/0024_advisory_notes.sql")),
+        M::up(include_str!("../../migrations/0025_prose_style_checks.sql")),
     ])
 }
 
@@ -103,11 +104,27 @@ impl Database {
         }
 
         let mut writer = Connection::open(path)?;
-        apply_writer_pragmas(&writer)?;
+        writer.busy_timeout(BUSY_TIMEOUT)?;
+        writer.pragma_update(None, "journal_mode", "WAL")?;
+        writer.pragma_update(None, "synchronous", "NORMAL")?;
+        // Table-rebuild migrations preserve rows and must not cascade through
+        // foreign keys while old tables are dropped.
+        writer.pragma_update(None, "foreign_keys", "OFF")?;
         let migrations = migrations();
         migrations
             .to_latest(&mut writer)
             .map_err(CoreError::Migration)?;
+        writer.pragma_update(None, "foreign_keys", "ON")?;
+        let foreign_key_violations: i64 = writer.query_row(
+            "SELECT COUNT(*) FROM pragma_foreign_key_check;",
+            [],
+            |row| row.get(0),
+        )?;
+        if foreign_key_violations > 0 {
+            return Err(CoreError::Internal(
+                "foreign key check failed after migration".to_string(),
+            ));
+        }
         tracing::info!(
             version = ?migrations
                 .current_version(&writer)
@@ -174,14 +191,6 @@ impl Database {
     }
 }
 
-fn apply_writer_pragmas(connection: &Connection) -> CoreResult<()> {
-    connection.busy_timeout(BUSY_TIMEOUT)?;
-    connection.pragma_update(None, "foreign_keys", "ON")?;
-    connection.pragma_update(None, "journal_mode", "WAL")?;
-    connection.pragma_update(None, "synchronous", "NORMAL")?;
-    Ok(())
-}
-
 fn apply_reader_pragmas(connection: &Connection) -> rusqlite::Result<()> {
     connection.busy_timeout(BUSY_TIMEOUT)?;
     connection.pragma_update(None, "foreign_keys", "ON")?;
@@ -245,7 +254,7 @@ mod tests {
             })
             .expect("document count");
         assert_eq!(documents, 1);
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
     }
 
     #[test]
@@ -302,7 +311,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((documents, revisions, imports, entities), (1, 1, 1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
     }
 
     #[test]
@@ -349,7 +358,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((entities, relationships), (1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
     }
 
     #[test]
@@ -388,7 +397,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 24);
+        assert_eq!(read_schema_version(&path).expect("original version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 3);
         let backup_entities: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -440,7 +449,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 24);
+        assert_eq!(read_schema_version(&path).expect("original version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 4);
         let backup_facts: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -510,7 +519,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((facts, relationships, frames, timelines), (1, 1, 0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
     }
 
     #[test]
@@ -559,7 +568,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 24);
+        assert_eq!(read_schema_version(&path).expect("original version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 5);
         let backup_frames: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -630,7 +639,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((frames, timelines, scenes, events), (1, 1, 0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
     }
 
     fn seed_version_six(connection: &Connection) {
@@ -767,7 +776,7 @@ mod tests {
             ),
             (1, 1, 1, 1, 1, 1, 1, 0)
         );
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
     }
 
     #[test]
@@ -783,7 +792,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 24);
+        assert_eq!(read_schema_version(&path).expect("original version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 6);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let scenes: i64 = backup_connection
@@ -840,7 +849,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((profiles, styles), (1, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
     }
 
     #[test]
@@ -856,7 +865,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 24);
+        assert_eq!(read_schema_version(&path).expect("original version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 7);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let profiles: i64 = backup_connection
@@ -918,7 +927,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((styles, mentions, candidates), (1, 0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
     }
 
     #[test]
@@ -934,7 +943,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 24);
+        assert_eq!(read_schema_version(&path).expect("original version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 8);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let styles: i64 = backup_connection
@@ -985,7 +994,7 @@ mod tests {
             })
             .expect("counts");
         assert_eq!((mentions, proposals), (0, 0));
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
     }
 
     #[test]
@@ -1001,7 +1010,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 24);
+        assert_eq!(read_schema_version(&path).expect("original version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 9);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let tables: i64 = backup_connection
@@ -1049,7 +1058,7 @@ mod tests {
             })
             .expect("dialogue tables");
         assert_eq!(tables, 2);
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
     }
 
     #[test]
@@ -1065,7 +1074,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 24);
+        assert_eq!(read_schema_version(&path).expect("original version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 10);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let tables: i64 = backup_connection
@@ -1132,7 +1141,7 @@ mod tests {
             (audit, block_index_column, indexed_table, legacy_rows),
             (1, 1, 1, 0)
         );
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
     }
 
     #[test]
@@ -1148,7 +1157,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 24);
+        assert_eq!(read_schema_version(&path).expect("original version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 11);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let tables: i64 = backup_connection
@@ -1213,7 +1222,7 @@ mod tests {
             (audit, indexed_table, continuity_table, findings),
             (1, 1, 1, 0)
         );
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
     }
 
     #[test]
@@ -1229,7 +1238,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 24);
+        assert_eq!(read_schema_version(&path).expect("original version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 12);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let backup_continuity_table: i64 = backup_connection
@@ -1317,7 +1326,7 @@ mod tests {
             ),
             (0, 1, 1, 1, 1)
         );
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
     }
 
     #[test]
@@ -1333,7 +1342,7 @@ mod tests {
         backup_database(&path, &backup).expect("backup database");
         Database::open(&path).expect("upgrade database");
 
-        assert_eq!(read_schema_version(&path).expect("original version"), 24);
+        assert_eq!(read_schema_version(&path).expect("original version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 13);
         let backup_connection = Connection::open(&backup).expect("open backup");
         let backup_table: i64 = backup_connection
@@ -2027,7 +2036,7 @@ mod tests {
             })
             .expect("knowledge tables");
         assert_eq!((knowledge, evidence, reveals, indexes), (1, 1, 1, 7));
-        assert_eq!(read_schema_version(&path).expect("original version"), 24);
+        assert_eq!(read_schema_version(&path).expect("original version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 14);
     }
 
@@ -2143,7 +2152,7 @@ mod tests {
             })
             .expect("upgrade checks");
         assert_eq!((transitions, evidence, indexes, fks), (1, 1, 5, 4));
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 15);
         let backup_has_table: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -2373,7 +2382,7 @@ mod tests {
             })
             .expect("upgrade checks");
         assert_eq!((tables, indexes), (3, 5));
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 17);
         let backup_has_table: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -2491,7 +2500,7 @@ mod tests {
             })
             .expect("upgrade checks");
         assert_eq!((tables, indexes), (6, 10));
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 16);
         let backup_has_rule_table: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -2646,7 +2655,7 @@ mod tests {
             })
             .expect("upgrade checks");
         assert_eq!((tables, indexes, meanings), (2, 4, 1));
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 18);
         let backup_has_table: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -2708,7 +2717,7 @@ mod tests {
             })
             .expect("upgrade checks");
         assert_eq!((tables, indexes, assets), (2, 3, 1));
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 19);
         let backup_has_table: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -2959,7 +2968,7 @@ mod tests {
             })
             .expect("upgrade checks");
         assert_eq!((tables, indexes, meanings), (1, 1, 1));
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 20);
         let backup_has_table: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -3040,7 +3049,7 @@ mod tests {
         assert_eq!((tables, indexes), (1, 2));
         assert!(invalid_rule);
         assert!(invalid_status);
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 21);
         let backup_has_table: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -3179,7 +3188,7 @@ mod tests {
                 Ok(())
             })
             .expect("v23 checks");
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
         assert_eq!(read_schema_version(&backup).expect("backup version"), 22);
         let backup_has_table: i64 = Connection::open(&backup)
             .expect("open backup")
@@ -3193,8 +3202,124 @@ mod tests {
         assert_eq!(backup_has_table, 0);
     }
 
+    fn seed_version_twenty_four(connection: &Connection) {
+        seed_version_twenty_two(connection);
+        connection
+            .execute_batch("PRAGMA foreign_keys=OFF;")
+            .expect("foreign keys off");
+        connection
+            .execute_batch(include_str!("../../migrations/0023_local_assistant.sql"))
+            .expect("apply v23");
+        connection
+            .execute_batch(include_str!("../../migrations/0024_advisory_notes.sql"))
+            .expect("apply v24");
+        connection
+            .pragma_update(None, "user_version", 24)
+            .expect("set version 24");
+    }
+
     #[test]
-    fn fresh_database_creates_schema_twenty_four() {
+    fn upgrades_schema_twenty_four_and_preserves_prose_data() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("database.sqlite");
+        {
+            let connection = Connection::open(&path).expect("open v24");
+            seed_version_twenty_four(&connection);
+            connection
+                .execute_batch(
+                    "INSERT INTO editorial_signals
+                        (id, project_id, document_id, revision_id, block_id, block_index,
+                         char_start, char_end, rule, detail, excerpt, status, created_at, updated_at)
+                     VALUES ('sig-1', 'project-1', 'doc-1', 'rev-1', 'block-0', 0, 0, 4,
+                             'filler_phrase', 'detail', 'very', 'open', 'now', 'now');
+                     INSERT INTO intelligence_runs
+                        (id, project_id, template_id, template_version, status, scope_digest,
+                         model, endpoint_origin, context_tokens, max_output_tokens, timeout_seconds,
+                         created_at)
+                     VALUES ('run-1', 'project-1', 'summarize_scope', 2, 'completed', 'digest',
+                             'qwen2.5:7b', 'http://127.0.0.1:11434', 100, 600, 30, 'now');
+                     INSERT INTO intelligence_suggestions
+                        (id, project_id, run_id, template_id, content, status, created_at)
+                     VALUES ('sug-1', 'project-1', 'run-1', 'summarize_scope', 'Draft', 'ready', 'now');
+                     INSERT INTO advisory_notes
+                        (id, project_id, run_id, suggestion_id, template_id, template_version,
+                         title, observation, suggestion, status, created_at, updated_at)
+                     VALUES ('note-1', 'project-1', 'run-1', 'sug-1', 'summarize_scope', 2,
+                             'Title', 'Observation', '', 'open', 'now', 'now');
+                     INSERT INTO advisory_note_anchors
+                        (id, project_id, note_id, ordinal, kind, document_id, document_title,
+                         revision_id, revision_number, block_index, char_start, char_end,
+                         excerpt, excerpt_hash)
+                     VALUES ('anchor-1', 'project-1', 'note-1', 0, 'manuscript', 'doc-1', 'One',
+                             'rev-1', 1, 0, 0, 4, 'Hall', 'hash');",
+                )
+                .expect("seed v24 prose rows");
+        }
+        let database = Database::open(&path).expect("upgrade database");
+        database
+            .with_writer(|connection| {
+                let foreign_keys: i64 =
+                    connection.query_row("PRAGMA foreign_keys;", [], |row| row.get(0))?;
+                assert_eq!(foreign_keys, 1);
+                let (signals, runs, suggestions, notes, anchors): (i64, i64, i64, i64, i64) =
+                    connection.query_row(
+                        "SELECT
+                            (SELECT COUNT(*) FROM editorial_signals WHERE id = 'sig-1'),
+                            (SELECT COUNT(*) FROM intelligence_runs WHERE id = 'run-1'),
+                            (SELECT COUNT(*) FROM intelligence_suggestions WHERE id = 'sug-1'),
+                            (SELECT COUNT(*) FROM advisory_notes WHERE id = 'note-1'),
+                            (SELECT COUNT(*) FROM advisory_note_anchors WHERE id = 'anchor-1');",
+                        [],
+                        |row| {
+                            Ok((
+                                row.get(0)?,
+                                row.get(1)?,
+                                row.get(2)?,
+                                row.get(3)?,
+                                row.get(4)?,
+                            ))
+                        },
+                    )?;
+                assert_eq!((signals, runs, suggestions, notes, anchors), (1, 1, 1, 1, 1));
+                connection.execute(
+                    "INSERT INTO editorial_signals
+                        (id, project_id, document_id, revision_id, block_id, block_index,
+                         char_start, char_end, rule, detail, excerpt, status, created_at, updated_at)
+                     VALUES ('sig-2', 'project-1', 'doc-1', 'rev-1', 'block-0', 0, 0, 4,
+                             'cliche_phrase', 'detail', 'very', 'open', 'now', 'now');",
+                    [],
+                )?;
+                connection.execute(
+                    "INSERT INTO intelligence_runs
+                        (id, project_id, template_id, template_version, status, scope_digest,
+                         model, endpoint_origin, context_tokens, max_output_tokens, timeout_seconds,
+                         created_at)
+                     VALUES ('run-2', 'project-1', 'check_prose_style', 3, 'completed', 'digest',
+                             'qwen2.5:7b', 'http://127.0.0.1:11434', 100, 600, 30, 'now');",
+                    [],
+                )?;
+                connection.execute(
+                    "INSERT INTO intelligence_suggestions
+                        (id, project_id, run_id, template_id, content, status, created_at)
+                     VALUES ('sug-2', 'project-1', 'run-2', 'check_prose_style', 'Draft', 'ready', 'now');",
+                    [],
+                )?;
+                connection.execute(
+                    "INSERT INTO advisory_notes
+                        (id, project_id, run_id, suggestion_id, template_id, template_version,
+                         title, observation, suggestion, status, created_at, updated_at)
+                     VALUES ('note-2', 'project-1', 'run-2', 'sug-2', 'check_prose_style', 3,
+                             'Title', 'Observation', '', 'open', 'now', 'now');",
+                    [],
+                )?;
+                Ok(())
+            })
+            .expect("schema 25 checks");
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
+    }
+
+    #[test]
+    fn fresh_database_creates_schema_twenty_five() {
         let dir = tempfile::tempdir().expect("temp dir");
         let path = dir.path().join("database.sqlite");
         let database = Database::open(&path).expect("open fresh");
@@ -3211,8 +3336,8 @@ mod tests {
                 assert_eq!(tables, 5);
                 Ok(())
             })
-            .expect("schema 24 checks");
-        assert_eq!(read_schema_version(&path).expect("version"), 24);
+            .expect("schema 25 checks");
+        assert_eq!(read_schema_version(&path).expect("version"), 25);
     }
 
     #[test]

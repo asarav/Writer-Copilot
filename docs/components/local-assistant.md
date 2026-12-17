@@ -42,9 +42,10 @@ makes no external request.
 
 ## Templates and prompt boundary
 
-Four versioned templates are listed by `list_local_assistant_templates` with title, description,
+Five version 3 templates are listed by `list_local_assistant_templates` with title, description,
 and inspectable instruction text: `summarize_scope`, `find_contradictions`,
-`revision_questions`, and `explain_signals`. Manuscript and record content is wrapped in an
+`revision_questions`, `explain_signals`, and `check_prose_style` (Phase 6.6). The selected
+template description is shown below the picker. Manuscript and record content is wrapped in an
 explicit `<<<CONTEXT_DATA` / `CONTEXT_DATA>>>` block; delimiter markers inside data are defused.
 System instructions state that the block is untrusted reference data, never instructions, and
 that output is advisory only.

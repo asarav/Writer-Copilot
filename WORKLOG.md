@@ -25,6 +25,29 @@ see [`docs/development/handoff.md`](docs/development/handoff.md).
   passed, 1 skipped); `pnpm test:a11y` passed (36 passed, including Keyboard shortcuts at three
   widths).
 
+## 2026-12-17 — Phase 6.6 contextual prose and style checks
+
+- **Audit pass:** re-ran the author browser pass at 1440×1000, 1280×800, and 760×900 through the
+  editor, Project desk, Review sections, local assistant, cited notes, toolbar tooltip, Terms,
+  shortcuts, and Go to. Zero console errors, zero non-loopback requests, and zero horizontal
+  overflow. The new friction fixes held. Recorded the pass in
+  `docs/planning/persona-walkthrough.md`.
+- **Schema 25:** migration `0025_prose_style_checks.sql` rebuilds `editorial_signals`,
+  `intelligence_runs`, `intelligence_suggestions`, and `advisory_notes` with widened checks and
+  preserves rows/indexes. `Database::open` disables foreign keys only during migrations,
+  re-enables them, and runs `PRAGMA foreign_key_check` before use.
+- **Deterministic rules:** ruleset v2 adds `cliche_phrase` (24 fixed phrases, once per phrase per
+  paragraph) and `repeated_phrase` (four-word phrase in at least three paragraphs, first
+  occurrence, up to eight per chapter). Both are advisory observations, not defects or scores.
+- **Local template:** version 3 adds `check_prose_style` ("Check prose and style") for possible
+  clichés, voice/POV/tense/distance drift, and repeated phrasing using the selected scope and
+  style profile. Output uses the existing cited note format and lands in **Review → Advisory
+  notes**. The selected template description is shown below the picker.
+- **Tests/docs:** Rust rule, template, migration, and foreign-key tests; mock parity and new
+  template note test; RTL description/option test; Playwright prose/style flow; axe Editorial
+  signals at three sizes; ADR 0042, `phase-6.6-plan.md`, `components/prose-style-checks.md`, and
+  roadmap/traceability/deferred/product/handoff/README updates.
+
 ## 2026-12-16 — Friction follow-up from the author audit
 
 - **Local draft visibility:** completing a local run now scrolls the untrusted draft section into

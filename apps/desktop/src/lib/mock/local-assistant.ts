@@ -34,7 +34,7 @@ const MAX_MODEL_CHARS = 120;
 const MAX_PROMPT_CHARS = 60000;
 const STREAM_DELAY_KEY = "writer-copilot.mock-stream-delay-ms";
 const FAIL_NEXT_KEY = "writer-copilot.mock-local-assistant-fail";
-const TEMPLATE_VERSION = 2;
+const TEMPLATE_VERSION = 3;
 
 export interface MockIntelligenceRun {
   id: string;
@@ -302,6 +302,14 @@ const TEMPLATES: Array<{
     instructions:
       "Explain the included editorial signals in plain language for the author. If no signal data is included, say so. Treat each signal as an observation rather than a defect, mention its source when given, and suggest a question the author could ask when deciding whether to revise.",
   },
+  {
+    id: "check_prose_style",
+    title: "Check prose and style",
+    description:
+      "Look for possible clichés, voice or point-of-view drift, and repeated phrasing in the selected scope. Treat every point as an observation, not a defect.",
+    instructions:
+      "Review the selected passages and the included style profile. Point out possible clichés or familiar phrases, shifts in point of view, tense, or narrative distance, and repeated phrasing across paragraphs. Cite the labels that support each note. Treat every point as an observation, not a defect or a score; acknowledge when a choice may be intentional. Suggest a revision question or option for the author. Do not rewrite the manuscript.",
+  },
 ];
 
 function templateInstructions(id: LocalAssistantTemplateId): string {
@@ -315,6 +323,7 @@ const TEMPLATE_TITLES: Record<LocalAssistantTemplateId, string> = {
   find_contradictions: "Find possible contradictions",
   revision_questions: "Suggest revision questions",
   explain_signals: "Explain editorial signals",
+  check_prose_style: "Check prose and style",
 };
 
 function mockDraftContent(templateId: LocalAssistantTemplateId, scope: ContextPackage): string {
@@ -335,6 +344,7 @@ function mockDraftContent(templateId: LocalAssistantTemplateId, scope: ContextPa
     find_contradictions: `Compare “${first.entry.title}” with the other included material for tensions that time, frame, or knowledge limits may explain. [${first.label}]`,
     revision_questions: `Ask what the reader learns from “${first.entry.title}” and what remains unresolved at this point. [${first.label}]`,
     explain_signals: `Treat the included material around “${first.entry.title}” as an observation to check, not a defect. [${first.label}]`,
+    check_prose_style: `Check “${first.entry.title}” for possible clichés, voice or point-of-view drift, and repeated phrasing. Treat this as an observation, not a defect. [${first.label}]`,
   };
   const lines = [
     `NOTE: ${title}`,

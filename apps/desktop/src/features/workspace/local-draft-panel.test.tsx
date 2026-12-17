@@ -142,6 +142,12 @@ describe("LocalDraftPanel", () => {
     ).toBeInTheDocument();
     const template = screen.getByLabelText("Draft template");
     expect(template).toHaveValue("summarize_scope");
+    expect(document.getElementById("local-draft-template-description")).toHaveTextContent(
+      "Summarize what the selected chapters and records contain without judging quality.",
+    );
+    expect(
+      within(template).getByRole("option", { name: "Check prose and style" }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/What this template asks/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /apply|insert/i })).not.toBeInTheDocument();
 

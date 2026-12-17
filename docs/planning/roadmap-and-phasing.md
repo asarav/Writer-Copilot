@@ -223,8 +223,10 @@ provider is implemented.
   manuscript/record freshness, Copy/Intentional/Dismiss/Reopen decisions, dismissal cascade, no
   automatic edits; ADR 0041 and [`phase-6.5-plan.md`](phase-6.5-plan.md).
 - 6.5 legacy note: **Revision-aware advisory notes with citations — delivered.**
-- 6.6 **Contextual prose/style checks and cliché guidance — planned:** style-profile and
-  scope-aware observations, no automatic trope defect or objective quality score.
+- 6.6 **Contextual prose/style checks and cliché guidance — delivered:** schema 25 deterministic
+  `cliche_phrase` and `repeated_phrase` signals (ruleset v2), template v3 `check_prose_style`
+  with style-profile and scope-aware observations, cited **Review → Advisory notes**, no automatic
+  trope defect or objective quality score; ADR 0042 and [`phase-6.6-plan.md`](phase-6.6-plan.md).
 - 6.7 **Context-grounded creative analysis — planned:** multi-dimensional exploratory analysis
   with citations and uncertainty.
 - 6.8 **Optional research workspace — planned:** provenance-backed notes and links, offline by

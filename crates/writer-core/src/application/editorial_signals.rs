@@ -3,7 +3,7 @@
 //! These checks are advisory. They never edit manuscript text, never call a
 //! model or network service, and never compute a literary quality score.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use rusqlite::params;
 
@@ -19,7 +19,7 @@ use crate::dto::{
 use crate::infrastructure::revision_store::read_revision;
 
 /// Fixed threshold set version. Bump when any rule threshold changes.
-pub(crate) const EDITORIAL_RULESET_VERSION: u32 = 1;
+pub(crate) const EDITORIAL_RULESET_VERSION: u32 = 2;
 const LONG_PARAGRAPH_WORDS: usize = 180;
 const LONG_SENTENCE_WORDS: usize = 45;
 const FILLER_PHRASES: [&str; 7] = [
@@ -31,6 +31,35 @@ const FILLER_PHRASES: [&str; 7] = [
     "in order to ",
     "could see that ",
 ];
+const CLICHE_PHRASES: [&str; 24] = [
+    "at the end of the day",
+    "in the nick of time",
+    "a chill ran down",
+    "heart skipped a beat",
+    "time stood still",
+    "as luck would have it",
+    "calm before the storm",
+    "light as a feather",
+    "like a ton of bricks",
+    "every fiber of",
+    "little did they know",
+    "only time will tell",
+    "a testament to",
+    "in the blink of an eye",
+    "without a shadow of a doubt",
+    "at a loss for words",
+    "cold as ice",
+    "as old as time",
+    "a sigh of relief",
+    "sent shivers down",
+    "blood ran cold",
+    "heart pounded in",
+    "the air was thick with tension",
+    "a single tear rolled down",
+];
+const REPEATED_PHRASE_WORDS: usize = 4;
+const REPEATED_PHRASE_MIN_PARAGRAPHS: usize = 3;
+const REPEATED_PHRASE_LIMIT: usize = 8;
 
 struct Candidate {
     block_id: String,
@@ -217,6 +246,48 @@ impl ProjectSession {
                         ));
                     }
                 }
+                for phrase in CLICHE_PHRASES {
+                    if let Some((char_start, char_end)) = find_phrase_match(&block.text, phrase) {
+                        candidates.push((
+                            document_id.clone(),
+                            revision_id.clone(),
+                            block_label(block.index),
+                            block.text.clone(),
+                            Candidate {
+                                block_id: block_label(block.index),
+                                block_index: block.index as u32,
+                                char_start: char_start as u32,
+                                char_end: char_end as u32,
+                                rule: EditorialSignalRule::ClichePhrase,
+                                detail: format!(
+                                    "Possible cliché phrase “{phrase}”. Keep it if it serves the voice; this is an observation, not a defect."
+                                ),
+                                excerpt: excerpt(&chars, char_start, char_end),
+                            },
+                        ));
+                    }
+                }
+            }
+            for (block_index, char_start, char_end, phrase, paragraphs, first_excerpt) in
+                repeated_phrases(&blocks)
+            {
+                candidates.push((
+                    document_id.clone(),
+                    revision_id.clone(),
+                    block_label(block_index),
+                    "Repeated phrase".to_string(),
+                    Candidate {
+                        block_id: block_label(block_index),
+                        block_index: block_index as u32,
+                        char_start: char_start as u32,
+                        char_end: char_end as u32,
+                        rule: EditorialSignalRule::RepeatedPhrase,
+                        detail: format!(
+                            "The phrase “{phrase}” appears in {paragraphs} paragraphs. Check whether the repetition is intentional."
+                        ),
+                        excerpt: first_excerpt,
+                    },
+                ));
             }
             if sentences_total > 0 {
                 let average = words_total as f64 / sentences_total as f64;
@@ -555,6 +626,131 @@ fn excerpt(chars: &[char], start: usize, end: usize) -> String {
     }
 }
 
+fn find_phrase_match(text: &str, phrase: &str) -> Option<(usize, usize)> {
+    let chars: Vec<char> = text.chars().collect();
+    let phrase_chars: Vec<char> = phrase.chars().flat_map(char::to_lowercase).collect();
+    if phrase_chars.is_empty() || chars.len() < phrase_chars.len() {
+        return None;
+    }
+    for start in 0..=chars.len() - phrase_chars.len() {
+        if start > 0 && chars[start - 1].is_alphanumeric() {
+            continue;
+        }
+        let end = start + phrase_chars.len();
+        if end < chars.len() && chars[end].is_alphanumeric() {
+            continue;
+        }
+        if chars[start..end]
+            .iter()
+            .zip(&phrase_chars)
+            .all(|(character, expected)| character.to_lowercase().eq(std::iter::once(*expected)))
+        {
+            return Some((start, end));
+        }
+    }
+    None
+}
+
+fn word_tokens(text: &str) -> Vec<(String, usize, usize)> {
+    let chars: Vec<char> = text.chars().collect();
+    let mut tokens = Vec::new();
+    let mut start = None;
+    for (index, character) in chars.iter().enumerate() {
+        if character.is_alphanumeric() || matches!(character, '\'' | '’') {
+            if start.is_none() {
+                start = Some(index);
+            }
+        } else if let Some(token_start) = start.take() {
+            let word: String = chars[token_start..index].iter().collect();
+            let normalized = word
+                .trim_matches(|character: char| matches!(character, '\'' | '’'))
+                .to_lowercase();
+            if !normalized.is_empty() {
+                tokens.push((normalized, token_start, index));
+            }
+        }
+    }
+    if let Some(token_start) = start {
+        let word: String = chars[token_start..].iter().collect();
+        let normalized = word
+            .trim_matches(|character: char| matches!(character, '\'' | '’'))
+            .to_lowercase();
+        if !normalized.is_empty() {
+            tokens.push((normalized, token_start, chars.len()));
+        }
+    }
+    tokens
+}
+
+struct RepeatedPhrase {
+    paragraphs: BTreeSet<usize>,
+    first_block_index: usize,
+    first_start: usize,
+    first_end: usize,
+    first_excerpt: String,
+}
+
+fn repeated_phrases(
+    blocks: &[crate::domain::narrative::CommittedBlock],
+) -> Vec<(usize, usize, usize, String, usize, String)> {
+    let mut phrases: BTreeMap<String, RepeatedPhrase> = BTreeMap::new();
+    for block in blocks {
+        let chars: Vec<char> = block.text.chars().collect();
+        let tokens = word_tokens(&block.text);
+        let mut seen_in_block = HashSet::new();
+        for window in tokens.windows(REPEATED_PHRASE_WORDS) {
+            if !window.iter().any(|token| token.0.chars().count() >= 4) {
+                continue;
+            }
+            let phrase = window
+                .iter()
+                .map(|token| token.0.as_str())
+                .collect::<Vec<_>>()
+                .join(" ");
+            if !seen_in_block.insert(phrase.clone()) {
+                continue;
+            }
+            let start = window[0].1;
+            let end = window[REPEATED_PHRASE_WORDS - 1].2;
+            let entry = phrases.entry(phrase).or_insert_with(|| RepeatedPhrase {
+                paragraphs: BTreeSet::new(),
+                first_block_index: block.index,
+                first_start: start,
+                first_end: end,
+                first_excerpt: excerpt(&chars, start, end),
+            });
+            entry.paragraphs.insert(block.index);
+        }
+    }
+    let mut repeated: Vec<(String, RepeatedPhrase)> = phrases
+        .into_iter()
+        .filter(|(_, entry)| entry.paragraphs.len() >= REPEATED_PHRASE_MIN_PARAGRAPHS)
+        .collect();
+    repeated.sort_by(|(left_phrase, left), (right_phrase, right)| {
+        right
+            .paragraphs
+            .len()
+            .cmp(&left.paragraphs.len())
+            .then_with(|| left.first_block_index.cmp(&right.first_block_index))
+            .then_with(|| left.first_start.cmp(&right.first_start))
+            .then_with(|| left_phrase.cmp(right_phrase))
+    });
+    repeated
+        .into_iter()
+        .take(REPEATED_PHRASE_LIMIT)
+        .map(|(phrase, entry)| {
+            (
+                entry.first_block_index,
+                entry.first_start,
+                entry.first_end,
+                phrase,
+                entry.paragraphs.len(),
+                entry.first_excerpt,
+            )
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -606,8 +802,9 @@ mod tests {
         let long_sentence = "The cartographer walked through the very quiet harbour while the tide turned and every bell on the old quay began to ring across the water in a long steady rhythm that would not stop until morning came and the boats returned home again to rest before the harbour master counted every lantern along the eastern pier and wrote the last entry in his ledger for that cold winter night";
         let content = paragraph_doc(&[
             long_sentence,
-            "He walked. He walked. He walked to the door.",
-            "The sea was very cold.",
+            "He walked. He walked. He walked to the door. The lanterns glowed along the old quay.",
+            "The sea was very cold. The lanterns glowed along the old quay.",
+            "At the end of the day, the lanterns glowed along the old quay.",
         ]);
         let revision = service
             .with_session(|session| {
@@ -644,6 +841,24 @@ mod tests {
                 .iter()
                 .any(|item| item.rule == EditorialSignalRule::RepeatedOpening)
         );
+        let cliche = list
+            .items
+            .iter()
+            .find(|item| item.rule == EditorialSignalRule::ClichePhrase)
+            .expect("cliche signal");
+        assert!(cliche.detail.contains("not a defect"));
+        assert!(
+            cliche
+                .excerpt
+                .to_lowercase()
+                .contains("at the end of the day")
+        );
+        let repeated = list
+            .items
+            .iter()
+            .find(|item| item.rule == EditorialSignalRule::RepeatedPhrase)
+            .expect("repeated phrase signal");
+        assert!(repeated.detail.contains("3 paragraphs"));
         assert!(
             list.items
                 .iter()
