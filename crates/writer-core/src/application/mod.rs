@@ -22,6 +22,7 @@ mod project_archive;
 mod project_lifecycle;
 mod project_service;
 mod record_search;
+mod research;
 mod review_queue;
 mod scene_extraction;
 mod scenes_and_events;

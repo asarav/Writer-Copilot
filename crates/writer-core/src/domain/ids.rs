@@ -93,6 +93,8 @@ id_type!(MeaningRecordId, "meaning record");
 id_type!(VisualAssetId, "visual asset");
 id_type!(VisualBoardId, "visual board");
 id_type!(VisualBoardItemId, "visual board item");
+id_type!(ResearchSourceId, "research source");
+id_type!(ResearchNoteId, "research note");
 
 #[cfg(test)]
 mod tests {

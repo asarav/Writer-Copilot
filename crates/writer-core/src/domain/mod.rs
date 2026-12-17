@@ -15,6 +15,7 @@ pub mod narrative;
 pub mod narrative_structure;
 pub mod project;
 pub mod project_archive;
+pub mod research;
 pub mod scene_extraction;
 pub mod scenes_and_events;
 pub mod search;

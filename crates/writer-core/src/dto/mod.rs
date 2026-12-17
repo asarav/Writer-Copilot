@@ -62,6 +62,9 @@ pub use location_maps::*;
 mod meaning;
 pub use meaning::*;
 
+mod research;
+pub use research::*;
+
 mod social_responses;
 pub use social_responses::*;
 mod world_rules;

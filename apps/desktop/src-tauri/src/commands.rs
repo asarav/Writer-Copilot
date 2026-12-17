@@ -35,15 +35,16 @@ use writer_core::dto::{
     ProjectArchiveImportResult, ProjectArchivePreview, ProjectHealth,
     ProjectLocalAssistantPermission, ProjectStyleProfile, ProjectSummary, ReaderReveal,
     RecentProject, RelocateProjectInput, RenameDocumentInput, RenameProjectInput,
-    ReorderDocumentInput, ResolveContinuityFindingInput, ResolveDialogueAttributionInput,
-    ResolveEditorialSignalInput, ResolveEntityMentionInput, ResolveEventProposalInput,
-    ResolveSceneProposalInput, ReviewCharacterKnowledgeInput, ReviewEventInput, ReviewFactInput,
-    ReviewMeaningRecordInput, ReviewQueueInput, ReviewQueueResponse, ReviewRelationshipInput,
-    ReviewSceneInput, ReviewSocialResponseInput, ReviewVisualAssetPublicationInput,
-    ReviewWorldProfileInput, ReviewWorldRuleInput, ReviewWorldTransitionInput, RevisionContent,
-    RevisionSummary, SaveCharacterKnowledgeInput, SaveCharacterProfileInput,
-    SaveCharacterStateInput, SaveDraftInput, SaveDraftResult, SaveLocationMapPlacementInput,
-    SaveMeaningRecordInput, SaveReaderRevealInput, SaveSocialResponseInput,
+    ReorderDocumentInput, ResearchNote, ResearchSource, ResolveContinuityFindingInput,
+    ResolveDialogueAttributionInput, ResolveEditorialSignalInput, ResolveEntityMentionInput,
+    ResolveEventProposalInput, ResolveSceneProposalInput, ReviewCharacterKnowledgeInput,
+    ReviewEventInput, ReviewFactInput, ReviewMeaningRecordInput, ReviewQueueInput,
+    ReviewQueueResponse, ReviewRelationshipInput, ReviewSceneInput, ReviewSocialResponseInput,
+    ReviewVisualAssetPublicationInput, ReviewWorldProfileInput, ReviewWorldRuleInput,
+    ReviewWorldTransitionInput, RevisionContent, RevisionSummary, SaveCharacterKnowledgeInput,
+    SaveCharacterProfileInput, SaveCharacterStateInput, SaveDraftInput, SaveDraftResult,
+    SaveLocationMapPlacementInput, SaveMeaningRecordInput, SaveReaderRevealInput,
+    SaveResearchNoteInput, SaveResearchSourceInput, SaveSocialResponseInput,
     SaveWorldRuleExceptionInput, SaveWorldRuleInput, SaveWorldRuleInterpretationInput,
     SaveWorldTransitionInput, ScanContinuityResult, ScanDialogueAttributionsResult,
     ScanEditorialSignalsResult, ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene,
@@ -1862,6 +1863,70 @@ pub async fn archive_meaning_record(
 ) -> CommandResult<()> {
     run(service, move |service| {
         service.with_session(|session| session.archive_meaning_record(&meaning_record_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_research_notes(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<Vec<ResearchNote>> {
+    run(service, |service| {
+        service.with_session(|session| session.list_research_notes())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn save_research_note(
+    service: State<'_, Arc<ProjectService>>,
+    input: SaveResearchNoteInput,
+) -> CommandResult<ResearchNote> {
+    run(service, move |service| {
+        service.with_session(|session| session.save_research_note(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_research_note(
+    service: State<'_, Arc<ProjectService>>,
+    note_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_research_note(&note_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn list_research_sources(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<Vec<ResearchSource>> {
+    run(service, |service| {
+        service.with_session(|session| session.list_research_sources())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn save_research_source(
+    service: State<'_, Arc<ProjectService>>,
+    input: SaveResearchSourceInput,
+) -> CommandResult<ResearchSource> {
+    run(service, move |service| {
+        service.with_session(|session| session.save_research_source(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn archive_research_source(
+    service: State<'_, Arc<ProjectService>>,
+    source_id: String,
+) -> CommandResult<()> {
+    run(service, move |service| {
+        service.with_session(|session| session.archive_research_source(&source_id))
     })
     .await
 }
