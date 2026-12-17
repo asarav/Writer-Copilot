@@ -376,7 +376,10 @@ test("lays out knowledge and reveals at three desktop sizes", async ({ page }) =
 
     const tabs = dialog.getByRole("tab");
     await expect(tabs).toHaveCount(10);
-    const tabTops: number[] = [];
+    const tabOverflow = await dialog
+      .getByRole("tablist", { name: "Project views" })
+      .evaluate((node) => node.scrollWidth - node.clientWidth);
+    expect(tabOverflow).toBeLessThanOrEqual(1);
     for (const name of [
       "Overview",
       "Narrative structure",
@@ -390,15 +393,12 @@ test("lays out knowledge and reveals at three desktop sizes", async ({ page }) =
       "Continuity",
     ]) {
       const tab = dialog.getByRole("tab", { name });
-      await tab.scrollIntoViewIfNeeded();
       await expect(tab).toBeVisible();
       const tabBox = await tab.boundingBox();
       expect(tabBox).not.toBeNull();
       expect(tabBox!.x).toBeGreaterThanOrEqual(0);
       expect(tabBox!.x + tabBox!.width).toBeLessThanOrEqual(viewport.width);
-      tabTops.push(Math.round(tabBox!.y));
     }
-    expect(new Set(tabTops).size).toBe(1);
 
     const card = revealCard(dialog, CLAIM);
     await expect(card).toBeVisible();

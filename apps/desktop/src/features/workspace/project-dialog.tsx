@@ -267,7 +267,7 @@ export function ProjectDialog({
     <>
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent
-          className="flex max-h-[calc(100vh-2rem)] max-w-4xl flex-col overflow-hidden"
+          className="flex max-h-[calc(100vh-2rem)] max-w-4xl flex-col overflow-hidden sm:p-7"
           aria-describedby="project-dialog-description"
         >
           <DialogHeader className="shrink-0">
@@ -280,7 +280,7 @@ export function ProjectDialog({
 
           <div className="mt-5 flex shrink-0 items-center gap-2 border-b border-rule">
             <div
-              className="scroll-thin flex min-w-0 flex-1 flex-nowrap items-center gap-x-1 overflow-x-auto overflow-y-hidden"
+              className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1"
               role="tablist"
               aria-label="Project views"
               onKeyDown={handleTabKeyDown}
@@ -396,13 +396,13 @@ export function ProjectDialog({
             )}
           </div>
 
-          <p className="mt-5 flex shrink-0 items-start gap-2 text-[0.72rem] leading-relaxed text-ink-soft">
+          <p className="mt-2 flex shrink-0 items-start gap-2 text-[0.72rem] leading-relaxed text-ink-soft">
             <HardDrive className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Closing saves a revision of the open chapter first. Recovery drafts stay available if
             the app is interrupted.
           </p>
 
-          <DialogFooter>
+          <DialogFooter className="mt-3">
             <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={closing}>
               Keep writing
             </Button>

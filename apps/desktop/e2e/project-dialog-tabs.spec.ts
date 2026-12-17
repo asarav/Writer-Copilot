@@ -5,7 +5,7 @@ for (const viewport of [
   { width: 1280, height: 800 },
   { width: 760, height: 900 },
 ]) {
-  test(`keeps project tabs in one row with a direct view picker at ${viewport.width}px`, async ({
+  test(`fits all project tabs without horizontal scrolling at ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -41,30 +41,49 @@ for (const viewport of [
       "true",
     );
 
-    const expectActiveTabInView = async (name: string) => {
-      const tab = dialog.getByRole("tab", { name });
-      await expect(tab).toHaveAttribute("aria-selected", "true");
-      const box = await tab.boundingBox();
-      expect(box).not.toBeNull();
-      expect(box!.x).toBeGreaterThanOrEqual(0);
-      expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width);
-    };
+    const metrics = await tablist.evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      const tabs = Array.from(node.querySelectorAll<HTMLElement>('[role="tab"]')).map((tab) => {
+        const rect = tab.getBoundingClientRect();
+        return {
+          text: tab.textContent,
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+          bottom: rect.bottom,
+          width: rect.width,
+          height: rect.height,
+        };
+      });
+      return {
+        clientWidth: node.clientWidth,
+        scrollWidth: node.scrollWidth,
+        box: { left: box.left, right: box.right, top: box.top, bottom: box.bottom },
+        tabs,
+      };
+    });
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
+    for (const tab of metrics.tabs) {
+      expect(tab.width).toBeGreaterThan(0);
+      expect(tab.height).toBeGreaterThan(0);
+      expect(tab.left).toBeGreaterThanOrEqual(metrics.box.left - 1);
+      expect(tab.right).toBeLessThanOrEqual(metrics.box.right + 1);
+      expect(tab.top).toBeGreaterThanOrEqual(metrics.box.top - 1);
+      expect(tab.bottom).toBeLessThanOrEqual(metrics.box.bottom + 1);
+      expect(tab.left).toBeGreaterThanOrEqual(0);
+      expect(tab.right).toBeLessThanOrEqual(viewport.width);
+    }
 
     await dialog.getByRole("tab", { name: "Review" }).click();
     await expect(picker).toHaveValue("review");
-    const box = await dialog.getByRole("tab", { name: "Review" }).boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.x).toBeGreaterThanOrEqual(0);
-    expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width);
     await dialog.getByRole("tab", { name: "Review" }).focus();
     await page.keyboard.press("ArrowRight");
     await expect(dialog.getByRole("tab", { name: "Continuity" })).toBeFocused();
-    await expectActiveTabInView("Continuity");
+    await expect(dialog.getByRole("tab", { name: "Continuity" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
 
-    const tops = await dialog
-      .getByRole("tab")
-      .evaluateAll((tabs) => tabs.map((tab) => Math.round(tab.getBoundingClientRect().y)));
-    expect(new Set(tops).size).toBe(1);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1),
     ).toBe(false);

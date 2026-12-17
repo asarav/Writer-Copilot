@@ -150,7 +150,7 @@ export function ReviewQueueView({
               aria-pressed={section === value}
               onClick={() => setSection(value)}
               className={cn(
-                "border px-3 py-1.5 font-mono text-micro uppercase tracking-[0.1em] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion",
+                "border px-1.5 py-1 font-mono text-micro uppercase tracking-[0.04em] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion",
                 section === value
                   ? "border-ink bg-ink text-paper"
                   : "border-transparent text-ink-soft hover:text-ink",
@@ -161,20 +161,20 @@ export function ReviewQueueView({
           ))}
         </div>
       </div>
-      <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-        Review derived records, writing signals, canon items, a local context preview, and cited
-        advisory notes. Nothing is accepted or rewritten automatically.
+      <p className="mt-1 text-[0.8rem] leading-relaxed text-ink-soft">
+        Review derived records, signals, canon, context preview, and cited advisory notes. Nothing
+        changes automatically.
       </p>
       {section === "canon" ? (
-        <div className="mt-4">
+        <div className="mt-3">
           <CanonReviewSection onOpenRecord={onCanonNavigate} onOpenSource={onCanonSource} />
         </div>
       ) : section === "signals" ? (
-        <div className="mt-4">
+        <div className="mt-3">
           <EditorialSignalsSection onOpenSource={onOpenSource} />
         </div>
       ) : section === "context" ? (
-        <div className="mt-4">
+        <div className="mt-3">
           <ContextPreviewSection
             projectId={projectId}
             documents={documents}
@@ -183,7 +183,7 @@ export function ReviewQueueView({
           />
         </div>
       ) : section === "notes" ? (
-        <div className="mt-4">
+        <div className="mt-3">
           <AdvisoryNotesSection
             projectId={projectId}
             onOpenSource={onOpenSource}

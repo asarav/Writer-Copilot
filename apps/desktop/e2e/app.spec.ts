@@ -44,6 +44,27 @@ test("shows icon action labels on hover at 760px", async ({ page }) => {
   expect(
     await entities.evaluate((element) => getComputedStyle(element, "::after").content),
   ).toContain("Entities");
+  const placement = await entities.evaluate((element) => {
+    const style = getComputedStyle(element, "::after");
+    const width = parseFloat(style.width);
+    const height = parseFloat(style.height);
+    const left = parseFloat(style.left);
+    const top = parseFloat(style.top);
+    const header = element.closest("header")!.getBoundingClientRect();
+    const toolbar = document
+      .querySelector("button[aria-label='Bold']")!
+      .parentElement!.parentElement!.getBoundingClientRect();
+    return {
+      tooltip: { left: left - width / 2, right: left + width / 2, top, bottom: top + height },
+      header: { top: header.top, bottom: header.bottom },
+      toolbar: { top: toolbar.top, bottom: toolbar.bottom },
+    };
+  });
+  expect(placement.tooltip.top).toBeGreaterThanOrEqual(placement.header.top);
+  expect(placement.tooltip.bottom).toBeLessThanOrEqual(placement.header.bottom);
+  expect(placement.tooltip.bottom).toBeLessThanOrEqual(placement.toolbar.top);
+  expect(placement.tooltip.left).toBeGreaterThanOrEqual(0);
+  expect(placement.tooltip.right).toBeLessThanOrEqual(760);
 });
 
 test("opens the demo project, autosaves, commits, and shows history", async ({ page }) => {

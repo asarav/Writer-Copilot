@@ -231,6 +231,70 @@ test("turns a cited local draft into an advisory note and opens its source passa
   expect(pageErrors).toEqual([]);
 });
 
+test("keeps advisory note decisions and cited excerpts visible without scrolling", async ({
+  page,
+}) => {
+  const { externalRequests, pageErrors } = monitorErrors(page);
+  await page.addInitScript(() => {
+    window.localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+  });
+  const { project, dialog } = await openSettingsFromOverview(page);
+  await fillAssistantSettings(dialog, { allow: true });
+  await dialog.getByRole("button", { name: "Save settings" }).click();
+  await expect(dialog).toBeHidden();
+
+  await showContextPreview(project);
+  await project.getByRole("button", { name: "Run local draft" }).click();
+  await expect(project.getByRole("region", { name: "Local draft text" })).toContainText(
+    "NOTE: Summarize scope",
+  );
+  await project.getByRole("button", { name: "View advisory notes" }).click();
+  await expect(project.getByRole("heading", { name: "Advisory notes", level: 3 })).toBeVisible();
+  const firstNote = project.locator("li[aria-labelledby^='advisory-note-']").first();
+  await expect(firstNote).toBeVisible();
+
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 1280, height: 800 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.waitForTimeout(150);
+    const metrics = await project.evaluate((element) => {
+      const panel = element.querySelector(".overflow-y-auto")!;
+      const panelRect = panel.getBoundingClientRect();
+      const note = element.querySelector("li[aria-labelledby^='advisory-note-']")!;
+      const rect = (node: Element) => {
+        const box = node.getBoundingClientRect();
+        return { top: box.top, bottom: box.bottom };
+      };
+      const buttons = Array.from(note.querySelectorAll("button")).filter((button) =>
+        ["Copy note", "Mark intentional", "Dismiss"].includes(button.textContent?.trim() ?? ""),
+      );
+      const excerpts = Array.from(note.querySelectorAll("p.max-h-32"));
+      return {
+        scrollTop: panel.scrollTop,
+        panel: { top: panelRect.top, bottom: panelRect.bottom },
+        buttons: buttons.map(rect),
+        excerpts: excerpts.map(rect),
+      };
+    });
+    expect(metrics.scrollTop).toBe(0);
+    expect(metrics.buttons.length).toBeGreaterThanOrEqual(3);
+    for (const button of metrics.buttons) {
+      expect(button.top).toBeGreaterThanOrEqual(metrics.panel.top - 1);
+      expect(button.bottom).toBeLessThanOrEqual(metrics.panel.bottom + 1);
+    }
+    expect(metrics.excerpts.length).toBeGreaterThan(0);
+    for (const excerpt of metrics.excerpts) {
+      expect(excerpt.top).toBeGreaterThanOrEqual(metrics.panel.top - 1);
+      expect(excerpt.bottom).toBeLessThanOrEqual(metrics.panel.bottom + 1);
+    }
+  }
+
+  expect(externalRequests).toEqual([]);
+  expect(pageErrors).toEqual([]);
+});
+
 test("cancels a running local draft and records cancelled provenance", async ({ page }) => {
   const { externalRequests, pageErrors } = monitorErrors(page);
   const { project, dialog } = await openSettingsFromOverview(page);

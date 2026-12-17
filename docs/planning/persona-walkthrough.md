@@ -161,8 +161,8 @@ view checks:
 
 Repeated Tab from the open Overview kept focus inside the dialog and reached the view picker,
 Start here controls, Terms, canon/chapter actions, Local assistant settings, archive/import, and
-Rename/Duplicate/Relocate/Archive at all three widths. The tab row itself scrolls horizontally by
-design at narrow widths; the active tab stays visible and the picker lists every view.
+Rename/Duplicate/Relocate/Archive at all three widths. The tab row now wraps all ten tabs without
+horizontal scrolling at every width; the active tab stays visible and the picker lists every view.
 
 ### Review, Context preview, and local assistant (all three viewports)
 
@@ -231,13 +231,14 @@ Observations from this pass:
 
 - The writing surface remains calm and readable; the editor, status bar, and sidebar hierarchy
   are clear at all three widths.
-- The Project desk tab strip scrolls horizontally at 1440px and the view picker covers the last
-  tab label. All ten views stay reachable through the picker and the active tab stays visible;
-  this is a known density trade-off, not a blocker.
-- Advisory note cards are tall enough that their decision buttons sit below the fold at
-  1440×1000. The dialog scrolls and the card hierarchy is clear; no control is clipped.
-- The 760px toolbar tooltip appears below the icon and briefly overlaps the formatting toolbar.
-  It is transient, readable, and does not block pointer input.
+- Fixed in the UX friction follow-up commit (2026-12-17): the Project desk tab strip now wraps
+  all ten tabs without horizontal scrolling at 1440×1000 and 1280×800, and the view picker no
+  longer covers a tab label.
+- Fixed in the UX friction follow-up commit (2026-12-17): Advisory note decision controls now sit
+  in the note header and the card uses a two-column layout, so the controls and cited excerpts
+  are visible without scrolling at 1440×1000 and 1280×800.
+- Fixed in the UX friction follow-up commit (2026-12-17): the 760px icon tooltip now sits inside
+  the header band and never covers the formatting toolbar.
 - The selected template description was moved below the template picker in Phase 6.6 so authors
   can understand a template without opening the disclosure.
 - Remaining product gaps are recorded in `docs/planning/product-assessment.md`: creative
@@ -254,3 +255,7 @@ Observations from this pass:
   zero console errors, zero non-loopback requests, and zero axe violations after the Keyboard
   shortcuts fix. `pnpm check`, `pnpm contracts:check`, `pnpm build`, `pnpm test:e2e`, and
   `pnpm test:a11y` passed on the final change.
+- The UX friction follow-up was verified in Chromium at 1440×1000, 1280×800, and 760×900 with
+  0 px horizontal page overflow, 0 console errors, 0 non-loopback requests, no tab-strip
+  horizontal overflow, advisory decision controls and cited excerpts visible without scrolling,
+  and no tooltip/toolbar overlap. All five gates passed on the final change.

@@ -1044,10 +1044,22 @@ test("the themes & tone tab, meaning dialogs, and canon overview have no detecta
     projectDialog = page.getByRole("dialog", { name: "The Cartographer's Daughter" });
     await projectDialog.getByRole("tab", { name: "Themes & tone" }).click();
     await expect(projectDialog.getByText("Accessible tide theme")).toBeVisible();
-    const tabTops = await projectDialog
-      .locator('[role="tab"]')
-      .evaluateAll((tabs) => tabs.map((tab) => Math.round(tab.getBoundingClientRect().top)));
-    expect(new Set(tabTops).size).toBe(1);
+    const tabMetrics = await projectDialog
+      .getByRole("tablist", { name: "Project views" })
+      .evaluate((node) => ({
+        overflow: node.scrollWidth - node.clientWidth,
+        tabs: Array.from(node.querySelectorAll('[role="tab"]')).map((tab) => {
+          const rect = tab.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+        }),
+      }));
+    expect(tabMetrics.overflow).toBeLessThanOrEqual(1);
+    for (const tab of tabMetrics.tabs) {
+      expect(tab.width).toBeGreaterThan(0);
+      expect(tab.height).toBeGreaterThan(0);
+      expect(tab.left).toBeGreaterThanOrEqual(0);
+      expect(tab.right).toBeLessThanOrEqual(viewport.width);
+    }
     await waitForAnimations(projectDialog);
     expect(
       (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
@@ -1102,10 +1114,22 @@ test("the visual library gallery and dialogs have no detectable accessibility vi
       projectDialog.getByRole("listitem", { name: "Visual asset: Chart of the missing road" }),
     ).toBeVisible();
 
-    const tabTops = await projectDialog
-      .locator('[role="tab"]')
-      .evaluateAll((tabs) => tabs.map((tab) => Math.round(tab.getBoundingClientRect().top)));
-    expect(new Set(tabTops).size).toBe(1);
+    const tabMetrics = await projectDialog
+      .getByRole("tablist", { name: "Project views" })
+      .evaluate((node) => ({
+        overflow: node.scrollWidth - node.clientWidth,
+        tabs: Array.from(node.querySelectorAll('[role="tab"]')).map((tab) => {
+          const rect = tab.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+        }),
+      }));
+    expect(tabMetrics.overflow).toBeLessThanOrEqual(1);
+    for (const tab of tabMetrics.tabs) {
+      expect(tab.width).toBeGreaterThan(0);
+      expect(tab.height).toBeGreaterThan(0);
+      expect(tab.left).toBeGreaterThanOrEqual(0);
+      expect(tab.right).toBeLessThanOrEqual(viewport.width);
+    }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1),
     ).toBe(false);

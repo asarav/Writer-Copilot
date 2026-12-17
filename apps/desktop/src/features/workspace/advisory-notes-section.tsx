@@ -136,35 +136,34 @@ export function AdvisoryNotesSection({
   };
 
   return (
-    <section aria-labelledby="advisory-notes-heading" className="max-w-3xl">
-      <div className="max-w-2xl">
+    <section aria-labelledby="advisory-notes-heading" className="max-w-4xl">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="advisory-notes-heading" className="font-serif text-xl text-ink">
           Advisory notes
         </h3>
-        <p className="mt-1 text-[0.76rem] leading-relaxed text-ink-soft">
-          Cited suggestions from local drafts. Each note points to the passage or record it came
-          from. Nothing changes until you edit the manuscript yourself.
-        </p>
+        <div role="group" aria-label="Filter advisory notes" className="flex flex-wrap gap-1.5">
+          {(["open", "intentional", "dismissed"] as AdvisoryNoteStatus[]).map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={filter === value}
+              onClick={() => setFilter(value)}
+              className={cn(
+                "border px-2.5 py-1 text-[0.72rem] transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion",
+                filter === value
+                  ? "border-ink bg-ink text-paper"
+                  : "border-rule bg-paper-raised text-ink hover:border-ink",
+              )}
+            >
+              {STATUS_LABELS[value]} ({counts[value]})
+            </button>
+          ))}
+        </div>
       </div>
-
-      <div role="group" aria-label="Filter advisory notes" className="mt-3 flex flex-wrap gap-1.5">
-        {(["open", "intentional", "dismissed"] as AdvisoryNoteStatus[]).map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={filter === value}
-            onClick={() => setFilter(value)}
-            className={cn(
-              "border px-2.5 py-1 text-[0.72rem] transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion",
-              filter === value
-                ? "border-ink bg-ink text-paper"
-                : "border-rule bg-paper-raised text-ink hover:border-ink",
-            )}
-          >
-            {STATUS_LABELS[value]} ({counts[value]})
-          </button>
-        ))}
-      </div>
+      <p className="mt-1 max-w-3xl text-[0.76rem] leading-relaxed text-ink-soft">
+        Cited suggestions from local drafts. Each note points to its source. Nothing changes until
+        you edit the manuscript yourself.
+      </p>
 
       <p role="status" aria-live="polite" className="sr-only">
         {notice}
@@ -220,179 +219,181 @@ export function AdvisoryNotesSection({
           No {STATUS_LABELS[filter].toLowerCase()} notes.
         </p>
       ) : (
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-3 space-y-3">
           {visible.map((note) => {
             const hasStaleSource = note.anchors.some((anchor) => anchor.state === "stale");
             const busy = busyId === note.id;
             return (
               <li
                 key={note.id}
-                className="border border-rule bg-paper-raised/60 px-3.5 py-3"
+                className="border border-rule bg-paper-raised/60 px-3 py-2.5"
                 aria-labelledby={`advisory-note-${note.id}`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h4
-                      id={`advisory-note-${note.id}`}
-                      className="break-words font-serif text-lg leading-snug text-ink"
-                    >
-                      {note.title}
-                    </h4>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <h4
+                        id={`advisory-note-${note.id}`}
+                        className="break-words font-serif text-base leading-snug text-ink"
+                      >
+                        {note.title}
+                      </h4>
+                      {hasStaleSource ? (
+                        <span className="inline-flex items-center gap-1 border border-vermilion/40 bg-vermilion/[0.06] px-1.5 py-0.5 font-mono text-[0.62rem] uppercase tracking-wide text-vermilion-deep">
+                          <AlertTriangle className="size-3" aria-hidden="true" />
+                          Source changed
+                        </span>
+                      ) : null}
+                      <span className="border border-rule px-1.5 py-0.5 font-mono text-[0.62rem] uppercase tracking-wide text-ink-soft">
+                        {STATUS_LABELS[note.status]}
+                      </span>
+                    </div>
                     <p className="mt-0.5 font-mono text-[0.66rem] uppercase tracking-wide text-ink-faint">
                       {TEMPLATE_LABELS[note.templateId]} · template v{note.templateVersion}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {hasStaleSource ? (
-                      <span className="inline-flex items-center gap-1 border border-vermilion/40 bg-vermilion/[0.06] px-1.5 py-0.5 font-mono text-[0.62rem] uppercase tracking-wide text-vermilion-deep">
-                        <AlertTriangle className="size-3" aria-hidden="true" />
-                        Source changed
-                      </span>
-                    ) : null}
-                    <span className="border border-rule px-1.5 py-0.5 font-mono text-[0.62rem] uppercase tracking-wide text-ink-soft">
-                      {STATUS_LABELS[note.status]}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-2.5 space-y-2 text-[0.8rem] leading-relaxed">
-                  <div>
-                    <h5 className="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-faint">
-                      Observation
-                    </h5>
-                    <p className="mt-0.5 whitespace-pre-wrap break-words text-ink">
-                      {note.observation}
-                    </p>
-                  </div>
-                  {note.suggestion.trim() ? (
-                    <div>
-                      <h5 className="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-faint">
-                        Suggestion
-                      </h5>
-                      <p className="mt-0.5 whitespace-pre-wrap break-words text-ink-soft">
-                        {note.suggestion}
-                      </p>
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="mt-3 space-y-2">
-                  <h5 className="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-faint">
-                    Sources
-                  </h5>
-                  <ul className="space-y-2">
-                    {note.anchors.map((anchor) => (
-                      <li
-                        key={anchor.id}
-                        className={cn(
-                          "border-l-2 bg-paper/70 py-1.5 pl-2.5 pr-2",
-                          anchor.state === "stale" ? "border-vermilion/50" : "border-moss/60",
-                        )}
-                      >
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <p className="min-w-0 break-words text-[0.74rem] font-medium text-ink">
-                            {anchorLabel(anchor)}
-                          </p>
-                          {anchor.state === "stale" ? (
-                            <span className="font-mono text-[0.62rem] uppercase tracking-wide text-vermilion-deep">
-                              Changed
-                            </span>
-                          ) : null}
-                        </div>
-                        <p className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap break-words text-[0.74rem] leading-relaxed text-ink-soft [overflow-wrap:anywhere]">
-                          {anchor.excerpt}
-                        </p>
-                        {anchor.state === "stale" ? (
-                          <p className="mt-1 text-[0.68rem] leading-relaxed text-ink-faint">
-                            {anchor.staleReason ?? "This source changed since the note was made."}
-                          </p>
-                        ) : anchor.kind === "manuscript" ? (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            className="mt-1.5"
-                            onClick={() =>
-                              onOpenSource({
-                                documentId: anchor.documentId!,
-                                blockIndex: anchor.blockIndex!,
-                                excerpt: anchor.excerpt,
-                                revisionId: anchor.revisionId,
-                                charStart: anchor.charStart,
-                                charEnd: anchor.charEnd,
-                              })
-                            }
-                          >
-                            <ExternalLink className="size-3.5" aria-hidden="true" />
-                            Open passage
-                          </Button>
-                        ) : onOpenRecord &&
-                          ["entity", "scene", "event"].includes(anchor.recordKind ?? "") ? (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            className="mt-1.5"
-                            onClick={() => onOpenRecord(anchor)}
-                          >
-                            <ExternalLink className="size-3.5" aria-hidden="true" />
-                            Open record
-                          </Button>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-3 flex flex-wrap gap-1.5 border-t border-rule/60 pt-2.5">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => void copyNote(note)}
-                  >
-                    <Copy className="size-3.5" aria-hidden="true" />
-                    Copy note
-                  </Button>
-                  {note.status === "open" ? (
-                    <>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => void copyNote(note)}
+                    >
+                      <Copy className="size-3.5" aria-hidden="true" />
+                      Copy note
+                    </Button>
+                    {note.status === "open" ? (
+                      <>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={busy}
+                          onClick={() => void decide(note, "intentional")}
+                        >
+                          <Check className="size-3.5" aria-hidden="true" />
+                          Mark intentional
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          disabled={busy}
+                          onClick={() => void decide(note, "dismissed")}
+                        >
+                          <X className="size-3.5" aria-hidden="true" />
+                          Dismiss
+                        </Button>
+                      </>
+                    ) : (
                       <Button
                         type="button"
                         size="sm"
                         variant="outline"
                         disabled={busy}
-                        onClick={() => void decide(note, "intentional")}
+                        onClick={() => void decide(note, "open")}
                       >
-                        <Check className="size-3.5" aria-hidden="true" />
-                        Mark intentional
+                        <RotateCcw className="size-3.5" aria-hidden="true" />
+                        Reopen
                       </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        disabled={busy}
-                        onClick={() => void decide(note, "dismissed")}
-                      >
-                        <X className="size-3.5" aria-hidden="true" />
-                        Dismiss
-                      </Button>
-                    </>
-                  ) : (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => void decide(note, "open")}
-                    >
-                      <RotateCcw className="size-3.5" aria-hidden="true" />
-                      Reopen
-                    </Button>
-                  )}
-                  <span className="self-center text-[0.66rem] text-ink-faint">
-                    Advisory only. No manuscript or canon text is edited.
-                  </span>
+                    )}
+                  </div>
                 </div>
+
+                <div className="mt-2 grid gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+                  <div className="space-y-2 text-[0.78rem] leading-relaxed">
+                    <div>
+                      <h5 className="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-faint">
+                        Observation
+                      </h5>
+                      <p className="mt-0.5 whitespace-pre-wrap break-words text-ink">
+                        {note.observation}
+                      </p>
+                    </div>
+                    {note.suggestion.trim() ? (
+                      <div>
+                        <h5 className="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-faint">
+                          Suggestion
+                        </h5>
+                        <p className="mt-0.5 whitespace-pre-wrap break-words text-ink-soft">
+                          {note.suggestion}
+                        </p>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="space-y-2">
+                    <h5 className="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-faint">
+                      Sources
+                    </h5>
+                    <ul className="space-y-2">
+                      {note.anchors.map((anchor) => (
+                        <li
+                          key={anchor.id}
+                          className={cn(
+                            "border-l-2 bg-paper/70 py-1 pl-2.5 pr-2",
+                            anchor.state === "stale" ? "border-vermilion/50" : "border-moss/60",
+                          )}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="min-w-0 break-words text-[0.74rem] font-medium text-ink">
+                              {anchorLabel(anchor)}
+                            </p>
+                            {anchor.state === "stale" ? (
+                              <span className="font-mono text-[0.62rem] uppercase tracking-wide text-vermilion-deep">
+                                Changed
+                              </span>
+                            ) : anchor.kind === "manuscript" ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                className="shrink-0"
+                                onClick={() =>
+                                  onOpenSource({
+                                    documentId: anchor.documentId!,
+                                    blockIndex: anchor.blockIndex!,
+                                    excerpt: anchor.excerpt,
+                                    revisionId: anchor.revisionId,
+                                    charStart: anchor.charStart,
+                                    charEnd: anchor.charEnd,
+                                  })
+                                }
+                              >
+                                <ExternalLink className="size-3.5" aria-hidden="true" />
+                                Open passage
+                              </Button>
+                            ) : onOpenRecord &&
+                              ["entity", "scene", "event"].includes(anchor.recordKind ?? "") ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                className="shrink-0"
+                                onClick={() => onOpenRecord(anchor)}
+                              >
+                                <ExternalLink className="size-3.5" aria-hidden="true" />
+                                Open record
+                              </Button>
+                            ) : null}
+                          </div>
+                          <p className="mt-0.5 max-h-32 overflow-y-auto whitespace-pre-wrap break-words text-[0.74rem] leading-relaxed text-ink-soft [overflow-wrap:anywhere]">
+                            {anchor.excerpt}
+                          </p>
+                          {anchor.state === "stale" ? (
+                            <p className="mt-1 text-[0.68rem] leading-relaxed text-ink-faint">
+                              {anchor.staleReason ?? "This source changed since the note was made."}
+                            </p>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <p className="mt-2 text-[0.66rem] leading-relaxed text-ink-faint">
+                  Advisory only. No manuscript or canon text is edited.
+                </p>
               </li>
             );
           })}
