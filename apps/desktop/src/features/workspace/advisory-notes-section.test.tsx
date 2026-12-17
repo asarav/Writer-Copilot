@@ -56,7 +56,12 @@ async function freshBackend() {
   await mockInvoke("open_project", { path: DEMO_PATH });
 }
 
-async function runLocalDraft() {
+async function runLocalDraft(
+  templateId:
+    | "revision_questions"
+    | "explore_creative_angles"
+    | "suggest_story_directions" = "revision_questions",
+) {
   const workspace = (await mockInvoke("get_workspace")) as WorkspaceSnapshot;
   const input = baseInput([workspace.documents[0]!.id]);
   const contextPackage = (await mockInvoke("get_context_package", {
@@ -83,7 +88,7 @@ async function runLocalDraft() {
   await mockInvoke("start_local_assistant_run", {
     input: {
       contextPackage: input,
-      templateId: "revision_questions",
+      templateId,
       expectedDigest: contextPackage.digest,
     },
   });
@@ -224,6 +229,33 @@ describe("AdvisoryNotesSection", () => {
       screen.getAllByText("The chapter changed since this note was made.").length,
     ).toBeGreaterThan(0);
     expect(screen.queryByRole("button", { name: "Open passage" })).not.toBeInTheDocument();
+  });
+
+  it("shows creative fields, keeps decisions in the header, and copies them", async () => {
+    await runLocalDraft("explore_creative_angles");
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    renderSection();
+    await waitFor(() => expect(noteItems().length).toBeGreaterThan(0));
+    const firstNote = noteItems()[0]!;
+    expect(within(firstNote).getByText("Dimension")).toBeInTheDocument();
+    expect(within(firstNote).getByText("Alternatives")).toBeInTheDocument();
+    expect(within(firstNote).getByText("Uncertainty")).toBeInTheDocument();
+    expect(
+      within(firstNote).getAllByText(/Explore creative angles · template v4/i).length,
+    ).toBeGreaterThan(0);
+    const header = firstNote.firstElementChild as HTMLElement | null;
+    expect(header).not.toBeNull();
+    expect(within(header!).getByRole("button", { name: "Mark intentional" })).toBeInTheDocument();
+    expect(within(header!).getByRole("button", { name: "Dismiss" })).toBeInTheDocument();
+    await user.click(within(firstNote).getByRole("button", { name: "Copy note" }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Dimension:"));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Alternatives:"));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Uncertainty:"));
   });
 
   it("shows an empty state without cited notes and offers Context preview", async () => {

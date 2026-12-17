@@ -231,9 +231,10 @@ export function LocalDraftPanel({
             Local draft
           </h3>
           <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-soft">
-            Optional advice from a model on this computer, using only the scope above. Nothing runs
-            until you click Run local draft. Drafts are untrusted text and are never applied to the
-            manuscript or canon automatically.
+            Optional advice from a model on this computer, using only the scope above. Creative
+            templates offer exploratory interpretations, not scores or originality verdicts. Nothing
+            runs until you click Run local draft. Drafts are untrusted text and are never applied to
+            the manuscript or canon automatically.
           </p>
         </div>
 

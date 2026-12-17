@@ -145,8 +145,18 @@ describe("LocalDraftPanel", () => {
     expect(document.getElementById("local-draft-template-description")).toHaveTextContent(
       "Summarize what the selected chapters and records contain without judging quality.",
     );
+    expect(within(template).getAllByRole("option")).toHaveLength(7);
     expect(
       within(template).getByRole("option", { name: "Check prose and style" }),
+    ).toBeInTheDocument();
+    expect(
+      within(template).getByRole("option", { name: "Explore creative angles" }),
+    ).toBeInTheDocument();
+    expect(
+      within(template).getByRole("option", { name: "Suggest story directions" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Creative templates offer exploratory interpretations/),
     ).toBeInTheDocument();
     expect(screen.getByText(/What this template asks/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /apply|insert/i })).not.toBeInTheDocument();

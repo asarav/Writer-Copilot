@@ -19,6 +19,8 @@ const TEMPLATE_LABELS: Record<LocalAssistantTemplateId, string> = {
   revision_questions: "Suggest revision questions",
   explain_signals: "Explain editorial signals",
   check_prose_style: "Check prose and style",
+  explore_creative_angles: "Explore creative angles",
+  suggest_story_directions: "Suggest story directions",
 };
 
 const STATUS_LABELS: Record<AdvisoryNoteStatus, string> = {
@@ -58,8 +60,12 @@ function anchorLabel(anchor: AdvisoryNoteAnchor): string {
 }
 
 function noteText(note: AdvisoryNote): string {
-  const lines = [note.title, `Observation: ${note.observation}`];
+  const lines = [note.title];
+  if (note.dimension?.trim()) lines.push(`Dimension: ${note.dimension}`);
+  lines.push(`Observation: ${note.observation}`);
   if (note.suggestion.trim()) lines.push(`Suggestion: ${note.suggestion}`);
+  if (note.alternatives?.trim()) lines.push(`Alternatives: ${note.alternatives}`);
+  if (note.uncertainty?.trim()) lines.push(`Uncertainty: ${note.uncertainty}`);
   if (note.anchors.length) {
     lines.push(
       `Sources: ${note.anchors
@@ -302,6 +308,16 @@ export function AdvisoryNotesSection({
 
                 <div className="mt-2 grid gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
                   <div className="space-y-2 text-[0.78rem] leading-relaxed">
+                    {note.dimension?.trim() ? (
+                      <div>
+                        <h5 className="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-faint">
+                          Dimension
+                        </h5>
+                        <p className="mt-0.5 whitespace-pre-wrap break-words text-ink">
+                          {note.dimension}
+                        </p>
+                      </div>
+                    ) : null}
                     <div>
                       <h5 className="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-faint">
                         Observation
@@ -317,6 +333,26 @@ export function AdvisoryNotesSection({
                         </h5>
                         <p className="mt-0.5 whitespace-pre-wrap break-words text-ink-soft">
                           {note.suggestion}
+                        </p>
+                      </div>
+                    ) : null}
+                    {note.alternatives?.trim() ? (
+                      <div>
+                        <h5 className="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-faint">
+                          Alternatives
+                        </h5>
+                        <p className="mt-0.5 whitespace-pre-wrap break-words text-ink-soft">
+                          {note.alternatives}
+                        </p>
+                      </div>
+                    ) : null}
+                    {note.uncertainty?.trim() ? (
+                      <div>
+                        <h5 className="font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink-faint">
+                          Uncertainty
+                        </h5>
+                        <p className="mt-0.5 whitespace-pre-wrap break-words text-ink-soft">
+                          {note.uncertainty}
                         </p>
                       </div>
                     ) : null}

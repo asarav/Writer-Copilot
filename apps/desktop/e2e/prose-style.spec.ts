@@ -82,7 +82,7 @@ test("scans cliché and repetition signals and runs the prose/style template int
   );
   await project.getByRole("button", { name: "View advisory notes" }).click();
   await expect(project.getByRole("heading", { name: "Advisory notes", level: 3 })).toBeVisible();
-  await expect(project.getByText(/Check prose and style · template v3/).first()).toBeVisible();
+  await expect(project.getByText(/Check prose and style · template v4/).first()).toBeVisible();
   await expect(project.getByRole("button", { name: /apply|insert/i })).toHaveCount(0);
 
   expect(external).toEqual([]);

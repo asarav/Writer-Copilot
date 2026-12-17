@@ -1398,11 +1398,30 @@ test("the Local draft panel has no detectable accessibility violations at three 
 test("Advisory notes has no detectable accessibility violations at three desktop sizes", async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem("writer-copilot.mock-stream-delay-ms", "0");
+  });
   const project = await openProjectDialog(page);
+  await project.getByRole("tab", { name: "Overview" }).click();
+  await project.getByRole("button", { name: /Local assistant settings/ }).click();
+  const settings = page.getByRole("dialog", { name: "Local assistant" });
+  await settings.getByRole("checkbox", { name: "Turn on the local assistant" }).check();
+  await settings.getByLabel("Local endpoint").fill("http://127.0.0.1:11434/v1/chat/completions");
+  await settings.getByLabel("Model name").fill("qwen2.5:7b");
+  await settings.getByRole("checkbox", { name: "Allow in this project" }).check();
+  await settings.getByRole("button", { name: "Save settings" }).click();
+  await expect(settings).toBeHidden();
   await project.getByRole("tab", { name: "Review" }).click();
-  await project.getByRole("button", { name: "Advisory notes" }).click();
+  await project.getByRole("button", { name: "Context preview" }).click();
+  await expect(project.getByRole("heading", { name: "Local draft", exact: true })).toBeVisible();
+  await project.getByLabel("Draft template").selectOption("explore_creative_angles");
+  await project.getByRole("button", { name: "Run local draft" }).click();
+  await expect(project.getByRole("region", { name: "Local draft text" })).toContainText(
+    "NOTE: Explore creative angles",
+  );
+  await project.getByRole("button", { name: "View advisory notes" }).click();
   await expect(project.getByRole("heading", { name: "Advisory notes", level: 3 })).toBeVisible();
-  await expect(project.getByText(/No cited notes yet/)).toBeVisible();
+  await expect(project.getByText("Dimension", { exact: true }).first()).toBeVisible();
   for (const viewport of [
     { width: 1440, height: 1000 },
     { width: 1280, height: 800 },
