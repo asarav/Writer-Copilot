@@ -8,6 +8,15 @@ versioning once public releases begin.
 
 ### Added
 
+- Publication Studio book matter and generated contents (2027-01-02, ADR 0047, schema 29):
+  `publication_settings` adds bounded dedication, acknowledgments, and about the author text,
+  plus an include-table-of-contents toggle. The PDF export writes dedication, a generated
+  contents page with book groups, chapters, and printed page numbers, acknowledgments, and an
+  about the author page; the EPUB export writes matching matter documents, lists them in the
+  navigation, and includes the visible contents page in the spine only when enabled. Preflight
+  adds a contents check and estimates the extra pages. **Publication studio** shows matter
+  textareas with character counts, a contents checkbox, and an inline `Settings saved.` status
+  that replaces the former success toast. Contracts and browser mock match schema 29.
 - Publication Studio export and preflight (2027-01-02, ADR 0045, schema 28):
   `publication_settings` stores one profile per project (title, author, language, publisher,
   rights, trim size, body text, line spacing). New `get_publication_settings`,

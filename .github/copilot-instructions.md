@@ -86,7 +86,11 @@ notes with provenance and active record links in the eleventh **Research** tab (
 Phase 8.1 is delivered in [`phase-8.1-plan.md`](docs/planning/phase-8.1-plan.md): schema 28
 publication profile, **Publication studio** in Project desk Overview with metadata/layout
 fields and a read-only preflight report, deterministic local PDF and EPUB 3 export with
-explicit warnings, and PDF/EPUB options in the header Export dialog (ADR 0045); see
+explicit warnings, and PDF/EPUB options in the header Export dialog (ADR 0045).
+Phase 8.2 is delivered in [`phase-8.2-plan.md`](docs/planning/phase-8.2-plan.md): schema 29
+bounded dedication, acknowledgments, and about the author; contents toggle; generated PDF
+contents with printed page numbers; EPUB visible contents and matter documents; preflight
+contents check; inline `Settings saved.` status replacing the studio toast (ADR 0047); see
 [`publication-export-and-preflight.md`](docs/components/publication-export-and-preflight.md).
 ADR 0007 fixes the provider/consent boundary and enables no external provider;
 later external provider slices are planned in
@@ -112,6 +116,26 @@ MIT OR Apache-2.0.
    [`docs/components/project-and-document-lifecycle.md`](docs/components/project-and-document-lifecycle.md).
 4. [`docs/adr/`](docs/adr/) for accepted decisions and open questions.
 5. [`WORKLOG.md`](WORKLOG.md) for the latest state and next actions.
+6. [`docs/planning/game-story-toolchain-plan.md`](docs/planning/game-story-toolchain-plan.md)
+   for game-script interchange, character arcs and world flags, and bring-your-own-key direction.
+
+## Game-story toolchain rules
+
+Coauthor is also the internal toolchain for story-driven game projects, including Projects 1 and 3.
+
+- Canonical data stays in SQLite records and immutable ProseMirror revision files. Ink, Yarn
+  Spinner (`.yarn`), CSV, Markdown, and JSON snapshots are interchange or export formats only,
+  never internal storage.
+- Add deterministic checks and visualizations before AI features. Plot-hole, timeline, and
+  relationship consistency checks run locally in pure code with cited records and explicit
+  warnings.
+- Re-imported scripts and structured snapshots keep source copies and create new revisions or
+  reviewed changes. Never overwrite existing documents, records, or canon silently.
+- The local loopback assistant (Ollama-compatible endpoint, ADR 0040) is the zero-cost
+  assistant path. External bring-your-own-key providers (for example Google AI Studio or prepaid
+  API keys) stay behind ADR 0007 and the Phase 6.4 consent design: capability adapters,
+  OS-protected or environment credentials, explicit per-transfer scope consent, no telemetry, and
+  no secrets in project data, exports, archives, or logs.
 
 ## Non-negotiables
 
@@ -305,14 +329,14 @@ Freebuff reads this file and `.agents/skills` directly.
 - Windows is the only runtime-tested desktop target. Ubuntu CI and macOS build-only support are
   configured but not yet exercised as daily drivers.
 - One project per window; no multi-window or multi-project workspace.
-- Remaining Publication Studio production (front/back matter, TOC, glossary, summaries, blurb,
-  synopsis, covers, interior images, embedded fonts, print profiles), character arcs, automatic
-  world rules or simulations, freeform board layout, and external model or generative AI
-  features remain deferred. ADR 0007 fixes the provider/consent boundary; Phase 6.1's
-  deterministic editorial brief, Phase 6.2's scoped context preview, Phase 6.3's opt-in local
-  assistant, Phase 6.5's cited advisory notes, Phase 6.6's prose/style checks, Phase 6.7's
-  creative analysis, Phase 6.8's offline research workspace, and Phase 8.1's Publication
-  Studio export and preflight are delivered. Phase 6.3 adds only an author-triggered local model runtime
+- Remaining Publication Studio production (glossary, summaries, blurb, synopsis, covers,
+  interior images, embedded fonts, print profiles), character arcs, automatic world rules or
+  simulations, freeform board layout, and external model or generative AI features remain
+  deferred. ADR 0007 fixes the provider/consent boundary; Phase 6.1's deterministic editorial
+  brief, Phase 6.2's scoped context preview, Phase 6.3's opt-in local assistant, Phase 6.5's
+  cited advisory notes, Phase 6.6's prose/style checks, Phase 6.7's creative analysis, Phase
+  6.8's offline research workspace, Phase 8.1's Publication Studio export and preflight, and
+  Phase 8.2's book matter and generated contents are delivered. Phase 6.3 adds only an author-triggered local model runtime
   over loopback plain HTTP (ADR 0040); external providers and automatic model calls do not
   exist. Research URLs are citation text only and are never fetched. No secrets are stored in
   project data or archives.
@@ -325,9 +349,11 @@ Freebuff reads this file and `.agents/skills` directly.
   semantic. Global record search is a separate read-only lookup over active structured records.
 - Import supports TXT, Markdown, and DOCX locally; one file becomes one chapter. Export supports
   Markdown, TXT, deterministic DOCX, deterministic PDF with built-in Times fonts, and
-  deterministic EPUB 3; `.coauthorarchive` export/import covers local portability. PDF has no
-  embedded fonts, images, front/back matter, or print profiles; EPUB has no images, embedded
-  fonts, or generated TOC/blurb/synopsis. Multi-document import is not implemented.
+  deterministic EPUB 3; `.coauthorarchive` export/import covers local portability. PDF includes
+  optional dedication, generated contents with page numbers, acknowledgments, and about the
+  author, with built-in Times fonts, but has no embedded fonts, images, or print profiles; EPUB
+  includes matching matter, navigation entries, and a visible contents page, with no images,
+  embedded fonts, or blurb/synopsis. Multi-document import is not implemented.
 - Revision diff is paragraph-level and bounded; it is a comprehension aid, not a merge tool.
 - The browser preview mock is not a persistence guarantee. It exists for design work and tests.
 - Native desktop smoke tests (WebdriverIO/tauri-driver) are documented but not implemented.

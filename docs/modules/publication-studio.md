@@ -4,13 +4,16 @@
 
 Help transform a completed or near-completed manuscript into a reviewed, designed, formatted, and exportable book. Publication capabilities should reuse the manuscript, narrative intelligence, visual assets, and authorial style data.
 
-**Current status (Phase 8.1 slice 1, ADR 0045):** delivered are one saved publication profile per
-project (schema 28), a read-only preflight report, deterministic local PDF and EPUB 3 export of
+**Current status (Phase 8.2 slice 2, ADR 0047, ADR 0045):** delivered are one saved publication
+profile per project (schema 29), author-entered dedication, acknowledgments, and about the author,
+a generated table of contents from committed reading order with PDF page numbers and an EPUB
+visible contents page, a read-only preflight report, deterministic local PDF and EPUB 3 export of
 committed chapters, and **Publication studio** in Project desk Overview. The sections below
-describe the full module vision; book matter generation, covers, images, layout presets beyond
-trim/body size/line spacing, embedded fonts, print profiles, and print-specific preflight remain
-planned in [`deferred-work.md`](../planning/deferred-work.md) and
-[`phase-8.1-plan.md`](../planning/phase-8.1-plan.md).
+describe the full module vision; blurb/synopsis generation, other book matter, covers, images,
+layout presets beyond trim/body size/line spacing, embedded fonts, print profiles, and
+print-specific preflight remain planned in [`deferred-work.md`](../planning/deferred-work.md),
+[`phase-8.1-plan.md`](../planning/phase-8.1-plan.md), and
+[`phase-8.2-plan.md`](../planning/phase-8.2-plan.md).
 
 ## 2. Book matter generation
 
@@ -36,6 +39,12 @@ Support generation and editing of:
 Each artifact must be editable and versioned. The author chooses audience, purpose, length, spoiler policy, tone, and format.
 
 Generated claims must be checked against manuscript evidence. Do not invent events, character traits, or promises.
+
+**Delivered in slice 2:** dedication, acknowledgments, and about the author are bounded,
+author-edited text stored in the publication profile. The table of contents is generated from
+the committed reading order, includes book groups and included matter, and is not stored as a
+separate artifact. Blurbs, synopses, summaries, loglines, glossaries, and local drafting remain
+planned for slice 8.3 and later.
 
 ## 3. Cover and illustration production
 
@@ -131,8 +140,11 @@ Export source documents and publication outputs. Preserve project source and edi
 
 ## 9. Acceptance criteria
 
-- Generated book matter is editable and evidence-grounded.
-- Spoiler-free and full synopses are distinct.
+- Generated book matter is editable and evidence-grounded (delivered for dedication,
+  acknowledgments, and about the author; evidence-grounded drafting for blurbs/synopses is
+  planned).
+- The generated table of contents matches committed reading order and PDF page numbers (delivered).
+- Spoiler-free and full synopses are distinct (planned).
 - Cover text is composed separately from generated artwork.
 - Assets retain licensing and provenance.
 - Export reports unsupported or invalid content.

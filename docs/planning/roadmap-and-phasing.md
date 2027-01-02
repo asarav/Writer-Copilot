@@ -115,7 +115,8 @@ and schema 21. VZ-003 completes. Phase 5.5 retrieved image providers remains def
 [`product-gap-plan.md`](product-gap-plan.md): project archive and DOCX export (ADR 0034), offline
 editorial signals with schema 22 (ADR 0035), record search plus Start here/Terms, batch review
 (ADR 0036), and project lifecycle plus chapter split (ADR 0037). Phase 8.1 delivers Publication
-Studio export and preflight (ADR 0045, schema 28). Freeform board layout, the remaining Phase 8
+Studio export and preflight (ADR 0045, schema 28), and Phase 8.2 adds book matter and generated
+contents (ADR 0047, schema 29). Freeform board layout, the remaining Phase 8
 production work, model/generative AI, and native Windows smoke/performance CI remain deferred
 with updated triggers in [`deferred-work.md`](deferred-work.md).
 
@@ -217,8 +218,10 @@ planned; no external provider is implemented.
   schema 23 provenance tables, versioned inspectable templates, a **Local assistant** settings
   dialog, and an untrusted advisory **Local draft** panel with Copy and Dismiss only; no
   automatic call or edit; ADR 0040 and [`phase-6.3-plan.md`](phase-6.3-plan.md).
-- 6.4 **External provider adapters with per-transfer consent — planned:** replaceable adapters,
-  explicit scope and approval, secrets outside project folders, no telemetry.
+- 6.4 **External provider adapters with per-transfer consent — planned:** replaceable adapters
+  for optional bring-your-own-key providers, explicit scope and approval, secrets outside project
+  folders, no telemetry. The local loopback assistant (Ollama-compatible endpoint) remains the
+  zero-cost default.
 - 6.5 **Revision-aware advisory notes with citations — delivered:** schema 24 `advisory_notes`
   and `advisory_note_anchors`, template v2 cited output, **Review → Advisory notes**, fail-closed
   manuscript/record freshness, Copy/Intentional/Dismiss/Reopen decisions, dismissal cascade, no
@@ -260,20 +263,27 @@ unbuilt until their slices are approved.
 ## Phase 8 — Publication Studio
 
 Status at 2027-01-02: slice 1 delivered in
-[`phase-8.1-plan.md`](phase-8.1-plan.md) with ADR 0045 and schema 28.
+[`phase-8.1-plan.md`](phase-8.1-plan.md) with ADR 0045 and schema 28. Book matter and generated
+contents (slice 2) delivered in [`phase-8.2-plan.md`](phase-8.2-plan.md) with ADR 0047 and
+schema 29; follow-on slices planned there.
 
 - export and preflight slice — delivered: publication profile, read-only preflight with warnings
   and one blocking error (no committed chapters), deterministic local PDF 1.4 with built-in Times
   fonts, deterministic local EPUB 3 with reflowable chapters and navigation, **Publication
   studio** in Project desk Overview, and PDF/EPUB options in the header Export dialog
+- book matter and generated contents — delivered: dedication, acknowledgments, about the author,
+  contents toggle, generated PDF contents with printed page numbers and EPUB visible contents
+  spine page, matter/nav links, preflight contents check, inline saved status (no footer toast)
+- blurb, synopsis, logline, summaries, glossary, and local evidence-grounded drafting — planned
+  (slice 8.3)
+- custom front/back matter ordering and extra matter types — planned (slice 8.6)
 - preprint/ebook profile settings beyond trim, body size, and line spacing (margins, gutter,
-  headers, indents, font choice) — planned
-- TOC, summaries, glossary, synopsis, logline, blurb — planned
-- front/back matter authoring and ordering — planned
-- cover composition and interior illustration or map placement — planned; depends on visual assets
+  headers, indents, font choice) — planned (slice 8.5)
+- cover composition and interior illustration or map placement — planned (slice 8.4–8.5); depends
+  on visual assets
 - embedded fonts, print profiles, bleed/gutter/spine calculations, board image/PDF export —
-  planned
-- previous-export history and re-export from a stored profile snapshot — planned
+  planned (slice 8.4–8.5)
+- previous-export history and re-export from a stored profile snapshot — planned (slice 8.6)
 
 ## Phase 9 — Long-term lifecycle features
 
@@ -283,6 +293,24 @@ Status at 2027-01-02: slice 1 delivered in
 - sequel ideation
 - cross-book continuity
 - optional gamification
+
+## Game-story toolchain (planned, parallel)
+
+Status at 2027-01-02: direction recorded in
+[`game-story-toolchain-plan.md`](game-story-toolchain-plan.md) and ADR 0046; no runtime behavior
+changed yet. Coauthor also serves as the internal narrative toolchain for story-driven game
+projects, including branching stories for Projects 1 and 3.
+
+- Delivered enablers: canonical SQLite narrative records with revision-anchored evidence;
+  entities, relationships, frames, timelines, scenes, events, character profiles and states,
+  knowledge and reveals, world transitions and rules, and meaning records; deterministic story
+  graph, timeline, and map; continuity analysis, editorial signals and brief; offline Research
+  binder; context preview; and opt-in loopback local assistant.
+- Planned: read-only JSON story-graph snapshot and AI-ready Markdown exports; character arcs,
+  world flags or branch links, life/death state semantics, and deterministic plot-hole checks
+  with a schema ADR; `.ink`, Yarn Spinner `.yarn`, and CSV script export plus source-preserving
+  re-import as transport formats with explicit lossiness warnings; optional bring-your-own-key
+  providers only after Phase 6.4 review. ADR 0046 owns the binding storage and provider rules.
 
 ## Cross-phase rule
 

@@ -994,7 +994,9 @@ mod tests {
         {
             let connection = rusqlite::Connection::open(&database_path).expect("open db");
             connection
-                .execute_batch("PRAGMA user_version = 21; DROP TABLE editorial_signals;")
+                .execute_batch(
+                    "PRAGMA user_version = 21; DROP TABLE editorial_signals; DROP TABLE publication_settings;",
+                )
                 .expect("downgrade schema");
         }
         let schema21 = fs::read(&database_path).expect("read schema21 db");

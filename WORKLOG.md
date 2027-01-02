@@ -4,6 +4,75 @@ This is the chronological record of work on Coauthor. It is written so a differe
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2027-01-02 — Phase 8.2 book matter, generated contents, and browser audit fix
+
+- **Browser audit fix:** the Publication studio success toast covered the top-right panel
+  controls. Removed the toast and added an inline `Settings saved.` status (`role="status"`) in
+  the studio footer area, cleared on edit, close, or export.
+- **Schema 29:** migration `0029_publication_matter.sql` adds bounded `dedication` (1,000),
+  `acknowledgments` (4,000), `about_author` (2,000), and `include_table_of_contents` (default
+  on) to `publication_settings`; `LATEST_SCHEMA_VERSION` is 29; schema 28→29 upgrade test covers
+  backup, defaults, and checks. The archive import migration test also drops
+  `publication_settings` when it downgrades its fixture to schema 21.
+- **Rust core:** multiline matter validators (CRLF normalized, `\n`/`\t` allowed, trimmed,
+  bounded), DTO fields, persistence, preflight `contents` check, and page estimates that count
+  title, contents, matter, and chapters. PDF writer adds dedication (no printed heading),
+  generated contents page with book groups, chapters, and accurate printed page numbers,
+  acknowledgments, and about the author pages, with wrapped titles and continuation pages.
+  EPUB writer adds matter XHTML documents with semantic `epub:type`, nav entries, and puts
+  `nav.xhtml` in the spine only when contents are enabled.
+- **Contracts/mock/UI:** regenerated contracts (`PublicationSettings`, `SavePublicationSettingsInput`,
+  324 types). Mock parity adds matter validation, save persistence, TOC detail, schema 29, and
+  estimated pages. Publication studio adds matter textareas with counts, an accessible contents
+  checkbox, and the inline saved status; the `sonner` import was removed from the studio. Docs:
+  ADR 0047, `phase-8.2-plan.md`, component/module specs, roadmap, deferred work, product
+  assessment, traceability, handoff, AGENTS, and `pnpm agents:sync`.
+- **Browser verification:** Playwright author walkthrough against the Vite mock at 1440×900 and
+  760×900 covered the studio, matter fields, contents toggle, export dialog, and preflight, with
+  zero console errors and zero external requests; screenshots reviewed. Native Tauri PDF/EPUB
+  export was not run in this session.
+- **Audit follow-up:** the PDF writer now measures the real page spans of dedication,
+  acknowledgments, and about the author before it builds the contents page, so multi-page matter
+  keeps every printed page number accurate; two Rust tests cover long matter with exact contents
+  labels and wrapping/continuation across contents pages. The Rust preflight contents text now
+  matches the mock (`in reading order.`), studio matter counters count Unicode code points like
+  the domain (no UTF-16 `maxLength`), and `Settings saved.` sits in the footer so it stays
+  visible at 760 px. README, AGENTS.md, and ADR 0047 no longer describe book matter or the
+  contents page as missing; `pnpm agents:sync` was rerun.
+- **Verification:** all five gates pass: `pnpm check` (650 Rust passed, 1 ignored; 271 Vitest
+  tests; 39 agent adapters), `pnpm contracts:check` (324 types current), `pnpm build`,
+  `pnpm test:e2e` (128 passed, 1 skipped), and `pnpm test:a11y` (39 passed). Next slices remain
+  planned: blurb/synopsis with local grounded drafting (8.3), cover and spine (8.4), interior
+  images and print profiles (8.5), and export history with custom ordering (8.6).
+
+## 2027-01-02 — Game-story toolchain direction recorded
+
+- **Assessment:** mapped the game-story suggestions to existing features. Schema-first narrative
+  records, revision-anchored evidence, deterministic editorial signals and continuity checks,
+  story graph/timeline/map, offline Research binder, context preview, and the opt-in loopback
+  local assistant already exist. Missing: `.ink`/Yarn/CSV/JSON/AI-ready Markdown interchange,
+  character arcs, explicit world flags, life/death semantics with plot-hole checks, and external
+  bring-your-own-key providers.
+- **Decisions (ADR 0046):** canonical storage stays SQLite plus ProseMirror revision files; Ink,
+  Yarn (`.yarn`), CSV, Markdown, and JSON are transport or derived export formats only.
+  Deterministic checks come before AI. Re-import keeps source copies, creates new
+  revisions/documents, and never silently overwrites records. BYOK external providers stay under
+  ADR 0007 and Phase 6.4 with OS-protected or environment credentials and per-transfer consent;
+  the local loopback assistant (Ollama-compatible endpoint) remains the zero-cost path. No
+  provider, key storage, schema, or runtime code was added.
+- **Docs and agent workflow:** added `docs/adr/0046-game-story-interchange.md` and
+  `docs/planning/game-story-toolchain-plan.md` (suggestion assessment, planned slices,
+  dogfooding acceptance for Projects 1 and 3); updated `AGENTS.md` with game-story rules and a
+  plan link, regenerated `.github/copilot-instructions.md` with `pnpm agents:sync`, and updated
+  the ADR index, roadmap, deferred work register, product assessment, requirements traceability,
+  and handoff guide.
+- **Next concrete action:** implement planned slice 2 (read-only AI-ready Markdown and JSON
+  story-graph snapshot exports with a mapping specification), then write the schema ADR for
+  character arcs, world flags, and life/death rules.
+- **Verification:** prettier, `pnpm agents:check`, and `pnpm check` pass. No contracts, build
+  artifacts, or tests changed, so `contracts:check`, `build`, `test:e2e`, and `test:a11y` were not
+  rerun for this documentation-only slice.
+
 ## 2027-01-02 — Interface polish after visual audit
 
 - **Project desk header:** the **View** picker moved out of the tab row into the dialog header

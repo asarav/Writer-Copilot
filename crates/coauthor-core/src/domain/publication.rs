@@ -15,6 +15,9 @@ pub const MAX_PUBLICATION_AUTHOR_CHARS: usize = 200;
 pub const MAX_PUBLICATION_PUBLISHER_CHARS: usize = 200;
 pub const MAX_PUBLICATION_LANGUAGE_CHARS: usize = 35;
 pub const MAX_PUBLICATION_RIGHTS_CHARS: usize = 500;
+pub const MAX_PUBLICATION_DEDICATION_CHARS: usize = 1000;
+pub const MAX_PUBLICATION_ACKNOWLEDGMENTS_CHARS: usize = 4000;
+pub const MAX_PUBLICATION_ABOUT_AUTHOR_CHARS: usize = 2000;
 pub const MIN_BODY_FONT_SIZE: u32 = 9;
 pub const MAX_BODY_FONT_SIZE: u32 = 14;
 pub const MIN_LINE_HEIGHT: u32 = 120;
@@ -151,6 +154,45 @@ pub fn validate_publication_publisher(value: &str) -> CoreResult<String> {
 
 pub fn validate_publication_rights(value: &str) -> CoreResult<String> {
     validate_publication_text(value, "Rights notice", MAX_PUBLICATION_RIGHTS_CHARS, false)
+}
+
+fn validate_publication_matter(value: &str, label: &str, max_chars: usize) -> CoreResult<String> {
+    let normalized = value.replace("\r\n", "\n").replace('\r', "\n");
+    let text = normalized.trim();
+    if text.chars().count() > max_chars {
+        return Err(CoreError::Validation(format!(
+            "{label} must be {max_chars} characters or fewer."
+        )));
+    }
+    if text
+        .chars()
+        .any(|character| character.is_control() && !matches!(character, '\n' | '\t'))
+    {
+        return Err(CoreError::Validation(format!(
+            "{label} must not contain control characters."
+        )));
+    }
+    Ok(text.to_string())
+}
+
+pub fn validate_publication_dedication(value: &str) -> CoreResult<String> {
+    validate_publication_matter(value, "Dedication", MAX_PUBLICATION_DEDICATION_CHARS)
+}
+
+pub fn validate_publication_acknowledgments(value: &str) -> CoreResult<String> {
+    validate_publication_matter(
+        value,
+        "Acknowledgments",
+        MAX_PUBLICATION_ACKNOWLEDGMENTS_CHARS,
+    )
+}
+
+pub fn validate_publication_about_author(value: &str) -> CoreResult<String> {
+    validate_publication_matter(
+        value,
+        "About the author",
+        MAX_PUBLICATION_ABOUT_AUTHOR_CHARS,
+    )
 }
 
 pub fn validate_publication_language(value: &str) -> CoreResult<String> {
@@ -362,6 +404,22 @@ mod tests {
         assert!(validate_line_height(181).is_err());
         assert_eq!(validate_body_font_size(12).expect("12"), 12);
         assert_eq!(validate_line_height(150).expect("150"), 150);
+    }
+
+    #[test]
+    fn validates_multiline_matter_with_bounds_and_allowed_controls() {
+        assert_eq!(
+            validate_publication_dedication("  For the map makers.\r\n\tAlways.  ")
+                .expect("dedication"),
+            "For the map makers.\n\tAlways."
+        );
+        assert_eq!(validate_publication_dedication("   ").expect("empty"), "");
+        assert!(validate_publication_dedication(&"x".repeat(1001)).is_err());
+        assert!(validate_publication_acknowledgments(&"x".repeat(4001)).is_err());
+        assert!(validate_publication_about_author(&"x".repeat(2001)).is_err());
+        assert!(validate_publication_dedication("A\u{0007}B").is_err());
+        assert!(validate_publication_acknowledgments("A\u{0000}B").is_err());
+        assert!(validate_publication_about_author("A\u{007f}B").is_err());
     }
 
     #[test]

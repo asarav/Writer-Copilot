@@ -8,9 +8,11 @@
 
 use serde_json::Value;
 
-use crate::domain::document_formats::node_text;
+use crate::domain::document_formats::{node_text, push_warning};
 use crate::domain::error::CoreResult;
-use crate::domain::publication::{collect_publication_warnings, page_metrics, win_ansi_byte};
+use crate::domain::publication::{
+    PDF_CHARACTERS_WARNING, collect_publication_warnings, page_metrics, win_ansi_byte,
+};
 use crate::dto::PublicationSettings;
 
 const TIMES_ROMAN: [u16; 95] = [
@@ -471,6 +473,107 @@ impl PdfWriter {
         }
     }
 
+    fn render_dedication_page(&mut self, text: &str) {
+        self.y -= self.leading * 3.0;
+        let mut builder = TokenBuilder::new();
+        builder.push_text(text, Font::Italic);
+        let tokens = builder.finish();
+        let lines = wrap_tokens(
+            &tokens,
+            self.body_size,
+            self.content_width,
+            self.content_width,
+        );
+        self.draw_flow(&lines, 0.0, 0.0, self.leading * 1.15, self.body_size, true);
+    }
+
+    fn render_matter_page(&mut self, title: &str, text: &str) {
+        let heading_size = 18.0;
+        let mut builder = TokenBuilder::new();
+        builder.push_text(title, Font::Bold);
+        let tokens = builder.finish();
+        let lines = wrap_tokens(
+            &tokens,
+            heading_size,
+            self.content_width,
+            self.content_width,
+        );
+        self.draw_flow(&lines, 0.0, 0.0, heading_size * 1.25, heading_size, true);
+        self.y -= self.leading * 0.8;
+        let mut builder = TokenBuilder::new();
+        builder.push_text(text, Font::Roman);
+        let tokens = builder.finish();
+        let lines = wrap_tokens(
+            &tokens,
+            self.body_size,
+            self.content_width,
+            self.content_width,
+        );
+        self.draw_flow(&lines, 0.0, 0.0, self.leading, self.body_size, false);
+    }
+
+    fn render_toc_rows(&mut self, rows: &[TocRow], page_for: impl Fn(&TocKind) -> usize) {
+        let heading_size = 18.0;
+        self.y -= heading_size * 1.25;
+        let heading_width = measure("Contents", Font::Bold, heading_size);
+        self.draw_at(
+            "Contents",
+            Font::Bold,
+            heading_size,
+            self.margin_x + (self.content_width - heading_width) / 2.0,
+            self.y,
+        );
+        self.y -= 18.0;
+        let entry_size = self.body_size;
+        let entry_leading = entry_size * 1.55;
+        let entry_gap = 3.5;
+        let group_size = 8.5;
+        let group_leading = 12.5;
+        let title_width = (self.content_width - 28.0).max(80.0);
+        for (index, row) in rows.iter().enumerate() {
+            match row {
+                TocRow::Group(title) => {
+                    let before = if index == 0 { 0.0 } else { 10.0 };
+                    let mut builder = TokenBuilder::new();
+                    builder.push_text(&title.to_uppercase(), Font::Bold);
+                    let tokens = builder.finish();
+                    let lines =
+                        wrap_tokens(&tokens, group_size, self.content_width, self.content_width);
+                    let height = before + group_leading * lines.len() as f32 + 2.0;
+                    self.ensure_space(height);
+                    self.y -= before;
+                    for line in &lines {
+                        self.y -= group_leading;
+                        let line_width: f32 =
+                            line.iter().map(|piece| piece.gap + piece.width).sum();
+                        let x = self.margin_x + (self.content_width - line_width).max(0.0) / 2.0;
+                        self.draw_line(line, x, self.y, group_size);
+                    }
+                    self.y -= 2.0;
+                }
+                TocRow::Entry { title, kind } => {
+                    let mut builder = TokenBuilder::new();
+                    builder.push_text(title, Font::Roman);
+                    let tokens = builder.finish();
+                    let lines = wrap_tokens(&tokens, entry_size, title_width, title_width);
+                    let height = entry_leading * lines.len() as f32 + entry_gap;
+                    self.ensure_space(height);
+                    for (line_index, line) in lines.iter().enumerate() {
+                        self.y -= entry_leading;
+                        self.draw_line(line, self.margin_x, self.y, entry_size);
+                        if line_index == 0 {
+                            let label = page_for(kind).to_string();
+                            let label_width = measure(&label, Font::Roman, entry_size);
+                            let x = self.margin_x + self.content_width - label_width;
+                            self.draw_at(&label, Font::Roman, entry_size, x, self.y);
+                        }
+                    }
+                    self.y -= entry_gap;
+                }
+            }
+        }
+    }
+
     fn render_title_page(&mut self, settings: &PublicationSettings) {
         let mut baseline = self.height * 0.60;
         let title_size = if settings.title.chars().count() > 48 {
@@ -830,6 +933,55 @@ impl PdfWriter {
     }
 }
 
+enum TocKind {
+    Dedication,
+    Acknowledgments,
+    Chapter(usize),
+    AboutAuthor,
+}
+
+enum TocRow {
+    Group(String),
+    Entry { title: String, kind: TocKind },
+}
+
+fn build_toc_rows(
+    chapters: &[(String, String, Value)],
+    settings: &PublicationSettings,
+) -> Vec<TocRow> {
+    let mut rows = Vec::new();
+    if !settings.dedication.is_empty() {
+        rows.push(TocRow::Entry {
+            title: "Dedication".to_string(),
+            kind: TocKind::Dedication,
+        });
+    }
+    if !settings.acknowledgments.is_empty() {
+        rows.push(TocRow::Entry {
+            title: "Acknowledgments".to_string(),
+            kind: TocKind::Acknowledgments,
+        });
+    }
+    let mut previous_book = String::new();
+    for (index, (book_title, document_title, _)) in chapters.iter().enumerate() {
+        if *book_title != previous_book {
+            rows.push(TocRow::Group(book_title.clone()));
+            previous_book.clone_from(book_title);
+        }
+        rows.push(TocRow::Entry {
+            title: document_title.clone(),
+            kind: TocKind::Chapter(index),
+        });
+    }
+    if !settings.about_author.is_empty() {
+        rows.push(TocRow::Entry {
+            title: "About the Author".to_string(),
+            kind: TocKind::AboutAuthor,
+        });
+    }
+    rows
+}
+
 pub fn write_pdf(
     chapters: &[(String, String, Value)],
     settings: &PublicationSettings,
@@ -838,19 +990,108 @@ pub fn write_pdf(
     for (_, _, content) in chapters {
         collect_publication_warnings(content, true, &mut warnings);
     }
+    for text in [
+        &settings.dedication,
+        &settings.acknowledgments,
+        &settings.about_author,
+    ] {
+        if text
+            .chars()
+            .any(|character| !character.is_control() && win_ansi_byte(character).is_none())
+        {
+            push_warning(&mut warnings, PDF_CHARACTERS_WARNING);
+        }
+    }
 
-    let mut writer = PdfWriter::new(settings);
-    writer.render_title_page(settings);
+    let mut chapter_writer = PdfWriter::new(settings);
+    let mut chapter_relative_starts = Vec::with_capacity(chapters.len());
     let mut previous_book = String::new();
     for (book_title, document_title, content) in chapters {
+        chapter_relative_starts.push(chapter_writer.pages.len() - 1);
         let book = if *book_title != previous_book {
             previous_book.clone_from(book_title);
             Some(book_title.as_str())
         } else {
             None
         };
-        writer.render_chapter(book, document_title, content);
+        chapter_writer.render_chapter(book, document_title, content);
     }
+    let chapter_page_count = chapter_writer.pages.len() - 1;
+    let chapter_pages: Vec<Vec<String>> = chapter_writer.pages.into_iter().skip(1).collect();
+
+    let has_dedication = !settings.dedication.is_empty();
+    let has_acknowledgments = !settings.acknowledgments.is_empty();
+    let has_about_author = !settings.about_author.is_empty();
+    let rows = build_toc_rows(chapters, settings);
+    let count_pages = |render: &dyn Fn(&mut PdfWriter)| -> usize {
+        let mut probe = PdfWriter::new(settings);
+        probe.new_page();
+        render(&mut probe);
+        probe.pages.len() - 1
+    };
+    let dedication_pages = if has_dedication {
+        count_pages(&|writer| writer.render_dedication_page(&settings.dedication))
+    } else {
+        0
+    };
+    let toc_pages = if settings.include_table_of_contents && !rows.is_empty() {
+        count_pages(&|writer| writer.render_toc_rows(&rows, |_| 0))
+    } else {
+        0
+    };
+    let acknowledgment_pages = if has_acknowledgments {
+        count_pages(&|writer| {
+            writer.render_matter_page("Acknowledgments", &settings.acknowledgments)
+        })
+    } else {
+        0
+    };
+    let about_author_pages = if has_about_author {
+        count_pages(&|writer| writer.render_matter_page("About the Author", &settings.about_author))
+    } else {
+        0
+    };
+
+    let dedication_page = has_dedication.then_some(2usize);
+    let acknowledgments_page = has_acknowledgments.then_some(2 + dedication_pages + toc_pages);
+    let chapter_base_page = 2 + dedication_pages + toc_pages + acknowledgment_pages;
+    let about_author_page = has_about_author.then_some(chapter_base_page + chapter_page_count);
+    let page_for = |kind: &TocKind| -> usize {
+        match kind {
+            TocKind::Dedication => dedication_page.unwrap_or(0),
+            TocKind::Acknowledgments => acknowledgments_page.unwrap_or(0),
+            TocKind::Chapter(index) => chapter_base_page + chapter_relative_starts[*index],
+            TocKind::AboutAuthor => about_author_page.unwrap_or(0),
+        }
+    };
+
+    let mut writer = PdfWriter::new(settings);
+    writer.render_title_page(settings);
+    if has_dedication {
+        writer.new_page();
+        writer.render_dedication_page(&settings.dedication);
+    }
+    if toc_pages > 0 {
+        writer.new_page();
+        writer.render_toc_rows(&rows, page_for);
+    }
+    if has_acknowledgments {
+        writer.new_page();
+        writer.render_matter_page("Acknowledgments", &settings.acknowledgments);
+    }
+    writer.pages.extend(chapter_pages);
+    if has_about_author {
+        writer.new_page();
+        writer.render_matter_page("About the Author", &settings.about_author);
+    }
+    debug_assert_eq!(
+        writer.pages.len(),
+        1 + dedication_pages
+            + toc_pages
+            + acknowledgment_pages
+            + chapter_page_count
+            + about_author_pages
+    );
     writer.add_page_numbers();
     Ok((writer.build(), warnings))
 }
@@ -870,6 +1111,10 @@ mod tests {
             trim_size: TrimSize::Trade,
             body_font_size: 11,
             line_height: 150,
+            dedication: String::new(),
+            acknowledgments: String::new(),
+            about_author: String::new(),
+            include_table_of_contents: true,
             updated_at: String::new(),
         }
     }
@@ -932,6 +1177,228 @@ mod tests {
         assert!(warnings.iter().any(|warning| warning.contains("replaced")));
         let text = String::from_utf8_lossy(&first);
         assert!(text.contains('?'));
+    }
+
+    #[test]
+    fn writes_matter_and_a_generated_contents_page_with_page_numbers() {
+        let mut with_matter = settings();
+        with_matter.dedication = "For the map makers.".to_string();
+        with_matter.acknowledgments = "Thanks to the harbour crew.".to_string();
+        with_matter.about_author = "A. Author writes by the harbour.".to_string();
+        let content = serde_json::json!({
+            "type": "doc",
+            "content": [{ "type": "paragraph", "content": [
+                { "type": "text", "text": "The tide went out." }
+            ]}]
+        });
+        let chapters = vec![("Book One".to_string(), "The Salt Road".to_string(), content)];
+        let (bytes, warnings) = write_pdf(&chapters, &with_matter).expect("pdf");
+        assert!(warnings.is_empty(), "warnings: {warnings:?}");
+        let text = String::from_utf8_lossy(&bytes);
+        assert!(text.contains("(Contents) Tj"));
+        assert!(text.contains("(Dedication) Tj"));
+        assert!(text.contains("(Acknowledgments) Tj"));
+        assert!(text.contains("(About) Tj"));
+        assert!(text.contains("(harbour) Tj"));
+        assert!(text.matches("/Type /Page ").count() >= 6);
+
+        let mut without_toc = with_matter.clone();
+        without_toc.include_table_of_contents = false;
+        let (bytes, _) = write_pdf(&chapters, &without_toc).expect("pdf without toc");
+        let text = String::from_utf8_lossy(&bytes);
+        assert!(!text.contains("(Contents) Tj"));
+        assert!(text.contains("(makers.) Tj"));
+
+        let mut unmappable = with_matter;
+        unmappable.about_author = "Writes 漢字.".to_string();
+        let (_, warnings) = write_pdf(&chapters, &unmappable).expect("pdf unmappable");
+        assert!(
+            warnings
+                .iter()
+                .any(|warning| warning.contains("built-in PDF fonts"))
+        );
+    }
+
+    fn page_streams(pdf: &[u8]) -> Vec<String> {
+        let text = String::from_utf8_lossy(pdf);
+        text.split("\nendstream")
+            .filter_map(|chunk| {
+                let (_, content) = chunk.rsplit_once("stream\n")?;
+                Some(content.to_string())
+            })
+            .collect()
+    }
+
+    fn page_with(streams: &[String], needle: &str, from: usize) -> usize {
+        streams
+            .iter()
+            .enumerate()
+            .skip(from)
+            .find(|(_, stream)| stream.contains(needle))
+            .map(|(index, _)| index + 1)
+            .unwrap_or_else(|| panic!("no page contains {needle}"))
+    }
+
+    fn toc_rows(stream: &str, body_size: f32) -> Vec<(String, usize)> {
+        let mut baselines: Vec<(String, Vec<(f32, String)>)> = Vec::new();
+        for line in stream.lines() {
+            let Some(rest) = line.strip_prefix("BT /") else {
+                continue;
+            };
+            let Some((font_size, rest)) = rest.split_once(" Tf 1 0 0 1 ") else {
+                continue;
+            };
+            let Some(size) = font_size
+                .split(' ')
+                .nth(1)
+                .and_then(|value| value.parse::<f32>().ok())
+            else {
+                continue;
+            };
+            if (size - body_size).abs() > 0.01 {
+                continue;
+            }
+            let Some((x, rest)) = rest.split_once(' ') else {
+                continue;
+            };
+            let Some((y, rest)) = rest.split_once(" Tm ") else {
+                continue;
+            };
+            let Some(text) = rest
+                .strip_suffix(" Tj ET")
+                .and_then(|value| value.strip_prefix('('))
+                .and_then(|value| value.strip_suffix(')'))
+            else {
+                continue;
+            };
+            let Ok(x) = x.parse::<f32>() else {
+                continue;
+            };
+            let position = match baselines.iter().position(|(key, _)| *key == y) {
+                Some(position) => position,
+                None => {
+                    baselines.push((y.to_string(), Vec::new()));
+                    baselines.len() - 1
+                }
+            };
+            baselines[position].1.push((x, text.to_string()));
+        }
+        baselines
+            .into_iter()
+            .filter_map(|(_, mut pieces)| {
+                pieces.sort_by(|a, b| a.0.partial_cmp(&b.0).expect("finite coordinates"));
+                let (_, label) = pieces.pop()?;
+                let page = label.parse::<usize>().ok()?;
+                let title = pieces
+                    .into_iter()
+                    .map(|(_, text)| text)
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                Some((title, page))
+            })
+            .collect()
+    }
+
+    #[test]
+    fn long_matter_keeps_contents_page_numbers_accurate() {
+        let mut with_matter = settings();
+        with_matter.dedication = "For the map makers.".to_string();
+        with_matter.acknowledgments =
+            "Thanks to the harbour crew for every long night. ".repeat(75);
+        with_matter.about_author = "A. Author writes from the lighthouse.".to_string();
+        let content = serde_json::json!({
+            "type": "doc",
+            "content": [{ "type": "paragraph", "content": [
+                { "type": "text", "text": "The tide went out." }
+            ]}]
+        });
+        let chapters = vec![
+            (
+                "Book One".to_string(),
+                "The Salt Road".to_string(),
+                content.clone(),
+            ),
+            (
+                "Book Two".to_string(),
+                "The Long Night".to_string(),
+                content,
+            ),
+        ];
+        let (bytes, warnings) = write_pdf(&chapters, &with_matter).expect("pdf");
+        assert!(warnings.is_empty(), "warnings: {warnings:?}");
+        let streams = page_streams(&bytes);
+        let dedication_page = page_with(&streams, "(makers.) Tj", 1);
+        assert_eq!(dedication_page, 2);
+        let toc_page = page_with(&streams, "(Contents) Tj", 1);
+        assert_eq!(toc_page, 3);
+        let acknowledgments_page = page_with(&streams, "(Acknowledgments) Tj", toc_page);
+        assert_eq!(acknowledgments_page, toc_page + 1);
+        let chapter_one_page = page_with(&streams, "(Salt) Tj", acknowledgments_page);
+        assert!(
+            chapter_one_page >= acknowledgments_page + 2,
+            "acknowledgments must span pages, got chapter page {chapter_one_page}"
+        );
+        let chapter_two_page = page_with(&streams, "(Long) Tj", chapter_one_page);
+        assert!(chapter_two_page > chapter_one_page);
+        let about_page = page_with(&streams, "(lighthouse.) Tj", chapter_two_page);
+        assert_eq!(about_page, streams.len());
+
+        let rows = toc_rows(&streams[toc_page - 1], with_matter.body_font_size as f32);
+        let label = |title: &str| {
+            rows.iter()
+                .find(|(row, _)| row == title)
+                .map(|(_, page)| *page)
+        };
+        assert_eq!(label("Dedication"), Some(2));
+        assert_eq!(label("Acknowledgments"), Some(acknowledgments_page));
+        assert_eq!(label("The Salt Road"), Some(chapter_one_page));
+        assert_eq!(label("The Long Night"), Some(chapter_two_page));
+        assert_eq!(label("About the Author"), Some(about_page));
+    }
+
+    #[test]
+    fn contents_wrap_long_titles_and_continue_across_pages() {
+        let content = serde_json::json!({
+            "type": "doc",
+            "content": [{ "type": "paragraph", "content": [
+                { "type": "text", "text": "A short chapter." }
+            ]}]
+        });
+        let chapters: Vec<_> = (1..=40)
+            .map(|index| {
+                let book = if index <= 20 {
+                    "Book One".to_string()
+                } else {
+                    "Book Two".to_string()
+                };
+                let title = format!(
+                    "Chapter {index}: The Cartographer's Long Road Across the Salt Harbour and Beyond"
+                );
+                (book, title, content.clone())
+            })
+            .collect();
+        let (bytes, warnings) = write_pdf(&chapters, &settings()).expect("pdf");
+        assert!(warnings.is_empty(), "warnings: {warnings:?}");
+        let streams = page_streams(&bytes);
+        let chapter_pages = chapters.len();
+        let toc_pages = streams.len() - 1 - chapter_pages;
+        assert!(
+            toc_pages >= 2,
+            "expected multi-page contents, got {toc_pages}"
+        );
+        let mut labels = Vec::new();
+        for stream in &streams[1..1 + toc_pages] {
+            labels.extend(toc_rows(stream, settings().body_font_size as f32));
+        }
+        let mut pages: Vec<usize> = labels.iter().map(|(_, page)| *page).collect();
+        pages.sort_unstable();
+        let expected: Vec<usize> = (0..chapter_pages)
+            .map(|index| 2 + toc_pages + index)
+            .collect();
+        assert_eq!(pages, expected);
+        assert!(streams[1].contains("(Contents) Tj"));
+        assert!(!streams[toc_pages].contains("(Contents) Tj"));
+        assert!(streams[toc_pages].contains("(Chapter) Tj"));
     }
 
     #[test]

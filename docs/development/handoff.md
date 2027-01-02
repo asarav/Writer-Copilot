@@ -7,8 +7,9 @@ decisions live in [`docs/adr`](../adr/README.md).
 ## Current state
 
 Milestones M0–M3, Phases 2.1–3.6, 4.1–4.5, 5.1–5.4, 6.1–6.3, 6.5–6.8, the 2026-12-16 product
-gap slices (ADR 0034–0037, schema 22; ADR 0040, schema 23), and Phase 8.1 Publication Studio
-export and preflight (ADR 0045, schema 28) are implemented:
+gap slices (ADR 0034–0037, schema 22; ADR 0040, schema 23), Phase 8.1 Publication Studio
+export and preflight (ADR 0045, schema 28), and Phase 8.2 book matter and generated contents
+(ADR 0047, schema 29) are implemented:
 
 - engineering foundation (Tauri 2, Rust, React, tooling, agent harness);
 - project lifecycle (manifest, lock, SQLite, create/open/close/recent, health, backup);
@@ -184,10 +185,19 @@ header Export dialog (ADR 0045); the same-session browser audit fixes cover Rese
 footers and hints, certainty and **Show source** wording, `/` search focus, and header title
 truncation. ADR 0007 fixes the provider/consent boundary and enables no external provider;
 later external provider slices are planned in
-[`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md). Remaining Publication Studio
-production (front/back matter, TOC, summaries, blurb, synopsis, covers, images, embedded fonts,
-print profiles), freeform board layout, external model or generative AI, and native Windows
-smoke/performance CI remain deferred. See
+[`phase-6-rest-plan.md`](../planning/phase-6-rest-plan.md). The game-story toolchain direction
+is recorded in [`game-story-toolchain-plan.md`](../planning/game-story-toolchain-plan.md) and
+ADR 0046: no runtime change yet; read-only JSON story-graph and AI-ready Markdown exports are the
+first planned slice, followed by a schema ADR for arcs, world flags, and life/death rules, then
+`.ink`/`.yarn`/CSV interchange with source-preserving re-import and optional BYOK providers
+gated by Phase 6.4. Phase 8.2 is delivered in
+[`phase-8.2-plan.md`](../planning/phase-8.2-plan.md): schema 29 bounded dedication,
+acknowledgments, and about the author; contents toggle; generated PDF contents with printed
+page numbers; EPUB visible contents and matter documents; preflight contents check; inline
+saved status replacing the studio toast (ADR 0047). Remaining Publication Studio production
+(blurb/synopsis, summaries, custom matter ordering, covers, images, embedded fonts, print
+profiles, export history), freeform board layout, external model or generative AI, and native
+Windows smoke/performance CI remain deferred and are ordered in `phase-8.2-plan.md`. See
 [`docs/planning/product-assessment.md`](../planning/product-assessment.md) and
 [`docs/planning/deferred-work.md`](../planning/deferred-work.md).
 
@@ -199,13 +209,16 @@ smoke/performance CI remain deferred. See
    checks, Phase 6.7 creative analysis, and Phase 6.8 offline research workspace stable, and
    follow the remaining triggers in [`docs/planning/deferred-work.md`](../planning/deferred-work.md):
    keep external provider work (Phase 6.4) behind a recorded human license/privacy review, ADR
-   0007 consent, and a separate plan, keep Publication Studio export/preflight stable and plan
-   slice 2 (front/back matter, TOC, summaries/blurb/synopsis, covers, print profiles) with its
-   own ADR, defer board image/PDF export to the Publication Studio image pipeline, freeform board
+   0007 consent, and a separate plan, keep Publication Studio export/preflight and book matter
+   stable and plan slice 8.3 (blurb/synopsis, then covers, print profiles, and export history)
+   with its own ADR, defer board image/PDF export to the Publication Studio image pipeline, freeform board
    layout behind a layout ADR, and native Windows smoke/performance CI to a dedicated runner. Keep Phase 5.5 retrieved image providers and VZ-004/VZ-005 deferred until
    their triggers.
 3. Keep mention, extraction, dialogue, and continuity scans explicit. They never run on open,
    typing, autosave, or commit.
+4. For game-story work, follow [`game-story-toolchain-plan.md`](../planning/game-story-toolchain-plan.md)
+   and ADR 0046: keep canonical data in SQLite and revision files, add deterministic checks before
+   AI, keep BYOK providers under ADR 0007, and write the mapping or schema ADR before code.
 
 ## Prerequisites
 

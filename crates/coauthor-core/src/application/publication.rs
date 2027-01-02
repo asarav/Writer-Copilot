@@ -5,9 +5,10 @@ use crate::domain::error::CoreResult;
 use crate::domain::project::now_rfc3339;
 use crate::domain::publication::{
     TrimSize, collect_publication_warnings, document_is_empty, page_metrics,
-    validate_body_font_size, validate_line_height, validate_publication_author,
-    validate_publication_language, validate_publication_publisher, validate_publication_rights,
-    validate_publication_title,
+    validate_body_font_size, validate_line_height, validate_publication_about_author,
+    validate_publication_acknowledgments, validate_publication_author,
+    validate_publication_dedication, validate_publication_language, validate_publication_publisher,
+    validate_publication_rights, validate_publication_title,
 };
 use crate::dto::{
     HealthStatus, PublicationPreflight, PublicationPreflightCheck, PublicationSettings,
@@ -46,7 +47,8 @@ impl ProjectSession {
             let row = connection
                 .query_row(
                     "SELECT title, author, language, publisher, rights, trim_size,
-                            body_font_size, line_height, updated_at
+                            body_font_size, line_height, dedication, acknowledgments,
+                            about_author, include_table_of_contents, updated_at
                      FROM publication_settings
                      WHERE project_id = ?1;",
                     params![project_id],
@@ -61,6 +63,10 @@ impl ProjectSession {
                             row.get::<_, u32>(6)?,
                             row.get::<_, u32>(7)?,
                             row.get::<_, String>(8)?,
+                            row.get::<_, String>(9)?,
+                            row.get::<_, String>(10)?,
+                            row.get::<_, bool>(11)?,
+                            row.get::<_, String>(12)?,
                         ))
                     },
                 )
@@ -78,6 +84,10 @@ impl ProjectSession {
                 trim_size,
                 body_font_size,
                 line_height,
+                dedication,
+                acknowledgments,
+                about_author,
+                include_table_of_contents,
                 updated_at,
             )) => PublicationSettings {
                 title,
@@ -88,6 +98,10 @@ impl ProjectSession {
                 trim_size: TrimSize::parse(&trim_size).unwrap_or(TrimSize::Trade),
                 body_font_size,
                 line_height,
+                dedication,
+                acknowledgments,
+                about_author,
+                include_table_of_contents,
                 updated_at,
             },
             None => PublicationSettings {
@@ -99,6 +113,10 @@ impl ProjectSession {
                 trim_size: TrimSize::Trade,
                 body_font_size: 11,
                 line_height: 150,
+                dedication: String::new(),
+                acknowledgments: String::new(),
+                about_author: String::new(),
+                include_table_of_contents: true,
                 updated_at: String::new(),
             },
         })
@@ -113,8 +131,12 @@ impl ProjectSession {
         let language = validate_publication_language(&input.language)?;
         let publisher = validate_publication_publisher(&input.publisher)?;
         let rights = validate_publication_rights(&input.rights)?;
+        let dedication = validate_publication_dedication(&input.dedication)?;
+        let acknowledgments = validate_publication_acknowledgments(&input.acknowledgments)?;
+        let about_author = validate_publication_about_author(&input.about_author)?;
         let body_font_size = validate_body_font_size(input.body_font_size)?;
         let line_height = validate_line_height(input.line_height)?;
+        let include_table_of_contents = input.include_table_of_contents;
         let project_id = self.manifest.project_id.to_string();
         let now = now_rfc3339();
 
@@ -122,8 +144,9 @@ impl ProjectSession {
             connection.execute(
                 "INSERT INTO publication_settings
                     (project_id, title, author, language, publisher, rights, trim_size,
-                     body_font_size, line_height, updated_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+                     body_font_size, line_height, dedication, acknowledgments, about_author,
+                     include_table_of_contents, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
                  ON CONFLICT(project_id) DO UPDATE SET
                     title = excluded.title,
                     author = excluded.author,
@@ -133,6 +156,10 @@ impl ProjectSession {
                     trim_size = excluded.trim_size,
                     body_font_size = excluded.body_font_size,
                     line_height = excluded.line_height,
+                    dedication = excluded.dedication,
+                    acknowledgments = excluded.acknowledgments,
+                    about_author = excluded.about_author,
+                    include_table_of_contents = excluded.include_table_of_contents,
                     updated_at = excluded.updated_at;",
                 params![
                     &project_id,
@@ -144,6 +171,10 @@ impl ProjectSession {
                     input.trim_size.as_str(),
                     body_font_size,
                     line_height,
+                    &dedication,
+                    &acknowledgments,
+                    &about_author,
+                    include_table_of_contents,
                     &now,
                 ],
             )?;
@@ -162,6 +193,10 @@ impl ProjectSession {
                 "hasAuthor": !author.is_empty(),
                 "hasPublisher": !publisher.is_empty(),
                 "hasRights": !rights.is_empty(),
+                "hasDedication": !dedication.is_empty(),
+                "hasAcknowledgments": !acknowledgments.is_empty(),
+                "hasAboutAuthor": !about_author.is_empty(),
+                "includeTableOfContents": include_table_of_contents,
             }),
         );
 
@@ -174,6 +209,10 @@ impl ProjectSession {
             trim_size: input.trim_size,
             body_font_size,
             line_height,
+            dedication,
+            acknowledgments,
+            about_author,
+            include_table_of_contents,
             updated_at: now,
         })
     }
@@ -251,6 +290,18 @@ impl ProjectSession {
             .max(10.0);
         let words_per_page = (lines_per_page * (chars_per_line / 6.0)).floor().max(1.0);
         let mut estimated_pages = 1.0f32; // title page
+        if settings.include_table_of_contents {
+            estimated_pages += 1.0;
+        }
+        if !settings.dedication.is_empty() {
+            estimated_pages += 1.0;
+        }
+        if !settings.acknowledgments.is_empty() {
+            estimated_pages += 1.0;
+        }
+        if !settings.about_author.is_empty() {
+            estimated_pages += 1.0;
+        }
         for chapter_words in &chapter_word_counts {
             estimated_pages += ((*chapter_words as f32) / words_per_page).ceil().max(1.0);
         }
@@ -400,6 +451,35 @@ impl ProjectSession {
                 formatting_warnings.join(" "),
             )
         });
+        let mut matter = Vec::new();
+        if !settings.dedication.is_empty() {
+            matter.push("dedication");
+        }
+        if !settings.acknowledgments.is_empty() {
+            matter.push("acknowledgments");
+        }
+        if !settings.about_author.is_empty() {
+            matter.push("about the author");
+        }
+        let toc_detail = if settings.include_table_of_contents {
+            format!(
+                "Table of contents will list {} in reading order.",
+                count_label(chapter_count, "committed chapter", "committed chapters")
+            )
+        } else {
+            "Table of contents is turned off.".to_string()
+        };
+        let matter_detail = if matter.is_empty() {
+            "No dedication, acknowledgments, or about the author page set.".to_string()
+        } else {
+            format!("Included: {}.", matter.join(", "))
+        };
+        checks.push(check(
+            "contents",
+            "Contents and book matter",
+            HealthStatus::Ok,
+            format!("{toc_detail} {matter_detail}"),
+        ));
         checks.push(check(
             "length",
             "Length",
@@ -514,6 +594,10 @@ mod tests {
             trim_size: TrimSize::A5,
             body_font_size: 12,
             line_height: 160,
+            dedication: "For the map makers.".to_string(),
+            acknowledgments: "Thanks to the harbour crew.".to_string(),
+            about_author: "A. Author writes by the harbour.".to_string(),
+            include_table_of_contents: true,
         }
     }
 
@@ -530,6 +614,10 @@ mod tests {
         assert_eq!(defaults.trim_size, TrimSize::Trade);
         assert_eq!(defaults.body_font_size, 11);
         assert_eq!(defaults.line_height, 150);
+        assert_eq!(defaults.dedication, "");
+        assert_eq!(defaults.acknowledgments, "");
+        assert_eq!(defaults.about_author, "");
+        assert!(defaults.include_table_of_contents);
         assert_eq!(defaults.updated_at, "");
 
         for invalid in [
@@ -553,6 +641,18 @@ mod tests {
                 author: "A\nAuthor".to_string(),
                 ..valid_input()
             },
+            SavePublicationSettingsInput {
+                dedication: "x".repeat(1001),
+                ..valid_input()
+            },
+            SavePublicationSettingsInput {
+                acknowledgments: "Bad\u{0007}text".to_string(),
+                ..valid_input()
+            },
+            SavePublicationSettingsInput {
+                about_author: "x".repeat(2001),
+                ..valid_input()
+            },
         ] {
             let error = service
                 .with_session(|session| session.save_publication_settings(invalid))
@@ -573,6 +673,10 @@ mod tests {
         assert_eq!(loaded.author, "A. Author");
         assert_eq!(loaded.body_font_size, 12);
         assert_eq!(loaded.line_height, 160);
+        assert_eq!(loaded.dedication, "For the map makers.");
+        assert_eq!(loaded.acknowledgments, "Thanks to the harbour crew.");
+        assert_eq!(loaded.about_author, "A. Author writes by the harbour.");
+        assert!(loaded.include_table_of_contents);
 
         let payloads = service
             .with_session(|session| {
@@ -590,8 +694,11 @@ mod tests {
             .expect("audit payloads");
         assert_eq!(payloads.len(), 1);
         assert!(payloads[0].contains("trimSize"));
+        assert!(payloads[0].contains("hasDedication\":true"));
+        assert!(payloads[0].contains("includeTableOfContents\":true"));
         assert!(!payloads[0].contains("A. Author"));
         assert!(!payloads[0].contains("The Salt Road"));
+        assert!(!payloads[0].contains("For the map makers."));
     }
 
     #[test]
@@ -617,7 +724,17 @@ mod tests {
             .expect("preflight");
         assert_eq!(warnings.chapter_count, 1);
         assert_eq!(warnings.word_count, 4);
-        assert_eq!(warnings.estimated_pages, 2);
+        assert_eq!(warnings.estimated_pages, 3);
+        let contents = warnings
+            .checks
+            .iter()
+            .find(|check| check.id == "contents")
+            .expect("contents check");
+        assert_eq!(contents.status, crate::dto::HealthStatus::Ok);
+        assert_eq!(
+            contents.detail,
+            "Table of contents will list 1 committed chapter in reading order. No dedication, acknowledgments, or about the author page set."
+        );
         assert!(warnings.can_export);
         assert_eq!(warnings.error_count, 0);
         let author = warnings
@@ -736,6 +853,10 @@ mod tests {
         let pdf_text = String::from_utf8_lossy(&pdf_bytes);
         assert!(pdf_text.contains("(Salt) Tj"));
         assert!(pdf_text.contains("(Author) Tj"));
+        assert!(pdf_text.contains("(Contents) Tj"));
+        assert!(pdf_text.contains("(Dedication) Tj"));
+        assert!(pdf_text.contains("(Acknowledgments) Tj"));
+        assert!(pdf_text.contains("(harbour) Tj"));
         assert!(!pdf_text.contains("Draft"));
         assert!(!pdf_text.contains("words"));
 
@@ -777,6 +898,30 @@ mod tests {
             assert!(value.contains("<dc:language>en-GB</dc:language>"));
             assert!(value.contains("urn:coauthor:project:"));
             assert!(value.contains("dcterms:modified"));
+        }
+        {
+            let mut dedication = archive
+                .by_name("OEBPS/dedication.xhtml")
+                .expect("dedication");
+            let mut value = String::new();
+            dedication.read_to_string(&mut value).expect("read");
+            assert!(value.contains("For the map makers."));
+        }
+        {
+            let mut about = archive
+                .by_name("OEBPS/about-author.xhtml")
+                .expect("about-author");
+            let mut value = String::new();
+            about.read_to_string(&mut value).expect("read");
+            assert!(value.contains("writes by the harbour"));
+        }
+        {
+            let mut nav = archive.by_name("OEBPS/nav.xhtml").expect("nav");
+            let mut value = String::new();
+            nav.read_to_string(&mut value).expect("read");
+            assert!(value.contains("href=\"dedication.xhtml\""));
+            assert!(value.contains("href=\"acknowledgments.xhtml\""));
+            assert!(value.contains("href=\"about-author.xhtml\""));
         }
 
         let error = service

@@ -16,6 +16,10 @@ pub struct PublicationSettings {
     pub trim_size: TrimSize,
     pub body_font_size: u32,
     pub line_height: u32,
+    pub dedication: String,
+    pub acknowledgments: String,
+    pub about_author: String,
+    pub include_table_of_contents: bool,
     /// Empty when the project still uses defaults and nothing was saved yet.
     pub updated_at: String,
 }
@@ -32,6 +36,10 @@ pub struct SavePublicationSettingsInput {
     pub trim_size: TrimSize,
     pub body_font_size: u32,
     pub line_height: u32,
+    pub dedication: String,
+    pub acknowledgments: String,
+    pub about_author: String,
+    pub include_table_of_contents: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]

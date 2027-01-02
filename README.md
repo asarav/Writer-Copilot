@@ -24,7 +24,8 @@ The repository currently implements the **M0–M3 foundation, Phases 2.1–3.6, 
 the 2026-12-16 product gap slices, Phase 6.1 deterministic editorial brief, Phase 6.2 scoped
 context preview, Phase 6.3 opt-in local assistant, Phase 6.5 cited advisory notes, Phase 6.6
 prose/style checks, Phase 6.7 context-grounded creative analysis, Phase 6.8 offline research
-workspace, and Phase 8.1 Publication Studio export and preflight**:
+workspace, Phase 8.1 Publication Studio export and preflight, and Phase 8.2 book matter and
+generated contents**:
 
 - **Engineering base:** Tauri 2, Rust core, React 19, TypeScript strict, Vite, Tailwind CSS v4,
   Tiptap/ProseMirror, typed IPC contracts, tests, and a cross-tool agent harness.
@@ -188,6 +189,12 @@ workspace, and Phase 8.1 Publication Studio export and preflight**:
   event links in the eleventh **Research** tab (**Notes** and **Sources**). Search, certainty and
   type filters, Copy note/citation, open linked records, archive only, and Terms entries are
   included. URLs are citation text only; nothing is fetched, opened, or edited automatically.
+- **Publication Studio book matter and generated contents (Phase 8.2, delivered; ADR 0047):**
+  schema 29 adds bounded dedication, acknowledgments, and about the author text plus a contents
+  toggle. PDF exports a dedication page, a generated contents page with printed page numbers,
+  acknowledgments, and an about the author page; EPUB exports matching matter documents and
+  lists them in the navigation, with the visible contents page in the spine when enabled.
+  Preflight adds a contents check, and the studio shows an inline `Settings saved.` status.
 - **Publication Studio export and preflight (Phase 8.1, delivered; ADR 0045):** schema 28 adds
   one publication profile per project (title, author, language, publisher, rights, trim size,
   body text, line spacing). **Project desk → Overview → Publication studio** shows metadata and
@@ -212,13 +219,14 @@ Phase 6.3 delivers the opt-in, author-triggered local model runtime over loopbac
 prose/style signals and the **Check prose and style** template (ADR 0042); Phase 6.7 delivers
 context-grounded creative analysis with version 4 templates (ADR 0043); Phase 6.8 delivers the
 offline research workspace with schema 27 (ADR 0044); Phase 8.1 delivers Publication Studio
-export and preflight with schema 28 (ADR 0045). External providers remain planned in
+export and preflight with schema 28 (ADR 0045); Phase 8.2 delivers book matter and generated
+contents with schema 29 (ADR 0047). External providers remain planned in
 [`docs/planning/phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md) under the ADR 0007
 consent boundary, and no external provider is implemented. The current product assessment and recommended
 next order are in [`docs/planning/product-assessment.md`](docs/planning/product-assessment.md).
-Simulations, automatic rule evaluation, full publication production (front/back matter, TOC,
-blurb/synopsis generation, covers, print profiles), and AI capabilities are **not implemented
-yet**. Remaining Publication Studio work and other deferred items are tracked in
+Simulations, automatic rule evaluation, remaining publication production (glossary, summaries,
+blurb/synopsis generation, covers, interior images, embedded fonts, print profiles), and AI
+capabilities are **not implemented yet**. Remaining Publication Studio work and other deferred items are tracked in
 [`docs/planning/deferred-work.md`](docs/planning/deferred-work.md). See
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md) and
 [`WORKLOG.md`](WORKLOG.md) for the current state and next actions.

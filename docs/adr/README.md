@@ -53,6 +53,8 @@ requirements affected, and migration implications.
 | [0043](0043-context-grounded-creative-analysis.md)        | Context-grounded creative analysis with schema 26 creative fields         | accepted |
 | [0044](0044-provenance-backed-research-workspace.md)      | Offline provenance-backed research workspace with schema 27               | accepted |
 | [0045](0045-publication-export-and-preflight.md)          | Publication profile, preflight, deterministic PDF/EPUB export (schema 28) | accepted |
+| [0046](0046-game-story-interchange.md)                    | Game-script interchange transport only; no Ink storage; no provider       | accepted |
+| [0047](0047-publication-matter-and-contents.md)           | Publication book matter and generated contents (schema 29)                | accepted |
 
 ## Still open
 

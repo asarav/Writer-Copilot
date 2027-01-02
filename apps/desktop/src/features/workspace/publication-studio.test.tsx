@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PublicationSettings } from "@coauthor/contracts";
@@ -57,26 +57,58 @@ describe("PublicationStudioDialog", () => {
     await user.selectOptions(within(dialog).getByLabelText("Trim size"), "a5");
     await user.selectOptions(within(dialog).getByLabelText("Body text"), "12");
     await user.selectOptions(within(dialog).getByLabelText("Line spacing"), "160");
+    await user.type(within(dialog).getByLabelText("Dedication"), "For the map makers.");
+    await user.type(within(dialog).getByLabelText("Acknowledgments"), "Thanks to the harbour.");
+    await user.type(
+      within(dialog).getByLabelText("About the author"),
+      "Mara Vale writes by the sea.",
+    );
+    expect(
+      within(dialog).getByRole("checkbox", { name: "Include table of contents" }),
+    ).toBeChecked();
+    await user.click(within(dialog).getByRole("checkbox", { name: "Include table of contents" }));
     await user.click(within(dialog).getByRole("button", { name: "Export EPUB" }));
     await waitFor(() => expect(within(dialog).getByText(/exports\/.*\.epub/)).toBeInTheDocument());
     expect(within(dialog).getByText("Export ready")).toBeInTheDocument();
+    expect(within(dialog).queryByRole("status")).not.toBeInTheDocument();
     const saved = (await mockInvoke("get_publication_settings")) as PublicationSettings;
     expect(saved.author).toBe("Mara Vale");
     expect(saved.language).toBe("en-GB");
     expect(saved.trimSize).toBe("a5");
     expect(saved.bodyFontSize).toBe(12);
     expect(saved.lineHeight).toBe(160);
+    expect(saved.dedication).toBe("For the map makers.");
+    expect(saved.acknowledgments).toBe("Thanks to the harbour.");
+    expect(saved.aboutAuthor).toBe("Mara Vale writes by the sea.");
+    expect(saved.includeTableOfContents).toBe(false);
     await waitFor(() =>
       expect(
         within(dialog).getByText(/A5 \(148 × 210 mm\); 12 pt body; 160% line spacing/),
       ).toBeInTheDocument(),
     );
 
+    await user.click(within(dialog).getByRole("checkbox", { name: "Include table of contents" }));
     await user.click(within(dialog).getByRole("button", { name: "Save settings" }));
     expect(await within(dialog).findByText("Author name is set.")).toBeInTheDocument();
+    expect(await within(dialog).findByRole("status")).toHaveTextContent("Settings saved.");
+    expect(
+      within(dialog).getByText(
+        "Table of contents will list 3 committed chapters in reading order. Included: dedication, acknowledgments, about the author.",
+      ),
+    ).toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText("Dedication"), "!");
+    expect(within(dialog).queryByRole("status")).not.toBeInTheDocument();
 
     await user.click(within(dialog).getByRole("button", { name: "Export PDF" }));
     await waitFor(() => expect(within(dialog).getByText(/exports\/.*\.pdf/)).toBeInTheDocument());
+  });
+
+  it("counts matter characters as Unicode code points", async () => {
+    renderDialog();
+    const dialog = await screen.findByRole("dialog", { name: "Prepare a readable edition." });
+    const dedication = await within(dialog).findByLabelText("Dedication");
+    fireEvent.change(dedication, { target: { value: "📖" } });
+    expect(within(dialog).getByText("1/1000")).toBeInTheDocument();
   });
 
   it("shows the inline validation message when saving an empty title", async () => {

@@ -4,7 +4,8 @@
 - **Scope:** State after the product-gap slices, author browser audits, Phase 6.1 deterministic
   editorial brief, Phase 6.2 scoped context preview, Phase 6.3 opt-in local assistant, Phase 6.5
   cited advisory notes, Phase 6.6 prose/style checks, Phase 6.7 creative analysis, Phase 6.8
-  offline research workspace, and Phase 8.1 Publication Studio export and preflight
+  offline research workspace, Phase 8.1 Publication Studio export and preflight, Phase 8.2
+  book matter and generated contents, and the game-story toolchain assessment (ADR 0046)
 - **Status:** Advisory; not a commitment to a sequence without a plan and ADR
 
 ## Strengths
@@ -16,6 +17,11 @@
   revisions, imports, and assets with SHA-256 checks, staged migration backup, no overwrite, and
   missing-file reconciliation. DOCX, PDF, and EPUB 3 exports are deterministic from committed
   reading order; PDF and EPUB share one saved publication profile and a read-only preflight.
+- **Game-story dogfooding foundation:** structured narrative records, deterministic checks, story
+  graph and timeline, Research binder, context preview, and the loopback local assistant cover
+  most of the game-story toolchain advice. Ink, Yarn Spinner (`.yarn`), CSV, JSON snapshots, and
+  AI-ready Markdown remain interchange plans only; canonical storage stays SQLite plus ProseMirror
+  revisions (ADR 0046, [`game-story-toolchain-plan.md`](game-story-toolchain-plan.md)).
 - **Provenance and evidence:** entities, relationships, profiles, scenes, events, knowledge,
   reveals, transitions, meaning records, research notes and sources, visual assets, map
   placements, signals, and review items share stable IDs, audit history, and revision-anchored
@@ -73,18 +79,29 @@ certainty`, `Open source`), a missing `/` search shortcut, and a truncated chapt
    adds the offline **Research** tab with provenance-backed notes and sources.
    External provider/per-transfer consent UI still does not exist; ADR 0007 defines that
    boundary and Phase 6.4 still needs a human license/privacy review and provider setup UX.
-2. **Publication Studio.** Phase 8.1 delivers the first slice: one publication profile (schema
-   28), **Publication studio** in Project desk Overview, read-only preflight, deterministic PDF
-   (built-in Times fonts, title and chapter pages, headings, emphasis, quotes, lists, scene
-   breaks, warnings) and deterministic EPUB 3 (metadata, navigation, title page, XHTML chapters,
-   reflowable CSS). Still missing: front/back matter, generated TOC, glossary, summaries, logline,
-   blurb, synopsis, cover composition, interior illustration/map placement, embedded fonts,
-   margins/font choice, print profiles with bleed/gutter/spine and image-resolution checks,
-   accessible-EPUB checks, and previous-export history. The header Export dialog lists PDF and
-   EPUB, shows the saved **Publication setup** summary with a missing-author warning, and links
-   to **Publication studio…**. There is still no progress UI for very large books, and PDF/EPUB
-   writer warnings are only available in the export result and preflight, not in a stored export
-   history.
+2. **Publication Studio.** Phase 8.1 delivered the export slice and Phase 8.2 adds book matter
+   and generated contents: one publication profile (schema 29), **Publication studio** in
+   Project desk Overview, read-only preflight, dedication/acknowledgments/about the author,
+   generated PDF contents with printed page numbers and an EPUB visible contents spine page,
+   inline save status (the audit-found toast overlap on the sticky footer is fixed), deterministic
+   PDF (built-in Times fonts) and deterministic EPUB 3 (metadata, navigation, title page, XHTML
+   chapters, reflowable CSS). Still missing: blurb, synopsis, logline, glossary, summaries,
+   custom matter ordering, cover composition, interior illustration/map placement, embedded
+   fonts, margins/font choice, print profiles with bleed/gutter/spine and image-resolution
+   checks, accessible-EPUB checks, and previous-export history. The header Export dialog lists
+   PDF and EPUB, shows the saved **Publication setup** summary with a missing-author warning,
+   and links to **Publication studio…**. There is still no progress UI for very large books, and
+   PDF/EPUB writer warnings are only available in the export result and preflight, not in a
+   stored export history.
+
+   Author walkthrough assessment after this slice: the writing surface, Save (Ctrl/Cmd+S),
+   search, Go to, history, Research, Review, Continuity, Project desk tabs, Export, and the
+   Publication Studio form and preflight are streamlined and keyboard-reachable. Wording is
+   mostly clear; dense domain terms (canon, evidence, frame) remain the main learning curve, and
+   the eleven-tab Project desk still needs grouping or contextual help. Save confirmation is
+   inline in the studio, while other dialogs still use global bottom-right toasts that could
+   briefly cover footer actions.
+
 3. **Navigation and learning curve.** The Project desk now has eleven tabs and dense domain terms
    (canon, rights, frame, evidence, continuity). Go to (including New chapter and Split current
    chapter), Start here, Terms, the brief, and the tab view picker help, but there is no guided
@@ -99,6 +116,13 @@ certainty`, `Open source`), a missing `/` search shortcut, and a truncated chapt
 6. **Advanced creative/world features.** Character arcs, automatic state transitions, rule
    simulations, causal/plotline authoring, semantic search, and marketing/series features remain
    later phases.
+7. **Game-story interchange and BYOK.** No `.ink`, Yarn `.yarn`, CSV, JSON, or AI-ready Markdown
+   export or re-import exists yet. Character arcs, explicit world flags, life/death semantics,
+   and death-state plot-hole checks also do not exist; deterministic continuity covers fact
+   conflicts, location mismatches, and participant double-booking only. External
+   bring-your-own-key providers remain behind ADR 0007 and Phase 6.4; the only assistant runtime
+   is the opt-in loopback-only local assistant (Ollama-compatible endpoint). See
+   [`game-story-toolchain-plan.md`](game-story-toolchain-plan.md) and ADR 0046.
 
 ## Recommended next order
 
@@ -110,13 +134,14 @@ certainty`, `Open source`), a missing `/` search shortcut, and a truncated chapt
    external providers only after a recorded human license/privacy review, provider setup UX, and
    a separate consent-gated plan under ADR 0007.
 
-   Phase 8.1 delivers the Publication Studio export and preflight slice (ADR 0045, schema 28).
+   Phase 8.1 delivers the Publication Studio export and preflight slice (ADR 0045, schema 28),
+   and Phase 8.2 delivers book matter and generated contents (ADR 0047, schema 29).
 
-   **Recommended next milestone:** Publication Studio slice 2 — author-editable front/back matter
-   (title page fields, dedication, acknowledgments, about the author), a generated table of
-   contents from the reading order, and author-reviewed blurb/synopsis drafting with explicit
-   provenance and no automatic edits — because the export pipeline now exists but a book still
-   exports with only title, chapters, and metadata.
+   **Recommended next milestone:** Publication Studio slice 8.3 — author-entered spoiler-free
+   blurb and full synopsis, then evidence-grounded local drafting through the opt-in loopback
+   assistant with explicit provenance and no automatic edits; followed by cover/spine
+   composition (8.4), interior images and print profiles (8.5), and export history (8.6). Details
+   are in [`phase-8.2-plan.md`](phase-8.2-plan.md).
 
 2. **Publication export slice.** Delivered in Phase 8.1 (ADR 0045): PDF, EPUB 3, preflight,
    saved publication profile, and Export dialog options. Follow-on production work is listed in
@@ -127,6 +152,12 @@ certainty`, `Open source`), a missing `/` search shortcut, and a truncated chapt
    shortcut hints visible as new dialogs are added.
 4. **Platform verification.** Add native Windows smoke/performance CI on a dedicated runner and
    keep the browser gates green; large-book PDF/EPUB export timing still needs a native runner.
+5. **Game-story toolchain (parallel, planned).** Follow
+   [`game-story-toolchain-plan.md`](game-story-toolchain-plan.md): ship read-only story snapshot
+   exports first (JSON graph and AI-ready Markdown), then an ADR and schema for character arcs,
+   world flags, and life/death rules with deterministic plot-hole checks, then `.ink`, `.yarn`,
+   and CSV export with source-preserving re-import. Keep bring-your-own-key providers under ADR
+   0007 and Phase 6.4, and never move canonical storage to Ink or Markdown.
 
 Keep Phase 5.5 retrieved image providers deferred until license review and a consent-gated
 provider contract under ADR 0007. Freeform graph/board layout, causal models, and plotline

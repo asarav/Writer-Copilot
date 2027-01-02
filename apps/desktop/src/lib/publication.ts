@@ -21,8 +21,15 @@ export const PUBLICATION_TEXT_LIMITS = {
   publisher: 200,
   rights: 500,
   language: 35,
+  dedication: 1000,
+  acknowledgments: 4000,
+  aboutAuthor: 2000,
 } as const;
 
 export function trimLabel(trimSize: TrimSize): string {
   return TRIM_OPTIONS.find((option) => option.value === trimSize)?.label ?? trimSize;
+}
+
+export function characterCount(value: string): number {
+  return [...value].length;
 }

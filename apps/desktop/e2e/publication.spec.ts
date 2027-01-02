@@ -18,10 +18,11 @@ test("sets publication metadata, runs preflight, and exports PDF and EPUB editio
   await expect(dialog.getByText(/Trade \(6 × 9 in\); 11 pt body; 150% line spacing/)).toBeVisible();
 
   await dialog.getByLabel("Language").fill("english");
-  await dialog.getByLabel("Author").fill("Mara Vale");
+  await dialog.getByLabel("Author", { exact: true }).fill("Mara Vale");
   await dialog.getByRole("button", { name: "Save settings" }).click();
   await expect(dialog.getByRole("alert")).toContainText("Use a language code such as en or en-GB.");
   await expect(dialog.getByRole("button", { name: "Export PDF" })).toBeEnabled();
+  await expect(dialog.getByRole("status")).toHaveCount(0);
 
   await dialog.getByLabel("Language").fill("en-GB");
   await dialog.getByLabel("Publisher").fill("Harbour Press");
@@ -29,10 +30,20 @@ test("sets publication metadata, runs preflight, and exports PDF and EPUB editio
   await dialog.getByLabel("Trim size").selectOption("a5");
   await dialog.getByLabel("Body text").selectOption("12");
   await dialog.getByLabel("Line spacing").selectOption("160");
+  await expect(dialog.getByRole("checkbox", { name: "Include table of contents" })).toBeChecked();
+  await dialog.getByLabel("Dedication").fill("For the harbour keepers.");
+  await dialog.getByLabel("Acknowledgments").fill("Thanks to the lighthouse crew.");
+  await dialog.getByLabel("About the author").fill("Mara Vale writes by the sea.");
   await dialog.getByRole("button", { name: "Save settings" }).click();
+  await expect(dialog.getByRole("status")).toHaveText("Settings saved.");
   await expect(dialog.getByText("Author name is set.")).toBeVisible();
   await expect(
     dialog.getByText(/A5 \(148 × 210 mm\); 12 pt body; 160% line spacing/),
+  ).toBeVisible();
+  await expect(
+    dialog.getByText(
+      "Table of contents will list 3 committed chapters in reading order. Included: dedication, acknowledgments, about the author.",
+    ),
   ).toBeVisible();
 
   await dialog.getByRole("button", { name: "Export PDF" }).click();

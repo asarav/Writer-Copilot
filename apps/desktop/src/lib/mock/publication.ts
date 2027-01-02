@@ -7,7 +7,7 @@ import type {
   TrimSize,
 } from "@coauthor/contracts";
 import { IpcError } from "@/lib/errors";
-import { trimLabel } from "@/lib/publication";
+import { PUBLICATION_TEXT_LIMITS, trimLabel } from "@/lib/publication";
 
 const TRIM_POINTS: Record<TrimSize, [number, number]> = {
   a5: [419.53, 595.28],
@@ -53,6 +53,10 @@ export function defaultMockPublicationSettings(projectName: string): Publication
     trimSize: "trade",
     bodyFontSize: 11,
     lineHeight: 150,
+    dedication: "",
+    acknowledgments: "",
+    aboutAuthor: "",
+    includeTableOfContents: true,
     updatedAt: "",
   };
 }
@@ -60,7 +64,24 @@ export function defaultMockPublicationSettings(projectName: string): Publication
 export function migrateMockPublication(project: {
   publicationSettings?: PublicationSettings | null;
 }): void {
-  project.publicationSettings ??= null;
+  const stored = project.publicationSettings as Partial<PublicationSettings> | null | undefined;
+  project.publicationSettings = stored
+    ? {
+        title: stored.title ?? "",
+        author: stored.author ?? "",
+        language: stored.language ?? "en",
+        publisher: stored.publisher ?? "",
+        rights: stored.rights ?? "",
+        trimSize: stored.trimSize ?? "trade",
+        bodyFontSize: stored.bodyFontSize ?? 11,
+        lineHeight: stored.lineHeight ?? 150,
+        dedication: stored.dedication ?? "",
+        acknowledgments: stored.acknowledgments ?? "",
+        aboutAuthor: stored.aboutAuthor ?? "",
+        includeTableOfContents: stored.includeTableOfContents ?? true,
+        updatedAt: stored.updatedAt ?? "",
+      }
+    : null;
 }
 
 function hasControlCharacters(text: string): boolean {
@@ -85,6 +106,21 @@ function validateText(value: string, label: string, max: number, required: boole
   return text;
 }
 
+function validateMatter(value: string, label: string, max: number): string {
+  const text = value.replace(/\r\n?/g, "\n").trim();
+  if ([...text].length > max) {
+    throw new IpcError("validation_error", `${label} must be ${max} characters or fewer.`);
+  }
+  for (const character of text) {
+    const code = character.codePointAt(0) ?? 0;
+    const control = code <= 0x1f || (code >= 0x7f && code <= 0x9f);
+    if (control && character !== "\n" && character !== "\t") {
+      throw new IpcError("validation_error", `${label} must not contain control characters.`);
+    }
+  }
+  return text;
+}
+
 function validateLanguage(value: string): string {
   const language = value.trim();
   if (!/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(language) || language.length > 35) {
@@ -102,6 +138,24 @@ export function saveMockPublicationSettings(
   const language = validateLanguage(input.language);
   const publisher = validateText(input.publisher, "Publisher", 200, false);
   const rights = validateText(input.rights, "Rights notice", 500, false);
+  const dedication = validateMatter(
+    input.dedication,
+    "Dedication",
+    PUBLICATION_TEXT_LIMITS.dedication,
+  );
+  const acknowledgments = validateMatter(
+    input.acknowledgments,
+    "Acknowledgments",
+    PUBLICATION_TEXT_LIMITS.acknowledgments,
+  );
+  const aboutAuthor = validateMatter(
+    input.aboutAuthor,
+    "About the author",
+    PUBLICATION_TEXT_LIMITS.aboutAuthor,
+  );
+  if (typeof input.includeTableOfContents !== "boolean") {
+    throw new IpcError("validation_error", "Include table of contents must be true or false.");
+  }
   if (!Object.prototype.hasOwnProperty.call(TRIM_POINTS, input.trimSize)) {
     throw new IpcError("validation_error", "Trim size must be a5, trade, letter, or a4.");
   }
@@ -120,6 +174,10 @@ export function saveMockPublicationSettings(
     trimSize: input.trimSize,
     bodyFontSize: input.bodyFontSize,
     lineHeight: input.lineHeight,
+    dedication,
+    acknowledgments,
+    aboutAuthor,
+    includeTableOfContents: input.includeTableOfContents,
     updatedAt: timestamp,
   };
 }
@@ -344,7 +402,10 @@ export function mockPublicationPreflight(
   const linesPerPage = Math.max(Math.floor(usableHeight / leading), 1);
   const charsPerLine = Math.max(Math.floor(usableWidth / (settings.bodyFontSize * 0.48)), 10);
   const wordsPerPage = Math.max(Math.floor(linesPerPage * (charsPerLine / 6)), 1);
-  let estimatedPages = 1;
+  let estimatedPages = 1 + (settings.includeTableOfContents ? 1 : 0);
+  if (settings.dedication.trim()) estimatedPages += 1;
+  if (settings.acknowledgments.trim()) estimatedPages += 1;
+  if (settings.aboutAuthor.trim()) estimatedPages += 1;
   for (const words of chapterWords) {
     estimatedPages += Math.max(Math.ceil(words / wordsPerPage), 1);
   }
@@ -449,6 +510,17 @@ export function mockPublicationPreflight(
         )
       : check("formatting", "Formatting", "warning", formattingWarnings.join(" ")),
   );
+  const matter: string[] = [];
+  if (settings.dedication.trim()) matter.push("dedication");
+  if (settings.acknowledgments.trim()) matter.push("acknowledgments");
+  if (settings.aboutAuthor.trim()) matter.push("about the author");
+  const tocDetail = settings.includeTableOfContents
+    ? `Table of contents will list ${countLabel(chapterCount, "committed chapter", "committed chapters")} in reading order.`
+    : "Table of contents is turned off.";
+  const matterDetail = matter.length
+    ? `Included: ${matter.join(", ")}.`
+    : "No dedication, acknowledgments, or about the author page set.";
+  checks.push(check("contents", "Contents and book matter", "ok", `${tocDetail} ${matterDetail}`));
   checks.push(
     check(
       "length",

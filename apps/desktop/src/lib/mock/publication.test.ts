@@ -29,6 +29,10 @@ describe("publication mock parity", () => {
     expect(defaults.trimSize).toBe("trade");
     expect(defaults.bodyFontSize).toBe(11);
     expect(defaults.lineHeight).toBe(150);
+    expect(defaults.dedication).toBe("");
+    expect(defaults.acknowledgments).toBe("");
+    expect(defaults.aboutAuthor).toBe("");
+    expect(defaults.includeTableOfContents).toBe(true);
     expect(defaults.updatedAt).toBe("");
 
     const base = {
@@ -40,6 +44,10 @@ describe("publication mock parity", () => {
       trimSize: "a5" as const,
       bodyFontSize: 12,
       lineHeight: 160,
+      dedication: "For the harbour keepers.",
+      acknowledgments: "Thanks to the lighthouse crew.",
+      aboutAuthor: "A. Author writes by the sea.",
+      includeTableOfContents: true,
     };
     await expect(
       invoke("save_publication_settings", { input: { ...base, title: "   " } }),
@@ -59,12 +67,36 @@ describe("publication mock parity", () => {
     await expect(
       invoke("save_publication_settings", { input: { ...base, trimSize: "pamphlet" } }),
     ).rejects.toThrow("Trim size must be a5, trade, letter, or a4.");
+    await expect(
+      invoke("save_publication_settings", {
+        input: { ...base, dedication: "x".repeat(1001) },
+      }),
+    ).rejects.toThrow("Dedication must be 1000 characters or fewer.");
+    await expect(
+      invoke("save_publication_settings", {
+        input: { ...base, acknowledgments: "Bad\u0007text" },
+      }),
+    ).rejects.toThrow("Acknowledgments must not contain control characters.");
+    await expect(
+      invoke("save_publication_settings", {
+        input: { ...base, aboutAuthor: "x".repeat(2001) },
+      }),
+    ).rejects.toThrow("About the author must be 2000 characters or fewer.");
 
     const saved = (await invoke("save_publication_settings", {
-      input: { ...base, title: "  The Salt Road  " },
+      input: {
+        ...base,
+        title: "  The Salt Road  ",
+        dedication: "  For the harbour keepers.\r\n\tAlways.  ",
+        includeTableOfContents: false,
+      },
     })) as PublicationSettings;
     expect(saved.title).toBe("The Salt Road");
     expect(saved.trimSize).toBe("a5");
+    expect(saved.dedication).toBe("For the harbour keepers.\n\tAlways.");
+    expect(saved.acknowledgments).toBe("Thanks to the lighthouse crew.");
+    expect(saved.aboutAuthor).toBe("A. Author writes by the sea.");
+    expect(saved.includeTableOfContents).toBe(false);
     expect(saved.updatedAt).not.toBe("");
 
     const loaded = (await invoke("get_publication_settings")) as PublicationSettings;
@@ -81,7 +113,10 @@ describe("publication mock parity", () => {
     expect(initial.checks.find((check) => check.id === "layout")?.detail).toContain(
       "Trade (6 × 9 in)",
     );
-    expect(initial.estimatedPages).toBeGreaterThanOrEqual(4);
+    expect(initial.checks.find((check) => check.id === "contents")?.detail).toBe(
+      "Table of contents will list 3 committed chapters in reading order. No dedication, acknowledgments, or about the author page set.",
+    );
+    expect(initial.estimatedPages).toBeGreaterThanOrEqual(5);
 
     const saved = (await invoke("save_publication_settings", {
       input: {
@@ -93,12 +128,21 @@ describe("publication mock parity", () => {
         trimSize: "trade",
         bodyFontSize: 11,
         lineHeight: 150,
+        dedication: "For the harbour keepers.",
+        acknowledgments: "Thanks to the lighthouse crew.",
+        aboutAuthor: "Mara Vale writes by the sea.",
+        includeTableOfContents: true,
       },
     })) as PublicationSettings;
     const ready = (await invoke("get_publication_preflight")) as PublicationPreflight;
     expect(ready.warningCount).toBe(0);
     expect(ready.checks.find((check) => check.id === "author")?.detail).toBe("Author name is set.");
+    expect(ready.checks.find((check) => check.id === "contents")?.detail).toBe(
+      "Table of contents will list 3 committed chapters in reading order. Included: dedication, acknowledgments, about the author.",
+    );
     expect(saved.author).toBe("Mara Vale");
+    expect(saved.dedication).toBe("For the harbour keepers.");
+    expect(saved.includeTableOfContents).toBe(true);
 
     const workspace = (await invoke("get_workspace")) as WorkspaceSnapshot;
     const bookId = workspace.books[0]!.id;

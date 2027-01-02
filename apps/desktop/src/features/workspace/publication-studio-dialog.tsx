@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, CircleAlert, Download, Loader2, XCircle } from "lucide-react";
-import { toast } from "sonner";
 import type {
   ExportResult,
   HealthStatus,
@@ -14,6 +13,7 @@ import { errorMessage } from "@/lib/errors";
 import { pluralize } from "@/lib/format";
 import {
   BODY_FONT_SIZES,
+  characterCount,
   LINE_HEIGHTS,
   PUBLICATION_TEXT_LIMITS,
   TRIM_OPTIONS,
@@ -30,6 +30,8 @@ import {
 
 const FIELD_CLASS =
   "mt-1 h-9 w-full border border-rule bg-paper-raised px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion disabled:opacity-60";
+const TEXTAREA_CLASS =
+  "mt-1 w-full resize-y border border-rule bg-paper-raised px-2 py-1.5 text-sm leading-relaxed text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion disabled:opacity-60";
 
 interface PublicationForm {
   title: string;
@@ -40,6 +42,10 @@ interface PublicationForm {
   trimSize: TrimSize;
   bodyFontSize: number;
   lineHeight: number;
+  dedication: string;
+  acknowledgments: string;
+  aboutAuthor: string;
+  includeTableOfContents: boolean;
 }
 
 function formFromSettings(settings: PublicationSettings): PublicationForm {
@@ -52,6 +58,10 @@ function formFromSettings(settings: PublicationSettings): PublicationForm {
     trimSize: settings.trimSize,
     bodyFontSize: settings.bodyFontSize,
     lineHeight: settings.lineHeight,
+    dedication: settings.dedication,
+    acknowledgments: settings.acknowledgments,
+    aboutAuthor: settings.aboutAuthor,
+    includeTableOfContents: settings.includeTableOfContents,
   };
 }
 
@@ -77,6 +87,7 @@ export function PublicationStudioDialog({
   const [syncedSettings, setSyncedSettings] = useState<PublicationSettings | null>(null);
   const [exportResult, setExportResult] = useState<ExportResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [savedNotice, setSavedNotice] = useState(false);
 
   const settingsQuery = useQuery({
     queryKey: queryKeys.publicationSettings,
@@ -108,10 +119,13 @@ export function PublicationStudioDialog({
     onSuccess: async (saved) => {
       queryClient.setQueryData(queryKeys.publicationSettings, saved);
       setError(null);
-      toast.success("Publication settings saved.");
+      setSavedNotice(true);
       await preflightQuery.refetch();
     },
-    onError: (mutationError) => setError(errorMessage(mutationError)),
+    onError: (mutationError) => {
+      setSavedNotice(false);
+      setError(errorMessage(mutationError));
+    },
   });
 
   const exportEdition = useMutation({
@@ -127,7 +141,7 @@ export function PublicationStudioDialog({
     onSuccess: (result) => {
       setExportResult(result);
       setError(null);
-      toast.success(result.format === "pdf" ? "PDF exported." : "EPUB exported.");
+      setSavedNotice(false);
       void preflightQuery.refetch();
     },
     onError: (mutationError) => setError(errorMessage(mutationError)),
@@ -136,6 +150,7 @@ export function PublicationStudioDialog({
   const busy = saveSettings.isPending || exportEdition.isPending;
 
   const update = <Key extends keyof PublicationForm>(key: Key, value: PublicationForm[Key]) => {
+    setSavedNotice(false);
     setForm((current) => (current ? { ...current, [key]: value } : current));
   };
 
@@ -158,6 +173,7 @@ export function PublicationStudioDialog({
     if (busy) return;
     setExportResult(null);
     setError(null);
+    setSavedNotice(false);
     if (!next && settingsQuery.data) {
       setForm(formFromSettings(settingsQuery.data));
     }
@@ -174,9 +190,9 @@ export function PublicationStudioDialog({
           <p className="eyebrow text-vermilion">Publication studio</p>
           <DialogTitle>Prepare a readable edition.</DialogTitle>
           <DialogDescription id="publication-studio-description">
-            Set book metadata and page setup, check the manuscript, then export a PDF or EPUB 3
-            file. Exports use committed revisions only and are written to the project&apos;s exports
-            folder.
+            Set book metadata, page setup, and optional front and back matter, check the manuscript,
+            then export a PDF or EPUB 3 file. Exports use committed revisions only and are written
+            to the project&apos;s exports folder.
           </DialogDescription>
         </DialogHeader>
 
@@ -348,6 +364,105 @@ export function PublicationStudioDialog({
                   outside the built-in set with &apos;?&apos;. Trim size and spacing apply to PDF;
                   EPUB reflows to the reader&apos;s screen with the same text size and spacing.
                 </p>
+
+                <div className="space-y-3 border-t border-rule/70 pt-4">
+                  <p className="eyebrow text-ink-faint">Front and back matter</p>
+                  <label
+                    htmlFor="publication-toc"
+                    className="flex items-center gap-2.5 text-meta font-medium text-ink"
+                  >
+                    <input
+                      id="publication-toc"
+                      type="checkbox"
+                      checked={form.includeTableOfContents}
+                      onChange={(event) => update("includeTableOfContents", event.target.checked)}
+                      disabled={busy}
+                      aria-describedby="publication-toc-hint"
+                      className="h-4 w-4 shrink-0 accent-vermilion"
+                    />
+                    Include table of contents
+                  </label>
+                  <p
+                    id="publication-toc-hint"
+                    className="pl-6 text-meta leading-relaxed text-ink-faint"
+                  >
+                    Generated from committed chapters in reading order. EPUB readers also keep their
+                    navigation menu.
+                  </p>
+                  <div>
+                    <label
+                      htmlFor="publication-dedication"
+                      className="text-meta font-medium text-ink"
+                    >
+                      Dedication
+                    </label>
+                    <textarea
+                      id="publication-dedication"
+                      value={form.dedication}
+                      onChange={(event) => update("dedication", event.target.value)}
+                      rows={2}
+                      disabled={busy}
+                      placeholder="For everyone who kept the light on."
+                      aria-describedby="publication-dedication-count"
+                      className={TEXTAREA_CLASS}
+                    />
+                    <p
+                      id="publication-dedication-count"
+                      className="mt-1 text-right font-mono text-[0.7rem] text-ink-faint"
+                    >
+                      {characterCount(form.dedication)}/{PUBLICATION_TEXT_LIMITS.dedication}
+                    </p>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="publication-acknowledgments"
+                      className="text-meta font-medium text-ink"
+                    >
+                      Acknowledgments
+                    </label>
+                    <textarea
+                      id="publication-acknowledgments"
+                      value={form.acknowledgments}
+                      onChange={(event) => update("acknowledgments", event.target.value)}
+                      rows={3}
+                      disabled={busy}
+                      placeholder="Thank the people who helped make this book."
+                      aria-describedby="publication-acknowledgments-count"
+                      className={TEXTAREA_CLASS}
+                    />
+                    <p
+                      id="publication-acknowledgments-count"
+                      className="mt-1 text-right font-mono text-[0.7rem] text-ink-faint"
+                    >
+                      {characterCount(form.acknowledgments)}/
+                      {PUBLICATION_TEXT_LIMITS.acknowledgments}
+                    </p>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="publication-about-author"
+                      className="text-meta font-medium text-ink"
+                    >
+                      About the author
+                    </label>
+                    <textarea
+                      id="publication-about-author"
+                      value={form.aboutAuthor}
+                      onChange={(event) => update("aboutAuthor", event.target.value)}
+                      rows={3}
+                      disabled={busy}
+                      placeholder="A short author biography for the back of the book."
+                      aria-describedby="publication-about-author-count"
+                      className={TEXTAREA_CLASS}
+                    />
+                    <p
+                      id="publication-about-author-count"
+                      className="mt-1 text-right font-mono text-[0.7rem] text-ink-faint"
+                    >
+                      {characterCount(form.aboutAuthor)}/{PUBLICATION_TEXT_LIMITS.aboutAuthor}
+                    </p>
+                  </div>
+                </div>
               </form>
 
               <div className="space-y-5">
@@ -445,10 +560,19 @@ export function PublicationStudioDialog({
         </div>
 
         <DialogFooter className="mt-3 shrink-0 items-center gap-3 border-t border-rule pt-3 sm:justify-between">
-          <p className="max-w-xs text-meta leading-relaxed text-ink-faint">
-            Export saves these settings first and uses committed chapters only. Unsaved drafts stay
-            local.
-          </p>
+          {savedNotice ? (
+            <p
+              role="status"
+              className="border-l-2 border-moss bg-moss/[0.06] px-3 py-2 text-meta text-ink"
+            >
+              Settings saved.
+            </p>
+          ) : (
+            <p className="max-w-xs text-meta leading-relaxed text-ink-faint">
+              Export saves these settings first and uses committed chapters only. Unsaved drafts
+              stay local.
+            </p>
+          )}
           <div className="flex flex-wrap items-center justify-end gap-2">
             <Button variant="ghost" onClick={() => handleOpenChange(false)} disabled={busy}>
               Close
