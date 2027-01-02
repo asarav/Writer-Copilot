@@ -4,9 +4,10 @@ use crate::application::project_service::ProjectSession;
 use crate::domain::error::CoreResult;
 use crate::domain::project::now_rfc3339;
 use crate::domain::publication::{
-    TrimSize, collect_publication_warnings, document_is_empty, validate_body_font_size,
-    validate_line_height, validate_publication_author, validate_publication_language,
-    validate_publication_publisher, validate_publication_rights, validate_publication_title,
+    TrimSize, collect_publication_warnings, document_is_empty, page_metrics,
+    validate_body_font_size, validate_line_height, validate_publication_author,
+    validate_publication_language, validate_publication_publisher, validate_publication_rights,
+    validate_publication_title,
 };
 use crate::dto::{
     HealthStatus, PublicationPreflight, PublicationPreflightCheck, PublicationSettings,
@@ -240,10 +241,9 @@ impl ProjectSession {
         let chapter_count = rows.len() as u32;
         let word_count: u32 = chapter_word_counts.iter().sum();
 
-        let (page_width, page_height) = settings.trim_size.points();
-        let margin_x = (page_width * 0.11).max(36.0);
-        let usable_width = page_width - 2.0 * margin_x;
-        let usable_height = page_height * 0.81;
+        let metrics = page_metrics(settings.trim_size);
+        let usable_width = metrics.content_width;
+        let usable_height = metrics.content_height;
         let leading = settings.body_font_size as f32 * settings.line_height as f32 / 100.0;
         let lines_per_page = (usable_height / leading).floor().max(1.0);
         let chars_per_line = (usable_width / (settings.body_font_size as f32 * 0.48))

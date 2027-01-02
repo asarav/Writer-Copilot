@@ -10,7 +10,7 @@ use serde_json::Value;
 
 use crate::domain::document_formats::node_text;
 use crate::domain::error::CoreResult;
-use crate::domain::publication::{collect_publication_warnings, win_ansi_byte};
+use crate::domain::publication::{collect_publication_warnings, page_metrics, win_ansi_byte};
 use crate::dto::PublicationSettings;
 
 const TIMES_ROMAN: [u16; 95] = [
@@ -366,23 +366,20 @@ struct PdfWriter {
 
 impl PdfWriter {
     fn new(settings: &PublicationSettings) -> Self {
-        let (width, height) = settings.trim_size.points();
-        let margin_x = (width * 0.11).max(36.0);
-        let top = (height * 0.095).max(42.0);
-        let bottom = (height * 0.11).max(46.0);
+        let metrics = page_metrics(settings.trim_size);
         let body_size = settings.body_font_size as f32;
         let leading = body_size * settings.line_height as f32 / 100.0;
         Self {
-            width,
-            height,
-            margin_x,
-            top,
-            bottom,
-            content_width: width - 2.0 * margin_x,
+            width: metrics.width,
+            height: metrics.height,
+            margin_x: metrics.margin_x,
+            top: metrics.top,
+            bottom: metrics.bottom,
+            content_width: metrics.content_width,
             body_size,
             leading,
             pages: vec![Vec::new()],
-            y: height - top,
+            y: metrics.height - metrics.top,
         }
     }
 

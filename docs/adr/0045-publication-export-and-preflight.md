@@ -52,10 +52,13 @@ external providers, or automatic manuscript edits.
    Missing committed chapters is the only error and blocks export; all other findings are
    warnings. Exports never include drafts or change revisions.
 6. **Publication studio lives in Project desk Overview.** **Open Publication studio…** opens a
-   dialog with metadata and layout fields, the preflight list, **Save settings**, and **Export
-   PDF** / **Export EPUB** actions. Export saves the fields on screen first, so the file always
-   matches the visible profile. The header Export dialog also offers PDF and EPUB. Validation
-   messages match between Rust and the browser mock.
+   dialog with metadata and layout fields, the preflight list, and sticky-footer **Save
+   settings** / **Export PDF** / **Export EPUB** actions. Export saves the fields on screen first,
+   so the file always matches the visible profile. The header Export dialog also offers PDF and
+   EPUB; for both it shows the saved **Publication setup** summary, warns when no author is set,
+   and links **Publication studio…** to the same workspace-level studio dialog. Validation
+   messages match between Rust and the browser mock, and preflight estimates use the same page
+   margins as the PDF writer (`domain::publication::page_metrics`).
 7. **Research workspace polish from the same browser audit.** Research dialogs use a scrollable
    body with a sticky footer and a visible `Ctrl/Cmd+Enter` hint; certainty badges read
    **Certainty: …**; note source jumps read **Show source: …**; `/` focuses the Research search

@@ -64,10 +64,13 @@ keeps the deferred list and evaluation honest about what remains.
    normalizes to 28 and stores `publicationSettings`. Update parity tests.
 8. **UI.** Add `publication-studio-dialog.tsx` opened from **Publication studio** in Project desk
    Overview. Fields: title, author, language, publisher, rights, trim size, body text, line
-   spacing. Right column: preflight summary and checks, Export PDF, Export EPUB, export result with
-   path and warnings. Save and export share the same validation; export saves the fields on screen
-   first. Add PDF and EPUB options to the header Export dialog. Dialogs keep sticky headers and
-   footers.
+   spacing. Right column: validation or preflight load alerts, the **Export ready** result card
+   with path and warnings, then the preflight summary and checks. Sticky footer: **Close**,
+   **Save settings**, **Export EPUB**, **Export PDF**. Save and export share the same validation;
+   export saves the fields on screen first. Add PDF and EPUB options to the header Export dialog;
+   for both, show the saved **Publication setup** summary, warn when no author is set, and offer
+   **Publication studio…** to open the studio in Project desk Overview. Dialogs keep sticky headers
+   and footers.
 9. **Preflight.** Checks: committed chapters (error when none), chapter text, uncommitted
    chapters, unsaved recovery drafts, author metadata, publication metadata, page setup,
    formatting support, estimated length. Warnings do not block export; errors do. Preflight is
@@ -95,15 +98,23 @@ gated under ADR 0007.
 ## Verification
 
 - Rust: `domain::publication`, `pdf_writer`, `epub_writer`, `application::publication`,
-  `database` schema 28 migration and constraints; 643 core tests pass and 1 is ignored.
+  `database` schema 28 migration and constraints; 644 core tests pass and 1 is ignored. Preflight
+  length estimates and the PDF writer share `domain::publication::page_metrics`.
 - Contracts: 324 types current, including `PublicationSettings`, `SavePublicationSettingsInput`,
   `TrimSize`, `PublicationPreflight`, and `PublicationPreflightCheck`.
-- Web: 267 Vitest tests pass (mock parity, RTL Publication studio validation, auto-save before
-  export, preflight updates, result paths, updated Research assertions).
+- Web: 269 Vitest tests pass (mock parity incl. invalid trim size, RTL Publication studio
+  validation incl. empty title, auto-save before export, preflight updates, result paths, header
+  Export dialog summary/link/stale-result clearing, updated Research assertions).
+- Audit follow-up (2027-01-02): header Export dialog shows the saved **Publication setup**
+  summary, missing-author warning, and **Publication studio…** link; preflight load errors offer
+  **Try again**; the studio form sets `noValidate` so inline validation always shows; mock trim
+  validation, EPUB timestamp safety, stale-result clearing, and pluralization fixed; docs synced.
 - Browser: manual check at 1600×900 covered the Publication studio dialog and Research fixes.
   Export actions and validation alerts were moved into the sticky footer or top of the panel after
-  the check showed them below the fold at 900 px height.
-- Playwright: 125 passed, 1 skipped; accessibility spec 38 passed.
+  the check showed them below the fold at 900 px height. Playwright also covers 760 × 800 fit and
+  the header Export → Publication studio path.
+- Playwright: 128 passed, 1 skipped; accessibility spec 39 passed (including the header PDF setup
+  and Publication studio dialog at 1440 × 1000 and 760 × 800).
 - Gates: `pnpm check`, `pnpm contracts:check`, `pnpm build`, `pnpm test:e2e`,
   `pnpm test:a11y` all pass.
 - Not covered: the native Tauri PDF/EPUB write path was not run; browser checks used the mock

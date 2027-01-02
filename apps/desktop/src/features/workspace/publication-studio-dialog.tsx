@@ -11,7 +11,7 @@ import type {
 } from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
-import { formatNumber } from "@/lib/format";
+import { pluralize } from "@/lib/format";
 import {
   BODY_FONT_SIZES,
   LINE_HEIGHTS,
@@ -53,10 +53,6 @@ function formFromSettings(settings: PublicationSettings): PublicationForm {
     bodyFontSize: settings.bodyFontSize,
     lineHeight: settings.lineHeight,
   };
-}
-
-function inputFromForm(form: PublicationForm): SavePublicationSettingsInput {
-  return { ...form };
 }
 
 function PreflightIcon({ status }: { status: HealthStatus }) {
@@ -123,7 +119,7 @@ export function PublicationStudioDialog({
       if (!form) throw new Error("Publication settings are still loading.");
       // Save first so the export always matches the fields on screen.
       const saved = await command("save_publication_settings", {
-        input: inputFromForm(form),
+        input: { ...form },
       });
       queryClient.setQueryData(queryKeys.publicationSettings, saved);
       return command("export_project", { input: { format } });
@@ -147,7 +143,7 @@ export function PublicationStudioDialog({
     event.preventDefault();
     if (!form || busy) return;
     setError(null);
-    saveSettings.mutate(inputFromForm(form));
+    saveSettings.mutate({ ...form });
   };
 
   const startExport = (format: "pdf" | "epub") => {
@@ -206,6 +202,7 @@ export function PublicationStudioDialog({
                 className="space-y-3"
                 onSubmit={submit}
                 aria-label="Publication settings"
+                noValidate
               >
                 <p className="eyebrow text-ink-faint">Metadata and layout</p>
                 <div>
@@ -370,9 +367,8 @@ export function PublicationStudioDialog({
                       {exportResult.path}
                     </p>
                     <p className="mt-2 text-meta text-ink-faint">
-                      {formatNumber(exportResult.documentCount)} chapter
-                      {exportResult.documentCount === 1 ? "" : "s"} ·{" "}
-                      {formatNumber(exportResult.wordCount)} words
+                      {pluralize(exportResult.documentCount, "chapter")} ·{" "}
+                      {pluralize(exportResult.wordCount, "word")}
                     </p>
                     {exportResult.warnings.length > 0 ? (
                       <ul className="mt-2 space-y-1 text-meta leading-relaxed text-ink-soft">
@@ -391,9 +387,9 @@ export function PublicationStudioDialog({
                     </h3>
                     {preflight ? (
                       <span className="font-mono text-meta text-ink-faint">
-                        {formatNumber(preflight.chapterCount)} chapters ·{" "}
-                        {formatNumber(preflight.wordCount)} words · about{" "}
-                        {formatNumber(preflight.estimatedPages)} pages
+                        {pluralize(preflight.chapterCount, "chapter")} ·{" "}
+                        {pluralize(preflight.wordCount, "word")} · about{" "}
+                        {pluralize(preflight.estimatedPages, "page")}
                       </span>
                     ) : null}
                   </div>
@@ -404,9 +400,18 @@ export function PublicationStudioDialog({
                       ))}
                     </div>
                   ) : preflightQuery.isError ? (
-                    <p className="mt-3 border-l-2 border-vermilion bg-vermilion/[0.05] px-3 py-2 text-sm text-vermilion-deep">
-                      {errorMessage(preflightQuery.error)}
-                    </p>
+                    <div className="mt-3 border-l-2 border-vermilion bg-vermilion/[0.05] px-3 py-2 text-sm text-vermilion-deep">
+                      <p role="alert">{errorMessage(preflightQuery.error)}</p>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="mt-2"
+                        disabled={preflightQuery.isFetching}
+                        onClick={() => void preflightQuery.refetch()}
+                      >
+                        {preflightQuery.isFetching ? "Trying…" : "Try again"}
+                      </Button>
+                    </div>
                   ) : preflight ? (
                     <>
                       <ul className="mt-2 divide-y divide-rule/60 border-y border-rule/60">

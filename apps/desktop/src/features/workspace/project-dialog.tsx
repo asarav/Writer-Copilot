@@ -24,7 +24,6 @@ import {
 } from "@/components/ui/dialog";
 import { ProjectHealthView } from "@/features/workspace/project-health-view";
 import { LocalAssistantSettingsDialog } from "@/features/workspace/local-assistant-settings-dialog";
-import { PublicationStudioDialog } from "@/features/workspace/publication-studio-dialog";
 import {
   ArchiveNarrativeDialog,
   FrameDialog,
@@ -82,6 +81,7 @@ interface ProjectDialogProps {
   onVisualsSectionChange?: (section: VisualsSection) => void;
   researchSection?: ResearchSection;
   onResearchSectionChange?: (section: ResearchSection) => void;
+  onOpenPublicationStudio?: () => void;
 }
 
 export type View = ProjectView;
@@ -120,6 +120,7 @@ export function ProjectDialog({
   onVisualsSectionChange,
   researchSection,
   onResearchSectionChange,
+  onOpenPublicationStudio,
 }: ProjectDialogProps) {
   const [mentionFilters, setMentionFilters] = useState<MentionFilters>({
     status: null,
@@ -140,7 +141,7 @@ export function ProjectDialog({
     label: string;
   } | null>(null);
   const [assistantSettingsOpen, setAssistantSettingsOpen] = useState(false);
-  const [publicationStudioOpen, setPublicationStudioOpen] = useState(false);
+
   const [internalNarrativeSection, setInternalNarrativeSection] =
     useState<StoryMapSection>("graph");
   const [internalReviewSection, setInternalReviewSection] = useState<ReviewSection>("queue");
@@ -338,7 +339,7 @@ export function ProjectDialog({
                 }}
                 onOpenContinuity={() => onViewChange("continuity")}
                 onOpenLocalAssistantSettings={() => setAssistantSettingsOpen(true)}
-                onOpenPublicationStudio={() => setPublicationStudioOpen(true)}
+                onOpenPublicationStudio={() => onOpenPublicationStudio?.()}
               />
             ) : view === "reveals" ? (
               <ReaderRevealsView documents={documents} onOpenSource={onRevealSource} />
@@ -440,11 +441,6 @@ export function ProjectDialog({
         onOpenChange={setAssistantSettingsOpen}
         projectId={project.id}
         projectName={project.name}
-      />
-
-      <PublicationStudioDialog
-        open={publicationStudioOpen}
-        onOpenChange={setPublicationStudioOpen}
       />
 
       {frameEditor ? (

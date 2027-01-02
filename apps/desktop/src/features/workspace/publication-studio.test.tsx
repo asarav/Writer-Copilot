@@ -78,4 +78,16 @@ describe("PublicationStudioDialog", () => {
     await user.click(within(dialog).getByRole("button", { name: "Export PDF" }));
     await waitFor(() => expect(within(dialog).getByText(/exports\/.*\.pdf/)).toBeInTheDocument());
   });
+
+  it("shows the inline validation message when saving an empty title", async () => {
+    const user = userEvent.setup();
+    renderDialog();
+    const dialog = await screen.findByRole("dialog", { name: "Prepare a readable edition." });
+    const title = await within(dialog).findByLabelText("Book title");
+    await user.clear(title);
+    await user.click(within(dialog).getByRole("button", { name: "Save settings" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "Publication title is required.",
+    );
+  });
 });

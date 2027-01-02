@@ -102,6 +102,9 @@ export function saveMockPublicationSettings(
   const language = validateLanguage(input.language);
   const publisher = validateText(input.publisher, "Publisher", 200, false);
   const rights = validateText(input.rights, "Rights notice", 500, false);
+  if (!Object.prototype.hasOwnProperty.call(TRIM_POINTS, input.trimSize)) {
+    throw new IpcError("validation_error", "Trim size must be a5, trade, letter, or a4.");
+  }
   if (!Number.isInteger(input.bodyFontSize) || input.bodyFontSize < 9 || input.bodyFontSize > 14) {
     throw new IpcError("validation_error", "Body font size must be between 9 and 14 points.");
   }
@@ -330,9 +333,13 @@ export function mockPublicationPreflight(
   }
 
   const [pageWidth, pageHeight] = TRIM_POINTS[settings.trimSize];
+  // Mirrors domain::publication::page_metrics in Rust so preflight estimates
+  // match the PDF writer's usable area.
   const marginX = Math.max(pageWidth * 0.11, 36);
+  const marginTop = Math.max(pageHeight * 0.095, 42);
+  const marginBottom = Math.max(pageHeight * 0.11, 46);
   const usableWidth = pageWidth - 2 * marginX;
-  const usableHeight = pageHeight * 0.81;
+  const usableHeight = pageHeight - marginTop - marginBottom;
   const leading = (settings.bodyFontSize * settings.lineHeight) / 100;
   const linesPerPage = Math.max(Math.floor(usableHeight / leading), 1);
   const charsPerLine = Math.max(Math.floor(usableWidth / (settings.bodyFontSize * 0.48)), 10);

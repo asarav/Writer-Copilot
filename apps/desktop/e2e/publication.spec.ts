@@ -1,4 +1,4 @@
-import { expect, openProjectDialog, test } from "./support/fixtures";
+import { expect, openDemo, openProjectDialog, test } from "./support/fixtures";
 
 test("sets publication metadata, runs preflight, and exports PDF and EPUB editions", async ({
   page,
@@ -47,4 +47,51 @@ test("sets publication metadata, runs preflight, and exports PDF and EPUB editio
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(projectDialog).toBeVisible();
+});
+
+test("shows PDF setup in the header Export dialog and opens Publication studio from there", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await openDemo(page);
+  await page.getByRole("button", { name: "Export project" }).click();
+  const exportDialog = page.getByRole("dialog", { name: "Export the committed manuscript." });
+  await expect(exportDialog).toBeVisible();
+  await exportDialog.getByRole("radio", { name: /PDF/ }).check();
+  await expect(exportDialog.getByText("Publication setup")).toBeVisible();
+  await expect(exportDialog.getByText("No author set", { exact: false })).toBeVisible();
+  await expect(
+    exportDialog.getByText(
+      /Add an author name in Publication studio for the PDF title page and EPUB metadata\./,
+    ),
+  ).toBeVisible();
+  await exportDialog.getByRole("button", { name: "Publication studio…" }).click();
+  await expect(exportDialog).toBeHidden();
+  const studio = page.getByRole("dialog", { name: "Prepare a readable edition." });
+  await expect(studio).toBeVisible();
+  await expect(studio.getByLabel("Book title")).toHaveValue("The Cartographer's Daughter");
+});
+
+test("keeps Publication studio footer actions visible at 760 × 800", async ({ page }) => {
+  await page.setViewportSize({ width: 760, height: 800 });
+  const projectDialog = await openProjectDialog(page);
+  await projectDialog.getByRole("button", { name: "Open Publication studio…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Prepare a readable edition." });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText(/3 chapters · .* words · about \d+ page/)).toBeVisible();
+  const box = await dialog.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(760);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(800);
+  for (const name of ["Close", "Save settings", "Export EPUB", "Export PDF"]) {
+    const button = dialog.getByRole("button", { name, exact: true });
+    await expect(button).toBeVisible();
+    const buttonBox = await button.boundingBox();
+    expect(buttonBox).not.toBeNull();
+    expect(buttonBox!.x).toBeGreaterThanOrEqual(0);
+    expect(buttonBox!.x + buttonBox!.width).toBeLessThanOrEqual(760);
+    expect(buttonBox!.y + buttonBox!.height).toBeLessThanOrEqual(800);
+  }
 });

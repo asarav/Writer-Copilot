@@ -74,6 +74,41 @@ impl TrimSize {
     }
 }
 
+/// Shared page geometry used by the PDF writer and preflight estimates.
+pub const PAGE_MARGIN_X_RATIO: f32 = 0.11;
+pub const PAGE_MARGIN_X_MIN: f32 = 36.0;
+pub const PAGE_MARGIN_TOP_RATIO: f32 = 0.095;
+pub const PAGE_MARGIN_TOP_MIN: f32 = 42.0;
+pub const PAGE_MARGIN_BOTTOM_RATIO: f32 = 0.11;
+pub const PAGE_MARGIN_BOTTOM_MIN: f32 = 46.0;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PageMetrics {
+    pub width: f32,
+    pub height: f32,
+    pub margin_x: f32,
+    pub top: f32,
+    pub bottom: f32,
+    pub content_width: f32,
+    pub content_height: f32,
+}
+
+pub fn page_metrics(trim: TrimSize) -> PageMetrics {
+    let (width, height) = trim.points();
+    let margin_x = (width * PAGE_MARGIN_X_RATIO).max(PAGE_MARGIN_X_MIN);
+    let top = (height * PAGE_MARGIN_TOP_RATIO).max(PAGE_MARGIN_TOP_MIN);
+    let bottom = (height * PAGE_MARGIN_BOTTOM_RATIO).max(PAGE_MARGIN_BOTTOM_MIN);
+    PageMetrics {
+        width,
+        height,
+        margin_x,
+        top,
+        bottom,
+        content_width: width - 2.0 * margin_x,
+        content_height: height - top - bottom,
+    }
+}
+
 fn validate_publication_text(
     value: &str,
     label: &str,

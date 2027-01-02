@@ -40,6 +40,7 @@ import {
 import type { SearchSelectOutcome } from "@/features/workspace/search-model";
 import { ImportDialog } from "@/features/workspace/import-dialog";
 import { ExportDialog } from "@/features/workspace/export-dialog";
+import { PublicationStudioDialog } from "@/features/workspace/publication-studio-dialog";
 import { ArchiveDocumentDialog } from "@/features/workspace/archive-document-dialog";
 import { KeyboardShortcutsDialog } from "@/features/workspace/keyboard-shortcuts-dialog";
 import { GoToPalette, type GoToDestination } from "@/features/workspace/go-to-palette";
@@ -152,6 +153,7 @@ export function WorkspaceScreen() {
   const [findRequest, setFindRequest] = useState<FindRequest | null>(null);
   const [selectionRequest, setSelectionRequest] = useState<EditorSelectionRequest | null>(null);
   const [projectView, setProjectView] = useState<ProjectView>("project");
+  const [publicationStudioOpen, setPublicationStudioOpen] = useState(false);
   const [narrativeSection, setNarrativeSection] = useState<StoryMapSection>("graph");
   const [reviewSection, setReviewSection] = useState<ReviewSection>("queue");
   const [visualsSection, setVisualsSection] = useState<VisualsSection>("library");
@@ -1251,6 +1253,14 @@ export function WorkspaceScreen() {
         key={exportOpen ? "export-open" : "export-closed"}
         open={exportOpen}
         onOpenChange={setExportOpen}
+        onOpenPublicationStudio={() => {
+          setExportOpen(false);
+          setPublicationStudioOpen(true);
+        }}
+      />
+      <PublicationStudioDialog
+        open={publicationStudioOpen}
+        onOpenChange={setPublicationStudioOpen}
       />
       <KeyboardShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
       <GoToPalette
@@ -1284,6 +1294,7 @@ export function WorkspaceScreen() {
         <ProjectDialog
           open={projectOpen}
           onOpenChange={setProjectOpen}
+          onOpenPublicationStudio={() => setPublicationStudioOpen(true)}
           project={workspace.data.project}
           onCloseProject={() => closeProject.mutate()}
           closing={closeProject.isPending}

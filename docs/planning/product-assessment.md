@@ -80,9 +80,11 @@ certainty`, `Open source`), a missing `/` search shortcut, and a truncated chapt
    reflowable CSS). Still missing: front/back matter, generated TOC, glossary, summaries, logline,
    blurb, synopsis, cover composition, interior illustration/map placement, embedded fonts,
    margins/font choice, print profiles with bleed/gutter/spine and image-resolution checks,
-   accessible-EPUB checks, and previous-export history. The header Export dialog now lists PDF
-   and EPUB, but there is no progress UI for very large books and PDF/EPUB writer warnings are
-   only available in the export result and preflight, not in a stored export history.
+   accessible-EPUB checks, and previous-export history. The header Export dialog lists PDF and
+   EPUB, shows the saved **Publication setup** summary with a missing-author warning, and links
+   to **Publication studio…**. There is still no progress UI for very large books, and PDF/EPUB
+   writer warnings are only available in the export result and preflight, not in a stored export
+   history.
 3. **Navigation and learning curve.** The Project desk now has eleven tabs and dense domain terms
    (canon, rights, frame, evidence, continuity). Go to (including New chapter and Split current
    chapter), Start here, Terms, the brief, and the tab view picker help, but there is no guided

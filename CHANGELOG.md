@@ -16,8 +16,10 @@ versioning once public releases begin.
   Times fonts, headings, bold/italic, quotes, lists, scene breaks, page numbers, warnings) and
   deterministic EPUB 3 (metadata, nav, title page, XHTML chapters, reflowable CSS, warnings)
   export committed chapters only. **Project desk → Overview → Publication studio** adds the
-  metadata/layout form, read-only preflight, Save settings, and Export PDF/EPUB; Export saves the
-  visible settings before writing. The header Export dialog lists PDF and EPUB. Browser mock,
+  metadata/layout form, read-only preflight, Save settings, and Export PDF/EPUB in a sticky
+  footer; Export saves the visible settings before writing and shows the result at the top of the
+  panel. The header Export dialog lists PDF and EPUB, shows the saved **Publication setup**
+  summary with a missing-author warning, and links to **Publication studio…**. Browser mock,
   contracts, Rust/mock/RTL/Playwright tests include parity.
 
 ### Changed
@@ -26,8 +28,6 @@ versioning once public releases begin.
   in a sticky footer with a `Ctrl/Cmd+Enter` hint; certainty badges read **Certainty: …**; note
   source jumps read **Show source: …**; `/` focuses Research search; the workspace header keeps
   the chapter title visible at 1440–1600 px and the sidebar project title wraps.
-- Local assistant default budgets (2026-12-17): raised the default timeout from 30 to 60 seconds
-
 - Local assistant default budgets (2026-12-17): raised the default timeout from 30 to 60 seconds
   and the default maximum output from 600 to 1,200 tokens. Thinking-capable local models such as
   `qwen3.5:9b` need the extra room to finish cited notes instead of stopping mid-citation. Both

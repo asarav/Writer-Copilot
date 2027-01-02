@@ -56,6 +56,9 @@ describe("publication mock parity", () => {
     await expect(
       invoke("save_publication_settings", { input: { ...base, author: "A\nAuthor" } }),
     ).rejects.toThrow("Author must not contain control characters.");
+    await expect(
+      invoke("save_publication_settings", { input: { ...base, trimSize: "pamphlet" } }),
+    ).rejects.toThrow("Trim size must be a5, trade, letter, or a4.");
 
     const saved = (await invoke("save_publication_settings", {
       input: { ...base, title: "  The Salt Road  " },

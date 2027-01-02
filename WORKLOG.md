@@ -4,6 +4,31 @@ This is the chronological record of work on Coauthor. It is written so a differe
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2027-01-02 — Phase 8.1 audit follow-up
+
+- **Export loop:** the header **Export** dialog now shows a **Publication setup** summary for
+  PDF/EPUB (title, author or **No author set**, trim, body text, line spacing), warns when no
+  author is set, and offers **Publication studio…**, which closes Export and opens the shared
+  workspace-level studio dialog. Switching format clears the previous export result. The studio
+  dialog moved out of `ProjectDialog` to `WorkspaceScreen` so both entry points share one
+  instance.
+- **Defects fixed:** preflight load errors show **Try again** instead of a dead end; the studio
+  form sets `noValidate` so an empty title shows the inline `Publication title is required.`
+  alert; mock `save_publication_settings` validates `trimSize`; EPUB `sanitized_modified` takes
+  characters safely and never panics on non-ASCII input; preflight counts use singular/plural
+  wording (`0 chapters · 0 words · about 1 page`); `CHANGELOG.md` duplicate bullet removed.
+- **Shared geometry:** `domain::publication::page_metrics` now owns page margins and usable area
+  for both the PDF writer and preflight estimates; the browser mock copies the same margins.
+- **Coverage/docs:** Playwright covers the header Export → Publication studio path and 760 × 800
+  footer fit; axe covers the header PDF setup and Publication studio at 1440 × 1000 and
+  760 × 800; RTL covers empty-title validation and Export dialog summary/stale-result clearing;
+  mock test covers invalid trim size; Rust test covers non-ASCII EPUB timestamps. ADR 0045,
+  component spec, plan, and CHANGELOG match the shipped layout.
+- **Verification:** all five gates pass: `pnpm check` (644 Rust passed, 1 ignored; 269 Vitest
+  tests; 39 agent adapters), `pnpm contracts:check` (324 types current), `pnpm build`,
+  `pnpm test:e2e` (128 passed, 1 skipped), and `pnpm test:a11y` (39 passed). Native Tauri export
+  path remains unrun in this session.
+
 ## 2027-01-02 — Phase 8.1 publication export, preflight, and browser audit fixes
 
 - **Browser audit fixes:** both Research dialogs now use a flex column with a scrollable body and

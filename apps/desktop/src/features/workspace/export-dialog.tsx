@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Download, Loader2 } from "lucide-react";
 import type { ExportResult } from "@coauthor/contracts";
-import { command } from "@/lib/api";
+import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
-import { formatNumber } from "@/lib/format";
+import { pluralize } from "@/lib/format";
+import { trimLabel } from "@/lib/publication";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,12 +19,22 @@ import {
 interface ExportDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onOpenPublicationStudio?: () => void;
 }
 
-export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
+export function ExportDialog({ open, onOpenChange, onOpenPublicationStudio }: ExportDialogProps) {
   const [format, setFormat] = useState<"markdown" | "text" | "docx" | "pdf" | "epub">("markdown");
   const [result, setResult] = useState<ExportResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const isPublicationFormat = format === "pdf" || format === "epub";
+
+  const settingsQuery = useQuery({
+    queryKey: queryKeys.publicationSettings,
+    queryFn: () => command("get_publication_settings"),
+    enabled: open && isPublicationFormat,
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+  });
 
   const exportProject = useMutation({
     mutationFn: () => command("export_project", { input: { format } }),
@@ -33,6 +44,15 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
     },
     onError: (mutationError) => setError(errorMessage(mutationError)),
   });
+
+  const selectFormat = (next: typeof format) => {
+    if (next === format) return;
+    setFormat(next);
+    setResult(null);
+    setError(null);
+  };
+
+  const settings = settingsQuery.data;
 
   return (
     <Dialog open={open} onOpenChange={(next) => !exportProject.isPending && onOpenChange(next)}>
@@ -88,7 +108,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
                   name="export-format"
                   value={option.value}
                   checked={format === option.value}
-                  onChange={() => setFormat(option.value)}
+                  onChange={() => selectFormat(option.value)}
                   className="mt-0.5 h-3.5 w-3.5 accent-vermilion"
                 />
                 <span>
@@ -102,13 +122,73 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
           </div>
         </fieldset>
 
+        {isPublicationFormat ? (
+          <section
+            className="mt-5 border border-rule bg-paper/55 p-4"
+            aria-labelledby="export-publication-heading"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <p id="export-publication-heading" className="eyebrow text-ink-faint">
+                  Publication setup
+                </p>
+                {settingsQuery.isPending ? (
+                  <p className="mt-1.5 text-meta text-ink-soft">Loading publication settings…</p>
+                ) : settingsQuery.isError ? (
+                  <div className="mt-1.5">
+                    <p className="text-sm text-vermilion-deep" role="alert">
+                      {errorMessage(settingsQuery.error)}
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="mt-2"
+                      disabled={settingsQuery.isFetching}
+                      onClick={() => void settingsQuery.refetch()}
+                    >
+                      {settingsQuery.isFetching ? "Trying…" : "Try again"}
+                    </Button>
+                  </div>
+                ) : settings ? (
+                  <>
+                    <p className="mt-1.5 break-words font-serif text-base text-ink">
+                      {settings.title}
+                    </p>
+                    <p className="mt-1 text-meta leading-relaxed text-ink-soft">
+                      {settings.author.trim() ? settings.author : "No author set"} ·{" "}
+                      {trimLabel(settings.trimSize)} · {settings.bodyFontSize} pt body ·{" "}
+                      {settings.lineHeight}% line spacing
+                    </p>
+                    {!settings.author.trim() ? (
+                      <p className="mt-2 border-l-2 border-brass bg-brass/[0.07] px-2.5 py-1.5 text-meta leading-relaxed text-ink-soft">
+                        Add an author name in Publication studio for the PDF title page and EPUB
+                        metadata.
+                      </p>
+                    ) : null}
+                  </>
+                ) : null}
+              </div>
+              {onOpenPublicationStudio ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="shrink-0"
+                  disabled={exportProject.isPending}
+                  onClick={onOpenPublicationStudio}
+                >
+                  Publication studio…
+                </Button>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+
         {result ? (
           <div className="mt-5 border border-rule bg-paper/55 p-4">
             <p className="eyebrow text-ink-faint">Export ready</p>
             <p className="mt-1.5 break-all font-mono text-meta text-ink-soft">{result.path}</p>
             <p className="mt-2 text-[0.72rem] text-ink-faint">
-              {formatNumber(result.documentCount)} chapter(s) · {formatNumber(result.wordCount)}{" "}
-              words
+              {pluralize(result.documentCount, "chapter")} · {pluralize(result.wordCount, "word")}
             </p>
             {result.warnings.length > 0 ? (
               <ul className="mt-3 space-y-1 text-[0.7rem] leading-relaxed text-ink-soft">

@@ -15,7 +15,8 @@ images are not included.
 
 ## Implemented surface
 
-**Project desk → Overview → Publication studio** opens a dialog with:
+**Project desk → Overview → Publication studio**, or **Export → PDF/EPUB → Publication
+studio…**, opens a dialog with:
 
 - **Metadata and layout:** book title (defaults to the project name), author, language (for
   example `en` or `en-GB`), publisher, rights notice, trim size (`trade`, `a5`, `letter`, `a4`),
@@ -26,10 +27,16 @@ images are not included.
   Warnings do not block export. Formatting notes cover links/underline/strike-through/inline code
   kept as plain text, code blocks exported as plain text, unsupported blocks as plain text, and
   (for PDF) characters outside WinAnsi replaced with `?`.
-- **Export edition:** **Export PDF** and **Export EPUB** buttons. Export saves the fields on
-  screen first so the file matches the visible profile, then writes to `exports/` and shows the
-  relative path, chapter/word counts, and warnings. The header **Export** dialog also lists PDF
-  and EPUB; both use the saved profile.
+- **Export actions:** sticky footer with **Export PDF** and **Export EPUB** (plus **Save
+  settings** and **Close**) so the primary actions stay visible at 760 × 800 and 1600 × 900.
+  Export saves the fields on screen first so the file matches the visible profile, then writes to
+  `exports/` and shows the relative path, chapter/word counts, and warnings in an **Export
+  ready** card at the top of the right column. Validation and preflight load errors show at the
+  top of the same column; failed preflight loads offer **Try again**.
+- **Header Export dialog:** PDF and EPUB formats show a **Publication setup** summary (title,
+  author or **No author set**, trim, body text, line spacing), warn when no author is set, and
+  offer **Publication studio…**, which closes Export and opens the studio in Project desk
+  Overview. Switching format clears the previous export result.
 
 ## Output targets
 

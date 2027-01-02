@@ -1584,3 +1584,38 @@ test("the research tab, notes, sources, and dialogs have no detectable accessibi
   await page.keyboard.press("Escape");
   await expect(sourceDialog).toBeHidden();
 });
+
+test("the header PDF setup and Publication studio have no detectable accessibility violations", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /open demo project/i }).click();
+  await expect(page.getByRole("textbox", { name: "Chapter title" })).toHaveValue("The Salt Road");
+  await page.getByRole("button", { name: "Export project" }).click();
+  const exportDialog = page.getByRole("dialog", { name: "Export the committed manuscript." });
+  await expect(exportDialog).toBeVisible();
+  await exportDialog.getByRole("radio", { name: /PDF/ }).check();
+  await expect(exportDialog.getByText("Publication setup")).toBeVisible();
+  await expect(exportDialog.getByText("No author set", { exact: false })).toBeVisible();
+  await waitForAnimations(exportDialog);
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+  ).toEqual([]);
+
+  await exportDialog.getByRole("button", { name: "Publication studio…" }).click();
+  await expect(exportDialog).toBeHidden();
+  const studio = page.getByRole("dialog", { name: "Prepare a readable edition." });
+  await expect(studio).toBeVisible();
+  await expect(studio.getByText(/3 chapters · .* words · about \d+ page/)).toBeVisible();
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 760, height: 800 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await waitForAnimations(studio);
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+  }
+});

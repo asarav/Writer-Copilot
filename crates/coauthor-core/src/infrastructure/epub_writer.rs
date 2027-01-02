@@ -177,16 +177,16 @@ fn add_file(
 }
 
 fn sanitized_modified(value: &str) -> String {
-    let trimmed = value.trim();
-    let bytes = trimmed.as_bytes();
-    if bytes.len() >= 19
+    let prefix: String = value.trim().chars().take(19).collect();
+    let bytes = prefix.as_bytes();
+    if prefix.chars().count() == 19
         && bytes.get(4) == Some(&b'-')
         && bytes.get(10) == Some(&b'T')
-        && trimmed[..19]
+        && prefix
             .chars()
             .all(|character| character.is_ascii_digit() || matches!(character, '-' | 'T' | ':'))
     {
-        format!("{}Z", &trimmed[..19])
+        format!("{prefix}Z")
     } else {
         "2000-01-01T00:00:00Z".to_string()
     }
@@ -422,6 +422,23 @@ mod tests {
         let mut content = String::new();
         file.read_to_string(&mut content).expect("read");
         content
+    }
+
+    #[test]
+    fn modified_timestamp_rejects_invalid_values_without_panicking() {
+        assert_eq!(
+            sanitized_modified("2027-01-02T03:04:05Z"),
+            "2027-01-02T03:04:05Z"
+        );
+        assert_eq!(sanitized_modified("short"), "2000-01-01T00:00:00Z");
+        assert_eq!(
+            sanitized_modified("éééééééééééééééééééééé"),
+            "2000-01-01T00:00:00Z"
+        );
+        assert_eq!(
+            sanitized_modified("2027-01-02T03:04:05é"),
+            "2027-01-02T03:04:05Z"
+        );
     }
 
     #[test]

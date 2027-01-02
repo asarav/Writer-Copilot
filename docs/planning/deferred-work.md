@@ -68,7 +68,14 @@ the version 3 **Check prose and style** template (ADR 0042). Phase 6.7 is delive
 and `suggest_story_directions`, and bounded creative fields in **Review → Advisory notes**
 (ADR 0043). Phase 6.8 is delivered in [`phase-6.8-plan.md`](phase-6.8-plan.md) with ADR 0044:
 schema 27 offline research notes, sources, source links, and active record links in the eleventh
-**Research** tab (no web retrieval or URL fetch). Phase 6.4 external providers remain planned in
+**Research** tab (no web retrieval or URL fetch). Phase 8.1 is delivered in
+[`phase-8.1-plan.md`](phase-8.1-plan.md) with ADR 0045: schema 28 publication profile,
+**Publication studio** (also reachable from the header Export dialog's PDF/EPUB **Publication
+setup** summary), read-only preflight, deterministic local PDF 1.4 and EPUB 3 export, and
+browser audit fixes in Research and the workspace header. The recommended next milestone is
+Publication Studio slice 2: author-editable front/back matter, a generated table of contents
+from reading order, and author-reviewed blurb/synopsis drafting with provenance and no
+automatic edits. Phase 6.4 external providers remain planned in
 [`phase-6-rest-plan.md`](phase-6-rest-plan.md) under the ADR 0007 consent boundary; no external
 provider is implemented.
 
