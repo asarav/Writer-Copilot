@@ -4,6 +4,14 @@
 
 Help transform a completed or near-completed manuscript into a reviewed, designed, formatted, and exportable book. Publication capabilities should reuse the manuscript, narrative intelligence, visual assets, and authorial style data.
 
+**Current status (Phase 8.1 slice 1, ADR 0045):** delivered are one saved publication profile per
+project (schema 28), a read-only preflight report, deterministic local PDF and EPUB 3 export of
+committed chapters, and **Publication studio** in Project desk Overview. The sections below
+describe the full module vision; book matter generation, covers, images, layout presets beyond
+trim/body size/line spacing, embedded fonts, print profiles, and print-specific preflight remain
+planned in [`deferred-work.md`](../planning/deferred-work.md) and
+[`phase-8.1-plan.md`](../planning/phase-8.1-plan.md).
+
 ## 2. Book matter generation
 
 Support generation and editing of:

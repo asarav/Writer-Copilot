@@ -2,6 +2,6 @@
 
 export type ExportProjectInput = { 
 /**
- * One of `markdown` or `text`.
+ * One of `markdown`, `text`, `docx`, `pdf`, or `epub`.
  */
 format: string, };

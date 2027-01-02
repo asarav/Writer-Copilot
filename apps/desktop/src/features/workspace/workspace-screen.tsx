@@ -1023,7 +1023,7 @@ export function WorkspaceScreen() {
         <header className="flex h-13 shrink-0 items-center justify-between gap-4 border-b border-rule bg-paper-raised/80 px-5">
           <div className="flex min-w-0 items-center gap-3">
             <span
-              className="hidden max-w-[12rem] truncate whitespace-nowrap font-mono text-meta uppercase tracking-[0.16em] text-ink-faint lg:inline"
+              className="hidden max-w-[12rem] truncate whitespace-nowrap font-mono text-meta uppercase tracking-[0.16em] text-ink-faint min-[1800px]:inline"
               title={workspace.data.project.name}
             >
               {workspace.data.project.name}
@@ -1051,7 +1051,7 @@ export function WorkspaceScreen() {
               aria-keyshortcuts="Control+Shift+F Meta+Shift+F"
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden lg:inline">Search</span>
+              <span className="hidden min-[1500px]:inline">Search</span>
             </Button>
             <Button
               variant="ghost"
@@ -1062,7 +1062,7 @@ export function WorkspaceScreen() {
               aria-label="Open Scenes & events"
             >
               <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden xl:inline">Scenes &amp; events</span>
+              <span className="hidden min-[1700px]:inline">Scenes &amp; events</span>
             </Button>
             <Button
               variant="ghost"
@@ -1074,7 +1074,7 @@ export function WorkspaceScreen() {
               aria-keyshortcuts="Control+Shift+E Meta+Shift+E"
             >
               <Users className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden lg:inline">Entities</span>
+              <span className="hidden min-[1500px]:inline">Entities</span>
             </Button>
             <Button
               variant="ghost"
@@ -1085,7 +1085,7 @@ export function WorkspaceScreen() {
               aria-label="Import manuscript file"
             >
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden lg:inline">Import</span>
+              <span className="hidden min-[1500px]:inline">Import</span>
             </Button>
             <Button
               variant="ghost"
@@ -1096,7 +1096,7 @@ export function WorkspaceScreen() {
               aria-label="Export project"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden lg:inline">Export</span>
+              <span className="hidden min-[1500px]:inline">Export</span>
             </Button>
             <Button
               variant="ghost"

@@ -9,6 +9,7 @@ import type {
 } from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
+import { modShortcut } from "@/lib/shortcuts";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -106,8 +107,8 @@ export function ResearchSourceDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[calc(100vh-2rem)] max-w-2xl overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] max-w-2xl flex-col overflow-hidden sm:p-7">
+        <DialogHeader className="shrink-0">
           <p className="eyebrow text-vermilion">Research source</p>
           <DialogTitle>{source ? "Edit source" : "Add source"}</DialogTitle>
           <DialogDescription>
@@ -115,169 +116,183 @@ export function ResearchSourceDialog({
             fetches links.
           </DialogDescription>
         </DialogHeader>
-        <form className="mt-4 space-y-3" onSubmit={submit} onKeyDown={modEnter}>
-          <div>
-            <label htmlFor="research-source-title" className="text-meta font-medium text-ink">
-              Title
-            </label>
-            <input
-              id="research-source-title"
-              ref={titleRef}
-              autoFocus
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              maxLength={200}
-              disabled={mutation.isPending}
-              className={fieldClass}
-            />
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+        <form className="mt-4 flex min-h-0 flex-1 flex-col" onSubmit={submit} onKeyDown={modEnter}>
+          <div className="scroll-thin min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
             <div>
-              <label htmlFor="research-source-type" className="text-meta font-medium text-ink">
-                Source type
-              </label>
-              <select
-                id="research-source-type"
-                value={sourceType}
-                onChange={(event) => setSourceType(event.target.value as ResearchSourceType)}
-                disabled={mutation.isPending}
-                className={fieldClass}
-              >
-                {RESEARCH_SOURCE_TYPES.map((value) => (
-                  <option key={value} value={value}>
-                    {RESEARCH_SOURCE_TYPE_LABELS[value]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="research-source-certainty" className="text-meta font-medium text-ink">
-                Certainty
-              </label>
-              <select
-                id="research-source-certainty"
-                value={certainty}
-                onChange={(event) => setCertainty(event.target.value as WorldRuleCertainty)}
-                disabled={mutation.isPending}
-                className={fieldClass}
-              >
-                {WORLD_RULE_CERTAINTIES.map((value) => (
-                  <option key={value} value={value}>
-                    {WORLD_RULE_CERTAINTY_LABELS[value]}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="research-source-author" className="text-meta font-medium text-ink">
-                Author
+              <label htmlFor="research-source-title" className="text-meta font-medium text-ink">
+                Title
               </label>
               <input
-                id="research-source-author"
-                value={author}
-                onChange={(event) => setAuthor(event.target.value)}
+                id="research-source-title"
+                ref={titleRef}
+                autoFocus
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
                 maxLength={200}
                 disabled={mutation.isPending}
                 className={fieldClass}
               />
             </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="research-source-type" className="text-meta font-medium text-ink">
+                  Source type
+                </label>
+                <select
+                  id="research-source-type"
+                  value={sourceType}
+                  onChange={(event) => setSourceType(event.target.value as ResearchSourceType)}
+                  disabled={mutation.isPending}
+                  className={fieldClass}
+                >
+                  {RESEARCH_SOURCE_TYPES.map((value) => (
+                    <option key={value} value={value}>
+                      {RESEARCH_SOURCE_TYPE_LABELS[value]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="research-source-certainty"
+                  className="text-meta font-medium text-ink"
+                >
+                  Certainty
+                </label>
+                <select
+                  id="research-source-certainty"
+                  value={certainty}
+                  onChange={(event) => setCertainty(event.target.value as WorldRuleCertainty)}
+                  disabled={mutation.isPending}
+                  className={fieldClass}
+                >
+                  {WORLD_RULE_CERTAINTIES.map((value) => (
+                    <option key={value} value={value}>
+                      {WORLD_RULE_CERTAINTY_LABELS[value]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="research-source-author" className="text-meta font-medium text-ink">
+                  Author
+                </label>
+                <input
+                  id="research-source-author"
+                  value={author}
+                  onChange={(event) => setAuthor(event.target.value)}
+                  maxLength={200}
+                  disabled={mutation.isPending}
+                  className={fieldClass}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="research-source-publisher"
+                  className="text-meta font-medium text-ink"
+                >
+                  Publisher
+                </label>
+                <input
+                  id="research-source-publisher"
+                  value={publisher}
+                  onChange={(event) => setPublisher(event.target.value)}
+                  maxLength={200}
+                  disabled={mutation.isPending}
+                  className={fieldClass}
+                />
+              </div>
+            </div>
             <div>
-              <label htmlFor="research-source-publisher" className="text-meta font-medium text-ink">
-                Publisher
+              <label htmlFor="research-source-url" className="text-meta font-medium text-ink">
+                URL (citation text only)
               </label>
               <input
-                id="research-source-publisher"
-                value={publisher}
-                onChange={(event) => setPublisher(event.target.value)}
-                maxLength={200}
+                id="research-source-url"
+                value={url}
+                onChange={(event) => setUrl(event.target.value)}
+                maxLength={2000}
                 disabled={mutation.isPending}
                 className={fieldClass}
               />
             </div>
-          </div>
-          <div>
-            <label htmlFor="research-source-url" className="text-meta font-medium text-ink">
-              URL (citation text only)
-            </label>
-            <input
-              id="research-source-url"
-              value={url}
-              onChange={(event) => setUrl(event.target.value)}
-              maxLength={2000}
-              disabled={mutation.isPending}
-              className={fieldClass}
-            />
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label
+                  htmlFor="research-source-published"
+                  className="text-meta font-medium text-ink"
+                >
+                  Published date or label
+                </label>
+                <input
+                  id="research-source-published"
+                  value={publishedLabel}
+                  onChange={(event) => setPublishedLabel(event.target.value)}
+                  maxLength={100}
+                  disabled={mutation.isPending}
+                  className={fieldClass}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="research-source-accessed"
+                  className="text-meta font-medium text-ink"
+                >
+                  Accessed date or label
+                </label>
+                <input
+                  id="research-source-accessed"
+                  value={accessedLabel}
+                  onChange={(event) => setAccessedLabel(event.target.value)}
+                  maxLength={100}
+                  disabled={mutation.isPending}
+                  className={fieldClass}
+                />
+              </div>
+              <div>
+                <label htmlFor="research-source-locator" className="text-meta font-medium text-ink">
+                  Locator
+                </label>
+                <input
+                  id="research-source-locator"
+                  value={locator}
+                  onChange={(event) => setLocator(event.target.value)}
+                  maxLength={1000}
+                  disabled={mutation.isPending}
+                  className={fieldClass}
+                />
+              </div>
+            </div>
             <div>
-              <label htmlFor="research-source-published" className="text-meta font-medium text-ink">
-                Published date or label
+              <label htmlFor="research-source-summary" className="text-meta font-medium text-ink">
+                Summary
               </label>
-              <input
-                id="research-source-published"
-                value={publishedLabel}
-                onChange={(event) => setPublishedLabel(event.target.value)}
-                maxLength={100}
+              <textarea
+                id="research-source-summary"
+                value={summary}
+                onChange={(event) => setSummary(event.target.value)}
+                maxLength={4000}
                 disabled={mutation.isPending}
-                className={fieldClass}
+                className={textareaClass}
               />
             </div>
             <div>
-              <label htmlFor="research-source-accessed" className="text-meta font-medium text-ink">
-                Accessed date or label
+              <label htmlFor="research-source-quality" className="text-meta font-medium text-ink">
+                Quality note
               </label>
-              <input
-                id="research-source-accessed"
-                value={accessedLabel}
-                onChange={(event) => setAccessedLabel(event.target.value)}
-                maxLength={100}
-                disabled={mutation.isPending}
-                className={fieldClass}
-              />
-            </div>
-            <div>
-              <label htmlFor="research-source-locator" className="text-meta font-medium text-ink">
-                Locator
-              </label>
-              <input
-                id="research-source-locator"
-                value={locator}
-                onChange={(event) => setLocator(event.target.value)}
+              <textarea
+                id="research-source-quality"
+                value={qualityNote}
+                onChange={(event) => setQualityNote(event.target.value)}
                 maxLength={1000}
                 disabled={mutation.isPending}
-                className={fieldClass}
+                className={textareaClass}
               />
             </div>
           </div>
-          <div>
-            <label htmlFor="research-source-summary" className="text-meta font-medium text-ink">
-              Summary
-            </label>
-            <textarea
-              id="research-source-summary"
-              value={summary}
-              onChange={(event) => setSummary(event.target.value)}
-              maxLength={4000}
-              disabled={mutation.isPending}
-              className={textareaClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="research-source-quality" className="text-meta font-medium text-ink">
-              Quality note
-            </label>
-            <textarea
-              id="research-source-quality"
-              value={qualityNote}
-              onChange={(event) => setQualityNote(event.target.value)}
-              maxLength={1000}
-              disabled={mutation.isPending}
-              className={textareaClass}
-            />
-          </div>
-          <div aria-live="polite" role={error ? "alert" : "status"}>
+          <div aria-live="polite" role={error ? "alert" : "status"} className="mt-2 shrink-0">
             {error ? (
               <p className="flex items-start gap-2 border border-vermilion/40 bg-vermilion/5 p-2 text-sm text-ink">
                 <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-vermilion" aria-hidden="true" />
@@ -287,13 +302,18 @@ export function ResearchSourceDialog({
               <p className="text-meta text-ink-soft">Saving source…</p>
             ) : null}
           </div>
-          <DialogFooter className="mt-4">
-            <Button type="button" variant="ghost" onClick={onClose} disabled={mutation.isPending}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={mutation.isPending}>
-              {mutation.isPending ? "Saving…" : "Save source"}
-            </Button>
+          <DialogFooter className="mt-3 shrink-0 items-center border-t border-rule pt-3 sm:justify-between">
+            <p className="text-meta text-ink-faint">
+              Press {modShortcut("Enter")} to save. Esc closes.
+            </p>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row">
+              <Button type="button" variant="ghost" onClick={onClose} disabled={mutation.isPending}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={mutation.isPending}>
+                {mutation.isPending ? "Saving…" : "Save source"}
+              </Button>
+            </div>
           </DialogFooter>
         </form>
       </DialogContent>

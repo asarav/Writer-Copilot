@@ -16,11 +16,12 @@ sends telemetry, or changes the manuscript or canon.
 
 **Project desk → Research** is the eleventh tab, after **Themes & tone**. It has two sections:
 
-- **Notes** (default): search, certainty filter, note cards with title, certainty, source count,
-  linked record chips, updated date, **Edit**, **Archive**, **Copy note**, **Open source** for each
-  active linked source (switches to **Sources** and focuses that source card), and **Open chapter**,
-  **Open entity**, **Open scene**, or **Open event** for active links. Archived targets show an
-  archived label and no jump.
+- **Notes** (default): search, certainty filter, note cards with title, certainty badge
+  (`Certainty: Possible`), source count, linked record chips, updated date, **Edit**, **Archive**,
+  **Copy note**, **Show source: {title}** for each active linked source (switches to **Sources**
+  and focuses that source card), and **Open chapter**, **Open entity**, **Open scene**, or
+  **Open event** for active links. Archived targets show an archived label and no jump. `/`
+  focuses the search field.
 - **Sources**: search, source-type filter, source cards with title, type, author/publisher,
   certainty, linked note count, **Edit**, **Archive**, and **Copy citation**. URLs are shown as
   citation text only; the app never fetches or opens them automatically.
@@ -31,7 +32,9 @@ explicit. The existing native view picker and Go to entries include Research.
 ## Dialogs
 
 **Research note** and **Research source** dialogs use native form controls, inline validation,
-`Ctrl/Cmd+Enter` save, Escape close, focus management, and `aria-live` notices. A note dialog
+a scrollable body with a sticky footer that keeps Save/Cancel visible and shows
+`Press Ctrl/Cmd+Enter to save. Esc closes.`, `Ctrl/Cmd+Enter` save, Escape close, focus
+management, and `aria-live` notices. A note dialog
 selects linked sources with optional locator and excerpt, and links active chapters, scenes,
 events, and entities. A source dialog records title, type, author, publisher, URL text, published
 and accessed labels, locator, summary, certainty, and quality note. Certainty is the author's

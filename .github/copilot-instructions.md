@@ -82,8 +82,13 @@ cited advisory notes (ADR 0042). Phase 6.7 is delivered in
 version 4 **Explore creative angles** and **Suggest story directions** templates with citations,
 alternatives, and uncertainty in **Review → Advisory notes** (ADR 0043). Phase 6.8 is delivered
 in [`phase-6.8-plan.md`](docs/planning/phase-6.8-plan.md): schema 27 offline research sources and
-notes with provenance and active record links in the eleventh **Research** tab (ADR 0044). ADR
-0007 fixes the provider/consent boundary and enables no external provider;
+notes with provenance and active record links in the eleventh **Research** tab (ADR 0044).
+Phase 8.1 is delivered in [`phase-8.1-plan.md`](docs/planning/phase-8.1-plan.md): schema 28
+publication profile, **Publication studio** in Project desk Overview with metadata/layout
+fields and a read-only preflight report, deterministic local PDF and EPUB 3 export with
+explicit warnings, and PDF/EPUB options in the header Export dialog (ADR 0045); see
+[`publication-export-and-preflight.md`](docs/components/publication-export-and-preflight.md).
+ADR 0007 fixes the provider/consent boundary and enables no external provider;
 later external provider slices are planned in
 [`phase-6-rest-plan.md`](docs/planning/phase-6-rest-plan.md). See
 [`docs/planning/roadmap-and-phasing.md`](docs/planning/roadmap-and-phasing.md)
@@ -300,12 +305,14 @@ Freebuff reads this file and `.agents/skills` directly.
 - Windows is the only runtime-tested desktop target. Ubuntu CI and macOS build-only support are
   configured but not yet exercised as daily drivers.
 - One project per window; no multi-window or multi-project workspace.
-- PDF/EPUB export, character arcs, automatic world rules or simulations, freeform board layout,
-  and external model or generative AI features remain deferred. ADR 0007 fixes the
-  provider/consent boundary; Phase 6.1's deterministic editorial brief, Phase 6.2's scoped
-  context preview, Phase 6.3's opt-in local assistant, Phase 6.5's cited advisory notes,
-  Phase 6.6's prose/style checks, Phase 6.7's creative analysis, and Phase 6.8's offline
-  research workspace are delivered. Phase 6.3 adds only an author-triggered local model runtime
+- Remaining Publication Studio production (front/back matter, TOC, glossary, summaries, blurb,
+  synopsis, covers, interior images, embedded fonts, print profiles), character arcs, automatic
+  world rules or simulations, freeform board layout, and external model or generative AI
+  features remain deferred. ADR 0007 fixes the provider/consent boundary; Phase 6.1's
+  deterministic editorial brief, Phase 6.2's scoped context preview, Phase 6.3's opt-in local
+  assistant, Phase 6.5's cited advisory notes, Phase 6.6's prose/style checks, Phase 6.7's
+  creative analysis, Phase 6.8's offline research workspace, and Phase 8.1's Publication
+  Studio export and preflight are delivered. Phase 6.3 adds only an author-triggered local model runtime
   over loopback plain HTTP (ADR 0040); external providers and automatic model calls do not
   exist. Research URLs are citation text only and are never fetched. No secrets are stored in
   project data or archives.
@@ -317,8 +324,10 @@ Freebuff reads this file and `.agents/skills` directly.
   whole-word, and match-case rules, revision scopes, and linked-record filters; it is not
   semantic. Global record search is a separate read-only lookup over active structured records.
 - Import supports TXT, Markdown, and DOCX locally; one file becomes one chapter. Export supports
-  Markdown, TXT, and deterministic DOCX; `.coauthorarchive` export/import covers local portability.
-  PDF, EPUB, and multi-document import are not implemented.
+  Markdown, TXT, deterministic DOCX, deterministic PDF with built-in Times fonts, and
+  deterministic EPUB 3; `.coauthorarchive` export/import covers local portability. PDF has no
+  embedded fonts, images, front/back matter, or print profiles; EPUB has no images, embedded
+  fonts, or generated TOC/blurb/synopsis. Multi-document import is not implemented.
 - Revision diff is paragraph-level and bounded; it is a comprehension aid, not a merge tool.
 - The browser preview mock is not a persistence guarantee. It exists for design work and tests.
 - Native desktop smoke tests (WebdriverIO/tauri-driver) are documented but not implemented.

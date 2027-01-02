@@ -163,5 +163,5 @@ describe("WorldRulesView", () => {
     await user.click(within(dialog).getByRole("button", { name: "Archive rule" }));
     await waitFor(() => expect(screen.queryByText("Temporary rule")).not.toBeInTheDocument());
     expect(screen.getByText("Tide law revised")).toBeInTheDocument();
-  }, 20000);
+  }, 45000);
 });

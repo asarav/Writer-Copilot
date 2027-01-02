@@ -104,6 +104,8 @@ import type {
   LocationMapPlacement,
   MeaningRecord,
   MoveVisualBoardItemInput,
+  PublicationPreflight,
+  PublicationSettings,
   ResearchNote,
   ResearchSource,
   NarrativeEvent,
@@ -141,6 +143,7 @@ import type {
   SaveCharacterStateInput,
   SaveLocationMapPlacementInput,
   SaveMeaningRecordInput,
+  SavePublicationSettingsInput,
   SaveResearchNoteInput,
   SaveResearchSourceInput,
   SaveReaderRevealInput,
@@ -559,6 +562,12 @@ interface CommandMap {
   list_research_sources: { args: undefined; result: ResearchSource[] };
   save_research_source: { args: { input: SaveResearchSourceInput }; result: ResearchSource };
   archive_research_source: { args: { sourceId: string }; result: null };
+  get_publication_settings: { args: undefined; result: PublicationSettings };
+  save_publication_settings: {
+    args: { input: SavePublicationSettingsInput };
+    result: PublicationSettings;
+  };
+  get_publication_preflight: { args: undefined; result: PublicationPreflight };
   get_canon_review_summary: { args: undefined; result: CanonReviewSummary };
   list_canon_review_items: {
     args: { input: ListCanonReviewItemsInput };
@@ -721,6 +730,8 @@ export const queryKeys = {
   meaningRecords: ["meaning-records"] as const,
   researchNotes: ["research-notes"] as const,
   researchSources: ["research-sources"] as const,
+  publicationSettings: ["publication-settings"] as const,
+  publicationPreflight: ["publication-preflight"] as const,
   visualAssets: ["visual-assets"] as const,
   visualBoards: ["visual-boards"] as const,
   visualAssetContent: (assetId: string) => ["visual-asset-content", assetId] as const,

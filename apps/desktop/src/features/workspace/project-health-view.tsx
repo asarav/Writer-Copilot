@@ -15,6 +15,7 @@ export function ProjectHealthView({
   health,
   onOpenChapter,
   onOpenLocalAssistantSettings,
+  onOpenPublicationStudio,
   onOpenSplitChapter,
   onOpenReviewSection,
   onOpenContinuity,
@@ -22,6 +23,7 @@ export function ProjectHealthView({
   project: ProjectSummary;
   health: UseQueryResult<ProjectHealth>;
   onOpenLocalAssistantSettings: () => void;
+  onOpenPublicationStudio: () => void;
   onOpenChapter: (documentId: string) => void;
   onOpenSplitChapter: () => void;
   onOpenReviewSection: (section: ReviewSection) => void;
@@ -79,6 +81,23 @@ export function ProjectHealthView({
           </ul>
         ) : null}
       </div>
+
+      <section className="mt-6 border-t border-rule/60 pt-4">
+        <h3 className="font-serif text-lg text-ink">Publication studio</h3>
+        <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-soft">
+          Set book metadata and page setup, run preflight, and export a PDF or EPUB 3 edition from
+          committed chapters.
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="mt-3"
+          onClick={onOpenPublicationStudio}
+        >
+          Open Publication studio…
+        </Button>
+      </section>
 
       <section className="mt-6 border-t border-rule/60 pt-4">
         <h3 className="font-serif text-lg text-ink">Local assistant</h3>

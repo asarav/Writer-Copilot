@@ -21,6 +21,7 @@ mod narrative_structure;
 mod project_archive;
 mod project_lifecycle;
 mod project_service;
+mod publication;
 mod record_search;
 mod research;
 mod review_queue;

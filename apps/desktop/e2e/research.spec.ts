@@ -26,7 +26,7 @@ test("keeps offline research notes and sources with provenance, links, filters, 
     name: "Research note: Harbour light and the inland road",
   });
   await expect(seededNote).toBeVisible();
-  await expect(seededNote.getByText(/Possible certainty/)).toBeVisible();
+  await expect(seededNote.getByText(/Certainty: Possible/)).toBeVisible();
   await expect(seededNote.getByText(/1 source/)).toBeVisible();
   await expect(
     seededNote.getByRole("button", { name: /Open chapter: The Salt Road/ }),
@@ -38,7 +38,7 @@ test("keeps offline research notes and sources with provenance, links, filters, 
   );
 
   await seededNote
-    .getByRole("button", { name: "Open source: Saltmere harbour survey notes" })
+    .getByRole("button", { name: "Show source: Saltmere harbour survey notes" })
     .click();
   await expect(projectDialog.getByRole("button", { name: "Sources", exact: true })).toHaveAttribute(
     "aria-pressed",

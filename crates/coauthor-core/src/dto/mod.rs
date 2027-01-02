@@ -42,7 +42,10 @@ mod batch_review;
 pub use batch_review::*;
 
 mod project_lifecycle;
+
+mod publication;
 pub use project_lifecycle::*;
+pub use publication::*;
 
 mod entity_mentions;
 pub use entity_mentions::*;
@@ -385,7 +388,7 @@ pub struct ImportResult {
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../packages/contracts/src/generated/")]
 pub struct ExportProjectInput {
-    /// One of `markdown` or `text`.
+    /// One of `markdown`, `text`, `docx`, `pdf`, or `epub`.
     pub format: String,
 }
 

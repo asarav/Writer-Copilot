@@ -1,10 +1,10 @@
 # Product Assessment
 
-- **Date:** 2026-12-17
+- **Date:** 2027-01-02
 - **Scope:** State after the product-gap slices, author browser audits, Phase 6.1 deterministic
   editorial brief, Phase 6.2 scoped context preview, Phase 6.3 opt-in local assistant, Phase 6.5
-  cited advisory notes, Phase 6.6 prose/style checks, Phase 6.7 creative analysis, and Phase 6.8
-  offline research workspace
+  cited advisory notes, Phase 6.6 prose/style checks, Phase 6.7 creative analysis, Phase 6.8
+  offline research workspace, and Phase 8.1 Publication Studio export and preflight
 - **Status:** Advisory; not a commitment to a sequence without a plan and ADR
 
 ## Strengths
@@ -14,7 +14,8 @@
   portability, deterministic checks, and the editorial brief work without AI or a network.
 - **Portability and data safety:** `.coauthorarchive` export/inspect/import covers SQLite state,
   revisions, imports, and assets with SHA-256 checks, staged migration backup, no overwrite, and
-  missing-file reconciliation. DOCX export is deterministic from committed reading order.
+  missing-file reconciliation. DOCX, PDF, and EPUB 3 exports are deterministic from committed
+  reading order; PDF and EPUB share one saved publication profile and a read-only preflight.
 - **Provenance and evidence:** entities, relationships, profiles, scenes, events, knowledge,
   reveals, transitions, meaning records, research notes and sources, visual assets, map
   placements, signals, and review items share stable IDs, audit history, and revision-anchored
@@ -32,7 +33,11 @@
   and Go to includes New chapter and Split current chapter. The 2026-12-17 browser audit at
   1440×1000, 1280×800, and 760×900 measured 0 px page and panel overflow, 0 console/page
   errors, and 0 non-loopback requests; advisory controls stayed in the card header and cited
-  excerpts visible without scrolling at 1440×1000 and 1280×800.
+  excerpts visible without scrolling at 1440×1000 and 1280×800. The 2027-01-02 browser audit of
+  Research and the workspace header found Save/Cancel below the fold, awkward wording (`Possible
+certainty`, `Open source`), a missing `/` search shortcut, and a truncated chapter title at
+  1600 px. Phase 8.1 fixes these: sticky dialog footers with `Ctrl/Cmd+Enter` hints, **Certainty:
+  …** and **Show source: …** wording, `/` focus in Research, and wider header title space.
 - **Opt-in local drafts:** Phase 6.3 adds a loopback-only local assistant that stays off until
   enabled in app settings and allowed per project, recomputes the reviewed scope and digest,
   caps timeout/output/context, streams into an untrusted **Local draft** panel with Cancel, Copy,
@@ -68,9 +73,16 @@
    adds the offline **Research** tab with provenance-backed notes and sources.
    External provider/per-transfer consent UI still does not exist; ADR 0007 defines that
    boundary and Phase 6.4 still needs a human license/privacy review and provider setup UX.
-2. **Publication Studio.** PDF and EPUB export, TOC/glossary/summary/synopsis/blurb generation,
-   front/back matter, cover composition, and print preflight remain unimplemented. Export is
-   Markdown, TXT, DOCX, and `.coauthorarchive`.
+2. **Publication Studio.** Phase 8.1 delivers the first slice: one publication profile (schema
+   28), **Publication studio** in Project desk Overview, read-only preflight, deterministic PDF
+   (built-in Times fonts, title and chapter pages, headings, emphasis, quotes, lists, scene
+   breaks, warnings) and deterministic EPUB 3 (metadata, navigation, title page, XHTML chapters,
+   reflowable CSS). Still missing: front/back matter, generated TOC, glossary, summaries, logline,
+   blurb, synopsis, cover composition, interior illustration/map placement, embedded fonts,
+   margins/font choice, print profiles with bleed/gutter/spine and image-resolution checks,
+   accessible-EPUB checks, and previous-export history. The header Export dialog now lists PDF
+   and EPUB, but there is no progress UI for very large books and PDF/EPUB writer warnings are
+   only available in the export result and preflight, not in a stored export history.
 3. **Navigation and learning curve.** The Project desk now has eleven tabs and dense domain terms
    (canon, rights, frame, evidence, continuity). Go to (including New chapter and Split current
    chapter), Start here, Terms, the brief, and the tab view picker help, but there is no guided
@@ -96,17 +108,23 @@
    external providers only after a recorded human license/privacy review, provider setup UX, and
    a separate consent-gated plan under ADR 0007.
 
-   **Recommended next milestone:** a Publication Studio export slice (PDF/EPUB with explicit
-   layout/font/preflight constraints), paired with a small workflow/navigation polish slice.
+   Phase 8.1 delivers the Publication Studio export and preflight slice (ADR 0045, schema 28).
 
-2. **Publication export slice.** Add PDF/EPUB generation with explicit layout/font/preflight
-   constraints after the intelligence boundary is stable, or in parallel if a publication-focused
-   milestone is chosen.
-3. **Workflow polish.** Add project-wide replace, batch review for signals/canon, and contextual
-   help or tab grouping only where measured friction justifies it. Keep the eleven-tab Project
-   desk with its native view picker unless usability testing shows a reason to restructure.
+   **Recommended next milestone:** Publication Studio slice 2 — author-editable front/back matter
+   (title page fields, dedication, acknowledgments, about the author), a generated table of
+   contents from the reading order, and author-reviewed blurb/synopsis drafting with explicit
+   provenance and no automatic edits — because the export pipeline now exists but a book still
+   exports with only title, chapters, and metadata.
+
+2. **Publication export slice.** Delivered in Phase 8.1 (ADR 0045): PDF, EPUB 3, preflight,
+   saved publication profile, and Export dialog options. Follow-on production work is listed in
+   Remaining gap 2 and tracked in [`deferred-work.md`](deferred-work.md).
+3. **Workflow polish.** Add project-wide replace, batch review for signals/canon, contextual
+   help or tab grouping only where measured friction justifies it, and a measured pass on the
+   eleven-tab Project desk (native view picker retained). Keep dialog footers sticky and
+   shortcut hints visible as new dialogs are added.
 4. **Platform verification.** Add native Windows smoke/performance CI on a dedicated runner and
-   keep the browser gates green.
+   keep the browser gates green; large-book PDF/EPUB export timing still needs a native runner.
 
 Keep Phase 5.5 retrieved image providers deferred until license review and a consent-gated
 provider contract under ADR 0007. Freeform graph/board layout, causal models, and plotline

@@ -12,6 +12,7 @@ import type {
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDate, formatNumber } from "@/lib/format";
+import { useSlashShortcut } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/features/workspace/scene-event-shared";
@@ -68,6 +69,8 @@ export function ResearchView({
   const [notice, setNotice] = useState("");
   const [termsOpen, setTermsOpen] = useState(false);
   const sourceJumpIdRef = useRef<string | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  useSlashShortcut(true, () => searchRef.current);
 
   const notesQuery = useQuery({
     queryKey: queryKeys.researchNotes,
@@ -234,6 +237,7 @@ export function ResearchView({
               aria-hidden="true"
             />
             <input
+              ref={searchRef}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder={
@@ -350,7 +354,7 @@ export function ResearchView({
             >
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="border border-rule px-2 py-0.5 font-sans text-meta text-ink-soft">
-                  {WORLD_RULE_CERTAINTY_LABELS[note.certainty]} certainty
+                  Certainty: {WORLD_RULE_CERTAINTY_LABELS[note.certainty]}
                 </span>
                 <span className="border border-rule px-2 py-0.5 font-sans text-meta text-ink-soft">
                   {formatNumber(note.sources.length)} source
@@ -398,7 +402,7 @@ export function ResearchView({
                           variant="quiet"
                           onClick={() => openLinkedSource(source.sourceId)}
                         >
-                          Open source: {source.title}
+                          Show source: {source.title}
                         </Button>
                       )}
                       <span>

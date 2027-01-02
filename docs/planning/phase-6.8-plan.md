@@ -26,8 +26,9 @@
    events store ids only.
 6. **Research** is the eleventh Project desk tab, after **Themes & tone**, with **Notes** (default)
    and **Sources** sections. Notes show title, certainty, source count, linked record chips,
-   updated date, Edit/Archive, Copy note, Open source for active linked sources (switches to
-   **Sources** and focuses that source), and Open chapter/entity/scene/event for active links.
+   updated date, Edit/Archive, Copy note, **Show source** (renamed from Open source in Phase 8.1)
+   for active linked sources (switches to **Sources** and focuses that source), and Open
+   chapter/entity/scene/event for active links.
    Sources show title, type, author/publisher, certainty, linked note count, Edit/Archive, and Copy
    citation. Search and certainty/type filters are included.
 7. Dialogs use native controls, clear validation, `Ctrl/Cmd+Enter` save, Escape close, focus

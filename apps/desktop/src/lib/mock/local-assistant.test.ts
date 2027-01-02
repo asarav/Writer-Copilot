@@ -425,7 +425,7 @@ describe("local assistant mock parity", () => {
       }>;
     };
     const migrated = reloaded.projects.find((entry) => entry.id === workspace.project.id)!;
-    expect(migrated.databaseSchemaVersion).toBe(27);
+    expect(migrated.databaseSchemaVersion).toBe(28);
     expect(Array.isArray(migrated.intelligenceSuggestions)).toBe(true);
     expect(migrated.advisoryNotes[0]).toMatchObject({
       id: "old-note",

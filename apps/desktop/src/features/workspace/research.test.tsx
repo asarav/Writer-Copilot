@@ -50,7 +50,7 @@ describe("ResearchView", () => {
     const seeded = await screen.findByRole("listitem", {
       name: "Research note: Harbour light and the inland road",
     });
-    expect(within(seeded).getByText("Possible certainty")).toBeInTheDocument();
+    expect(within(seeded).getByText("Certainty: Possible")).toBeInTheDocument();
     expect(within(seeded).getByText("1 source")).toBeInTheDocument();
     expect(within(seeded).getByText(/Box 4|p\. 12/)).toBeInTheDocument();
     expect(within(seeded).getByText("1 source")).toBeInTheDocument();
@@ -185,7 +185,7 @@ describe("ResearchView", () => {
     renderResearch(workspace.documents);
     const noteCard = await screen.findByRole("listitem", { name: `Research note: ${note.title}` });
     await user.click(
-      within(noteCard).getByRole("button", { name: `Open source: ${source.title}` }),
+      within(noteCard).getByRole("button", { name: `Show source: ${source.title}` }),
     );
     expect(screen.getByRole("button", { name: "Sources" })).toHaveAttribute("aria-pressed", "true");
     const sourceCard = await screen.findByRole("listitem", {

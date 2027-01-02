@@ -32,22 +32,23 @@ use coauthor_core::dto::{
     LocationMap, LocationMapPlacement, MeaningRecord, MoveVisualBoardItemInput, NarrativeEvent,
     NarrativeFrame, NarrativeStructure, NarrativeTimeline, ProjectArchiveExportResult,
     ProjectArchiveImportResult, ProjectArchivePreview, ProjectHealth,
-    ProjectLocalAssistantPermission, ProjectStyleProfile, ProjectSummary, ReaderReveal,
-    RecentProject, RelocateProjectInput, RenameDocumentInput, RenameProjectInput,
-    ReorderDocumentInput, ResearchNote, ResearchSource, ResolveContinuityFindingInput,
-    ResolveDialogueAttributionInput, ResolveEditorialSignalInput, ResolveEntityMentionInput,
-    ResolveEventProposalInput, ResolveSceneProposalInput, ReviewCharacterKnowledgeInput,
-    ReviewEventInput, ReviewFactInput, ReviewMeaningRecordInput, ReviewQueueInput,
-    ReviewQueueResponse, ReviewRelationshipInput, ReviewSceneInput, ReviewSocialResponseInput,
-    ReviewVisualAssetPublicationInput, ReviewWorldProfileInput, ReviewWorldRuleInput,
-    ReviewWorldTransitionInput, RevisionContent, RevisionSummary, SaveCharacterKnowledgeInput,
-    SaveCharacterProfileInput, SaveCharacterStateInput, SaveDraftInput, SaveDraftResult,
-    SaveLocationMapPlacementInput, SaveMeaningRecordInput, SaveReaderRevealInput,
-    SaveResearchNoteInput, SaveResearchSourceInput, SaveSocialResponseInput,
-    SaveWorldRuleExceptionInput, SaveWorldRuleInput, SaveWorldRuleInterpretationInput,
-    SaveWorldTransitionInput, ScanContinuityResult, ScanDialogueAttributionsResult,
-    ScanEditorialSignalsResult, ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene,
-    SceneEventProposal, SceneEventProposalList, SearchIndexStatus, SearchInput, SearchRecordsInput,
+    ProjectLocalAssistantPermission, ProjectStyleProfile, ProjectSummary, PublicationPreflight,
+    PublicationSettings, ReaderReveal, RecentProject, RelocateProjectInput, RenameDocumentInput,
+    RenameProjectInput, ReorderDocumentInput, ResearchNote, ResearchSource,
+    ResolveContinuityFindingInput, ResolveDialogueAttributionInput, ResolveEditorialSignalInput,
+    ResolveEntityMentionInput, ResolveEventProposalInput, ResolveSceneProposalInput,
+    ReviewCharacterKnowledgeInput, ReviewEventInput, ReviewFactInput, ReviewMeaningRecordInput,
+    ReviewQueueInput, ReviewQueueResponse, ReviewRelationshipInput, ReviewSceneInput,
+    ReviewSocialResponseInput, ReviewVisualAssetPublicationInput, ReviewWorldProfileInput,
+    ReviewWorldRuleInput, ReviewWorldTransitionInput, RevisionContent, RevisionSummary,
+    SaveCharacterKnowledgeInput, SaveCharacterProfileInput, SaveCharacterStateInput,
+    SaveDraftInput, SaveDraftResult, SaveLocationMapPlacementInput, SaveMeaningRecordInput,
+    SavePublicationSettingsInput, SaveReaderRevealInput, SaveResearchNoteInput,
+    SaveResearchSourceInput, SaveSocialResponseInput, SaveWorldRuleExceptionInput,
+    SaveWorldRuleInput, SaveWorldRuleInterpretationInput, SaveWorldTransitionInput,
+    ScanContinuityResult, ScanDialogueAttributionsResult, ScanEditorialSignalsResult,
+    ScanEntityMentionsResult, ScanSceneEventProposalsResult, Scene, SceneEventProposal,
+    SceneEventProposalList, SearchIndexStatus, SearchInput, SearchRecordsInput,
     SearchRecordsResult, SearchResponse, SetAdvisoryNoteStatusInput, SetVisualAssetLifecycleInput,
     SnapshotSummary, SocialResponse, SplitChapterInput, SplitChapterResult,
     StartLocalAssistantRunInput, StoryMap, UpdateEntityInput, UpdateEventInput, UpdateFactInput,
@@ -1927,6 +1928,37 @@ pub async fn archive_research_source(
 ) -> CommandResult<()> {
     run(service, move |service| {
         service.with_session(|session| session.archive_research_source(&source_id))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_publication_settings(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<PublicationSettings> {
+    run(service, |service| {
+        service.with_session(|session| session.get_publication_settings())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn save_publication_settings(
+    service: State<'_, Arc<ProjectService>>,
+    input: SavePublicationSettingsInput,
+) -> CommandResult<PublicationSettings> {
+    run(service, move |service| {
+        service.with_session(|session| session.save_publication_settings(input))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_publication_preflight(
+    service: State<'_, Arc<ProjectService>>,
+) -> CommandResult<PublicationPreflight> {
+    run(service, |service| {
+        service.with_session(|session| session.get_publication_preflight())
     })
     .await
 }

@@ -127,7 +127,7 @@ describe("visual board mock parity", () => {
     ]);
     expect(mood.items[0]!.asset?.lifecycleStatus).toBe("reference");
     expect(mood.items[0]!.groupLabel).toBe("Maps");
-    expect(storedDemo().databaseSchemaVersion).toBe(27);
+    expect(storedDemo().databaseSchemaVersion).toBe(28);
   });
 
   it("creates, updates, lists, and deletes boards without touching targets", async () => {
@@ -466,7 +466,7 @@ describe("visual board mock parity", () => {
       BOARD_IDS.mood,
       BOARD_IDS.canon,
     ]);
-    expect(storedDemo().databaseSchemaVersion).toBe(27);
+    expect(storedDemo().databaseSchemaVersion).toBe(28);
 
     const cleared = storedState();
     const clearedProject = cleared.projects.find(
@@ -483,7 +483,7 @@ describe("visual board mock parity", () => {
     });
     const emptyState = storedState();
     const emptyProject = emptyState.projects.find((entry) => entry.name === "Empty old book")!;
-    expect(emptyProject.databaseSchemaVersion).toBe(27);
+    expect(emptyProject.databaseSchemaVersion).toBe(28);
     expect(emptyProject.visualBoards).toEqual([]);
   });
 });

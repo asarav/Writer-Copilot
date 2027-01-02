@@ -17,7 +17,9 @@ use crate::dto::{
     ImportManuscriptInput, ImportPreview, ImportResult,
 };
 use crate::infrastructure::docx_writer::write_docx;
+use crate::infrastructure::epub_writer::write_epub;
 use crate::infrastructure::filesystem::{atomic_write, sha256_hex};
+use crate::infrastructure::pdf_writer::write_pdf;
 use crate::infrastructure::revision_store::read_revision;
 
 struct SourceFile {
@@ -142,16 +144,16 @@ impl ProjectSession {
 
     pub fn export_project(&self, input: ExportProjectInput) -> CoreResult<ExportResult> {
         let format = input.format.as_str();
-        if format != "markdown" && format != "text" && format != "docx" {
+        if !matches!(format, "markdown" | "text" | "docx" | "pdf" | "epub") {
             return Err(CoreError::Validation(
-                "Export format must be markdown, text, or docx.".to_string(),
+                "Export format must be markdown, text, docx, pdf, or epub.".to_string(),
             ));
         }
         let project_id = self.manifest.project_id.to_string();
 
         let rows = self.database.with_reader(|connection| {
             let mut statement = connection.prepare(
-                "SELECT b.title, d.title, d.current_revision_id, r.storage_path, d.id
+                "SELECT b.title, d.title, d.current_revision_id, r.storage_path, d.id, r.created_at
                  FROM documents d
                  JOIN books b ON b.id = d.book_id
                  JOIN revisions r ON r.id = d.current_revision_id
@@ -167,6 +169,7 @@ impl ProjectSession {
                         row.get::<_, String>(2)?,
                         row.get::<_, String>(3)?,
                         row.get::<_, String>(4)?,
+                        row.get::<_, String>(5)?,
                     ))
                 })?
                 .collect::<Result<Vec<_>, _>>()?;
@@ -186,15 +189,27 @@ impl ProjectSession {
         let mut document_count = 0u32;
         let mut word_count = 0u32;
         let mut revision_ids = Vec::new();
+        let mut latest_modified = String::new();
 
-        for (book_title, document_title, revision_id, storage_path, document_id) in &rows {
+        for (
+            book_title,
+            document_title,
+            revision_id,
+            storage_path,
+            document_id,
+            revision_created_at,
+        ) in &rows
+        {
             let envelope = read_revision(&self.paths, storage_path, document_id)?;
-            if format == "docx" {
+            if matches!(format, "docx" | "pdf" | "epub") {
                 chapters.push((
                     book_title.clone(),
                     document_title.clone(),
                     envelope.content.clone(),
                 ));
+                if *revision_created_at > latest_modified {
+                    latest_modified.clone_from(revision_created_at);
+                }
             } else {
                 if *book_title != previous_book {
                     if format == "markdown" {
@@ -226,20 +241,40 @@ impl ProjectSession {
             revision_ids.push(revision_id.clone());
         }
 
-        let output_bytes = if format == "docx" {
-            let (bytes, docx_warnings) = write_docx(&chapters)?;
-            for warning in docx_warnings {
-                push_warning(&mut warnings, warning);
+        let output_bytes = match format {
+            "docx" => {
+                let (bytes, docx_warnings) = write_docx(&chapters)?;
+                for warning in docx_warnings {
+                    push_warning(&mut warnings, warning);
+                }
+                bytes
             }
-            bytes
-        } else {
-            output.into_bytes()
+            "pdf" => {
+                let settings = self.get_publication_settings()?;
+                let (bytes, pdf_warnings) = write_pdf(&chapters, &settings)?;
+                for warning in pdf_warnings {
+                    push_warning(&mut warnings, warning);
+                }
+                bytes
+            }
+            "epub" => {
+                let settings = self.get_publication_settings()?;
+                let (bytes, epub_warnings) =
+                    write_epub(&chapters, &settings, &latest_modified, &project_id)?;
+                for warning in epub_warnings {
+                    push_warning(&mut warnings, warning);
+                }
+                bytes
+            }
+            _ => output.into_bytes(),
         };
 
         fs::create_dir_all(&self.paths.exports)?;
         let extension = match format {
             "markdown" => "md",
             "docx" => "docx",
+            "pdf" => "pdf",
+            "epub" => "epub",
             _ => "txt",
         };
         let timestamp = time::OffsetDateTime::now_utc().unix_timestamp();

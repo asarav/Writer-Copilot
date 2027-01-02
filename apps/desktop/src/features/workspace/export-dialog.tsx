@@ -21,7 +21,7 @@ interface ExportDialogProps {
 }
 
 export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
-  const [format, setFormat] = useState<"markdown" | "text" | "docx">("markdown");
+  const [format, setFormat] = useState<"markdown" | "text" | "docx" | "pdf" | "epub">("markdown");
   const [result, setResult] = useState<ExportResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,13 +42,14 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
           <DialogTitle>Export the committed manuscript.</DialogTitle>
           <DialogDescription id="export-description">
             The export is built from committed revisions in reading order and written to the
-            project&apos;s exports folder. Open drafts are not included.
+            project&apos;s exports folder. Open drafts are not included. PDF and EPUB use the title,
+            author, and page setup from Publication studio.
           </DialogDescription>
         </DialogHeader>
 
         <fieldset className="mt-7">
           <legend className="eyebrow text-ink-faint">Format</legend>
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {(
               [
                 {
@@ -65,6 +66,16 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
                   value: "docx" as const,
                   title: "DOCX",
                   detail: "Word document with headings, emphasis, lists, and quotes.",
+                },
+                {
+                  value: "pdf" as const,
+                  title: "PDF",
+                  detail: "Title and chapter pages using publication studio setup.",
+                },
+                {
+                  value: "epub" as const,
+                  title: "EPUB 3",
+                  detail: "Reflowable ebook with contents and metadata.",
                 },
               ] as const
             ).map((option) => (

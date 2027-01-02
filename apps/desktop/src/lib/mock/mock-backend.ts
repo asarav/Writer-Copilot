@@ -87,6 +87,7 @@ import type {
   SaveLocationMapPlacementInput,
   SaveMeaningRecordInput,
   SaveResearchNoteInput,
+  SavePublicationSettingsInput,
   SaveResearchSourceInput,
   SaveSocialResponseInput,
   SaveWorldRuleExceptionInput,
@@ -118,6 +119,7 @@ import type {
   ProjectHealth,
   ProjectStyleProfile,
   ProjectSummary,
+  PublicationSettings,
   RecentProject,
   RenameDocumentInput,
   ReviewCharacterKnowledgeInput,
@@ -250,6 +252,13 @@ import {
   type MockResearchNote,
   type MockResearchSource,
 } from "@/lib/mock/research";
+import {
+  defaultMockPublicationSettings,
+  migrateMockPublication,
+  mockPublicationPreflight,
+  publicationWarningsForProject,
+  saveMockPublicationSettings,
+} from "@/lib/mock/publication";
 import { getMockCanonReviewSummary, listMockCanonReviewItems } from "@/lib/mock/canon";
 import { buildMockEditorialBrief } from "@/lib/mock/editorial-brief";
 import { buildMockContextPackage } from "@/lib/mock/context-package";
@@ -577,6 +586,7 @@ interface MockProject {
   meaningRecords: MockMeaningRecord[];
   researchSources: MockResearchSource[];
   researchNotes: MockResearchNote[];
+  publicationSettings: PublicationSettings | null;
   visualAssets: MockVisualAsset[];
   visualAssetContents: Record<string, MockVisualAssetContent>;
   visualBoards: MockVisualBoard[];
@@ -848,7 +858,7 @@ function seedProject(): MockProject {
     name: "The Cartographer's Daughter",
     path: `${DEFAULT_PARENT}/The Cartographer's Daughter`,
     schemaVersion: 1,
-    databaseSchemaVersion: 27,
+    databaseSchemaVersion: 28,
     createdAt,
     updatedAt: createdAt,
     lastOpenedAt: createdAt,
@@ -899,6 +909,7 @@ function seedProject(): MockProject {
     meaningRecords: [],
     researchSources: [],
     researchNotes: [],
+    publicationSettings: null,
     visualAssets: [],
     visualAssetContents: {},
     visualBoards: [],
@@ -1015,6 +1026,7 @@ function loadState(): MockState {
       project.socialResponses ??= [];
       project.meaningRecords ??= [];
       migrateMockResearch(project);
+      migrateMockPublication(project);
       project.readerReveals ??= [];
       project.styleProfile ??= null;
       project.mentions ??= [];
@@ -1030,7 +1042,7 @@ function loadState(): MockState {
       migrateMockLocationMap(project);
       project.advisoryNotes ??= [];
       migrateMockLocalAssistant(project);
-      project.databaseSchemaVersion = Math.max(project.databaseSchemaVersion ?? 23, 27);
+      project.databaseSchemaVersion = Math.max(project.databaseSchemaVersion ?? 23, 28);
     }
     return parsed;
   } catch {
@@ -2752,7 +2764,7 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
-          databaseSchemaVersion: 27,
+          databaseSchemaVersion: 28,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,
@@ -2781,6 +2793,7 @@ class MockBackend {
           meaningRecords: [],
           researchSources: [],
           researchNotes: [],
+          publicationSettings: null,
           visualAssets: [],
           visualAssetContents: {},
           visualBoards: [],
@@ -3097,8 +3110,11 @@ class MockBackend {
       }
       case "export_project": {
         const { input } = args as { input: { format: string } };
-        if (input.format !== "markdown" && input.format !== "text" && input.format !== "docx") {
-          throw new IpcError("validation_error", "Export format must be markdown, text, or docx.");
+        if (!["markdown", "text", "docx", "pdf", "epub"].includes(input.format)) {
+          throw new IpcError(
+            "validation_error",
+            "Export format must be markdown, text, docx, pdf, or epub.",
+          );
         }
         const project = this.currentProject;
         const committed = project.documents.filter(
@@ -3115,18 +3131,41 @@ class MockBackend {
             .toLocaleLowerCase()
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/(^-|-$)/g, "") || "manuscript";
+        const extension =
+          input.format === "text" ? "txt" : input.format === "markdown" ? "md" : input.format;
+        const warnings =
+          input.format === "text"
+            ? ["Plain text does not preserve emphasis."]
+            : input.format === "docx"
+              ? ["DOCX export keeps unsupported marks as plain text."]
+              : input.format === "pdf" || input.format === "epub"
+                ? publicationWarningsForProject(project, input.format === "pdf")
+                : [];
         return {
-          path: `exports/${slug}-${Date.now()}.${input.format === "text" ? "txt" : input.format === "docx" ? "docx" : "md"}`,
+          path: `exports/${slug}-${Date.now()}.${extension}`,
           format: input.format,
           documentCount: committed.length,
           wordCount: committed.reduce((total, document) => total + document.wordCount, 0),
-          warnings:
-            input.format === "text"
-              ? ["Plain text does not preserve emphasis."]
-              : input.format === "docx"
-                ? ["DOCX export keeps unsupported marks as plain text."]
-                : [],
+          warnings,
         } satisfies ExportResult;
+      }
+      case "get_publication_settings": {
+        const project = this.currentProject;
+        return project.publicationSettings ?? defaultMockPublicationSettings(project.name);
+      }
+      case "save_publication_settings": {
+        const { input } = args as { input: SavePublicationSettingsInput };
+        const project = this.currentProject;
+        const saved = saveMockPublicationSettings(input, now());
+        project.publicationSettings = saved;
+        this.save();
+        return saved;
+      }
+      case "get_publication_preflight": {
+        const project = this.currentProject;
+        const settings =
+          project.publicationSettings ?? defaultMockPublicationSettings(project.name);
+        return mockPublicationPreflight(project, settings);
       }
       case "export_project_archive": {
         const project = this.currentProject;
@@ -3151,7 +3190,7 @@ class MockBackend {
           projectId: existing?.id ?? id(),
           name,
           schemaVersion: 1,
-          databaseSchemaVersion: existing?.databaseSchemaVersion ?? 27,
+          databaseSchemaVersion: existing?.databaseSchemaVersion ?? 28,
           compatible: true,
           documentCount: existing?.documents.length ?? 0,
           entityCount: existing?.entities.length ?? 0,
@@ -3185,7 +3224,7 @@ class MockBackend {
           name,
           path,
           schemaVersion: 1,
-          databaseSchemaVersion: 27,
+          databaseSchemaVersion: 28,
           createdAt: timestamp,
           updatedAt: timestamp,
           lastOpenedAt: timestamp,
@@ -3214,6 +3253,7 @@ class MockBackend {
           meaningRecords: [],
           researchSources: [],
           researchNotes: [],
+          publicationSettings: null,
           visualAssets: [],
           visualAssetContents: {},
           visualBoards: [],

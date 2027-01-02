@@ -11,6 +11,7 @@ import type {
 } from "@coauthor/contracts";
 import { command, queryKeys } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
+import { modShortcut } from "@/lib/shortcuts";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -251,8 +252,8 @@ export function ResearchNoteDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[calc(100vh-2rem)] max-w-3xl overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] max-w-3xl flex-col overflow-hidden sm:p-7">
+        <DialogHeader className="shrink-0">
           <p className="eyebrow text-vermilion">Research note</p>
           <DialogTitle>{note ? "Edit research note" : "Add research note"}</DialogTitle>
           <DialogDescription>
@@ -260,207 +261,211 @@ export function ResearchNoteDialog({
             the manuscript or canon.
           </DialogDescription>
         </DialogHeader>
-        <form className="mt-4 space-y-3" onSubmit={submit} onKeyDown={modEnter}>
-          <div>
-            <label htmlFor="research-note-title" className="text-meta font-medium text-ink">
-              Title
-            </label>
-            <input
-              id="research-note-title"
-              ref={titleRef}
-              autoFocus
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              maxLength={200}
-              disabled={mutation.isPending}
-              className={fieldClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="research-note-question" className="text-meta font-medium text-ink">
-              Research question
-            </label>
-            <textarea
-              id="research-note-question"
-              value={question}
-              onChange={(event) => setQuestion(event.target.value)}
-              maxLength={2000}
-              disabled={mutation.isPending}
-              className={textareaClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="research-note-finding" className="text-meta font-medium text-ink">
-              Finding
-            </label>
-            <textarea
-              id="research-note-finding"
-              value={finding}
-              onChange={(event) => setFinding(event.target.value)}
-              maxLength={8000}
-              disabled={mutation.isPending}
-              className={`${textareaClass} min-h-28`}
-            />
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+        <form className="mt-4 flex min-h-0 flex-1 flex-col" onSubmit={submit} onKeyDown={modEnter}>
+          <div className="scroll-thin min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
             <div>
-              <label htmlFor="research-note-use" className="text-meta font-medium text-ink">
-                Intended use
+              <label htmlFor="research-note-title" className="text-meta font-medium text-ink">
+                Title
               </label>
-              <textarea
-                id="research-note-use"
-                value={intendedUse}
-                onChange={(event) => setIntendedUse(event.target.value)}
-                maxLength={1000}
+              <input
+                id="research-note-title"
+                ref={titleRef}
+                autoFocus
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                maxLength={200}
                 disabled={mutation.isPending}
-                className={textareaClass}
+                className={fieldClass}
               />
             </div>
             <div>
-              <label htmlFor="research-note-uncertainty" className="text-meta font-medium text-ink">
-                Uncertainty
+              <label htmlFor="research-note-question" className="text-meta font-medium text-ink">
+                Research question
               </label>
               <textarea
-                id="research-note-uncertainty"
-                value={uncertainty}
-                onChange={(event) => setUncertainty(event.target.value)}
+                id="research-note-question"
+                value={question}
+                onChange={(event) => setQuestion(event.target.value)}
                 maxLength={2000}
                 disabled={mutation.isPending}
                 className={textareaClass}
               />
             </div>
-          </div>
-          <div className="max-w-xs">
-            <label htmlFor="research-note-certainty" className="text-meta font-medium text-ink">
-              Certainty
-            </label>
-            <select
-              id="research-note-certainty"
-              value={certainty}
-              onChange={(event) => setCertainty(event.target.value as WorldRuleCertainty)}
-              disabled={mutation.isPending}
-              className={fieldClass}
-            >
-              {WORLD_RULE_CERTAINTIES.map((value) => (
-                <option key={value} value={value}>
-                  {WORLD_RULE_CERTAINTY_LABELS[value]}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <fieldset className="border border-rule p-3">
-            <legend className="px-1 text-meta font-medium text-ink">Sources</legend>
-            {sourceOptions.length === 0 ? (
-              <p className="text-meta text-ink-soft">
-                No active sources yet. Add a source on the Sources section first.
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {sourceOptions.map((source) => {
-                  const selected = source.id in selectedSources;
-                  const detail = selectedSources[source.id];
-                  return (
-                    <div key={source.id} className="border border-rule/70 p-2">
-                      <label className="flex items-start gap-2 text-sm text-ink">
-                        <input
-                          type="checkbox"
-                          checked={selected}
-                          onChange={() => toggleSource(source.id)}
-                          disabled={mutation.isPending}
-                          className="mt-1"
-                        />
-                        <span>
-                          {source.title}
-                          {source.archived ? " (archived)" : ""}
-                        </span>
-                      </label>
-                      {selected && detail ? (
-                        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                          <label className="text-meta text-ink-soft">
-                            Link locator
-                            <input
-                              value={detail.locator}
-                              onChange={(event) =>
-                                updateSourceLink(source.id, "locator", event.target.value)
-                              }
-                              maxLength={500}
-                              disabled={mutation.isPending}
-                              className={fieldClass}
-                            />
-                          </label>
-                          <label className="text-meta text-ink-soft">
-                            Excerpt
-                            <textarea
-                              value={detail.excerpt}
-                              onChange={(event) =>
-                                updateSourceLink(source.id, "excerpt", event.target.value)
-                              }
-                              maxLength={2000}
-                              disabled={mutation.isPending}
-                              className={textareaClass}
-                            />
-                          </label>
-                        </div>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </fieldset>
-
-          <fieldset className="border border-rule p-3">
-            <legend className="px-1 text-meta font-medium text-ink">Linked records</legend>
-            {loading ? (
-              <p className="text-meta text-ink-soft">Reading project records…</p>
-            ) : loadError ? (
-              <p className="text-meta text-ink-soft">
-                Could not read project records. You can still save the note without links.
-              </p>
-            ) : (
-              <>
-                <label className="text-meta text-ink-soft">
-                  Filter records
-                  <input
-                    value={linkFilter}
-                    onChange={(event) => setLinkFilter(event.target.value)}
-                    disabled={mutation.isPending}
-                    className={fieldClass}
-                  />
+            <div>
+              <label htmlFor="research-note-finding" className="text-meta font-medium text-ink">
+                Finding
+              </label>
+              <textarea
+                id="research-note-finding"
+                value={finding}
+                onChange={(event) => setFinding(event.target.value)}
+                maxLength={8000}
+                disabled={mutation.isPending}
+                className={`${textareaClass} min-h-28`}
+              />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="research-note-use" className="text-meta font-medium text-ink">
+                  Intended use
                 </label>
-                {filteredLinks.length === 0 ? (
-                  <p className="mt-2 text-meta text-ink-soft">No records match this filter.</p>
-                ) : (
-                  <div className="mt-2 grid max-h-48 gap-1 overflow-y-auto sm:grid-cols-2">
-                    {filteredLinks.map((option) => {
-                      const key = `${option.kind}:${option.id}`;
-                      return (
-                        <label key={key} className="flex items-start gap-2 text-sm text-ink">
+                <textarea
+                  id="research-note-use"
+                  value={intendedUse}
+                  onChange={(event) => setIntendedUse(event.target.value)}
+                  maxLength={1000}
+                  disabled={mutation.isPending}
+                  className={textareaClass}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="research-note-uncertainty"
+                  className="text-meta font-medium text-ink"
+                >
+                  Uncertainty
+                </label>
+                <textarea
+                  id="research-note-uncertainty"
+                  value={uncertainty}
+                  onChange={(event) => setUncertainty(event.target.value)}
+                  maxLength={2000}
+                  disabled={mutation.isPending}
+                  className={textareaClass}
+                />
+              </div>
+            </div>
+            <div className="max-w-xs">
+              <label htmlFor="research-note-certainty" className="text-meta font-medium text-ink">
+                Certainty
+              </label>
+              <select
+                id="research-note-certainty"
+                value={certainty}
+                onChange={(event) => setCertainty(event.target.value as WorldRuleCertainty)}
+                disabled={mutation.isPending}
+                className={fieldClass}
+              >
+                {WORLD_RULE_CERTAINTIES.map((value) => (
+                  <option key={value} value={value}>
+                    {WORLD_RULE_CERTAINTY_LABELS[value]}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <fieldset className="border border-rule p-3">
+              <legend className="px-1 text-meta font-medium text-ink">Sources</legend>
+              {sourceOptions.length === 0 ? (
+                <p className="text-meta text-ink-soft">
+                  No active sources yet. Add a source on the Sources section first.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {sourceOptions.map((source) => {
+                    const selected = source.id in selectedSources;
+                    const detail = selectedSources[source.id];
+                    return (
+                      <div key={source.id} className="border border-rule/70 p-2">
+                        <label className="flex items-start gap-2 text-sm text-ink">
                           <input
                             type="checkbox"
-                            checked={selectedLinks.has(key)}
-                            onChange={() => toggleLink(key)}
+                            checked={selected}
+                            onChange={() => toggleSource(source.id)}
                             disabled={mutation.isPending}
                             className="mt-1"
                           />
                           <span>
-                            <span className="text-meta uppercase tracking-[0.06em] text-ink-faint">
-                              {RESEARCH_TARGET_KIND_LABELS[option.kind]}
-                            </span>{" "}
-                            {option.title}
-                            {option.archived ? " (archived)" : ""}
+                            {source.title}
+                            {source.archived ? " (archived)" : ""}
                           </span>
                         </label>
-                      );
-                    })}
-                  </div>
-                )}
-              </>
-            )}
-          </fieldset>
+                        {selected && detail ? (
+                          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                            <label className="text-meta text-ink-soft">
+                              Link locator
+                              <input
+                                value={detail.locator}
+                                onChange={(event) =>
+                                  updateSourceLink(source.id, "locator", event.target.value)
+                                }
+                                maxLength={500}
+                                disabled={mutation.isPending}
+                                className={fieldClass}
+                              />
+                            </label>
+                            <label className="text-meta text-ink-soft">
+                              Excerpt
+                              <textarea
+                                value={detail.excerpt}
+                                onChange={(event) =>
+                                  updateSourceLink(source.id, "excerpt", event.target.value)
+                                }
+                                maxLength={2000}
+                                disabled={mutation.isPending}
+                                className={textareaClass}
+                              />
+                            </label>
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </fieldset>
 
-          <div aria-live="polite" role={error ? "alert" : "status"}>
+            <fieldset className="border border-rule p-3">
+              <legend className="px-1 text-meta font-medium text-ink">Linked records</legend>
+              {loading ? (
+                <p className="text-meta text-ink-soft">Reading project records…</p>
+              ) : loadError ? (
+                <p className="text-meta text-ink-soft">
+                  Could not read project records. You can still save the note without links.
+                </p>
+              ) : (
+                <>
+                  <label className="text-meta text-ink-soft">
+                    Filter records
+                    <input
+                      value={linkFilter}
+                      onChange={(event) => setLinkFilter(event.target.value)}
+                      disabled={mutation.isPending}
+                      className={fieldClass}
+                    />
+                  </label>
+                  {filteredLinks.length === 0 ? (
+                    <p className="mt-2 text-meta text-ink-soft">No records match this filter.</p>
+                  ) : (
+                    <div className="mt-2 grid max-h-48 gap-1 overflow-y-auto sm:grid-cols-2">
+                      {filteredLinks.map((option) => {
+                        const key = `${option.kind}:${option.id}`;
+                        return (
+                          <label key={key} className="flex items-start gap-2 text-sm text-ink">
+                            <input
+                              type="checkbox"
+                              checked={selectedLinks.has(key)}
+                              onChange={() => toggleLink(key)}
+                              disabled={mutation.isPending}
+                              className="mt-1"
+                            />
+                            <span>
+                              <span className="text-meta uppercase tracking-[0.06em] text-ink-faint">
+                                {RESEARCH_TARGET_KIND_LABELS[option.kind]}
+                              </span>{" "}
+                              {option.title}
+                              {option.archived ? " (archived)" : ""}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
+              )}
+            </fieldset>
+          </div>
+          <div aria-live="polite" role={error ? "alert" : "status"} className="mt-2 shrink-0">
             {error ? (
               <p className="flex items-start gap-2 border border-vermilion/40 bg-vermilion/5 p-2 text-sm text-ink">
                 <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-vermilion" aria-hidden="true" />
@@ -470,13 +475,18 @@ export function ResearchNoteDialog({
               <p className="text-meta text-ink-soft">Saving research note…</p>
             ) : null}
           </div>
-          <DialogFooter className="mt-4">
-            <Button type="button" variant="ghost" onClick={onClose} disabled={mutation.isPending}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={mutation.isPending}>
-              {mutation.isPending ? "Saving…" : "Save note"}
-            </Button>
+          <DialogFooter className="mt-3 shrink-0 items-center border-t border-rule pt-3 sm:justify-between">
+            <p className="text-meta text-ink-faint">
+              Press {modShortcut("Enter")} to save. Esc closes.
+            </p>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row">
+              <Button type="button" variant="ghost" onClick={onClose} disabled={mutation.isPending}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={mutation.isPending}>
+                {mutation.isPending ? "Saving…" : "Save note"}
+              </Button>
+            </div>
           </DialogFooter>
         </form>
       </DialogContent>

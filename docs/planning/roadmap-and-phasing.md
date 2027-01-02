@@ -23,7 +23,7 @@ Status at 2026-12-13: delivered except where marked.
 - import DOCX/TXT/Markdown (delivered; one file per chapter; multi-document import deferred)
 - revision snapshots and comparison (delivered in M2)
 - FTS5 search (delivered in M3)
-- DOCX/Markdown/TXT/PDF export (Markdown/TXT/DOCX delivered, deterministic DOCX by ADR 0034; PDF deferred to Publication Studio)
+- DOCX/Markdown/TXT/PDF export (Markdown/TXT/DOCX delivered, deterministic DOCX by ADR 0034; PDF delivered in Phase 8.1 by ADR 0045)
 - local asset storage (delivered in Phase 5.1: local PNG/JPEG/WebP imports, provenance, independent publication rights, entity links, and the Visuals gallery; derived story graph and timeline delivered in Phase 5.2; visual canon and mood boards delivered in Phase 5.3; maps remain later)
 
 The post-5.4 product-gap plan is in [`product-gap-plan.md`](product-gap-plan.md): project archive
@@ -114,9 +114,10 @@ and schema 21. VZ-003 completes. Phase 5.5 retrieved image providers remains def
 2026-12-16 product gap slices are delivered in
 [`product-gap-plan.md`](product-gap-plan.md): project archive and DOCX export (ADR 0034), offline
 editorial signals with schema 22 (ADR 0035), record search plus Start here/Terms, batch review
-(ADR 0036), and project lifecycle plus chapter split (ADR 0037). PDF/EPUB, freeform board layout,
-model/generative AI, and native Windows smoke/performance CI remain deferred with updated
-triggers in [`deferred-work.md`](deferred-work.md).
+(ADR 0036), and project lifecycle plus chapter split (ADR 0037). Phase 8.1 delivers Publication
+Studio export and preflight (ADR 0045, schema 28). Freeform board layout, the remaining Phase 8
+production work, model/generative AI, and native Windows smoke/performance CI remain deferred
+with updated triggers in [`deferred-work.md`](deferred-work.md).
 
 Historical note: Phase 4.3 was the previous checkpoint (ADR 0027, schema 16).
 
@@ -258,14 +259,21 @@ unbuilt until their slices are approved.
 
 ## Phase 8 — Publication Studio
 
-- TOC, summaries, glossary, synopsis, logline, blurb
-- front/back matter
-- EPUB generation and validation
-- layout presets
-- cover composition
-- interior illustration placement
-- maps and appendices
-- print profiles and preflight
+Status at 2027-01-02: slice 1 delivered in
+[`phase-8.1-plan.md`](phase-8.1-plan.md) with ADR 0045 and schema 28.
+
+- export and preflight slice — delivered: publication profile, read-only preflight with warnings
+  and one blocking error (no committed chapters), deterministic local PDF 1.4 with built-in Times
+  fonts, deterministic local EPUB 3 with reflowable chapters and navigation, **Publication
+  studio** in Project desk Overview, and PDF/EPUB options in the header Export dialog
+- preprint/ebook profile settings beyond trim, body size, and line spacing (margins, gutter,
+  headers, indents, font choice) — planned
+- TOC, summaries, glossary, synopsis, logline, blurb — planned
+- front/back matter authoring and ordering — planned
+- cover composition and interior illustration or map placement — planned; depends on visual assets
+- embedded fonts, print profiles, bleed/gutter/spine calculations, board image/PDF export —
+  planned
+- previous-export history and re-export from a stored profile snapshot — planned
 
 ## Phase 9 — Long-term lifecycle features
 

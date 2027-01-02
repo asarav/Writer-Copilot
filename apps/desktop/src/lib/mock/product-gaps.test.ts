@@ -36,13 +36,27 @@ describe("product gap mock parity", () => {
     })) as ProjectArchivePreview;
     expect(preview.format).toBe("coauthor-archive");
     expect(preview.compatible).toBe(true);
-    expect(preview.databaseSchemaVersion).toBe(27);
+    expect(preview.databaseSchemaVersion).toBe(28);
     const docx = (await invoke("export_project", {
       input: { format: "docx" },
     })) as { format: string; path: string };
     expect(docx.format).toBe("docx");
     expect(docx.path).toMatch(/\.docx$/);
-    await expect(invoke("export_project", { input: { format: "pdf" } })).rejects.toThrow();
+    const pdf = (await invoke("export_project", {
+      input: { format: "pdf" },
+    })) as { format: string; path: string; warnings: string[] };
+    expect(pdf.format).toBe("pdf");
+    expect(pdf.path).toMatch(/\.pdf$/);
+    expect(pdf.warnings).toEqual([]);
+    const epub = (await invoke("export_project", {
+      input: { format: "epub" },
+    })) as { format: string; path: string; warnings: string[] };
+    expect(epub.format).toBe("epub");
+    expect(epub.path).toMatch(/\.epub$/);
+    expect(epub.warnings).toEqual([]);
+    await expect(invoke("export_project", { input: { format: "rtf" } })).rejects.toThrow(
+      /markdown, text, docx, pdf, or epub/,
+    );
 
     await invoke("close_project");
     const imported = (await invoke("import_project_archive", {

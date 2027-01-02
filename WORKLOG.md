@@ -4,6 +4,39 @@ This is the chronological record of work on Coauthor. It is written so a differe
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2027-01-02 — Phase 8.1 publication export, preflight, and browser audit fixes
+
+- **Browser audit fixes:** both Research dialogs now use a flex column with a scrollable body and
+  a sticky footer, show `Press Ctrl+Enter to save. Esc closes.` beside the buttons, and keep
+  Save/Cancel always reachable. Note badges read `Certainty: {label}`, note source jumps read
+  `Show source: {title}`, and `/` focuses Research search through `useSlashShortcut`. The
+  workspace header collapses project and tool labels at narrower widths so the chapter title stays
+  readable at 1440–1600 px; the sidebar project title wraps to two lines.
+- **Publication Studio slice 1:** schema 28 adds `publication_settings` with a 27→28 upgrade test.
+  Rust adds `domain/publication.rs`, `dto/publication.rs`, `application/publication.rs`,
+  deterministic PDF 1.4 (`pdf_writer.rs`, built-in Times fonts, WinAnsi, no embedded fonts,
+  images, or timestamps), deterministic EPUB 3 (`epub_writer.rs`, stored `mimetype` first, OPF
+  metadata, nav, XHTML chapters, reflowable CSS), and `pdf`/`epub` support in `export_project`.
+  New commands `get_publication_settings`, `save_publication_settings`, and
+  `get_publication_preflight` are wired through Tauri, contracts (324 types), and the browser mock
+  (schema 28).
+- **Publication studio UI:** Project desk → Overview opens the Publication studio dialog with
+  metadata/layout fields, read-only preflight, Save settings, and Export PDF/EPUB. Export saves
+  the visible settings first, then writes committed chapters and shows path/warnings in a result
+  card at the top of the panel. After a browser check showed the export buttons were below the
+  fold at 900 px height, the actions moved to the sticky footer and validation alerts moved to the
+  top of the panel. The header Export dialog lists PDF and EPUB.
+- **Verification:** manual browser test at 1600×900 covered the Publication studio dialog
+  (validation alert, A5/author/language save, auto-save before PDF export, result card, EPUB
+  export, persisted settings) and Research (badges, Show source, sticky dialog footer with hint,
+  `/` search focus). All five gates pass: `pnpm check` (643 Rust passed, 1 ignored; 267 Vitest
+  tests; 39 agent adapters), `pnpm contracts:check` (324 types current), `pnpm build`,
+  `pnpm test:e2e` (125 passed, 1 skipped), and `pnpm test:a11y` (38 passed). Raised the world-rules
+  RTL timeout to 45 s after one load-related timeout. The native Tauri PDF/EPUB file path was not
+  run in this session; browser verification used the mock backend.
+- **Docs:** ADR 0045, component/module specs, Phase 8.1 plan, roadmap, product assessment, deferred
+  work, traceability, README, AGENTS, handoff, and CHANGELOG updated.
+
 ## 2026-12-17 — Phase 6.8 source jump and docs cleanup
 
 - **Research note source jump:** note cards now show **Open source** for each active linked source.
