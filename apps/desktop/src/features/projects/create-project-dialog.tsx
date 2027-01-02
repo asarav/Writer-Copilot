@@ -120,8 +120,8 @@ export function CreateProjectDialog({
                 setName(event.target.value);
                 setError(null);
               }}
-              placeholder="The Cartographer's Daughter"
-              className="mt-2 font-serif text-2xl"
+              placeholder="Name your novel"
+              className="mt-2 font-serif text-2xl placeholder:italic placeholder:text-ink-faint/75"
               maxLength={120}
               autoComplete="off"
               aria-invalid={Boolean(error)}

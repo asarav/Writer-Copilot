@@ -281,14 +281,35 @@ export function ProjectDialog({
         <DialogContent
           className="flex max-h-[calc(100vh-2rem)] max-w-4xl flex-col overflow-hidden sm:p-7"
           aria-describedby="project-dialog-description"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            document.getElementById(`project-tab-${view}`)?.focus();
+          }}
         >
-          <DialogHeader className="shrink-0">
-            <p className="eyebrow text-vermilion">Project desk</p>
-            <DialogTitle>{project.name}</DialogTitle>
-            <DialogDescription id="project-dialog-description">
-              Project health, story records, review, and continuity.
-            </DialogDescription>
-          </DialogHeader>
+          <div className="flex shrink-0 flex-wrap items-end justify-between gap-x-6 gap-y-3 pr-8">
+            <DialogHeader className="min-w-0 flex-1 basis-72 pr-0">
+              <p className="eyebrow text-vermilion">Project desk</p>
+              <DialogTitle>{project.name}</DialogTitle>
+              <DialogDescription id="project-dialog-description">
+                Project health, story records, review, and continuity.
+              </DialogDescription>
+            </DialogHeader>
+            <label className="flex shrink-0 items-center gap-1.5 pb-0.5 text-meta text-ink-faint">
+              <span className="whitespace-nowrap">View</span>
+              <select
+                aria-label="Jump to project view"
+                value={view}
+                onChange={(event) => onViewChange(event.target.value as View)}
+                className="h-8 max-w-[10.5rem] rounded-sm border border-rule-strong bg-paper-raised px-2 text-xs text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion"
+              >
+                {PROJECT_TABS.map((tab) => (
+                  <option key={tab.view} value={tab.view}>
+                    {tab.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
 
           <div className="mt-5 flex shrink-0 items-center gap-2 border-b border-rule">
             <div
@@ -309,21 +330,6 @@ export function ProjectDialog({
                 </TabButton>
               ))}
             </div>
-            <label className="flex shrink-0 items-center gap-1.5 text-meta text-ink-faint">
-              <span className="hidden xl:inline">View</span>
-              <select
-                aria-label="Jump to project view"
-                value={view}
-                onChange={(event) => onViewChange(event.target.value as View)}
-                className="h-7 max-w-[9.5rem] rounded-sm border border-rule bg-paper-raised px-2 text-meta text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vermilion"
-              >
-                {PROJECT_TABS.map((tab) => (
-                  <option key={tab.view} value={tab.view}>
-                    {tab.label}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
 
           <div ref={panelRef} className="scroll-thin min-h-0 flex-1 overflow-y-auto">

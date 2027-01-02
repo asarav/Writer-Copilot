@@ -39,7 +39,7 @@ export function GoToPalette({
   const [loadingRecords, setLoadingRecords] = useState(false);
   const [recordError, setRecordError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
@@ -100,7 +100,39 @@ export function GoToPalette({
     return [...filtered, ...recordEntries];
   }, [filtered, onRecordSelect, visibleRecords]);
 
-  const safeActiveIndex = entries.length === 0 ? 0 : Math.min(activeIndex, entries.length - 1);
+  const orderedEntries = useMemo(() => {
+    const groupOrder: string[] = [];
+    const byGroup = new Map<string, GoToDestination[]>();
+    entries.forEach((destination) => {
+      const bucket = byGroup.get(destination.group);
+      if (bucket) {
+        bucket.push(destination);
+      } else {
+        byGroup.set(destination.group, [destination]);
+        groupOrder.push(destination.group);
+      }
+    });
+    return groupOrder.flatMap((group) => byGroup.get(group) ?? []);
+  }, [entries]);
+
+  const groupedEntries = useMemo(() => {
+    const groups: Array<{
+      group: string;
+      items: Array<{ destination: GoToDestination; index: number }>;
+    }> = [];
+    orderedEntries.forEach((destination, index) => {
+      const last = groups[groups.length - 1];
+      if (last && last.group === destination.group) {
+        last.items.push({ destination, index });
+      } else {
+        groups.push({ group: destination.group, items: [{ destination, index }] });
+      }
+    });
+    return groups;
+  }, [orderedEntries]);
+
+  const safeActiveIndex =
+    orderedEntries.length === 0 ? 0 : Math.min(activeIndex, orderedEntries.length - 1);
 
   useEffect(() => {
     if (!open) return;
@@ -129,16 +161,16 @@ export function GoToPalette({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (entries.length === 0) return;
+    if (orderedEntries.length === 0) return;
     let next: number;
-    if (event.key === "ArrowDown") next = (safeActiveIndex + 1) % entries.length;
+    if (event.key === "ArrowDown") next = (safeActiveIndex + 1) % orderedEntries.length;
     else if (event.key === "ArrowUp")
-      next = (safeActiveIndex - 1 + entries.length) % entries.length;
+      next = (safeActiveIndex - 1 + orderedEntries.length) % orderedEntries.length;
     else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = entries.length - 1;
+    else if (event.key === "End") next = orderedEntries.length - 1;
     else if (event.key === "Enter") {
       event.preventDefault();
-      const destination = entries[safeActiveIndex];
+      const destination = orderedEntries[safeActiveIndex];
       if (destination) choose(destination);
       return;
     } else {
@@ -149,8 +181,8 @@ export function GoToPalette({
   };
 
   const activeId =
-    entries.length > 0
-      ? `go-to-option-${entries[safeActiveIndex]?.id ?? safeActiveIndex}`
+    orderedEntries.length > 0
+      ? `go-to-option-${orderedEntries[safeActiveIndex]?.id ?? safeActiveIndex}`
       : undefined;
 
   return (
@@ -235,50 +267,62 @@ export function GoToPalette({
                 : "No destinations match."}
             </p>
           ) : (
-            <ul ref={listRef} id="go-to-list" role="listbox" aria-label="Destinations">
-              {entries.map((destination, index) => {
-                const active = index === safeActiveIndex;
-                return (
-                  <li
-                    key={destination.id}
-                    id={`go-to-option-${destination.id}`}
-                    data-go-to-index={index}
-                    role="option"
-                    aria-selected={active}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onMouseDown={(event) => {
-                      event.preventDefault();
-                      choose(destination);
-                    }}
-                    className={`flex cursor-pointer items-center justify-between gap-3 border-l-2 px-3 py-2 ${
-                      active
-                        ? "border-vermilion bg-vermilion/[0.06]"
-                        : "border-transparent hover:bg-paper-deep/30"
-                    }`}
+            <div ref={listRef} id="go-to-list" role="listbox" aria-label="Destinations">
+              {groupedEntries.map((entryGroup) => (
+                <div
+                  key={entryGroup.group}
+                  role="group"
+                  aria-label={entryGroup.group}
+                  className="pb-1.5 last:pb-0"
+                >
+                  <p
+                    className="px-3 pb-1 pt-2 font-mono text-micro uppercase tracking-[0.12em] text-ink-faint"
+                    aria-hidden="true"
                   >
-                    <span className="min-w-0">
-                      <span className="block font-mono text-micro uppercase tracking-[0.1em] text-ink-faint">
-                        {destination.group}
-                      </span>
-                      <span className="mt-0.5 block truncate text-sm text-ink">
-                        {destination.label}
-                      </span>
-                      {destination.hint ? (
-                        <span className="mt-0.5 block truncate text-meta text-ink-soft">
-                          {destination.hint}
+                    {entryGroup.group}
+                  </p>
+                  {entryGroup.items.map(({ destination, index }) => {
+                    const active = index === safeActiveIndex;
+                    return (
+                      <div
+                        key={destination.id}
+                        id={`go-to-option-${destination.id}`}
+                        data-go-to-index={index}
+                        role="option"
+                        aria-selected={active}
+                        onMouseEnter={() => setActiveIndex(index)}
+                        onMouseDown={(event) => {
+                          event.preventDefault();
+                          choose(destination);
+                        }}
+                        className={`flex cursor-pointer items-center justify-between gap-3 border-l-2 px-3 py-2 ${
+                          active
+                            ? "border-vermilion bg-vermilion/[0.06]"
+                            : "border-transparent hover:bg-paper-deep/30"
+                        }`}
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm text-ink">
+                            {destination.label}
+                          </span>
+                          {destination.hint ? (
+                            <span className="mt-0.5 block truncate text-meta text-ink-soft">
+                              {destination.hint}
+                            </span>
+                          ) : null}
                         </span>
-                      ) : null}
-                    </span>
-                    {active ? (
-                      <CornerDownLeft
-                        className="h-3.5 w-3.5 shrink-0 text-vermilion"
-                        aria-hidden="true"
-                      />
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
+                        {active ? (
+                          <CornerDownLeft
+                            className="h-3.5 w-3.5 shrink-0 text-vermilion"
+                            aria-hidden="true"
+                          />
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
           )}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule px-6 py-3 text-meta text-ink-faint">

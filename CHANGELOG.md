@@ -24,6 +24,12 @@ versioning once public releases begin.
 
 ### Changed
 
+- Interface polish after visual audit (2027-01-02): the Project desk **View** picker moved into the
+  dialog header so all eleven tabs wrap cleanly across the full width and the active tab takes
+  initial focus; the Export dialog is wider with readable format cards; Narrative structure graph
+  filters use a two-column grid; the Go to palette collapses each destination or record-kind group
+  under one heading; the New project title placeholder reads **Name your novel** in faint italic;
+  and eyebrow labels use tighter letter spacing.
 - Research and layout polish (2027-01-02): Research note/source dialogs keep Save/Cancel visible
   in a sticky footer with a `Ctrl/Cmd+Enter` hint; certainty badges read **Certainty: …**; note
   source jumps read **Show source: …**; `/` focuses Research search; the workspace header keeps

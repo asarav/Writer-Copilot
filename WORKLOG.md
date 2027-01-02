@@ -4,6 +4,32 @@ This is the chronological record of work on Coauthor. It is written so a differe
 model, or agent can resume without reading a prior conversation. For the portable resume guide,
 see [`docs/development/handoff.md`](docs/development/handoff.md).
 
+## 2027-01-02 — Interface polish after visual audit
+
+- **Project desk header:** the **View** picker moved out of the tab row into the dialog header
+  beside the project description, so the tab strip spans the full dialog width and wraps into two
+  clean rows at 1440 and 760 px. Opening the desk focuses the active tab instead of the picker.
+- **Export dialog:** widened from `max-w-lg` to `max-w-2xl`; format cards use `text-sm` titles,
+  `text-xs` descriptions, larger radios, and more padding so three columns stay readable at desktop
+  widths and two columns stay readable at 760 px.
+- **Story graph filters:** the entity kind, relationship kind, frame, and timeline selects use a
+  two-column grid instead of four, keeping labels on one line and full option text visible.
+- **Go to palette:** destinations and record results render under one heading per group instead of
+  repeating the group on each row; entries with the same group merge even when record results
+  arrive in mixed kind order, and keyboard order follows the merged display order. Option ids,
+  flat indices, and accessible option names are unchanged.
+- **New project dialog:** the title placeholder reads `Name your novel` in faint italic serif
+  instead of a demo title that looked typed.
+- **Typography:** eyebrow letter spacing reduced from 0.24em to 0.18em for easier scanning.
+- **Coverage:** `project-dialog-tabs.spec.ts` checks initial focus on the active tab and that the
+  picker sits above the tab strip at 1440, 1280, and 760 px; `publication.spec.ts` checks the
+  header Export dialog bounds and two-column format grid at 760 × 800; `go-to-palette.test.tsx`
+  checks merged non-consecutive groups and mixed record kinds.
+- **Verification:** all five gates pass: `pnpm check` (270 Vitest tests; 39 agent adapters),
+  `pnpm contracts:check` (324 types current), `pnpm build`, `pnpm test:e2e` (128 passed, 1 skipped),
+  and `pnpm test:a11y` (39 passed). Checked changed screens with Playwright screenshots at
+  1440×900, 1600×900, and 760×900. The native Tauri shell was not opened in this session.
+
 ## 2027-01-02 — Phase 8.1 audit follow-up
 
 - **Export loop:** the header **Export** dialog now shows a **Publication setup** summary for

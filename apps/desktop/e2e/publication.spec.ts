@@ -65,6 +65,26 @@ test("shows PDF setup in the header Export dialog and opens Publication studio f
       /Add an author name in Publication studio for the PDF title page and EPUB metadata\./,
     ),
   ).toBeVisible();
+
+  await page.setViewportSize({ width: 760, height: 800 });
+  const box = await exportDialog.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(760);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(800);
+  const markdownBox = await exportDialog.getByRole("radio", { name: /^Markdown/ }).boundingBox();
+  const plainTextBox = await exportDialog.getByRole("radio", { name: /^Plain text/ }).boundingBox();
+  const docxBox = await exportDialog.getByRole("radio", { name: /^DOCX/ }).boundingBox();
+  expect(markdownBox).not.toBeNull();
+  expect(plainTextBox).not.toBeNull();
+  expect(docxBox).not.toBeNull();
+  expect(Math.abs(markdownBox!.y - plainTextBox!.y)).toBeLessThanOrEqual(1);
+  expect(docxBox!.y).toBeGreaterThan(markdownBox!.y + 1);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1),
+  ).toBe(false);
+
   await exportDialog.getByRole("button", { name: "Publication studio…" }).click();
   await expect(exportDialog).toBeHidden();
   const studio = page.getByRole("dialog", { name: "Prepare a readable edition." });

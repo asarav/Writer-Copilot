@@ -56,7 +56,7 @@ export function ExportDialog({ open, onOpenChange, onOpenPublicationStudio }: Ex
 
   return (
     <Dialog open={open} onOpenChange={(next) => !exportProject.isPending && onOpenChange(next)}>
-      <DialogContent aria-describedby="export-description">
+      <DialogContent aria-describedby="export-description" className="max-w-2xl">
         <DialogHeader>
           <p className="eyebrow text-vermilion">Take it with you</p>
           <DialogTitle>Export the committed manuscript.</DialogTitle>
@@ -101,7 +101,7 @@ export function ExportDialog({ open, onOpenChange, onOpenPublicationStudio }: Ex
             ).map((option) => (
               <label
                 key={option.value}
-                className="flex cursor-pointer items-start gap-2 border border-rule px-3 py-2.5 has-[:checked]:border-vermilion/60 has-[:checked]:bg-vermilion/[0.04]"
+                className="flex cursor-pointer items-start gap-2.5 border border-rule px-3.5 py-3 has-[:checked]:border-vermilion/60 has-[:checked]:bg-vermilion/[0.04]"
               >
                 <input
                   type="radio"
@@ -109,11 +109,11 @@ export function ExportDialog({ open, onOpenChange, onOpenPublicationStudio }: Ex
                   value={option.value}
                   checked={format === option.value}
                   onChange={() => selectFormat(option.value)}
-                  className="mt-0.5 h-3.5 w-3.5 accent-vermilion"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-vermilion"
                 />
-                <span>
-                  <span className="block text-[0.8rem] text-ink">{option.title}</span>
-                  <span className="mt-0.5 block text-[0.7rem] leading-relaxed text-ink-soft">
+                <span className="min-w-0">
+                  <span className="block text-sm text-ink">{option.title}</span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-ink-soft">
                     {option.detail}
                   </span>
                 </span>

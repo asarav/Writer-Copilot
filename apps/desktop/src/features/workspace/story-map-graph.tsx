@@ -156,7 +156,7 @@ export function StoryMapGraph({
             </span>
           </div>
         </div>
-        <div className="grid items-end gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-2 sm:grid-cols-2">
           <label className="text-meta text-ink-soft">
             <span className="eyebrow block text-ink-soft">Entity kind</span>
             <select

@@ -30,6 +30,12 @@ for (const viewport of [
     const picker = dialog.getByLabel("Jump to project view");
     await expect(picker).toBeVisible();
     await expect(picker).toHaveValue("project");
+    await expect(dialog.getByRole("tab", { name: "Overview" })).toBeFocused();
+    const pickerBox = await picker.boundingBox();
+    const tablistBox = await tablist.boundingBox();
+    expect(pickerBox).not.toBeNull();
+    expect(tablistBox).not.toBeNull();
+    expect(pickerBox!.y + pickerBox!.height).toBeLessThanOrEqual(tablistBox!.y + 1);
     await picker.selectOption("review");
     await expect(dialog.getByRole("tab", { name: "Review" })).toHaveAttribute(
       "aria-selected",
